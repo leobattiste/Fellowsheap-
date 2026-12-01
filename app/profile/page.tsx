@@ -1,0 +1,76 @@
+"use client";
+import Link from "next/link";
+import { BadgeCheck, CreditCard, Sprout, LayoutDashboard, Bell, Shield, LifeBuoy, FileText, ScrollText, Users, LogIn, LogOut, RotateCcw, Gauge, UserRound } from "lucide-react";
+import { useApp } from "@/lib/store";
+import { NavBar, Group, Row, Switch } from "@/components/ui";
+import { supabaseConfigured } from "@/lib/supabase";
+
+export default function Profile() {
+  const { me, session, signOut, resetDemo, updateMe, showToast, source } = useApp();
+  const initials = me.name.split(" ").map((p) => p[0]).join("");
+  const renews = me.membership && new Date(me.membership.renews).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+  return (
+    <>
+      <NavBar title="Profile" />
+      <Group>
+        <Link href="/profile/account" className="flex items-center gap-3.5 p-4 active:bg-charcoal/5">
+          <span className="grid h-[60px] w-[60px] place-items-center rounded-full bg-forest font-serif text-title2 font-semibold text-cream">{initials}</span>
+          <div className="min-w-0 flex-1">
+            <div className="text-title3 font-semibold">{me.name}</div>
+            <div className="truncate text-subhead text-charcoal-60">{me.email || me.city}</div>
+            <div className="mt-0.5 flex items-center gap-1 text-footnote">
+              <BadgeCheck className={me.verified ? "h-4 w-4 text-forest" : "h-4 w-4 text-charcoal/40"} />
+              <span className={me.verified ? "text-forest" : "text-charcoal-60"}>{me.verified ? "Identity verified" : "Verify your identity"}</span>
+            </div>
+          </div>
+        </Link>
+      </Group>
+
+      <Group header="Membership" footer={me.membership ? `Renews ${renews}. Bookings are paid separately to each Fellow.` : "Membership unlocks full profiles, messaging and booking."}>
+        <Row icon={<CreditCard className="h-[17px] w-[17px]" />} label="Membership" href="/profile/membership"
+          detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className="font-semibold text-forest">Join</span>} />
+      </Group>
+
+      <Group header="Fellow" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Discover." : "Listing yourself is free. Set your own rates and hours."}>
+        {me.isFellow ? (
+          <>
+            <Row icon={<LayoutDashboard className="h-[17px] w-[17px]" />} iconBg="#B9805A" label="Fellow dashboard" href="/dashboard" />
+            <Row icon={<Sprout className="h-[17px] w-[17px]" />} iconBg="#5C6F60" label="Edit listing" href="/dashboard/listing" />
+            <Row label="Show my listing" right={<Switch label="Show my listing" checked={!me.fellowHidden}
+              onChange={(v) => { updateMe({ fellowHidden: !v }); showToast(v ? "Listing visible" : "Listing hidden"); }} />} />
+          </>
+        ) : (
+          <Row icon={<Sprout className="h-[17px] w-[17px]" />} iconBg="#B9805A" label="Become a Fellow" href="/dashboard/listing" />
+        )}
+      </Group>
+
+      <Group header="Settings">
+        <Row icon={<UserRound className="h-[17px] w-[17px]" />} iconBg="#4F6B57" label="Account" href="/profile/account" />
+        <Row icon={<Bell className="h-[17px] w-[17px]" />} iconBg="#C2453A" label="Notifications" href="/profile/notifications" />
+        <Row icon={<Shield className="h-[17px] w-[17px]" />} iconBg="#354B3D" label="Privacy & Safety" href="/profile/safety" />
+      </Group>
+
+      <Group header="Support">
+        <Row icon={<LifeBuoy className="h-[17px] w-[17px]" />} iconBg="#5C6F60" label="Help & feedback" href="mailto:support@fellowsheap.com" />
+        <Row icon={<Users className="h-[17px] w-[17px]" />} iconBg="#8FA488" label="Community guidelines" href="/legal/guidelines" />
+        <Row icon={<ScrollText className="h-[17px] w-[17px]" />} iconBg="#7A5A44" label="Terms of service" href="/legal/terms" />
+        <Row icon={<FileText className="h-[17px] w-[17px]" />} iconBg="#7A5A44" label="Privacy policy" href="/legal/privacy" />
+      </Group>
+
+      <Group header="Admin">
+        <Row icon={<Gauge className="h-[17px] w-[17px]" />} iconBg="#242424" label="Admin dashboard" href="/admin" />
+      </Group>
+
+      <Group className="mt-6" footer={source === "supabase" ? "Connected to Fellowsheap servers." : supabaseConfigured ? "Database connected; showing demo Fellows until listings exist." : "Demo mode: data stays on this device."}>
+        {session ? (
+          <Row icon={<LogOut className="h-[17px] w-[17px]" />} iconBg="#C2453A" label="Sign out" destructive onClick={() => signOut().then(() => showToast("Signed out"))} />
+        ) : (
+          <Row icon={<LogIn className="h-[17px] w-[17px]" />} label="Sign in or create account" href="/sign-in" />
+        )}
+        <Row icon={<RotateCcw className="h-[17px] w-[17px]" />} iconBg="#8FA488" label="Reset demo data" onClick={() => { resetDemo(); showToast("Demo reset"); }} />
+      </Group>
+      <p className="pb-4 pt-6 text-center font-serif text-subhead text-charcoal-60">fellowsheap. · Good company, on your terms.</p>
+    </>
+  );
+}

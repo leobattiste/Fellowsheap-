@@ -1,0 +1,93 @@
+"use client";
+import { useState } from "react";
+import clsx from "clsx";
+import { Users, Sprout, ScanFace, CalendarDays, CreditCard, Receipt, Flag, ShieldAlert, Tags, BarChart3, Settings2 } from "lucide-react";
+import { useApp } from "@/lib/store";
+import { ACTIVITIES } from "@/lib/demo-data";
+import { NavBar, Group, Row, Segmented, Avatar, Verified, Button } from "@/components/ui";
+
+type Tab = "overview" | "fellows" | "moderation";
+
+export default function Admin() {
+  const { fellows, bookings, showToast } = useApp();
+  const [tab, setTab] = useState<Tab>("overview");
+  const [queue, setQueue] = useState([
+    { id: "m1", kind: "Message", reason: "Off-platform payment", excerpt: "just venmo me instead and we skip the fees", from: "Member #4821" },
+    { id: "m2", kind: "Profile", reason: "Romantic terminology", excerpt: "Looking for a date night companion…", from: "Fellow application" },
+    { id: "m3", kind: "Report", reason: "No-show", excerpt: "Fellow didn't arrive and stopped replying", from: "Member #3310" },
+  ]);
+  const [pending, setPending] = useState(fellows.filter((f) => !f.verified).map((f) => f.id));
+
+  return (
+    <>
+      <NavBar title="Admin" back="/profile" />
+      <div className="px-4 pt-1"><Segmented value={tab} onChange={setTab} options={[{ value: "overview", label: "Overview" }, { value: "fellows", label: "Fellows" }, { value: "moderation", label: `Moderation${queue.length ? ` (${queue.length})` : ""}` }]} /></div>
+
+      {tab === "overview" && (
+        <>
+          <div className="mx-4 mt-4 grid grid-cols-2 gap-2">
+            {[
+              ["Members", "1,284", "+12% this month"], ["Fellows", String(fellows.length), `${pending.length} awaiting review`],
+              ["Bookings", String(bookings.length + 214), "this month"], ["MRR", "$9,860", "membership revenue"],
+            ].map(([l, v, s]) => (
+              <div key={l} className="rounded-[16px] bg-white p-3.5">
+                <div className="text-footnote text-charcoal-60">{l}</div>
+                <div className="text-title1 font-semibold tabular-nums">{v}</div>
+                <div className="text-caption text-charcoal-60">{s}</div>
+              </div>
+            ))}
+          </div>
+          <p className="px-8 pt-2 text-center text-caption text-charcoal-60">Sample figures for layout. Wire to Supabase views once live.</p>
+          <Group header="Manage">
+            {([
+              [Users, "#354B3D", "Users", "All registered accounts"], [Sprout, "#B9805A", "Fellows", "Approve and manage listings"],
+              [ScanFace, "#4F6B57", "Verification", "Identity checks"], [CalendarDays, "#5C6F60", "Bookings", "Requests and cancellations"],
+              [CreditCard, "#7A5A44", "Memberships", "Subscriptions"], [Receipt, "#8FA488", "Transactions", "Payments, refunds, disputes"],
+              [Flag, "#C2453A", "Reports", "User complaints"], [ShieldAlert, "#C2453A", "Moderation", "Flagged profiles and messages"],
+              [Tags, "#D9A47D", "Categories", `${ACTIVITIES.length} activities`], [BarChart3, "#354B3D", "Analytics", "Growth, retention, conversion"],
+              [Settings2, "#242424", "Settings", "Platform policies"],
+            ] as const).map(([I, c, l, s]) => (
+              <Row key={l} icon={<I className="h-[17px] w-[17px]" />} iconBg={c} label={l} sub={s} chevron
+                onClick={() => l === "Moderation" ? setTab("moderation") : l === "Fellows" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
+            ))}
+          </Group>
+        </>
+      )}
+
+      {tab === "fellows" && (
+        <Group header={`${fellows.length} listings`} className="mt-2">
+          {fellows.map((f) => {
+            const isPending = pending.includes(f.id);
+            return (
+              <Row key={f.id} icon={<Avatar fellow={f} size={29} />} iconBg="transparent"
+                label={<span className="flex items-center gap-1">{f.displayName}{f.verified && !isPending && <Verified className="h-4 w-4" />}</span>}
+                sub={`${f.city} · ${f.reviewCount} reviews`}
+                right={isPending
+                  ? <button onClick={() => { setPending(pending.filter((x) => x !== f.id)); showToast(`${f.displayName} approved`); }} className="rounded-full bg-forest px-3 py-1 text-footnote font-semibold text-cream">Approve</button>
+                  : <span className="text-footnote text-charcoal-60">Live</span>} />
+            );
+          })}
+        </Group>
+      )}
+
+      {tab === "moderation" && (
+        <div className="space-y-3 px-4 pt-4">
+          {queue.length ? queue.map((q) => (
+            <div key={q.id} className="rounded-[18px] bg-white p-4">
+              <div className="flex items-center justify-between">
+                <span className={clsx("rounded-full px-2 py-0.5 text-caption font-semibold", q.kind === "Report" ? "bg-clay/25 text-[#8A5A38]" : "bg-[#C2453A]/12 text-[#A83A30]")}>{q.kind}</span>
+                <span className="text-footnote text-charcoal-60">{q.from}</span>
+              </div>
+              <div className="mt-2 text-headline">{q.reason}</div>
+              <p className="mt-1 rounded-[10px] bg-cream px-3 py-2 text-subhead italic text-charcoal/80">“{q.excerpt}”</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button variant="tinted" className="h-10 text-subhead" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Dismissed"); }}>Dismiss</Button>
+                <Button variant="dark" className="h-10 text-subhead" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Action taken"); }}>Remove & warn</Button>
+              </div>
+            </div>
+          )) : <p className="pt-16 text-center text-subhead text-charcoal-60">The queue is clear.</p>}
+        </div>
+      )}
+    </>
+  );
+}

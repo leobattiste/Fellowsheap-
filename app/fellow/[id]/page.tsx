@@ -1,0 +1,217 @@
+"use client";
+import { use, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import clsx from "clsx";
+import { ChevronLeft, Share, Lock, MapPin, Clock, Languages, Video, Phone, Users, Flag, Ban, MessageCircle, ShieldCheck } from "lucide-react";
+import { useApp } from "@/lib/store";
+import { activityName } from "@/lib/demo-data";
+import { ACTIVITY_ICON } from "@/components/icons";
+import { Portrait, Verified, Stars, Button, Sheet, Group, Row, Empty } from "@/components/ui";
+import { SaveButton, lowestRate } from "@/components/fellow-card";
+import { BookingSheet, fmtHour } from "@/components/booking-sheet";
+import { MembershipPitch } from "@/components/membership";
+import { ReportSheet } from "@/components/report-sheet";
+
+const DOW = ["S", "M", "T", "W", "T", "F", "S"];
+
+export default function FellowPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { fellow, me, showToast } = useApp();
+  const router = useRouter();
+  const f = fellow(id);
+  const [sheet, setSheet] = useState<null | "book" | "join" | "more" | "report">(null);
+  const [compact, setCompact] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const member = Boolean(me.membership);
+
+  useEffect(() => {
+    const s = ref.current?.closest(".app-scroll");
+    if (!s) return;
+    const on = () => setCompact(s.scrollTop > 380);
+    s.addEventListener("scroll", on, { passive: true });
+    return () => s.removeEventListener("scroll", on);
+  }, []);
+
+  if (!f) return <Empty icon={<Users className="h-7 w-7" />} title="Fellow not found" text="This profile may be hidden or no longer listed." action={<Link href="/discover"><Button variant="tinted">Back to Discover</Button></Link>} />;
+
+  const first = f.displayName.split(" ")[0];
+  const gated = (next: "book" | "message") => {
+    if (!member) return setSheet("join");
+    next === "book" ? setSheet("book") : router.push(`/messages/new?fellow=${f.id}`);
+  };
+
+  return (
+    <div ref={ref} className="relative pb-[calc(100px+var(--safe-bottom))]">
+      {/* Floating chrome, turns into a bar after the hero */}
+      <div className={clsx("sticky top-0 z-30 -mb-[calc(52px+var(--safe-top))] flex items-center justify-between px-3 pb-2 pt-[calc(8px+var(--safe-top))] transition-colors duration-200",
+        compact && "material-bar hairline")}>
+        <button onClick={() => router.back()} aria-label="Back" className={clsx("grid h-9 w-9 place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
+          <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
+        </button>
+        <span className={clsx("text-headline transition-opacity", compact ? "opacity-100" : "opacity-0")}>{f.displayName}</span>
+        <div className="flex gap-2">
+          <button aria-label="Share" onClick={() => { navigator.clipboard?.writeText(location.href); showToast("Link copied"); }}
+            className={clsx("grid h-9 w-9 place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
+            <Share className="h-[18px] w-[18px]" strokeWidth={2.2} />
+          </button>
+          <SaveButton id={f.id} />
+        </div>
+      </div>
+
+      <div className="relative h-[460px] overflow-hidden">
+        <Portrait fellow={f} className="h-full w-full" initialsClass="text-[96px]" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/55 to-transparent" />
+        <div className="absolute inset-x-5 bottom-9 text-white">
+          <div className="flex items-center gap-2">
+            <h1 className="font-serif text-[34px] font-semibold leading-tight">{f.displayName}</h1>
+            {f.verified && <Verified className="h-6 w-6 [&>path:first-child]:fill-white [&>path:last-child]:stroke-forest" />}
+          </div>
+          <p className="text-subhead text-white/85">{f.age} · {f.city === "Online" ? "Online only" : `${f.city}, ${f.state}`}</p>
+        </div>
+      </div>
+
+      <div className="relative -mt-5 rounded-t-[24px] bg-cream pt-5">
+        {/* Stat strip, App Store style */}
+        <div className="no-scrollbar mx-4 flex divide-x-[.5px] divide-sep overflow-x-auto text-center">
+          {[
+            [f.reviewCount ? f.rating.toFixed(1) : "New", f.reviewCount ? `${f.reviewCount} reviews` : "No reviews yet"],
+            [`$${lowestRate(f)}`, "from / hour"],
+            [`${f.minHours} hr`, "minimum"],
+            [f.meeting.includes("in_person") ? `${f.travelMiles} mi` : "Online", f.meeting.includes("in_person") ? "travel radius" : "sessions"],
+          ].map(([a, b]) => (
+            <div key={b} className="min-w-[88px] flex-1 px-2">
+              <div className="text-title3 font-semibold tabular-nums">{a}</div>
+              <div className="text-caption text-charcoal-60">{b}</div>
+            </div>
+          ))}
+        </div>
+
+        <Section title="About">
+          <div className={clsx("relative text-body leading-[24px]", !member && "max-h-[72px] overflow-hidden")}>
+            {f.about}
+            {!member && <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-cream" />}
+          </div>
+        </Section>
+
+        <Section title="Ways to meet">
+          <div className="grid grid-cols-3 gap-2">
+            {(["in_person", "video", "voice"] as const).map((m) => {
+              const on = f.meeting.includes(m);
+              const Icon = m === "in_person" ? Users : m === "video" ? Video : Phone;
+              return (
+                <div key={m} className={clsx("rounded-[14px] bg-white p-3", !on && "opacity-35")}>
+                  <Icon className="h-5 w-5 text-forest" />
+                  <div className="mt-2 text-footnote font-semibold">{m === "in_person" ? "In person" : m === "video" ? "Video" : "Voice"}</div>
+                  <div className="text-footnote text-charcoal-60">{on ? `$${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr` : "Not offered"}</div>
+                </div>
+              );
+            })}
+          </div>
+        </Section>
+
+        <Section title="Activities">
+          <div className="flex flex-wrap gap-2">
+            {f.activities.map((a) => {
+              const I = ACTIVITY_ICON[a];
+              return <span key={a} className="inline-flex items-center gap-1.5 rounded-full bg-forest/[.08] px-3 py-1.5 text-subhead font-medium text-forest"><I className="h-4 w-4" />{activityName(a)}</span>;
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {f.interests.map((i) => <span key={i} className="rounded-full bg-white px-3 py-1 text-footnote shadow-[inset_0_0_0_.5px_rgba(36,36,36,.14)]">{i}</span>)}
+          </div>
+        </Section>
+
+        <Section title="Availability">
+          <div className="rounded-[16px] bg-white p-4">
+            <div className="grid grid-cols-7 gap-1.5">
+              {DOW.map((d, i) => (
+                <div key={i} className="flex flex-col items-center gap-1.5">
+                  <span className="text-caption text-charcoal-60">{d}</span>
+                  <span className={clsx("h-8 w-full rounded-[8px]", f.availability.includes(i) ? "bg-forest" : "bg-charcoal/[.06]")} aria-label={f.availability.includes(i) ? "Available" : "Unavailable"} />
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center gap-4 text-footnote text-charcoal-60">
+              <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{fmtHour(f.hours[0])} – {fmtHour(f.hours[1])}</span>
+              <span>{f.noticeHours} hr notice</span>
+            </div>
+          </div>
+        </Section>
+
+        <Group className="mt-6 !px-4" >
+          <Row icon={<Languages className="h-[17px] w-[17px]" />} label="Languages" detail={f.languages.join(", ")} />
+          <Row icon={<MapPin className="h-[17px] w-[17px]" />} iconBg="#B9805A" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
+          <Row icon={<ShieldCheck className="h-[17px] w-[17px]" />} iconBg="#5C6F60" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
+        </Group>
+
+        {f.boundaries && (
+          <Section title={`${first}'s boundaries`}>
+            <p className="rounded-[16px] bg-sage-100 p-4 text-subhead">{f.boundaries}</p>
+          </Section>
+        )}
+
+        <Section title="Reviews" action={f.reviewCount ? <Stars value={f.rating} size={15} /> : undefined}>
+          {!member ? (
+            <button onClick={() => setSheet("join")} className="flex w-full items-center gap-3 rounded-[16px] bg-white p-4 text-left">
+              <Lock className="h-5 w-5 text-forest" />
+              <span className="flex-1 text-subhead">Members can read all {f.reviewCount} reviews</span>
+              <span className="text-subhead font-semibold text-forest">Join</span>
+            </button>
+          ) : f.reviews.length ? (
+            <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
+              {f.reviews.map((r) => (
+                <figure key={r.id} className="w-[280px] shrink-0 snap-start rounded-[16px] bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-headline">{r.author}</span>
+                    <span className="text-clay">{"★".repeat(r.rating)}</span>
+                  </div>
+                  <blockquote className="mt-1.5 text-subhead leading-5">{r.text}</blockquote>
+                  <figcaption className="mt-2 text-caption text-charcoal-60">{r.activity && activityName(r.activity)} · {new Date(r.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : <p className="text-subhead text-charcoal-60">No reviews yet. Be the first to book {first}.</p>}
+        </Section>
+
+        <div className="mt-8 flex justify-center gap-6 pb-4">
+          <button onClick={() => setSheet("report")} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Flag className="h-4 w-4" /> Report</button>
+          <button onClick={() => { showToast(`${first} blocked`); router.push("/discover"); }} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Ban className="h-4 w-4" /> Block</button>
+        </div>
+      </div>
+
+      {/* Bottom action bar */}
+      <div className="material-bar hairline-top fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(10px+var(--safe-bottom))] pt-3 sm:pb-6">
+        <div className="flex items-center gap-3">
+          <div className="flex-1">
+            <div className="text-headline">${lowestRate(f)}<span className="text-subhead font-normal text-charcoal-60"> / hour</span></div>
+            <div className="text-footnote text-charcoal-60">{f.minHours} hr minimum</div>
+          </div>
+          <button onClick={() => gated("message")} aria-label={`Message ${first}`} className="pressable grid h-[50px] w-[50px] place-items-center rounded-[14px] bg-forest/10 text-forest">
+            <MessageCircle className="h-[22px] w-[22px]" />
+          </button>
+          <Button onClick={() => gated("book")} className="px-6">{member ? "Request booking" : "Join to book"}</Button>
+        </div>
+      </div>
+
+      <BookingSheet fellow={f} open={sheet === "book"} onClose={() => setSheet(null)} />
+      <Sheet open={sheet === "join"} onClose={() => setSheet(null)} title="Membership">
+        <MembershipPitch onDone={() => setSheet(null)} />
+      </Sheet>
+      <ReportSheet open={sheet === "report"} onClose={() => setSheet(null)} name={first} />
+    </div>
+  );
+}
+
+function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <section className="mt-7 px-4">
+      <div className="mb-2.5 flex items-center justify-between">
+        <h2 className="text-title3 font-semibold">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+

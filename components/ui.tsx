@@ -1,0 +1,289 @@
+"use client";
+import clsx from "clsx";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Star, BadgeCheck } from "lucide-react";
+import type { Fellow } from "@/lib/types";
+
+/* ───────── Portrait ───────── */
+// Fallback portraits drawn from the brand palette when a Fellow has no photo yet.
+const TONES: [string, string, string][] = [
+  ["#354B3D", "#6E8B6F", "#F5F2E9"],
+  ["#B9805A", "#D9A47D", "#F5F2E9"],
+  ["#8FA488", "#C4CEB8", "#242424"],
+  ["#242424", "#4A5A4E", "#D9A47D"],
+  ["#D9A47D", "#EBC9AE", "#354B3D"],
+  ["#4F6B57", "#9BB09A", "#F5F2E9"],
+  ["#7A5A44", "#B9805A", "#F5F2E9"],
+  ["#5C6F60", "#C4CEB8", "#242424"],
+];
+
+export function Portrait({ fellow, className, initialsClass }: { fellow: Pick<Fellow, "displayName" | "photoUrl" | "tone">; className?: string; initialsClass?: string }) {
+  const [a, b, ink] = TONES[fellow.tone % TONES.length];
+  const initials = fellow.displayName.split(" ").map((p) => p[0]).join("").replace(".", "");
+  if (fellow.photoUrl) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={fellow.photoUrl} alt={fellow.displayName} className={clsx("object-cover", className)} />;
+  }
+  return (
+    <div className={clsx("relative overflow-hidden", className)} style={{ background: `radial-gradient(120% 90% at 20% 10%, ${b} 0%, ${a} 70%)` }} role="img" aria-label={fellow.displayName}>
+      <svg className="absolute inset-0 h-full w-full opacity-[.18]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+        <circle cx="78" cy="22" r="34" fill={ink} />
+        <circle cx="8" cy="96" r="40" fill={ink} />
+      </svg>
+      <span className={clsx("absolute inset-0 grid place-items-center font-serif font-semibold", initialsClass ?? "text-[44px]")} style={{ color: ink }}>
+        {initials}
+      </span>
+    </div>
+  );
+}
+
+export function Avatar({ fellow, size = 44 }: { fellow: Pick<Fellow, "displayName" | "photoUrl" | "tone">; size?: number }) {
+  return (
+    <div style={{ width: size, height: size }} className="shrink-0 overflow-hidden rounded-full">
+      <Portrait fellow={fellow} className="h-full w-full" initialsClass={size > 60 ? "text-[26px]" : size > 40 ? "text-[16px]" : "text-[13px]"} />
+    </div>
+  );
+}
+
+/* ───────── Navigation bar with iOS large title ───────── */
+export function NavBar({
+  title, large = true, back, right, left, children, transparent,
+}: {
+  title: string; large?: boolean; back?: string | true; right?: React.ReactNode; left?: React.ReactNode;
+  children?: React.ReactNode; transparent?: boolean;
+}) {
+  const router = useRouter();
+  const [scrolled, setScrolled] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const scroller = ref.current?.closest(".app-scroll");
+    if (!scroller) return;
+    const on = () => setScrolled(scroller.scrollTop > (large ? 38 : 4));
+    on();
+    scroller.addEventListener("scroll", on, { passive: true });
+    return () => scroller.removeEventListener("scroll", on);
+  }, [large]);
+
+  const backBtn = back && (
+    <button
+      onClick={() => (back === true ? router.back() : router.push(back))}
+      className="pressable -ml-2 flex items-center text-body text-forest"
+      aria-label="Back"
+    >
+      <ChevronLeft className="h-7 w-7" strokeWidth={2.2} />
+      <span className="-ml-1">Back</span>
+    </button>
+  );
+
+  return (
+    <>
+      <header
+        ref={ref}
+        className={clsx(
+          "sticky top-0 z-30 transition-[background,box-shadow] duration-200",
+          scrolled ? "material-bar hairline" : transparent ? "bg-transparent" : "bg-cream",
+        )}
+        style={{ paddingTop: "var(--safe-top)" }}
+      >
+        <div className="relative flex h-11 items-center justify-between px-4">
+          <div className="z-10 flex min-w-[72px] items-center">{backBtn || left}</div>
+          <h1
+            className={clsx(
+              "pointer-events-none absolute inset-x-20 truncate text-center text-headline transition-opacity duration-200",
+              large && !scrolled ? "opacity-0" : "opacity-100",
+            )}
+          >
+            {title}
+          </h1>
+          <div className="z-10 flex min-w-[72px] items-center justify-end gap-4 text-forest">{right}</div>
+        </div>
+        {children && scrolled && <div className="px-4 pb-2">{children}</div>}
+      </header>
+      {large && (
+        <div className="px-4 pb-2 pt-0.5">
+          <h2 className="font-serif text-largetitle">{title}</h2>
+        </div>
+      )}
+      {children && !scrolled && <div className="px-4 pb-2">{children}</div>}
+    </>
+  );
+}
+
+/* ───────── Grouped list (Settings style) ───────── */
+export function Group({ header, footer, children, className }: { header?: string; footer?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={clsx("px-4", className)}>
+      {header && <h3 className="px-4 pb-1.5 pt-6 text-footnote text-charcoal-60">{header}</h3>}
+      <div className="group-list overflow-hidden rounded-group bg-white">{children}</div>
+      {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
+    </section>
+  );
+}
+
+export function Row({
+  icon, iconBg = "#354B3D", label, detail, href, onClick, chevron, right, destructive, sub,
+}: {
+  icon?: React.ReactNode; iconBg?: string; label: React.ReactNode; detail?: React.ReactNode; href?: string;
+  onClick?: () => void; chevron?: boolean; right?: React.ReactNode; destructive?: boolean; sub?: React.ReactNode;
+}) {
+  const inner = (
+    <div className="group flex min-h-[44px] items-center gap-3 pl-4 active:bg-charcoal/5">
+      {icon && <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-[7px] text-white" style={{ background: iconBg }}>{icon}</span>}
+      <div className="row-sep flex min-h-[44px] flex-1 items-center gap-2 py-2.5 pr-4">
+        <div className="min-w-0 flex-1">
+          <div className={clsx("text-body", destructive && "text-[#C2453A]")}>{label}</div>
+          {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}
+        </div>
+        {detail && <span className="text-body text-charcoal-60">{detail}</span>}
+        {right}
+        {(chevron ?? Boolean(href)) && <ChevronRight className="h-5 w-5 text-charcoal-30" strokeWidth={2.4} />}
+      </div>
+    </div>
+  );
+  if (href) return <Link href={href} className="block">{inner}</Link>;
+  if (onClick) return <button onClick={onClick} className="block w-full text-left">{inner}</button>;
+  return inner;
+}
+
+/* ───────── Switch ───────── */
+export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
+      className={clsx("relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200", checked ? "bg-forest" : "bg-charcoal/15")}
+    >
+      <span className={clsx(
+        "absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.15),0_1px_1px_rgba(0,0,0,.16)] transition-transform duration-300 ease-ios",
+        checked ? "translate-x-[22px]" : "translate-x-[2px]",
+      )} />
+    </button>
+  );
+}
+
+/* ───────── Segmented control ───────── */
+export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
+  const i = Math.max(0, options.findIndex((o) => o.value === value));
+  return (
+    <div className={clsx("relative grid rounded-[9px] bg-charcoal/[.07] p-[2px]", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
+      <span
+        className="absolute bottom-[2px] top-[2px] rounded-[7px] bg-white shadow-[0_3px_8px_rgba(0,0,0,.12),0_3px_1px_rgba(0,0,0,.04)] transition-transform duration-300 ease-ios"
+        style={{ width: `calc((100% - 4px) / ${options.length})`, transform: `translateX(${i * 100}%)`, left: 2 }}
+      />
+      {options.map((o) => (
+        <button key={o.value} role="tab" aria-selected={o.value === value} onClick={() => onChange(o.value)}
+          className={clsx("relative z-10 h-[28px] text-[13px] transition-[font-weight]", o.value === value ? "font-semibold" : "font-medium text-charcoal/80")}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ───────── Buttons ───────── */
+export function Button({ children, variant = "filled", className, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "filled" | "tinted" | "plain" | "dark" }) {
+  return (
+    <button
+      {...p}
+      className={clsx(
+        "pressable inline-flex h-[50px] items-center justify-center gap-2 rounded-[14px] px-5 text-headline disabled:opacity-40",
+        variant === "filled" && "bg-forest text-cream",
+        variant === "tinted" && "bg-forest/10 text-forest",
+        variant === "dark" && "bg-charcoal text-cream",
+        variant === "plain" && "text-forest",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Chip({ active, children, onClick, icon }: { active?: boolean; children: React.ReactNode; onClick?: () => void; icon?: React.ReactNode }) {
+  return (
+    <button onClick={onClick}
+      className={clsx("pressable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-subhead font-medium transition-colors",
+        active ? "bg-charcoal text-cream" : "bg-white text-charcoal shadow-[inset_0_0_0_.5px_rgba(36,36,36,.14)]")}>
+      {icon}{children}
+    </button>
+  );
+}
+
+export function Stars({ value, size = 13 }: { value: number; size?: number }) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Star className="fill-clay text-clay" style={{ width: size, height: size }} />
+      <span className="font-semibold tabular-nums">{value.toFixed(1)}</span>
+    </span>
+  );
+}
+
+export function Verified({ className }: { className?: string }) {
+  return <BadgeCheck className={clsx("fill-forest text-cream", className ?? "h-[18px] w-[18px]")} aria-label="Verified" />;
+}
+
+/* ───────── Bottom sheet ───────── */
+export function Sheet({ open, onClose, children, title, detent = "large" }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; detent?: "medium" | "large" }) {
+  const [drag, setDrag] = useState(0);
+  const start = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="animate-fade absolute inset-0 bg-black/35" onClick={onClose} />
+      <div
+        className={clsx("animate-sheet absolute inset-x-0 bottom-0 flex flex-col rounded-t-sheet bg-cream shadow-[0_-10px_40px_rgba(0,0,0,.18)]",
+          detent === "large" ? "top-[54px]" : "max-h-[62%]")}
+        style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: start.current === null ? "transform .35s cubic-bezier(.32,.72,0,1)" : "none" }}
+      >
+        <div
+          className="flex cursor-grab touch-none justify-center pb-1 pt-[6px]"
+          onPointerDown={(e) => { start.current = e.clientY; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
+          onPointerMove={(e) => { if (start.current !== null) setDrag(Math.max(0, e.clientY - start.current)); }}
+          onPointerUp={() => { const d = drag; start.current = null; setDrag(0); if (d > 110) onClose(); }}
+        >
+          <span className="h-[5px] w-9 rounded-full bg-charcoal/20" />
+        </div>
+        {title && (
+          <div className="relative flex h-11 items-center justify-center px-4">
+            <span className="text-headline">{title}</span>
+            <button onClick={onClose} className="absolute right-4 text-body text-forest">Close</button>
+          </div>
+        )}
+        <div className="no-scrollbar flex-1 overflow-y-auto pb-[calc(16px+var(--safe-bottom))]">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Toast (HUD) ───────── */
+export function Toast({ text }: { text: string | null }) {
+  if (!text) return null;
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(108px+var(--safe-bottom))] z-[60] flex justify-center px-6" role="status" aria-live="polite">
+      <div className="animate-sheet material-dark rounded-full px-4 py-2.5 text-subhead font-semibold text-white">{text}</div>
+    </div>
+  );
+}
+
+export function Empty({ icon, title, text, action }: { icon: React.ReactNode; title: string; text: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-10 pt-20 text-center">
+      <div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-sage-100 text-forest">{icon}</div>
+      <h3 className="text-title3 font-semibold">{title}</h3>
+      <p className="mt-1.5 text-subhead text-charcoal-60">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+export const money = (n: number) => `$${n % 1 === 0 ? n : n.toFixed(2)}`;

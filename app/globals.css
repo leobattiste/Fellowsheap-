@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+html, body { height: 100%; }
+body {
+  @apply bg-sage-200 text-charcoal font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+/* The app column: full screen on phones, a device-sized canvas on desktop */
+.app-frame {
+  @apply relative mx-auto h-[100dvh] w-full max-w-[430px] overflow-hidden bg-cream;
+  /* makes position:fixed children anchor to the app frame, not the browser window */
+  transform: translateZ(0);
+}
+.app-scroll { @apply h-full overflow-y-auto overscroll-contain; -webkit-overflow-scrolling: touch; }
+@media (min-width: 640px) {
+  :root { --safe-top: 50px; --safe-bottom: 18px; }
+  body { @apply flex items-center justify-center py-6; }
+  .app-frame {
+    @apply h-[calc(100dvh-48px)] max-h-[880px] rounded-[48px];
+    box-shadow: 0 0 0 11px #242424, 0 0 0 12.5px #4a4a4a, 0 40px 90px -20px rgba(36, 36, 36, .5);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* iOS-style materials */
+.material-bar {
+  background: rgba(245, 242, 233, .78);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.material-thin {
+  background: rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+.material-dark {
+  background: rgba(36, 36, 36, .42);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+}
+
+.hairline { box-shadow: inset 0 -0.5px 0 rgba(36, 36, 36, .14); }
+.hairline-top { box-shadow: inset 0 0.5px 0 rgba(36, 36, 36, .14); }
+
+/* Press feedback, like UIKit highlight */
+.pressable { transition: transform .18s cubic-bezier(.32,.72,0,1), opacity .18s; }
+.pressable:active { transform: scale(.97); opacity: .85; }
+
+:focus-visible { outline: 2.5px solid #354B3D; outline-offset: 2px; border-radius: 8px; }
+
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes check-draw { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+.animate-sheet { animation: sheet-in .42s cubic-bezier(.32,.72,0,1); }
+.animate-fade { animation: fade-in .25s ease-out; }
+.animate-pop { animation: pop .35s cubic-bezier(.32,.72,0,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+.group-list > *:not(:last-child) .row-sep { box-shadow: inset 0 -0.5px 0 rgba(36, 36, 36, .16); }
