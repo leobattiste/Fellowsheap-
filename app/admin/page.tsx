@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { getSupabase, errText, hashTone } from "@/lib/supabase";
 import clsx from "clsx";
 import { Users, Sprout, ScanFace, CalendarDays, CreditCard, Receipt, Flag, ShieldAlert, Tags, BarChart3, Settings2 } from "lucide-react";
 import { useApp } from "@/lib/store";
@@ -9,14 +10,37 @@ import { NavBar, Group, Row, Segmented, Avatar, Verified, Button } from "@/compo
 type Tab = "overview" | "fellows" | "moderation";
 
 export default function Admin() {
-  const { fellows, bookings, showToast } = useApp();
+  const { fellows, bookings, showToast, mode, me, refresh } = useApp();
   const [tab, setTab] = useState<Tab>("overview");
   const [queue, setQueue] = useState([
     { id: "m1", kind: "Message", reason: "Off-platform payment", excerpt: "just venmo me instead and we skip the fees", from: "Member #4821" },
     { id: "m2", kind: "Profile", reason: "Romantic terminology", excerpt: "Looking for a date night companion…", from: "Fellow application" },
     { id: "m3", kind: "Report", reason: "No-show", excerpt: "Fellow didn't arrive and stopped replying", from: "Member #3310" },
   ]);
-  const [pending, setPending] = useState(fellows.filter((f) => !f.verified).map((f) => f.id));
+  // Listings: live data from admin_listings(); demo approves locally.
+  type L = { id: string; name: string; city: string; approved: boolean; hidden: boolean; sample: boolean; verified: boolean };
+  const [listings, setListings] = useState<L[]>(() => fellows.map((f) => ({ id: f.id, name: f.displayName, city: f.city, approved: f.verified, hidden: false, sample: true, verified: f.verified })));
+  const load = useCallback(async () => {
+    if (mode !== "live") return;
+    const { data, error } = await getSupabase()!.rpc("admin_listings");
+    if (error) return showToast(errText(error));
+    setListings((data as { id: string; display_name: string; city: string | null; approved: boolean; hidden: boolean; sample: boolean; verified: boolean }[])
+      .map((r) => ({ id: r.id, name: r.display_name, city: r.city ?? "Online", approved: r.approved, hidden: r.hidden, sample: r.sample, verified: r.verified })));
+  }, [mode, showToast]);
+  useEffect(() => { load(); }, [load]);
+  const setApproval = async (l: L, approved: boolean) => {
+    if (mode === "live") {
+      const { error } = await getSupabase()!.rpc("admin_set_approval", { p_fellow: l.id, p_approved: approved });
+      if (error) return showToast(errText(error));
+      await load(); refresh();
+    } else setListings((ls) => ls.map((x) => x.id === l.id ? { ...x, approved } : x));
+    showToast(approved ? `${l.name} approved` : `${l.name} unpublished`);
+  };
+  const pending = listings.filter((l) => !l.approved);
+
+  if (mode === "live" && !me.isAdmin) {
+    return (<><NavBar title="Admin" back="/profile" large={false} /><p className="px-8 pt-20 text-center text-subhead text-charcoal-60">This area is for Fellowsheap admins.</p></>);
+  }
 
   return (
     <>
@@ -27,7 +51,7 @@ export default function Admin() {
         <>
           <div className="mx-4 mt-4 grid grid-cols-2 gap-2">
             {[
-              ["Members", "1,284", "+12% this month"], ["Fellows", String(fellows.length), `${pending.length} awaiting review`],
+              ["Members", "1,284", "+12% this month"], ["Fellows", String(listings.length), `${pending.length} awaiting review`],
               ["Bookings", String(bookings.length + 214), "this month"], ["MRR", "$9,860", "membership revenue"],
             ].map(([l, v, s]) => (
               <div key={l} className="rounded-[16px] bg-white p-3.5">
@@ -55,18 +79,15 @@ export default function Admin() {
       )}
 
       {tab === "fellows" && (
-        <Group header={`${fellows.length} listings`} className="mt-2">
-          {fellows.map((f) => {
-            const isPending = pending.includes(f.id);
-            return (
-              <Row key={f.id} icon={<Avatar fellow={f} size={29} />} iconBg="transparent"
-                label={<span className="flex items-center gap-1">{f.displayName}{f.verified && !isPending && <Verified className="h-4 w-4" />}</span>}
-                sub={`${f.city} · ${f.reviewCount} reviews`}
-                right={isPending
-                  ? <button onClick={() => { setPending(pending.filter((x) => x !== f.id)); showToast(`${f.displayName} approved`); }} className="rounded-full bg-forest px-3 py-1 text-footnote font-semibold text-cream">Approve</button>
-                  : <span className="text-footnote text-charcoal-60">Live</span>} />
-            );
-          })}
+        <Group header={`${listings.length} listings · ${pending.length} awaiting review`} className="mt-2">
+          {listings.map((l) => (
+            <Row key={l.id} icon={<Avatar fellow={{ displayName: l.name, photoUrl: fellows.find((f) => f.id === l.id)?.photoUrl, tone: hashTone(l.id) }} size={29} />} iconBg="transparent"
+              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified className="h-4 w-4" />}{l.sample && <span className="ml-1 rounded-full bg-charcoal/[.07] px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
+              sub={`${l.city}${l.hidden ? " · Hidden by Fellow" : ""}`}
+              right={!l.approved
+                ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote font-semibold text-cream">Approve</button>
+                : <button onClick={() => setApproval(l, false)} className="text-footnote text-charcoal-60">Live · Unpublish</button>} />
+          ))}
         </Group>
       )}
 

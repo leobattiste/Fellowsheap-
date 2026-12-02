@@ -12,18 +12,31 @@ import { SaveButton, lowestRate } from "@/components/fellow-card";
 import { BookingSheet, fmtHour } from "@/components/booking-sheet";
 import { MembershipPitch } from "@/components/membership";
 import { ReportSheet } from "@/components/report-sheet";
+import { getSupabase } from "@/lib/supabase";
+import type { Review } from "@/lib/types";
 
 const DOW = ["S", "M", "T", "W", "T", "F", "S"];
 
 export default function FellowPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { fellow, me, showToast } = useApp();
+  const { fellow, me, showToast, mode, requireAccount, setBlocked } = useApp();
+  const [reviews, setReviews] = useState<Review[] | null>(null);
   const router = useRouter();
   const f = fellow(id);
   const [sheet, setSheet] = useState<null | "book" | "join" | "more" | "report">(null);
   const [compact, setCompact] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const member = Boolean(me.membership);
+  const isMine = id === "me" || id === me.id;
+
+  // Live: full reviews load for members only
+  useEffect(() => {
+    if (mode !== "live" || !member || id === "me") return;
+    getSupabase()?.rpc("fellow_reviews", { p_fellow: id }).then(({ data }) => {
+      if (data) setReviews((data as { id: string; author: string; rating: number; body: string; activity: string; created_at: string }[])
+        .map((r) => ({ id: r.id, author: r.author, rating: r.rating, text: r.body, date: r.created_at, activity: r.activity as Review["activity"] })));
+    });
+  }, [mode, member, id]);
 
   useEffect(() => {
     const s = ref.current?.closest(".app-scroll");
@@ -37,6 +50,8 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
 
   const first = f.displayName.split(" ")[0];
   const gated = (next: "book" | "message") => {
+    if (!requireAccount()) return;
+    if (isMine) return showToast("This is your own listing");
     if (!member) return setSheet("join");
     next === "book" ? setSheet("book") : router.push(`/messages/new?fellow=${f.id}`);
   };
@@ -93,6 +108,17 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             {!member && <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-cream" />}
           </div>
         </Section>
+
+        {(f.gallery?.length ?? 0) > 0 && (
+          <Section title="Photos">
+            <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4">
+              {f.gallery!.map((url, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={url} src={url} alt={`${f.displayName}, photo ${i + 1}`} className="h-44 w-36 shrink-0 snap-start rounded-[16px] object-cover" />
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section title="Ways to meet">
           <div className="grid grid-cols-3 gap-2">
@@ -158,9 +184,9 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
               <span className="flex-1 text-subhead">Members can read all {f.reviewCount} reviews</span>
               <span className="text-subhead font-semibold text-forest">Join</span>
             </button>
-          ) : f.reviews.length ? (
+          ) : (reviews ?? f.reviews).length ? (
             <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
-              {f.reviews.map((r) => (
+              {(reviews ?? f.reviews).map((r) => (
                 <figure key={r.id} className="w-[280px] shrink-0 snap-start rounded-[16px] bg-white p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-headline">{r.author}</span>
@@ -176,7 +202,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
 
         <div className="mt-8 flex justify-center gap-6 pb-4">
           <button onClick={() => setSheet("report")} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Flag className="h-4 w-4" /> Report</button>
-          <button onClick={() => { showToast(`${first} blocked`); router.push("/discover"); }} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Ban className="h-4 w-4" /> Block</button>
+          <button onClick={async () => { if (!requireAccount()) return; await setBlocked(f.id, true); showToast(`${first} blocked`); router.push("/discover"); }} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Ban className="h-4 w-4" /> Block</button>
         </div>
       </div>
 
@@ -198,7 +224,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
       <Sheet open={sheet === "join"} onClose={() => setSheet(null)} title="Membership">
         <MembershipPitch onDone={() => setSheet(null)} />
       </Sheet>
-      <ReportSheet open={sheet === "report"} onClose={() => setSheet(null)} name={first} />
+      <ReportSheet open={sheet === "report"} onClose={() => setSheet(null)} name={first} subjectId={f.id} />
     </div>
   );
 }

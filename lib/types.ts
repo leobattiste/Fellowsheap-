@@ -8,7 +8,7 @@ export interface Activity {
   id: ActivityId;
   name: string;
   blurb: string;
-  icon: string; // lucide icon name
+  icon: string;
 }
 
 export interface Review {
@@ -16,18 +16,19 @@ export interface Review {
   author: string;
   rating: number;
   text: string;
-  date: string; // ISO
+  date: string;
   activity?: ActivityId;
 }
 
 export interface Fellow {
   id: string;
-  displayName: string; // First name + last initial
+  displayName: string;
   age: number;
   city: string;
   state: string;
   photoUrl?: string | null;
-  tone: number; // portrait palette index when no photo
+  gallery?: string[];
+  tone: number;
   about: string;
   languages: string[];
   interests: string[];
@@ -42,20 +43,34 @@ export interface Fellow {
   verified: boolean;
   rating: number;
   reviewCount: number;
-  joined: string; // ISO
+  joined: string;
   distanceMi?: number;
-  availability: number[]; // weekdays 0-6
-  hours: [number, number]; // e.g. [10, 20]
+  availability: number[];
+  hours: [number, number];
   reviews: Review[];
+  approved?: boolean;
+  hidden?: boolean;
 }
+
+/** The other person in a booking or conversation. */
+export interface Peer {
+  id: string;
+  name: string;
+  photoUrl?: string | null;
+  tone: number;
+}
+
+export type Role = "member" | "fellow"; // which side *I* am on
 
 export type BookingStatus = "requested" | "confirmed" | "completed" | "declined" | "cancelled";
 
 export interface Booking {
   id: string;
+  role: Role;
+  peer: Peer;
   fellowId: string;
   meeting: MeetingType;
-  date: string; // ISO date-time
+  date: string;
   hours: number;
   activity: ActivityId;
   note: string;
@@ -77,10 +92,14 @@ export interface Message {
 
 export interface Conversation {
   id: string;
-  fellowId: string;
+  role: Role;
+  peer: Peer;
   messages: Message[];
+  loaded: boolean;
   unread: number;
-  blocked?: boolean;
+  lastAt?: string;
+  lastText?: string;
+  lastFrom?: Message["from"];
 }
 
 export interface Me {
@@ -92,4 +111,5 @@ export interface Me {
   membership: null | { plan: "monthly" | "annual"; since: string; renews: string };
   isFellow: boolean;
   fellowHidden: boolean;
+  isAdmin: boolean;
 }

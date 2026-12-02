@@ -1,20 +1,24 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ScanFace, Check } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { NavBar, Group, Row, Button, Sheet } from "@/components/ui";
 
 export default function Account() {
-  const { me, updateMe, showToast } = useApp();
+  const { me, updateMe, verify: runVerify, showToast, signedIn } = useApp();
+  const router = useRouter();
+  useEffect(() => { if (!signedIn) router.replace("/sign-in"); }, [signedIn, router]);
   const [name, setName] = useState(me.name);
   const [city, setCity] = useState(me.city);
   const [verify, setVerify] = useState<null | "intro" | "done">(null);
+  useEffect(() => { setName(me.name); setCity(me.city); }, [me.name, me.city]);
   const dirty = name !== me.name || city !== me.city;
 
   return (
     <>
       <NavBar title="Account" back large={false}
-        right={<button disabled={!dirty} onClick={() => { updateMe({ name: name.trim() || me.name, city }); showToast("Saved"); }} className="text-headline disabled:opacity-30">Save</button>} />
+        right={<button disabled={!dirty} onClick={async () => { await updateMe({ name: name.trim() || me.name, city }); showToast("Saved"); }} className="text-headline disabled:opacity-30">Save</button>} />
       <Group header="Personal information" footer="Fellows see your first name and last initial only. Your legal surname, phone and address are never shown.">
         <Field label="Name" value={name} onChange={setName} />
         <Field label="City" value={city} onChange={setCity} />
@@ -36,8 +40,8 @@ export default function Account() {
                 <li key={t} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full bg-forest/10 text-footnote font-semibold text-forest">{i + 1}</span>{t}</li>
               ))}
             </ol>
-            <Button className="mt-8 w-full" onClick={() => { updateMe({ verified: true }); setVerify("done"); }}>Start verification</Button>
-            <p className="mt-2 text-caption text-charcoal-60">Preview build: completes instantly. Production uses Stripe Identity or a similar provider.</p>
+            <Button className="mt-8 w-full" onClick={async () => { if (await runVerify()) setVerify("done"); }}>Start verification</Button>
+            <p className="mt-2 text-caption text-charcoal-60">Test mode: completes instantly. Launch uses Stripe Identity or a similar provider.</p>
           </div>
         ) : (
           <div className="px-6 pt-16 text-center">

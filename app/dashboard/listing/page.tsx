@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Camera, Users, Video, Phone } from "lucide-react";
+import { Camera, Users, Video, Phone, Plus, X, Loader2 } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { ACTIVITIES } from "@/lib/demo-data";
 import type { ActivityId, Fellow, MeetingType } from "@/lib/types";
@@ -14,7 +14,7 @@ const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const LANGS = ["English", "Spanish", "Portuguese", "French", "Haitian Creole", "Japanese", "Mandarin", "Korean", "German", "Italian", "Arabic", "Hindi"];
 
 export default function ListingEditor() {
-  const { me, listing, saveListing, showToast } = useApp();
+  const { me, listing, saveListing, showToast, uploadPhoto, requireAccount, mode, signedIn } = useApp();
   const router = useRouter();
   const [f, setF] = useState<Fellow>(() => listing ?? {
     id: "me", displayName: `${me.name.split(" ")[0]} ${me.name.split(" ")[1]?.[0] ?? ""}`.trim() + (me.name.includes(" ") ? "." : ""),
@@ -25,32 +25,82 @@ export default function ListingEditor() {
     availability: [5, 6], hours: [10, 20], reviews: [],
   });
   const [interest, setInterest] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState<null | "main" | "gallery">(null);
+  const mainInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (mode === "live" && !signedIn) requireAccount(); }, [mode, signedIn, requireAccount]);
+  useEffect(() => { if (listing) setF(listing); }, [listing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (p: Partial<Fellow>) => setF({ ...f, ...p });
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
-  const ready = f.about.trim().length >= 40 && f.activities.length > 0 && f.meeting.length > 0 && f.availability.length > 0;
+  const gallery = f.gallery ?? [];
+  const ready = Boolean(f.photoUrl) && f.about.trim().length >= 40 && f.activities.length > 0 && f.meeting.length > 0 && f.availability.length > 0;
+
+  const onPick = async (kind: "main" | "gallery", files: FileList | null) => {
+    if (!files?.length) return;
+    setUploading(kind);
+    if (kind === "main") {
+      const url = await uploadPhoto(files[0]);
+      if (url) setF((x) => ({ ...x, photoUrl: url }));
+    } else {
+      const room = 6 - gallery.length;
+      const urls: string[] = [];
+      for (const file of Array.from(files).slice(0, room)) { const u = await uploadPhoto(file); if (u) urls.push(u); }
+      if (files.length > room) showToast("Up to 6 gallery photos");
+      setF((x) => ({ ...x, gallery: [...(x.gallery ?? []), ...urls] }));
+    }
+    setUploading(null);
+  };
   const isNew = !listing;
 
-  const publish = () => {
-    saveListing(f);
-    showToast(isNew ? "Listing published" : "Listing updated");
+  const publish = async () => {
+    setSaving(true);
+    const ok = await saveListing(f);
+    setSaving(false);
+    if (!ok) return;
+    showToast(isNew ? (mode === "live" ? "Listing submitted for review" : "Listing published") : "Listing updated");
     router.push("/dashboard");
   };
 
   return (
     <>
       <NavBar title={isNew ? "Become a Fellow" : "Edit listing"} back large={isNew}
-        right={!isNew ? <button onClick={publish} disabled={!ready} className="text-headline disabled:opacity-30">Save</button> : undefined} />
+        right={!isNew ? <button onClick={publish} disabled={!ready || saving} className="text-headline disabled:opacity-30">{saving ? "Saving…" : "Save"}</button> : undefined} />
       {isNew && <p className="px-4 pb-2 text-subhead text-charcoal-60">Listing yourself is free. Members find you by interests and activities, then request a time that suits you. You accept or decline every request.</p>}
 
+      <input ref={mainInput} type="file" accept="image/*" hidden onChange={(e) => { onPick("main", e.target.files); e.target.value = ""; }} />
+      <input ref={galleryInput} type="file" accept="image/*" multiple hidden onChange={(e) => { onPick("gallery", e.target.files); e.target.value = ""; }} />
       <div className="flex flex-col items-center pt-3">
-        <div className="relative h-28 w-28 overflow-hidden rounded-full">
+        <button onClick={() => mainInput.current?.click()} className="pressable relative h-28 w-28 overflow-hidden rounded-full" aria-label={f.photoUrl ? "Change profile photo" : "Add profile photo"}>
           <Portrait fellow={f} className="h-full w-full" initialsClass="text-[38px]" />
-        </div>
-        <button className="mt-2 inline-flex items-center gap-1.5 text-subhead font-semibold text-forest" onClick={() => showToast("Photo upload arrives with Supabase Storage")}>
-          <Camera className="h-4 w-4" /> Add photos
+          <span className="material-dark absolute inset-x-0 bottom-0 grid h-8 place-items-center text-white">
+            {uploading === "main" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+          </span>
         </button>
-        <p className="text-caption text-charcoal-60">1 profile photo required, up to 6 more</p>
+        <button className="mt-2 text-subhead font-semibold text-forest" onClick={() => mainInput.current?.click()}>
+          {f.photoUrl ? "Change profile photo" : "Add profile photo"}
+        </button>
+        <p className="text-caption text-charcoal-60">{f.photoUrl ? "A clear, recent photo of your face works best" : "Required. A clear, recent photo of your face"}</p>
       </div>
+
+      <Group header={`Gallery (${gallery.length}/6)`} footer="Photos of you doing the things you offer help Members choose.">
+        <div className="grid grid-cols-3 gap-2 p-2">
+          {gallery.map((url, i) => (
+            <div key={url} className="relative aspect-square overflow-hidden rounded-[10px] bg-sage-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt={`Gallery photo ${i + 1}`} className="h-full w-full object-cover" />
+              <button aria-label={`Remove photo ${i + 1}`} onClick={() => set({ gallery: gallery.filter((x) => x !== url) })}
+                className="material-dark absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full text-white"><X className="h-3.5 w-3.5" strokeWidth={2.6} /></button>
+            </div>
+          ))}
+          {gallery.length < 6 && (
+            <button onClick={() => galleryInput.current?.click()} disabled={uploading !== null}
+              className="grid aspect-square place-items-center rounded-[10px] bg-charcoal/[.05] text-forest" aria-label="Add gallery photos">
+              {uploading === "gallery" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Plus className="h-7 w-7" />}
+            </button>
+          )}
+        </div>
+      </Group>
 
       <Group header="About you" footer={`${f.about.trim().length}/40 characters minimum. Say what you enjoy and what a session with you is like.`}>
         <textarea value={f.about} onChange={(e) => set({ about: e.target.value })} rows={5} placeholder="I'm a lifelong Orlando local who loves…"
@@ -127,8 +177,8 @@ export default function ListingEditor() {
 
       {isNew && (
         <div className="px-4 pb-6 pt-6">
-          <Button className="w-full" disabled={!ready} onClick={publish}>Publish listing</Button>
-          {!ready && <p className="mt-2 text-center text-footnote text-charcoal-60">Add an intro of 40+ characters, at least one activity, a way to meet and an available day.</p>}
+          <Button className="w-full" disabled={!ready || saving} onClick={publish}>{saving ? "Publishing…" : mode === "live" ? "Submit listing" : "Publish listing"}</Button>
+          {!ready && <p className="mt-2 text-center text-footnote text-charcoal-60">Add a profile photo, an intro of 40+ characters, at least one activity, a way to meet and an available day.</p>}
         </div>
       )}
     </>

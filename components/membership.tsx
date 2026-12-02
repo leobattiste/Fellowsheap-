@@ -8,6 +8,7 @@ import { Button } from "./ui";
 
 export function MembershipPitch({ onDone, compact }: { onDone?: () => void; compact?: boolean }) {
   const { subscribe, showToast } = useApp();
+  const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<"annual" | "monthly">("annual");
   const saving = Math.round((1 - PRICING.annual.price / (PRICING.monthly.price * 12)) * 100);
 
@@ -63,12 +64,11 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
         })}
       </div>
 
-      <Button className="mt-5 w-full" onClick={() => { subscribe(plan); showToast("Membership active"); onDone?.(); }}>
+      <Button className="mt-5 w-full" disabled={busy} onClick={async () => { setBusy(true); const ok = await subscribe(plan); setBusy(false); if (ok) { showToast("Membership active"); onDone?.(); } }}>
         Start {PRICING[plan].label.toLowerCase()} membership
       </Button>
       <p className="mt-3 text-center text-caption text-charcoal-60">
-        Preview build: membership activates without a charge. Stripe Billing switches on once the processor approves the business model.
-      </p>
+        Test mode: membership starts without a charge until Stripe Billing is approved and connected.</p>
     </div>
   );
 }

@@ -8,12 +8,12 @@ import { activityName } from "@/lib/demo-data";
 import { Portrait, Stars, Verified } from "./ui";
 
 export function SaveButton({ id, className }: { id: string; className?: string }) {
-  const { saved, toggleSave, showToast } = useApp();
+  const { saved, toggleSave } = useApp();
   const on = saved.includes(id);
   return (
     <button
       aria-label={on ? "Remove from Saved" : "Save"} aria-pressed={on}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); showToast(on ? "Removed from Saved" : "Saved"); }}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); }}
       className={clsx("material-dark grid h-9 w-9 place-items-center rounded-full text-white", className)}
     >
       <Heart key={String(on)} className={clsx("h-[18px] w-[18px]", on && "animate-pop fill-clay text-clay")} strokeWidth={2.2} />

@@ -28,7 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { scrollRef.current?.scrollTo(0, 0); }, [path]);
 
   useEffect(() => {
-    if (hydrated && !onboarded && path !== "/welcome" && path !== "/sign-in" && !path.startsWith("/legal")) router.replace("/welcome");
+    if (hydrated && !onboarded && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal")) router.replace("/welcome");
   }, [hydrated, onboarded, path, router]);
 
   return (

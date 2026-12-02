@@ -28,13 +28,23 @@ With no environment variables it runs in **demo mode**: eight sample Fellows, an
 | Admin | `/admin` (overview, listing approval, moderation queue) |
 | Legal | `/legal/guidelines`, `/legal/terms`, `/legal/privacy` |
 
-## Connect Supabase
+## Supabase
 
-1. Create a project and run `supabase/migrations/20261201000000_init.sql` (SQL editor or `supabase db push`).
-2. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
-3. Restart. Discover reads from the `fellow_directory` view once approved listings exist; sign-in uses Supabase Auth; saves, bookings, messages, reviews and listings write through RLS-protected tables and RPCs.
+Connected to the `fellowsheap` project (`rizfgfptsdeihozgwgee`). Copy `.env.example` to `.env.local` with:
 
-The schema covers profiles, memberships, Fellow listings, activities, bookings (rate enforced server-side), reviews (completed bookings only), conversations/messages (members start threads, Fellows reply free), saved Fellows, blocks, reports, safety check-ins and a photo bucket.
+```
+NEXT_PUBLIC_SUPABASE_URL=https://rizfgfptsdeihozgwgee.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
+```
+
+With keys set the app runs in **live mode**: Supabase Auth, the Fellow directory, saves, bookings, realtime messaging, reviews, listings and photo uploads all use the database. Without keys it runs in **demo mode** on local sample data.
+
+- Schema: `supabase/migrations/` (already applied). All writes that matter go through RPCs or RLS, so prices come from the listing, listings need admin approval, users can't verify themselves, and members can't change booking status directly.
+- Sample Fellows: `supabase/seed.sql` (already loaded, flagged `sample`). Remove before launch:
+  `delete from auth.users where id in (select id from public.fellows where sample);`
+- Test billing: memberships and ID verification start without Stripe while `app_settings.test_billing` is true. Before launch: `update app_settings set test_billing = false;`
+- Make yourself admin after signing up: `update profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');`
+- Auth settings: set the Site URL and redirect URLs (your Vercel domain, plus `/discover` and `/reset-password`) under Authentication → URL Configuration.
 
 ## Before taking real money
 

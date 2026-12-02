@@ -5,8 +5,8 @@ import { useApp } from "@/lib/store";
 import { NavBar, Group, Row, Switch } from "@/components/ui";
 
 export default function Safety() {
-  const { conversations, fellow, setBlocked, showToast } = useApp();
-  const blocked = conversations.filter((c) => c.blocked);
+  const { blocked, conversations, fellow, setBlocked, showToast } = useApp();
+  const nameOf = (id: string) => fellow(id)?.displayName ?? conversations.find((c) => c.peer.id === id)?.peer.name ?? "Blocked user";
   const [p, set] = useState({ checkins: true, distance: true, online: false });
 
   return (
@@ -33,10 +33,9 @@ export default function Safety() {
         <Row icon={<Eye className="h-[17px] w-[17px]" />} iconBg="#5C6F60" label="Show when I'm active" right={<Switch label="Show activity" checked={p.online} onChange={(v) => set({ ...p, online: v })} />} />
       </Group>
       <Group header="Blocked">
-        {blocked.length ? blocked.map((c) => {
-          const f = fellow(c.fellowId)!;
-          return <Row key={c.id} icon={<Ban className="h-[17px] w-[17px]" />} iconBg="#C2453A" label={f.displayName}
-            right={<button className="text-subhead font-semibold text-forest" onClick={() => { setBlocked(c.id, false); showToast("Unblocked"); }}>Unblock</button>} />;
+        {blocked.length ? blocked.map((id) => {
+          return <Row key={id} icon={<Ban className="h-[17px] w-[17px]" />} iconBg="#C2453A" label={nameOf(id)}
+            right={<button className="text-subhead font-semibold text-forest" onClick={() => { setBlocked(id, false); showToast("Unblocked"); }}>Unblock</button>} />;
         }) : <Row label={<span className="text-charcoal-60">No one blocked</span>} />}
       </Group>
     </>

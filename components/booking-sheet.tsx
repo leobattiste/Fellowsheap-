@@ -35,6 +35,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
   const [note, setNote] = useState("");
   const [location, setLocation] = useState("");
   const [done, setDone] = useState<Booking | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const rate = meeting === "in_person" ? f.rateInPerson : f.rateOnline;
   const day = days[dayIdx];
@@ -50,9 +51,12 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
   const durations = [1, 2, 3, 4].filter((d) => d >= f.minHours);
   const canSubmit = hour !== null && slots.includes(hour) && note.trim().length > 3 && (meeting !== "in_person" || location.trim().length > 2);
 
-  const submit = () => {
+  const submit = async () => {
     const at = new Date(day); at.setHours(hour!);
-    setDone(requestBooking({ fellowId: f.id, meeting, date: at.toISOString(), hours, activity, note: note.trim(), location: meeting === "in_person" ? location.trim() : undefined }));
+    setBusy(true);
+    const b = await requestBooking({ fellowId: f.id, meeting, date: at.toISOString(), hours, activity, note: note.trim(), location: meeting === "in_person" ? location.trim() : undefined });
+    setBusy(false);
+    if (b) setDone(b);
   };
   const close = () => { onClose(); setTimeout(() => setDone(null), 400); };
 
@@ -172,7 +176,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
       </p>
 
       <div className="px-5 pt-4">
-        <Button className="w-full" disabled={!canSubmit} onClick={submit}>Request booking · {money(rate * hours)}</Button>
+        <Button className="w-full" disabled={!canSubmit || busy} onClick={submit}>{busy ? "Sending…" : `Request booking · ${money(rate * hours)}`}</Button>
         {!canSubmit && <p className="mt-2 text-center text-footnote text-charcoal-60">
           {hour === null ? "Pick a start time" : note.trim().length <= 3 ? "Describe what you'd like to do" : "Add a public meeting place"}
         </p>}

@@ -3,40 +3,63 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail } from "lucide-react";
 import { useApp } from "@/lib/store";
-import { getSupabase, supabaseConfigured } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 import { NavBar, Button, Group, Segmented } from "@/components/ui";
+
+const ageFrom = (iso: string) => {
+  const b = new Date(iso + "T00:00:00"), n = new Date();
+  let a = n.getFullYear() - b.getFullYear();
+  if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
+  return a;
+};
 
 export default function SignIn() {
   const router = useRouter();
-  const { updateMe, showToast } = useApp();
+  const { updateMe, showToast, mode: appMode } = useApp();
   const [mode, setMode] = useState<"in" | "up">("up");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [adult, setAdult] = useState(false);
+  const [birthdate, setBirthdate] = useState("");
+  const [city, setCity] = useState("Orlando, FL");
+  const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
-  const valid = /\S+@\S+\.\S+/.test(email) && password.length >= 8 && (mode === "in" || (name.trim() && adult));
+  const [sent, setSent] = useState<null | "confirm" | "reset">(null);
+
+  const age = birthdate ? ageFrom(birthdate) : null;
+  const underage = age !== null && age < 18;
+  const emailOk = /\S+@\S+\.\S+/.test(email);
+  const valid = emailOk && password.length >= 8 && (mode === "in" || (name.trim().includes(" ") && age !== null && !underage && agree));
 
   const submit = async () => {
     setError(null);
-    setBusy(true);
     const sb = getSupabase();
     if (!sb) {
-      updateMe({ email, ...(name.trim() ? { name: name.trim() } : {}) });
+      if (name.trim()) await updateMe({ name: name.trim() });
       showToast(mode === "up" ? "Account created" : "Signed in");
-      setBusy(false);
       return router.push("/discover");
     }
+    setBusy(true);
+    const [c, s] = city.split(",").map((x) => x.trim());
     const res = mode === "up"
-      ? await sb.auth.signUp({ email, password, options: { data: { full_name: name.trim() }, emailRedirectTo: `${location.origin}/discover` } })
+      ? await sb.auth.signUp({ email, password, options: { data: { full_name: name.trim(), birthdate, city: c, state: s }, emailRedirectTo: `${location.origin}/discover` } })
       : await sb.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (res.error) return setError(res.error.message);
-    if (mode === "up" && !res.data.session) return setSent(true);
-    if (name.trim()) updateMe({ name: name.trim() });
+    if (res.error) return setError(res.error.message === "Invalid login credentials" ? "That email and password don't match. Try again or reset your password." : res.error.message);
+    if (mode === "up" && !res.data.session) return setSent("confirm");
+    showToast(mode === "up" ? "Welcome to Fellowsheap" : "Signed in");
     router.push("/discover");
+  };
+
+  const reset = async () => {
+    const sb = getSupabase();
+    if (!sb || !emailOk) return setError("Enter your email first, then tap Forgot password.");
+    setBusy(true);
+    const { error: e } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset-password` });
+    setBusy(false);
+    if (e) return setError(e.message);
+    setSent("reset");
   };
 
   if (sent) return (
@@ -45,7 +68,11 @@ export default function SignIn() {
       <div className="px-8 pt-16 text-center">
         <Mail className="mx-auto h-14 w-14 text-forest" strokeWidth={1.5} />
         <h1 className="mt-4 font-serif text-title1 font-semibold">Check your email</h1>
-        <p className="mt-2 text-subhead text-charcoal-60">We sent a confirmation link to {email}. Open it on this device to finish signing up.</p>
+        <p className="mt-2 text-subhead text-charcoal-60">
+          {sent === "confirm"
+            ? `We sent a confirmation link to ${email}. Open it on this device to finish signing up.`
+            : `We sent a password reset link to ${email}.`}
+        </p>
       </div>
     </>
   );
@@ -53,23 +80,31 @@ export default function SignIn() {
   return (
     <>
       <NavBar title={mode === "up" ? "Create account" : "Sign in"} back />
-      <div className="px-4 pt-1"><Segmented value={mode} onChange={setMode} options={[{ value: "up", label: "Create account" }, { value: "in", label: "Sign in" }]} /></div>
-      <Group className="mt-5">
-        {mode === "up" && <Input label="Name" value={name} onChange={setName} autoComplete="name" />}
-        <Input label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+      <div className="px-4 pt-1"><Segmented value={mode} onChange={(m) => { setMode(m); setError(null); }} options={[{ value: "up", label: "Create account" }, { value: "in", label: "Sign in" }]} /></div>
+      <Group className="mt-5" footer={mode === "up" ? "Fellows see your first name and last initial only." : undefined}>
+        {mode === "up" && <Input label="Full name" value={name} onChange={setName} autoComplete="name" placeholder="First and last" />}
+        <Input label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" inputMode="email" autoCapitalize="none" />
         <Input label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="8+ characters" />
       </Group>
       {mode === "up" && (
+        <Group footer={underage ? <span className="text-[#C2453A]">You must be 18 or older to use Fellowsheap.</span> : "Your birthday stays private. It's only used to confirm you're 18+."}>
+          <Input label="Birthday" type="date" value={birthdate} onChange={setBirthdate} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} />
+          <Input label="City" value={city} onChange={setCity} autoComplete="address-level2" placeholder="City, State" />
+        </Group>
+      )}
+      {mode === "up" && (
         <label className="mx-8 mt-4 flex items-start gap-3 text-footnote text-charcoal-60">
-          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-0.5 h-5 w-5 accent-forest" />
-          I&apos;m 18 or older and agree to the Terms and Community Guidelines, including that Fellowsheap is for platonic companionship only.
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-forest" />
+          I agree to the Terms and Community Guidelines, including that Fellowsheap is for platonic companionship only.
         </label>
       )}
       {error && <p className="mx-8 mt-3 text-footnote text-[#C2453A]" role="alert">{error}</p>}
       <div className="px-4 pt-6">
         <Button className="w-full" disabled={!valid || busy} onClick={submit}>{busy ? "One moment…" : mode === "up" ? "Create account" : "Sign in"}</Button>
+        {mode === "in" && appMode === "live" && <button onClick={reset} className="mt-3 w-full text-subhead font-semibold text-forest">Forgot password?</button>}
+        {mode === "up" && name.trim() && !name.trim().includes(" ") && <p className="mt-2 text-center text-footnote text-charcoal-60">Add your last name too</p>}
       </div>
-      {!supabaseConfigured && <p className="px-8 pt-4 text-center text-caption text-charcoal-60">Demo mode: accounts are stored on this device until the database is connected.</p>}
+      {appMode === "demo" && <p className="px-8 pt-4 text-center text-caption text-charcoal-60">Demo mode: accounts are stored on this device.</p>}
     </>
   );
 }
@@ -78,8 +113,8 @@ function Input({ label, value, onChange, ...p }: { label: string; value: string;
   return (
     <label className="flex min-h-[44px] items-center pl-4">
       <span className="row-sep flex flex-1 items-center gap-3 py-1 pr-4">
-        <span className="w-24 text-body">{label}</span>
-        <input {...p} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 flex-1 bg-transparent text-body placeholder:text-charcoal/35 focus:outline-none" />
+        <span className="w-24 shrink-0 text-body">{label}</span>
+        <input {...p} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/35 focus:outline-none" />
       </span>
     </label>
   );

@@ -7,12 +7,11 @@ import { NavBar, Empty, Avatar, Button } from "@/components/ui";
 import { relTime } from "@/lib/format";
 
 export default function Messages() {
-  const { conversations, fellow } = useApp();
+  const { conversations, signedIn, loading } = useApp();
   const [q, setQ] = useState("");
   const list = conversations
-    .map((c) => ({ c, f: fellow(c.fellowId), last: c.messages[c.messages.length - 1] }))
-    .filter((x) => x.f && x.last && x.f.displayName.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => +new Date(b.last.at) - +new Date(a.last.at));
+    .filter((c) => c.lastAt && c.peer.name.toLowerCase().includes(q.toLowerCase()))
+    .sort((a, b) => +new Date(b.lastAt!) - +new Date(a.lastAt!));
 
   return (
     <>
@@ -22,29 +21,32 @@ export default function Messages() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-full flex-1 bg-transparent text-body placeholder:text-charcoal/45 focus:outline-none" aria-label="Search conversations" />
         </label>
       </NavBar>
-      {list.length ? (
+      {!signedIn ? (
+        <Empty icon={<MessageCircle className="h-7 w-7" />} title="Sign in to see messages" text="Your conversations with Fellows and Members live here."
+          action={<Link href="/sign-in"><Button variant="tinted" className="h-10 text-subhead">Sign in</Button></Link>} />
+      ) : list.length ? (
         <ul className="pt-1">
-          {list.map(({ c, f, last }) => (
+          {list.map((c) => (
             <li key={c.id}>
               <Link href={`/messages/${c.id}`} className="flex items-center gap-3 pl-4 active:bg-charcoal/5">
                 <div className="relative">
                   {c.unread > 0 && <span className="absolute -left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-forest" aria-label="Unread" />}
-                  <Avatar fellow={f!} size={52} />
+                  <Avatar fellow={{ displayName: c.peer.name, photoUrl: c.peer.photoUrl, tone: c.peer.tone }} size={52} />
                 </div>
                 <div className="hairline min-w-0 flex-1 py-3 pr-4">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-headline">{f!.displayName}</span>
-                    <span className="shrink-0 text-subhead text-charcoal-60">{relTime(last.at)}</span>
+                    <span className="truncate text-headline">{c.peer.name}{c.role === "fellow" && <span className="ml-1.5 text-footnote font-normal text-charcoal-60">Member</span>}</span>
+                    <span className="shrink-0 text-subhead text-charcoal-60">{relTime(c.lastAt!)}</span>
                   </div>
                   <p className={`line-clamp-2 text-subhead ${c.unread ? "text-charcoal" : "text-charcoal-60"}`}>
-                    {last.from === "system" ? `📅 ${last.text}` : last.from === "me" ? `You: ${last.text}` : last.text}
+                    {c.lastFrom === "system" ? `📅 ${c.lastText}` : c.lastFrom === "me" ? `You: ${c.lastText}` : c.lastText}
                   </p>
                 </div>
               </Link>
             </li>
           ))}
         </ul>
-      ) : (
+      ) : loading ? null : (
         <Empty icon={<MessageCircle className="h-7 w-7" />} title="No messages yet" text="Say hello to a Fellow before you book. Every conversation stays inside Fellowsheap."
           action={<Link href="/discover"><Button variant="tinted" className="h-10 text-subhead">Find a Fellow</Button></Link>} />
       )}
