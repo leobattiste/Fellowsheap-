@@ -38,16 +38,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const iconBtn = (active: boolean) =>
     clsx("relative grid h-[46px] w-[46px] place-items-center rounded-full transition-colors duration-200",
-      active ? "text-forest" : "text-charcoal/60");
+      "text-forest");
 
   return (
     <div className="app-frame flex flex-col">
       {showTabs && (
-        <header className="relative z-40 flex shrink-0 items-center justify-between border-b border-line bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
-          <Link href="/discover" className="flex items-center gap-2.5" aria-label="Fellowsheap home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" className="h-[34px] w-[34px] rounded-[22%]" />
-            <span className="text-headline font-bold tracking-tight">Fellowsheap</span>
+        <header className="relative z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
+          <Link href="/discover" className="flex items-center" aria-label="Fellowsheap home">
+            <span className="text-body font-normal">Fellowsheap</span>
           </Link>
           <div className="-mr-[11px] flex items-center">
             <Link href="/profile" aria-label="Profile" aria-current={inProfile ? "page" : undefined} className={iconBtn(inProfile)}>
