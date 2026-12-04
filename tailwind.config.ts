@@ -13,8 +13,8 @@ export default {
         sep: "rgba(0,0,0,.12)",
       },
       fontFamily: {
-        sans: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "system-ui", "Segoe UI", "Roboto", "sans-serif"],
-        serif: ["ui-serif", "New York", "Iowan Old Style", "Georgia", "serif"],
+        sans: ["Switzer", "-apple-system", "BlinkMacSystemFont", "SF Pro Text", "system-ui", "Segoe UI", "Roboto", "sans-serif"],
+        serif: ["Switzer", "-apple-system", "BlinkMacSystemFont", "SF Pro Display", "system-ui", "sans-serif"],
       },
       fontSize: {
         // iOS Dynamic Type (Large)
