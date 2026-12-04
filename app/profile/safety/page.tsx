@@ -35,7 +35,7 @@ export default function Safety() {
       <Group header="Blocked">
         {blocked.length ? blocked.map((id) => {
           return <Row key={id} icon={<Ban className="h-6 w-6" />} iconBg="#2B2B2B" label={nameOf(id)}
-            right={<button className="text-subhead font-semibold text-forest" onClick={() => { setBlocked(id, false); showToast("Unblocked"); }}>Unblock</button>} />;
+            right={<button className="text-subhead text-forest" onClick={() => { setBlocked(id, false); showToast("Unblocked"); }}>Unblock</button>} />;
         }) : <Row label={<span className="text-charcoal-60">No one blocked</span>} />}
       </Group>
     </>

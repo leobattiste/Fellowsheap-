@@ -13,7 +13,7 @@ export default function Welcome() {
 
   return (
     <div className="flex min-h-full flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
-      <div className="font-serif text-[22px] font-semibold tracking-tight text-forest">fellowsheap.</div>
+      <div className="font-serif text-[22px] tracking-tight text-forest">fellowsheap.</div>
 
       {/* Fanned stack of Fellows — the welcome moment */}
       <div className="relative mx-auto mt-8 h-[200px] w-[300px]" aria-hidden>
@@ -29,7 +29,7 @@ export default function Welcome() {
         })}
       </div>
 
-      <h1 className="mt-8 font-serif text-[40px] font-semibold leading-[44px] tracking-tight">Good company, on your terms.</h1>
+      <h1 className="mt-8 font-serif text-[40px] leading-[44px] tracking-tight">Good company, on your terms.</h1>
       <p className="mt-3 text-body text-charcoal-60">
         Discover and book people who share your interests. Meet in person, talk online, explore somewhere new, or just spend time together.
       </p>

@@ -33,11 +33,11 @@ export default function Account() {
         {verify === "intro" ? (
           <div className="px-6 pt-6 text-center">
             <ScanFace className="h-6 w-6 mx-auto text-forest" strokeWidth={1.4} />
-            <h2 className="mt-4 font-serif text-title1 font-semibold">Confirm it&apos;s you</h2>
+            <h2 className="mt-4 font-serif text-title1">Confirm it&apos;s you</h2>
             <p className="mt-2 text-subhead text-charcoal-60">Scan a government ID and take a quick selfie. Your documents go to our verification partner and are never shown on your profile.</p>
             <ol className="mt-6 space-y-3 text-left text-body">
               {["Photograph the front of your ID", "Take a short selfie video", "Get a result in about two minutes"].map((t, i) => (
-                <li key={t} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-line text-footnote font-semibold text-forest">{i + 1}</span>{t}</li>
+                <li key={t} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-line text-footnote text-forest">{i + 1}</span>{t}</li>
               ))}
             </ol>
             <Button className="mt-8 w-full" onClick={async () => { if (await runVerify()) setVerify("done"); }}>Start verification</Button>
@@ -46,7 +46,7 @@ export default function Account() {
         ) : (
           <div className="px-6 pt-16 text-center">
             <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest text-cream"><Check className="h-6 w-6" strokeWidth={3} /></span>
-            <h2 className="mt-5 font-serif text-title1 font-semibold">You&apos;re verified</h2>
+            <h2 className="mt-5 font-serif text-title1">You&apos;re verified</h2>
             <p className="mt-2 text-subhead text-charcoal-60">A verified badge now shows wherever Fellows see you.</p>
             <Button className="mt-8 w-full" onClick={() => setVerify(null)}>Done</Button>
           </div>

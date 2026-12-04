@@ -56,7 +56,7 @@ export default function Admin() {
             ].map(([l, v, s]) => (
               <div key={l} className="rounded-[20px] border border-line p-4">
                 <div className="text-footnote text-charcoal-60">{l}</div>
-                <div className="text-title1 font-semibold tabular-nums">{v}</div>
+                <div className="text-title1 tabular-nums">{v}</div>
                 <div className="text-caption text-charcoal-60">{s}</div>
               </div>
             ))}
@@ -82,10 +82,10 @@ export default function Admin() {
         <Group header={`${listings.length} listings · ${pending.length} awaiting review`} className="mt-2">
           {listings.map((l) => (
             <Row key={l.id} icon={<Avatar fellow={{ displayName: l.name, photoUrl: fellows.find((f) => f.id === l.id)?.photoUrl, tone: hashTone(l.id) }} size={29} />} iconBg="transparent"
-              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
+              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 text-charcoal-60">Sample</span>}</span>}
               sub={`${l.city}${l.hidden ? " · Hidden by Fellow" : ""}`}
               right={!l.approved
-                ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote font-semibold text-cream">Approve</button>
+                ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote text-cream">Approve</button>
                 : <button onClick={() => setApproval(l, false)} className="text-footnote text-charcoal-60">Live · Unpublish</button>} />
           ))}
         </Group>
@@ -96,7 +96,7 @@ export default function Admin() {
           {queue.length ? queue.map((q) => (
             <div key={q.id} className="rounded-[20px] border border-line p-4">
               <div className="flex items-center justify-between">
-                <span className={clsx("inline-flex h-[46px] items-center rounded-full px-4 text-footnote font-semibold", q.kind === "Report" ? "border border-forest text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
+                <span className={clsx("inline-flex h-[46px] items-center rounded-full px-4 text-footnote", q.kind === "Report" ? "border border-forest text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
                 <span className="text-footnote text-charcoal-60">{q.from}</span>
               </div>
               <div className="mt-2 text-headline">{q.reason}</div>

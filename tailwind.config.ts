@@ -19,11 +19,11 @@ export default {
       },
       fontSize: {
         // iOS Dynamic Type (Large)
-        largetitle: ["34px", { lineHeight: "41px", letterSpacing: "0.01em", fontWeight: "700" }],
+        largetitle: ["34px", { lineHeight: "41px", letterSpacing: "0.01em" }],
         title1: ["28px", { lineHeight: "34px" }],
         title2: ["22px", { lineHeight: "28px" }],
         title3: ["20px", { lineHeight: "25px" }],
-        headline: ["17px", { lineHeight: "22px", fontWeight: "600" }],
+        headline: ["17px", { lineHeight: "22px" }],
         body: ["17px", { lineHeight: "22px", letterSpacing: "-0.01em" }],
         callout: ["16px", { lineHeight: "21px" }],
         subhead: ["15px", { lineHeight: "20px" }],

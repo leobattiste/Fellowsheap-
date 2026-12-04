@@ -17,7 +17,7 @@ export default function Membership() {
       <NavBar title="Membership" back />
       <div className="mx-4 mt-2 rounded-[20px] border border-line p-4 text-forest">
         <div className="font-serif text-[15px] opacity-80">fellowsheap. member</div>
-        <div className="mt-6 text-title1 font-semibold">{P.label} plan</div>
+        <div className="mt-6 text-title1">{P.label} plan</div>
         <div className="text-subhead opacity-80">${P.price} per {P.period} · since {fmt(m.since)}</div>
       </div>
       <Group header="Billing" footer="Bookings are charged separately, only when a Fellow accepts.">

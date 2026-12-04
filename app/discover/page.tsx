@@ -87,7 +87,7 @@ export default function Discover() {
           </label>
           <button aria-label="Filters and sorting" onClick={() => setSheet("filters")} className="pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line">
             <SlidersHorizontal className="h-6 w-6" />
-            {activeFilterCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] font-bold text-cream">{activeFilterCount}</span>}
+            {activeFilterCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] text-cream">{activeFilterCount}</span>}
           </button>
         </div>
       </NavBar>
@@ -95,7 +95,7 @@ export default function Discover() {
       {browsing && featured.length > 0 && (
         <section className="mt-5">
           <div className="flex items-baseline justify-between px-4">
-            <h2 className="text-title3 font-semibold">Near me</h2>
+            <h2 className="text-title3">Near me</h2>
             <span className="text-subhead text-charcoal-60">{me.city}</span>
           </div>
           <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
@@ -106,7 +106,7 @@ export default function Discover() {
 
       <section className="mt-6 px-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-title3 font-semibold">{browsing ? "All Fellows" : `${list.length} ${list.length === 1 ? "Fellow" : "Fellows"}`}</h2>
+          <h2 className="text-title3">{browsing ? "All Fellows" : `${list.length} ${list.length === 1 ? "Fellow" : "Fellows"}`}</h2>
         </div>
         {list.length ? (
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">

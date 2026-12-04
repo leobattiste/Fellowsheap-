@@ -71,7 +71,7 @@ export default function Dashboard() {
 
       <section className="mx-4 mt-4 rounded-[20px] border border-line p-4 text-forest">
         <div className="text-subhead opacity-80">Earnings this month</div>
-        <div className="mt-1 font-serif text-[44px] font-semibold leading-none tabular-nums">{money(stats.month)}</div>
+        <div className="mt-1 font-serif text-[44px] leading-none tabular-nums">{money(stats.month)}</div>
         <div className="mt-5 flex h-24 items-end gap-2" aria-label="Completed-session earnings, last six months">
           {stats.series.map((s, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
@@ -86,7 +86,7 @@ export default function Dashboard() {
       <div className="mx-4 mt-3 grid grid-cols-3 gap-2">
         {[[completed.length, "Completed"], [stats.hours, "Hours"], [listing.reviewCount ? listing.rating.toFixed(1) : "–", "Rating"]].map(([v, l]) => (
           <div key={l} className="rounded-[20px] border border-line p-4">
-            <div className="text-title2 font-semibold tabular-nums">{v}</div>
+            <div className="text-title2 tabular-nums">{v}</div>
             <div className="text-caption text-charcoal-60">{l}</div>
           </div>
         ))}

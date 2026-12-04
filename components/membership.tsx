@@ -16,7 +16,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
     <div className="px-5">
       {!compact && (
         <div className="pt-2 text-center">
-          <div className="font-serif text-[30px] font-semibold leading-9">Make time for good company.</div>
+          <div className="font-serif text-[30px] leading-9">Make time for good company.</div>
           <p className="mx-auto mt-2 max-w-[300px] text-subhead text-charcoal-60">Membership unlocks the whole marketplace. Bookings are paid separately, straight to the Fellow.</p>
         </div>
       )}
@@ -52,7 +52,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
               <span className="flex-1">
                 <span className="flex items-center gap-2 text-headline">
                   {P.label}
-                  {p === "annual" && <span className="rounded-full border border-forest px-2 py-0.5 text-caption font-semibold text-[#5A5A5A]">Save {saving}%</span>}
+                  {p === "annual" && <span className="rounded-full border border-forest px-2 py-0.5 text-caption text-[#5A5A5A]">Save {saving}%</span>}
                 </span>
                 <span className="text-footnote text-charcoal-60">
                   {p === "annual" ? `$${(P.price / 12).toFixed(2)}/month, billed yearly` : "Cancel anytime"}

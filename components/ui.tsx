@@ -32,7 +32,7 @@ export function Portrait({ fellow, className, initialsClass }: { fellow: Pick<Fe
         <circle cx="78" cy="22" r="34" fill={ink} />
         <circle cx="8" cy="96" r="40" fill={ink} />
       </svg>
-      <span className={clsx("absolute inset-0 grid place-items-center font-serif font-semibold", initialsClass ?? "text-[44px]")} style={{ color: ink }}>
+      <span className={clsx("absolute inset-0 grid place-items-center font-serif", initialsClass ?? "text-[44px]")} style={{ color: ink }}>
         {initials}
       </span>
     </div>
@@ -214,7 +214,7 @@ export function Stars({ value, size = 13 }: { value: number; size?: number }) {
   return (
     <span className="inline-flex items-center gap-1">
       <Star className="fill-current text-current" style={{ width: size, height: size }} />
-      <span className="font-semibold tabular-nums">{value.toFixed(1)}</span>
+      <span className=" tabular-nums">{value.toFixed(1)}</span>
     </span>
   );
 }
@@ -269,7 +269,7 @@ export function Toast({ text }: { text: string | null }) {
   if (!text) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(108px+var(--safe-bottom))] z-[60] flex justify-center px-6" role="status" aria-live="polite">
-      <div className="animate-sheet rounded-full bg-forest px-4 py-2.5 text-subhead font-semibold text-white">{text}</div>
+      <div className="animate-sheet rounded-full bg-forest px-4 py-2.5 text-subhead text-white">{text}</div>
     </div>
   );
 }
@@ -278,7 +278,7 @@ export function Empty({ icon, title, text, action }: { icon: React.ReactNode; ti
   return (
     <div className="flex flex-col items-center px-10 pt-20 text-center">
       <div className="mb-4 grid h-16 w-16 place-items-center rounded-full border border-line text-forest">{icon}</div>
-      <h3 className="text-title3 font-semibold">{title}</h3>
+      <h3 className="text-title3">{title}</h3>
       <p className="mt-1.5 text-subhead text-charcoal-60">{text}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>

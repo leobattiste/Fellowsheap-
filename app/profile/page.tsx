@@ -17,7 +17,7 @@ export default function Profile() {
           <Link href="/sign-in" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
             <span className="grid h-[60px] w-[60px] place-items-center rounded-full border border-line text-forest"><UserRound className="h-6 w-6" /></span>
             <div className="flex-1">
-              <div className="text-title3 font-semibold">Sign in or create account</div>
+              <div className="text-title3">Sign in or create account</div>
               <div className="text-subhead text-charcoal-60">Join Fellowsheap for free</div>
             </div>
           </Link>
@@ -25,9 +25,9 @@ export default function Profile() {
       ) : (
       <Group>
         <Link href="/profile/account" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
-          <span className="grid h-[60px] w-[60px] place-items-center rounded-[22%] bg-forest font-serif text-title2 font-semibold text-cream">{initials}</span>
+          <span className="grid h-[60px] w-[60px] place-items-center rounded-[22%] bg-forest font-serif text-title2 text-cream">{initials}</span>
           <div className="min-w-0 flex-1">
-            <div className="text-title3 font-semibold">{me.name}</div>
+            <div className="text-title3">{me.name}</div>
             <div className="truncate text-subhead text-charcoal-60">{me.email || me.city}</div>
             <div className="mt-0.5 flex items-center gap-1 text-footnote">
               <BadgeCheck className={me.verified ? "h-6 w-6 text-forest" : "h-6 w-6 text-charcoal/40"} />
@@ -41,7 +41,7 @@ export default function Profile() {
       {signedIn && <>
       <Group header="Membership" footer={me.membership ? `Renews ${renews}. Bookings are paid separately to each Fellow.` : "Membership unlocks full profiles, messaging and booking."}>
         <Row icon={<CreditCard className="h-6 w-6" />} label="Membership" href="/profile/membership"
-          detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className="font-semibold text-forest">Join</span>} />
+          detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className=" text-forest">Join</span>} />
       </Group>
 
       <Group header="Fellow" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Discover." : "Listing yourself is free. Set your own rates and hours."}>
