@@ -71,17 +71,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Toast text={toast} />
       <StatusBar />
       <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" detent="medium">
-        <nav className="flex flex-col gap-2.5 px-4 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
+        <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
           {TABS.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");
             return (
               <Link key={href} href={href} onClick={() => setMenu(false)} aria-current={active ? "page" : undefined}
-                className={clsx("flex min-h-[46px] items-center gap-3 rounded-[28px] border p-4",
-                  active ? "border-forest bg-forest text-cream" : "border-sage bg-sage-200")}>
+                className={clsx("flex min-h-[46px] items-center gap-3 px-4 py-3 transition-colors",
+                  active ? "text-forest" : "text-charcoal/60")}>
                 <Icon className="h-6 w-6" />
                 <span className="flex-1 text-body font-normal">{label}</span>
                 {href === "/messages" && unread > 0 && (
-                  <span className={clsx("grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[12px] font-semibold", active ? "bg-cream text-forest" : "bg-forest text-cream")}>{unread}</span>
+                  <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-forest px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
             );
