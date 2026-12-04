@@ -31,7 +31,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
           const I = Icon as typeof Search;
           return (
             <li key={t as string} className="flex items-center gap-3 text-body">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-forest/10 text-forest"><I className="h-[17px] w-[17px]" /></span>
+              <span className="grid h-8 w-8 place-items-center rounded-full border border-line text-forest"><I className="h-[17px] w-[17px]" /></span>
               {t as string}
             </li>
           );
@@ -44,15 +44,15 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
           const P = PRICING[p];
           return (
             <button key={p} role="radio" aria-checked={on} onClick={() => setPlan(p)}
-              className={clsx("pressable flex items-center gap-3 rounded-[20px] bg-white p-4 text-left transition-shadow",
-                on ? "shadow-[inset_0_0_0_2px_#161616]" : "shadow-[inset_0_0_0_.5px_rgba(36,36,36,.18)]")}>
-              <span className={clsx("grid h-6 w-6 place-items-center rounded-full", on ? "bg-forest text-cream" : "shadow-[inset_0_0_0_1.5px_rgba(36,36,36,.25)]")}>
+              className={clsx("pressable flex items-center gap-3 rounded-[20px] border p-4 text-left transition-colors",
+                on ? "border-forest" : "border-line")}>
+              <span className={clsx("grid h-6 w-6 place-items-center rounded-full", on ? "bg-forest text-cream" : "border border-line")}>
                 {on && <Check className="h-4 w-4" strokeWidth={3} />}
               </span>
               <span className="flex-1">
                 <span className="flex items-center gap-2 text-headline">
                   {P.label}
-                  {p === "annual" && <span className="rounded-full bg-clay/25 px-2 py-0.5 text-caption font-semibold text-[#5A5A5A]">Save {saving}%</span>}
+                  {p === "annual" && <span className="rounded-full border border-forest px-2 py-0.5 text-caption font-semibold text-[#5A5A5A]">Save {saving}%</span>}
                 </span>
                 <span className="text-footnote text-charcoal-60">
                   {p === "annual" ? `$${(P.price / 12).toFixed(2)}/month, billed yearly` : "Cancel anytime"}

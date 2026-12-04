@@ -37,7 +37,7 @@ export default function Account() {
             <p className="mt-2 text-subhead text-charcoal-60">Scan a government ID and take a quick selfie. Your documents go to our verification partner and are never shown on your profile.</p>
             <ol className="mt-6 space-y-3 text-left text-body">
               {["Photograph the front of your ID", "Take a short selfie video", "Get a result in about two minutes"].map((t, i) => (
-                <li key={t} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full bg-forest/10 text-footnote font-semibold text-forest">{i + 1}</span>{t}</li>
+                <li key={t} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-line text-footnote font-semibold text-forest">{i + 1}</span>{t}</li>
               ))}
             </ol>
             <Button className="mt-8 w-full" onClick={async () => { if (await runVerify()) setVerify("done"); }}>Start verification</Button>

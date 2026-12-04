@@ -104,7 +104,7 @@ function Chat({ id }: { id: string }) {
               )}
               {m.from === "system" ? (
                 b ? (
-                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] bg-white shadow-[inset_0_0_0_.5px_rgba(36,36,36,.12)]">
+                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] border border-line">
                     <div className="flex items-center gap-2 bg-forest px-3.5 py-2 text-footnote font-semibold text-cream">
                       <CalendarDays className="h-4 w-4" /> {m.text}
                     </div>
@@ -123,7 +123,7 @@ function Chat({ id }: { id: string }) {
               ) : (
                 <div className={clsx("flex", m.from === "me" ? "justify-end" : "justify-start", !grouped && "mt-2")}>
                   <div className={clsx("max-w-[76%] whitespace-pre-wrap break-words px-3.5 py-2 text-body",
-                    m.from === "me" ? "bg-forest text-cream" : "bg-white text-charcoal shadow-[inset_0_0_0_.5px_rgba(36,36,36,.08)]",
+                    m.from === "me" ? "border border-forest text-forest" : "border border-line text-charcoal",
                     m.id.startsWith("tmp-") && "opacity-60",
                     "rounded-[20px]", tail && (m.from === "me" ? "rounded-br-[6px]" : "rounded-bl-[6px]"))}>
                     {m.text}
@@ -139,20 +139,20 @@ function Chat({ id }: { id: string }) {
 
       <div className="material-bar hairline-top sticky bottom-0 z-30 px-3 pb-[calc(8px+var(--safe-bottom))] pt-2">
         {warning && (
-          <div className="mb-2 flex items-start gap-2 rounded-[20px] bg-clay/20 px-3 py-2 text-footnote text-[#2B2B2B]" role="alert">
+          <div className="mb-2 flex items-start gap-2 rounded-[20px] border border-forest px-3 py-2 text-footnote text-[#2B2B2B]" role="alert">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {warning}
           </div>
         )}
         {!canStart ? (
-          <Link href="/profile/membership" className="block rounded-full bg-forest/10 py-3 text-center text-subhead font-semibold text-forest">Join to message {first}</Link>
+          <Link href="/profile/membership" className="block rounded-full border border-line py-3 text-center text-subhead font-semibold text-forest">Join to message {first}</Link>
         ) : isBlocked ? (
           <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead font-semibold text-forest">Unblock {first}</button>
         ) : (
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <div className="flex min-h-[36px] flex-1 items-center rounded-[20px] bg-white px-3.5 shadow-[inset_0_0_0_.5px_rgba(36,36,36,.2)]">
+            <div className="flex min-h-[36px] flex-1 items-center rounded-[20px] border border-line px-3.5">
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} placeholder="Message" maxLength={4000}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                className="max-h-28 w-full resize-none bg-transparent py-[7px] text-body placeholder:text-charcoal/40 focus:outline-none" aria-label="Message" />
+                className="max-h-28 w-full resize-none bg-transparent py-[7px] text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Message" />
             </div>
             <button type="submit" disabled={!text.trim() || sending} aria-label="Send"
               className="mb-[2px] grid h-8 w-8 place-items-center rounded-full bg-forest text-cream transition-opacity disabled:opacity-30">

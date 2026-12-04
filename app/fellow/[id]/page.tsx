@@ -126,7 +126,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
               const on = f.meeting.includes(m);
               const Icon = m === "in_person" ? Users : m === "video" ? Video : Phone;
               return (
-                <div key={m} className={clsx("rounded-[20px] bg-white p-3", !on && "opacity-35")}>
+                <div key={m} className={clsx("rounded-[20px] border border-line p-3", !on && "opacity-35")}>
                   <Icon className="h-5 w-5 text-forest" />
                   <div className="mt-2 text-footnote font-semibold">{m === "in_person" ? "In person" : m === "video" ? "Video" : "Voice"}</div>
                   <div className="text-footnote text-charcoal-60">{on ? `$${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr` : "Not offered"}</div>
@@ -140,21 +140,21 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           <div className="flex flex-wrap gap-2">
             {f.activities.map((a) => {
               const I = ACTIVITY_ICON[a];
-              return <span key={a} className="inline-flex items-center gap-1.5 rounded-full bg-forest/[.08] px-3 py-1.5 text-subhead font-medium text-forest"><I className="h-4 w-4" />{activityName(a)}</span>;
+              return <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-subhead font-medium text-forest"><I className="h-4 w-4" />{activityName(a)}</span>;
             })}
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {f.interests.map((i) => <span key={i} className="rounded-full bg-white px-3 py-1 text-footnote shadow-[inset_0_0_0_.5px_rgba(36,36,36,.14)]">{i}</span>)}
+            {f.interests.map((i) => <span key={i} className="rounded-full border border-line px-3 py-1 text-footnote">{i}</span>)}
           </div>
         </Section>
 
         <Section title="Availability">
-          <div className="rounded-[20px] bg-white p-4">
+          <div className="rounded-[20px] border border-line p-4">
             <div className="grid grid-cols-7 gap-1.5">
               {DOW.map((d, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">
                   <span className="text-caption text-charcoal-60">{d}</span>
-                  <span className={clsx("h-8 w-full rounded-full", f.availability.includes(i) ? "bg-forest" : "bg-charcoal/[.06]")} aria-label={f.availability.includes(i) ? "Available" : "Unavailable"} />
+                  <span className={clsx("h-8 w-full rounded-full", f.availability.includes(i) ? "bg-forest" : "border border-line")} aria-label={f.availability.includes(i) ? "Available" : "Unavailable"} />
                 </div>
               ))}
             </div>
@@ -173,13 +173,13 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
 
         {f.boundaries && (
           <Section title={`${first}'s boundaries`}>
-            <p className="rounded-[20px] bg-sage-100 p-4 text-subhead">{f.boundaries}</p>
+            <p className="rounded-[20px] border border-line p-4 text-subhead">{f.boundaries}</p>
           </Section>
         )}
 
         <Section title="Reviews" action={f.reviewCount ? <Stars value={f.rating} size={15} /> : undefined}>
           {!member ? (
-            <button onClick={() => setSheet("join")} className="flex w-full items-center gap-3 rounded-[20px] bg-white p-4 text-left">
+            <button onClick={() => setSheet("join")} className="flex w-full items-center gap-3 rounded-[20px] border border-line p-4 text-left">
               <Lock className="h-5 w-5 text-forest" />
               <span className="flex-1 text-subhead">Members can read all {f.reviewCount} reviews</span>
               <span className="text-subhead font-semibold text-forest">Join</span>
@@ -187,7 +187,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           ) : (reviews ?? f.reviews).length ? (
             <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
               {(reviews ?? f.reviews).map((r) => (
-                <figure key={r.id} className="w-[280px] shrink-0 snap-start rounded-[20px] bg-white p-4">
+                <figure key={r.id} className="w-[280px] shrink-0 snap-start rounded-[20px] border border-line p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-headline">{r.author}</span>
                     <span className="text-forest">{"★".repeat(r.rating)}</span>
@@ -213,7 +213,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             <div className="text-headline">${lowestRate(f)}<span className="text-subhead font-normal text-charcoal-60"> / hour</span></div>
             <div className="text-footnote text-charcoal-60">{f.minHours} hr minimum</div>
           </div>
-          <button onClick={() => gated("message")} aria-label={`Message ${first}`} className="pressable grid h-[50px] w-[50px] place-items-center rounded-full bg-forest/10 text-forest">
+          <button onClick={() => gated("message")} aria-label={`Message ${first}`} className="pressable grid h-[50px] w-[50px] place-items-center rounded-full border border-line text-forest">
             <MessageCircle className="h-[22px] w-[22px]" />
           </button>
           <Button onClick={() => gated("book")} className="px-6">{member ? "Request booking" : "Join to book"}</Button>

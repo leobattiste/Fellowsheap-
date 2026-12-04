@@ -117,7 +117,7 @@ export function Group({ header, footer, children, className }: { header?: string
   return (
     <section className={clsx("px-4", className)}>
       {header && <h3 className="px-4 pb-1.5 pt-6 text-footnote text-charcoal-60">{header}</h3>}
-      <div className="group-list overflow-hidden rounded-group bg-white">{children}</div>
+      <div className="group-list overflow-hidden rounded-group border border-line">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
     </section>
   );
@@ -131,7 +131,7 @@ export function Row({
 }) {
   const inner = (
     <div className="group flex min-h-[44px] items-center gap-3 pl-4 active:bg-charcoal/5">
-      {icon && <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-full text-white" style={{ background: iconBg }}>{icon}</span>}
+      {icon && <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
       <div className="row-sep flex min-h-[44px] flex-1 items-center gap-2 py-2.5 pr-4">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
@@ -167,9 +167,9 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <div className={clsx("relative grid rounded-full bg-charcoal/[.07] p-[2px]", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
+    <div className={clsx("relative grid rounded-full border border-line p-[2px]", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
       <span
-        className="absolute bottom-[2px] top-[2px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.12),0_3px_1px_rgba(0,0,0,.04)] transition-transform duration-300 ease-ios"
+        className="absolute bottom-[2px] top-[2px] rounded-full border border-forest transition-transform duration-300 ease-ios"
         style={{ width: `calc((100% - 4px) / ${options.length})`, transform: `translateX(${i * 100}%)`, left: 2 }}
       />
       {options.map((o) => (
@@ -190,7 +190,7 @@ export function Button({ children, variant = "filled", className, ...p }: React.
       className={clsx(
         "pressable inline-flex h-[50px] items-center justify-center gap-2 rounded-full px-5 text-headline disabled:opacity-40",
         variant === "filled" && "bg-forest text-cream",
-        variant === "tinted" && "bg-forest/10 text-forest",
+        variant === "tinted" && "border border-line text-forest",
         variant === "dark" && "bg-charcoal text-cream",
         variant === "plain" && "text-forest",
         className,
@@ -205,7 +205,7 @@ export function Chip({ active, children, onClick, icon }: { active?: boolean; ch
   return (
     <button onClick={onClick}
       className={clsx("pressable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-subhead font-medium transition-colors",
-        active ? "bg-charcoal text-cream" : "bg-white text-charcoal shadow-[inset_0_0_0_.5px_rgba(36,36,36,.14)]")}>
+        active ? "border border-forest bg-forest text-cream" : "border border-line text-charcoal")}>
       {icon}{children}
     </button>
   );
@@ -278,7 +278,7 @@ export function Toast({ text }: { text: string | null }) {
 export function Empty({ icon, title, text, action }: { icon: React.ReactNode; title: string; text: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center px-10 pt-20 text-center">
-      <div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-sage-100 text-forest">{icon}</div>
+      <div className="mb-4 grid h-16 w-16 place-items-center rounded-full border border-line text-forest">{icon}</div>
       <h3 className="text-title3 font-semibold">{title}</h3>
       <p className="mt-1.5 text-subhead text-charcoal-60">{text}</p>
       {action && <div className="mt-5">{action}</div>}

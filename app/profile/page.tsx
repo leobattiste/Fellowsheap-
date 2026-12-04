@@ -15,7 +15,7 @@ export default function Profile() {
       {!signedIn ? (
         <Group footer="Browse freely. You'll need an account to save, message or book Fellows.">
           <Link href="/sign-in" className="flex items-center gap-3.5 p-4 active:bg-charcoal/5">
-            <span className="grid h-[60px] w-[60px] place-items-center rounded-full bg-sage-100 text-forest"><UserRound className="h-7 w-7" /></span>
+            <span className="grid h-[60px] w-[60px] place-items-center rounded-full border border-line text-forest"><UserRound className="h-7 w-7" /></span>
             <div className="flex-1">
               <div className="text-title3 font-semibold">Sign in or create account</div>
               <div className="text-subhead text-charcoal-60">Join Fellowsheap for free</div>

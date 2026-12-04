@@ -78,13 +78,13 @@ export default function Discover() {
     <>
       <NavBar title="Discover">
         <div className="flex items-center gap-2">
-          <label className="flex h-9 flex-1 items-center gap-1.5 rounded-full bg-charcoal/[.07] px-3">
+          <label className="flex h-9 flex-1 items-center gap-1.5 rounded-full border border-line px-3">
             <Search className="h-[17px] w-[17px] text-charcoal-60" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
-              className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/45 focus:outline-none" aria-label="Search Fellows" />
+              className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search Fellows" />
             {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 rounded-full bg-charcoal/30 p-0.5 text-white" /></button>}
           </label>
-          <button aria-label="Filters and sorting" onClick={() => setSheet("filters")} className="pressable relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-charcoal/[.07]">
+          <button aria-label="Filters and sorting" onClick={() => setSheet("filters")} className="pressable relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line">
             <SlidersHorizontal className="h-[18px] w-[18px]" />
             {activeFilterCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] font-bold text-cream">{activeFilterCount}</span>}
           </button>
@@ -204,7 +204,7 @@ function FilterForm({ value: f, onChange, languages, mode, setMode, activity, se
 
 function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
   return (
-    <div className="flex flex-1 items-center justify-between rounded-full bg-charcoal/[.06] p-1" aria-label={label}>
+    <div className="flex flex-1 items-center justify-between rounded-full border border-line p-1" aria-label={label}>
       <button aria-label={`Decrease ${label}`} className={clsx("h-8 w-10 rounded-full text-title3", value <= min && "opacity-30")} onClick={() => value > min && onChange(value - 1)}>−</button>
       <span className="text-headline tabular-nums">{value}</span>
       <button aria-label={`Increase ${label}`} className={clsx("h-8 w-10 rounded-full text-title3", value >= max && "opacity-30")} onClick={() => value < max && onChange(value + 1)}>+</button>

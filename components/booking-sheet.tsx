@@ -74,7 +74,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <p className="mt-2 text-subhead text-charcoal-60">
             {DOW[at.getDay()]}, {at.toLocaleDateString(undefined, { month: "long", day: "numeric" })} at {fmtHour(at.getHours())} · {done.hours} hr · {money(done.total)}
           </p>
-          <p className="mt-4 rounded-[20px] bg-white px-4 py-3 text-footnote text-charcoal-60">
+          <p className="mt-4 rounded-[20px] border border-line px-4 py-3 text-footnote text-charcoal-60">
             You&apos;re only charged if {first} accepts. You&apos;ll get a notification and a message in your thread.
           </p>
         </div>
@@ -95,7 +95,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
             const on = m === meeting;
             return (
               <button key={m} onClick={() => setMeeting(m)} aria-pressed={on}
-                className={clsx("pressable flex flex-col items-center gap-1 rounded-[20px] py-3 transition-colors", on ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
+                className={clsx("pressable flex flex-col items-center gap-1 rounded-[20px] py-3 transition-colors", on ? "border border-forest bg-forest text-cream" : "border border-line")}>
                 <Icon className="h-5 w-5" />
                 <span className="text-footnote font-semibold">{label}</span>
                 <span className={clsx("text-caption", on ? "text-cream/80" : "text-charcoal-60")}>${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr</span>
@@ -114,7 +114,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
               <button key={i} disabled={!avail} onClick={() => { setDayIdx(i); setHour(null); }} aria-pressed={on}
                 aria-label={d.toDateString()}
                 className={clsx("flex w-[52px] shrink-0 flex-col items-center rounded-full py-2 transition-colors",
-                  on ? "bg-forest text-cream" : avail ? "active:bg-charcoal/5" : "opacity-30")}>
+                  on ? "border border-forest bg-forest text-cream" : avail ? "border border-line active:bg-charcoal/5" : "opacity-30")}>
                 <span className="text-caption2 font-semibold uppercase">{i === 0 ? "Today" : DOW[d.getDay()]}</span>
                 <span className="mt-0.5 text-title3 font-semibold tabular-nums">{d.getDate()}</span>
               </button>
@@ -134,7 +134,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <div className="grid grid-cols-4 gap-1.5 p-2">
             {slots.map((h) => (
               <button key={h} onClick={() => setHour(h)} aria-pressed={hour === h}
-                className={clsx("h-9 rounded-full text-subhead font-medium tabular-nums transition-colors", hour === h ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
+                className={clsx("h-9 rounded-full text-subhead font-medium tabular-nums transition-colors", hour === h ? "border border-forest bg-forest text-cream" : "border border-line")}>
                 {fmtHour(h)}
               </button>
             ))}
@@ -151,7 +151,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
         </div>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3}
           placeholder={`What would you like to do with ${first}?`}
-          className="block w-full resize-none border-t-[.5px] border-sep bg-transparent px-4 py-3 text-body placeholder:text-charcoal/40 focus:outline-none" aria-label="Describe the activity" />
+          className="block w-full resize-none border-t-[.5px] border-sep bg-transparent px-4 py-3 text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Describe the activity" />
       </Group>
 
       {meeting === "in_person" && (
@@ -159,7 +159,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <label className="flex items-center gap-2 px-4">
             <MapPin className="h-5 w-5 text-forest" />
             <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Lake Eola Park, by the swan boats"
-              className="h-11 flex-1 bg-transparent text-body placeholder:text-charcoal/40 focus:outline-none" aria-label="Public meeting place" />
+              className="h-11 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Public meeting place" />
           </label>
         </Group>
       )}

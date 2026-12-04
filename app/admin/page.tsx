@@ -54,7 +54,7 @@ export default function Admin() {
               ["Members", "1,284", "+12% this month"], ["Fellows", String(listings.length), `${pending.length} awaiting review`],
               ["Bookings", String(bookings.length + 214), "this month"], ["MRR", "$9,860", "membership revenue"],
             ].map(([l, v, s]) => (
-              <div key={l} className="rounded-[20px] bg-white p-3.5">
+              <div key={l} className="rounded-[20px] border border-line p-3.5">
                 <div className="text-footnote text-charcoal-60">{l}</div>
                 <div className="text-title1 font-semibold tabular-nums">{v}</div>
                 <div className="text-caption text-charcoal-60">{s}</div>
@@ -82,7 +82,7 @@ export default function Admin() {
         <Group header={`${listings.length} listings · ${pending.length} awaiting review`} className="mt-2">
           {listings.map((l) => (
             <Row key={l.id} icon={<Avatar fellow={{ displayName: l.name, photoUrl: fellows.find((f) => f.id === l.id)?.photoUrl, tone: hashTone(l.id) }} size={29} />} iconBg="transparent"
-              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified className="h-4 w-4" />}{l.sample && <span className="ml-1 rounded-full bg-charcoal/[.07] px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
+              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified className="h-4 w-4" />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
               sub={`${l.city}${l.hidden ? " · Hidden by Fellow" : ""}`}
               right={!l.approved
                 ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote font-semibold text-cream">Approve</button>
@@ -94,9 +94,9 @@ export default function Admin() {
       {tab === "moderation" && (
         <div className="space-y-3 px-4 pt-4">
           {queue.length ? queue.map((q) => (
-            <div key={q.id} className="rounded-[20px] bg-white p-4">
+            <div key={q.id} className="rounded-[20px] border border-line p-4">
               <div className="flex items-center justify-between">
-                <span className={clsx("rounded-full px-2 py-0.5 text-caption font-semibold", q.kind === "Report" ? "bg-clay/25 text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
+                <span className={clsx("rounded-full px-2 py-0.5 text-caption font-semibold", q.kind === "Report" ? "border border-forest text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
                 <span className="text-footnote text-charcoal-60">{q.from}</span>
               </div>
               <div className="mt-2 text-headline">{q.reason}</div>

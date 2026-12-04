@@ -10,11 +10,11 @@ import { NavBar, Segmented, Empty, Button, Avatar, Sheet, Group, Row, money } fr
 import { fmtHour } from "@/components/booking-sheet";
 
 const STATUS: Record<Booking["status"], { label: string; cls: string }> = {
-  requested: { label: "Awaiting reply", cls: "bg-clay/25 text-[#5A5A5A]" },
-  confirmed: { label: "Confirmed", cls: "bg-forest/12 text-forest" },
-  completed: { label: "Completed", cls: "bg-charcoal/[.07] text-charcoal/70" },
-  declined: { label: "Declined", cls: "bg-charcoal/[.07] text-charcoal/70" },
-  cancelled: { label: "Cancelled", cls: "bg-charcoal/[.07] text-charcoal/70" },
+  requested: { label: "Awaiting reply", cls: "border border-forest text-forest" },
+  confirmed: { label: "Confirmed", cls: "border border-forest bg-forest text-cream" },
+  completed: { label: "Completed", cls: "border border-line text-charcoal/70" },
+  declined: { label: "Declined", cls: "border border-line text-charcoal/60 line-through" },
+  cancelled: { label: "Cancelled", cls: "border border-line text-charcoal/60 line-through" },
 };
 const ended = (b: Booking) => +new Date(b.date) + b.hours * 36e5 <= Date.now();
 const avatarOf = (b: Booking) => ({ displayName: b.peer.name, photoUrl: b.peer.photoUrl, tone: b.peer.tone });
@@ -56,7 +56,7 @@ function BookingCard({ b, onOpen }: { b: Booking; onOpen: () => void }) {
   const at = new Date(b.date);
   const s = STATUS[b.status];
   return (
-    <button onClick={onOpen} className="pressable flex w-full gap-3 rounded-[20px] bg-white p-3.5 text-left">
+    <button onClick={onOpen} className="pressable flex w-full gap-3 rounded-[20px] border border-line p-3.5 text-left">
       <div className="flex w-[54px] shrink-0 flex-col items-center justify-center rounded-[20px] bg-forest text-cream">
         <span className="text-caption2 font-semibold uppercase">{at.toLocaleDateString(undefined, { month: "short" })}</span>
         <span className="text-title2 font-semibold leading-7 tabular-nums">{at.getDate()}</span>
@@ -138,7 +138,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
             ))}
           </div>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="What made it good? Keep it about the experience."
-            className="mt-3 block w-full resize-none border-t-[.5px] border-sep bg-transparent px-4 py-3 text-body placeholder:text-charcoal/40 focus:outline-none" />
+            className="mt-3 block w-full resize-none border-t-[.5px] border-sep bg-transparent px-4 py-3 text-body placeholder:text-charcoal/60 focus:outline-none" />
           <div className="p-3"><Button className="h-11 w-full" disabled={!rating || busy} onClick={() => run(() => leaveReview(b.id, rating, text))}>Post review</Button></div>
         </Group>
       )}
