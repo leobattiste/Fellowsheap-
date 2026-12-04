@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal, X, ArrowUpDown, Check } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { ACTIVITIES } from "@/lib/demo-data";
@@ -30,12 +30,14 @@ export default function Discover() {
   const [activity, setActivity] = useState<ActivityId | null>(null);
   const [sort, setSort] = useState<Sort>("recommended");
   const [filters, setFilters] = useState<Filters>(DEFAULT);
-  const [sheet, setSheet] = useState<null | "filters" | "sort">(null);
+  const [sheet, setSheet] = useState<null | "filters">(null);
 
   const allLanguages = useMemo(() => Array.from(new Set(fellows.flatMap((f) => f.languages))).sort(), [fellows]);
   const activeFilterCount =
     (filters.distance ? 1 : 0) + (filters.maxRate < 60 ? 1 : 0) + (filters.when !== "any" ? 1 : 0) + filters.languages.length +
-    (filters.verified ? 1 : 0) + (filters.minRating ? 1 : 0) + (filters.ageMin > 18 || filters.ageMax < 80 ? 1 : 0);
+    (filters.verified ? 1 : 0) + (filters.minRating ? 1 : 0) + (filters.ageMin > 18 || filters.ageMax < 80 ? 1 : 0) +
+    (mode !== "all" ? 1 : 0) + (activity ? 1 : 0) + (sort !== "recommended" ? 1 : 0);
+  const resetAll = () => { setFilters(DEFAULT); setActivity(null); setMode("all"); setSort("recommended"); };
 
   const list = useMemo(() => {
     const day = new Date().getDay();
@@ -70,44 +72,24 @@ export default function Discover() {
     const day = new Date().getDay();
     return fellows.filter((f) => f.availability.includes(day) && f.verified).slice(0, 6);
   }, [fellows]);
-  const browsing = !q && !activity && mode === "all" && activeFilterCount === 0;
+  const browsing = !q && activeFilterCount === 0;
 
   return (
     <>
-      <NavBar
-        title="Discover"
-        right={
-          <>
-            <button aria-label="Sort" onClick={() => setSheet("sort")} className="pressable"><ArrowUpDown className="h-[22px] w-[22px]" /></button>
-            <button aria-label="Filters" onClick={() => setSheet("filters")} className="pressable relative">
-              <SlidersHorizontal className="h-[22px] w-[22px]" />
-              {activeFilterCount > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] font-bold text-cream">{activeFilterCount}</span>}
-            </button>
-          </>
-        }
-      >
-        <label className="flex h-9 items-center gap-1.5 rounded-full bg-charcoal/[.07] px-2">
-          <Search className="h-[17px] w-[17px] text-charcoal-60" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
-            className="h-full flex-1 bg-transparent text-body placeholder:text-charcoal/45 focus:outline-none" aria-label="Search Fellows" />
-          {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 rounded-full bg-charcoal/30 p-0.5 text-white" /></button>}
-        </label>
+      <NavBar title="Discover">
+        <div className="flex items-center gap-2">
+          <label className="flex h-9 flex-1 items-center gap-1.5 rounded-full bg-charcoal/[.07] px-3">
+            <Search className="h-[17px] w-[17px] text-charcoal-60" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
+              className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/45 focus:outline-none" aria-label="Search Fellows" />
+            {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 rounded-full bg-charcoal/30 p-0.5 text-white" /></button>}
+          </label>
+          <button aria-label="Filters and sorting" onClick={() => setSheet("filters")} className="pressable relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-charcoal/[.07]">
+            <SlidersHorizontal className="h-[18px] w-[18px]" />
+            {activeFilterCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] font-bold text-cream">{activeFilterCount}</span>}
+          </button>
+        </div>
       </NavBar>
-
-      <div className="px-4 pt-1">
-        <Segmented value={mode} onChange={setMode} options={[{ value: "all", label: "All" }, { value: "in_person", label: "In person" }, { value: "online", label: "Online" }]} />
-      </div>
-
-      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
-        {ACTIVITIES.map((a) => {
-          const Icon = ACTIVITY_ICON[a.id];
-          return (
-            <Chip key={a.id} active={activity === a.id} onClick={() => setActivity(activity === a.id ? null : a.id)} icon={<Icon className="h-[15px] w-[15px]" />}>
-              {a.name}
-            </Chip>
-          );
-        })}
-      </div>
 
       {browsing && featured.length > 0 && (
         <section className="mt-5">
@@ -124,7 +106,6 @@ export default function Discover() {
       <section className="mt-6 px-4">
         <div className="flex items-baseline justify-between">
           <h2 className="text-title3 font-semibold">{browsing ? "All Fellows" : `${list.length} ${list.length === 1 ? "Fellow" : "Fellows"}`}</h2>
-          <button onClick={() => setSheet("sort")} className="text-subhead text-forest">{SORTS.find((s) => s.v === sort)!.l}</button>
         </div>
         {list.length ? (
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
@@ -132,7 +113,7 @@ export default function Discover() {
           </div>
         ) : (
           <Empty icon={<Search className="h-7 w-7" />} title="No Fellows match" text="Try widening the distance, raising the rate limit or clearing an activity."
-            action={<Button variant="tinted" className="h-10 text-subhead" onClick={() => { setFilters(DEFAULT); setActivity(null); setQ(""); setMode("all"); }}>Clear all filters</Button>} />
+            action={<Button variant="tinted" className="h-10 text-subhead" onClick={() => { resetAll(); setQ(""); }}>Clear all filters</Button>} />
         )}
       </section>
 
@@ -142,21 +123,11 @@ export default function Discover() {
         </p>
       )}
 
-      {/* Sort */}
-      <Sheet open={sheet === "sort"} onClose={() => setSheet(null)} title="Sort by" detent="medium">
-        <Group>
-          {SORTS.map((s) => (
-            <Row key={s.v} label={s.l} onClick={() => { setSort(s.v); setSheet(null); }} chevron={false}
-              right={sort === s.v ? <Check className="h-5 w-5 text-forest" strokeWidth={2.6} /> : undefined} />
-          ))}
-        </Group>
-      </Sheet>
-
-      {/* Filters */}
       <Sheet open={sheet === "filters"} onClose={() => setSheet(null)} title="Filters">
-        <FilterForm value={filters} languages={allLanguages} onChange={setFilters} />
+        <FilterForm value={filters} languages={allLanguages} onChange={setFilters}
+          mode={mode} setMode={setMode} activity={activity} setActivity={setActivity} sort={sort} setSort={setSort} />
         <div className="sticky bottom-0 mt-6 grid grid-cols-[auto_1fr] gap-3 bg-cream px-4 pt-2">
-          <Button variant="plain" onClick={() => setFilters(DEFAULT)}>Reset</Button>
+          <Button variant="plain" onClick={resetAll}>Reset</Button>
           <Button onClick={() => setSheet(null)}>Show {list.length} {list.length === 1 ? "Fellow" : "Fellows"}</Button>
         </div>
       </Sheet>
@@ -164,10 +135,33 @@ export default function Discover() {
   );
 }
 
-function FilterForm({ value: f, onChange, languages }: { value: Filters; onChange: (f: Filters) => void; languages: string[] }) {
+function FilterForm({ value: f, onChange, languages, mode, setMode, activity, setActivity, sort, setSort }: {
+  value: Filters; onChange: (f: Filters) => void; languages: string[];
+  mode: Mode; setMode: (m: Mode) => void; activity: ActivityId | null; setActivity: (a: ActivityId | null) => void; sort: Sort; setSort: (s: Sort) => void;
+}) {
   const set = (p: Partial<Filters>) => onChange({ ...f, ...p });
   return (
     <>
+      <Group header="Sort by">
+        <div className="flex flex-wrap gap-2 p-3">
+          {SORTS.map((o) => <Chip key={o.v} active={sort === o.v} onClick={() => setSort(o.v)}>{o.l}</Chip>)}
+        </div>
+      </Group>
+      <Group header="Meeting type">
+        <div className="p-3">
+          <Segmented value={mode} onChange={setMode} options={[{ value: "all", label: "All" }, { value: "in_person", label: "In person" }, { value: "online", label: "Online" }]} />
+        </div>
+      </Group>
+      <Group header="Activity">
+        <div className="flex flex-wrap gap-2 p-3">
+          {ACTIVITIES.map((a) => {
+            const Icon = ACTIVITY_ICON[a.id];
+            return (
+              <Chip key={a.id} active={activity === a.id} onClick={() => setActivity(activity === a.id ? null : a.id)} icon={<Icon className="h-[15px] w-[15px]" />}>{a.name}</Chip>
+            );
+          })}
+        </div>
+      </Group>
       <Group header="Distance from you">
         <div className="no-scrollbar flex gap-2 overflow-x-auto p-3">
           {[null, 5, 10, 25, 50].map((d) => (
