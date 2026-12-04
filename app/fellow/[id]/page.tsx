@@ -79,7 +79,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/55 to-transparent" />
         <div className="absolute inset-x-5 bottom-9 text-white">
           <div className="flex items-center gap-2">
-            <h1 className="font-serif text-[34px] leading-tight">{f.displayName}</h1>
+            <h1 className="font-serif text-[34px] font-semibold leading-tight">{f.displayName}</h1>
             {f.verified && <Verified className="h-6 w-6 text-white" />}
           </div>
           <p className="text-subhead text-white/85">{f.age} · {f.city === "Online" ? "Online only" : `${f.city}, ${f.state}`}</p>
@@ -96,7 +96,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             [f.meeting.includes("in_person") ? `${f.travelMiles} mi` : "Online", f.meeting.includes("in_person") ? "travel radius" : "sessions"],
           ].map(([a, b]) => (
             <div key={b} className="min-w-[88px] flex-1 px-2">
-              <div className="text-title3 tabular-nums">{a}</div>
+              <div className="text-title3 font-semibold tabular-nums">{a}</div>
               <div className="text-caption text-charcoal-60">{b}</div>
             </div>
           ))}
@@ -128,7 +128,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
               return (
                 <div key={m} className={clsx("rounded-[20px] border border-line p-4", !on && "opacity-35")}>
                   <Icon className="h-6 w-6 text-forest" />
-                  <div className="mt-2 text-footnote">{m === "in_person" ? "In person" : m === "video" ? "Video" : "Voice"}</div>
+                  <div className="mt-2 text-footnote font-semibold">{m === "in_person" ? "In person" : m === "video" ? "Video" : "Voice"}</div>
                   <div className="text-footnote text-charcoal-60">{on ? `$${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr` : "Not offered"}</div>
                 </div>
               );
@@ -140,7 +140,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           <div className="flex flex-wrap gap-2">
             {f.activities.map((a) => {
               const I = ACTIVITY_ICON[a];
-              return <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-subhead text-forest"><I className="h-6 w-6" />{activityName(a)}</span>;
+              return <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-subhead font-medium text-forest"><I className="h-6 w-6" />{activityName(a)}</span>;
             })}
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -182,7 +182,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             <button onClick={() => setSheet("join")} className="flex w-full items-center gap-3 rounded-[20px] border border-line p-4 text-left">
               <Lock className="h-6 w-6 text-forest" />
               <span className="flex-1 text-subhead">Members can read all {f.reviewCount} reviews</span>
-              <span className="text-subhead text-forest">Join</span>
+              <span className="text-subhead font-semibold text-forest">Join</span>
             </button>
           ) : (reviews ?? f.reviews).length ? (
             <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">
@@ -233,7 +233,7 @@ function Section({ title, children, action }: { title: string; children: React.R
   return (
     <section className="mt-7 px-4">
       <div className="mb-2.5 flex items-center justify-between">
-        <h2 className="text-title3">{title}</h2>
+        <h2 className="text-title3 font-semibold">{title}</h2>
         {action}
       </div>
       {children}

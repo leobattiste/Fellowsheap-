@@ -77,7 +77,7 @@ export default function ListingEditor() {
             {uploading === "main" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
           </span>
         </button>
-        <button className="mt-2 text-subhead text-forest" onClick={() => mainInput.current?.click()}>
+        <button className="mt-2 text-subhead font-semibold text-forest" onClick={() => mainInput.current?.click()}>
           {f.photoUrl ? "Change profile photo" : "Add profile photo"}
         </button>
         <p className="text-caption text-charcoal-60">{f.photoUrl ? "A clear, recent photo of your face works best" : "Required. A clear, recent photo of your face"}</p>

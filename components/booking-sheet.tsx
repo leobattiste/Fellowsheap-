@@ -70,7 +70,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
             <path d="M19 33 l9 9 l17-19" fill="none" stroke="#FAFAFA" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
               style={{ strokeDasharray: 48, animation: "check-draw .5s .15s cubic-bezier(.32,.72,0,1) both" }} />
           </svg>
-          <h2 className="mt-6 font-serif text-title1">Request sent to {first}</h2>
+          <h2 className="mt-6 font-serif text-title1 font-semibold">Request sent to {first}</h2>
           <p className="mt-2 text-subhead text-charcoal-60">
             {DOW[at.getDay()]}, {at.toLocaleDateString(undefined, { month: "long", day: "numeric" })} at {fmtHour(at.getHours())} · {done.hours} hr · {money(done.total)}
           </p>
@@ -115,8 +115,8 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
                 aria-label={d.toDateString()}
                 className={clsx("flex h-[46px] w-[52px] shrink-0 flex-col items-center justify-center rounded-full transition-colors",
                   on ? "border border-forest bg-forest text-cream" : avail ? "border border-line active:bg-charcoal/5" : "opacity-30")}>
-                <span className="text-caption2 uppercase">{i === 0 ? "Today" : DOW[d.getDay()]}</span>
-                <span className="mt-0.5 text-title3 tabular-nums">{d.getDate()}</span>
+                <span className="text-caption2 font-semibold uppercase">{i === 0 ? "Today" : DOW[d.getDay()]}</span>
+                <span className="mt-0.5 text-title3 font-semibold tabular-nums">{d.getDate()}</span>
               </button>
             );
           })}

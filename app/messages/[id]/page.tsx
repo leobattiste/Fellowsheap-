@@ -65,12 +65,12 @@ function Chat({ id }: { id: string }) {
           {iAmMember ? (
             <Link href={`/fellow/${peer.id}`} className="flex flex-col items-center">
               <Avatar fellow={avatar} size={32} />
-              <span className="mt-0.5 text-caption">{peer.name} ›</span>
+              <span className="mt-0.5 text-caption font-medium">{peer.name} ›</span>
             </Link>
           ) : (
             <div className="flex flex-col items-center">
               <Avatar fellow={avatar} size={32} />
-              <span className="mt-0.5 text-caption">{peer.name} · Member</span>
+              <span className="mt-0.5 text-caption font-medium">{peer.name} · Member</span>
             </div>
           )}
           <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-9 w-9 place-items-center text-forest"><MoreHorizontal className="h-6 w-6" /></button>
@@ -82,7 +82,7 @@ function Chat({ id }: { id: string }) {
         {(!conv || (conv.loaded && !conv.messages.length)) && (
           <div className="flex flex-col items-center px-8 pt-12 text-center">
             <Avatar fellow={avatar} size={80} />
-            <h2 className="mt-3 text-title3">Say hi to {first}</h2>
+            <h2 className="mt-3 text-title3 font-semibold">Say hi to {first}</h2>
             <p className="mt-1 text-subhead text-charcoal-60">Share what you&apos;d like to do and when. Messages stay inside Fellowsheap.</p>
           </div>
         )}
@@ -98,14 +98,14 @@ function Chat({ id }: { id: string }) {
           return (
             <div key={m.id}>
               {showDay && (
-                <div className="py-3 text-center text-caption text-charcoal-60">
+                <div className="py-3 text-center text-caption font-medium text-charcoal-60">
                   {new Date(m.at).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} {new Date(m.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
                 </div>
               )}
               {m.from === "system" ? (
                 b ? (
                   <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] border border-line p-4">
-                    <div className="flex items-center gap-2 pb-3 text-footnote">
+                    <div className="flex items-center gap-2 pb-3 text-footnote font-semibold">
                       <CalendarDays className="h-6 w-6" /> {m.text}
                     </div>
                     <div className="border-t border-line pt-3">
@@ -146,7 +146,7 @@ function Chat({ id }: { id: string }) {
         {!canStart ? (
           <Link href="/profile/membership" className="block rounded-full border border-line py-3 text-center text-body font-normal text-forest">Join to message {first}</Link>
         ) : isBlocked ? (
-          <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead text-forest">Unblock {first}</button>
+          <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead font-semibold text-forest">Unblock {first}</button>
         ) : (
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <div className="flex min-h-[46px] flex-1 items-center rounded-[23px] border border-line px-3.5">

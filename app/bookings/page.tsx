@@ -58,21 +58,21 @@ function BookingCard({ b, onOpen }: { b: Booking; onOpen: () => void }) {
   return (
     <button onClick={onOpen} className="pressable flex w-full gap-3 rounded-[20px] border border-line p-4 text-left">
       <div className="flex w-[54px] shrink-0 flex-col items-center justify-center rounded-[20px] bg-forest text-cream">
-        <span className="text-caption2 uppercase">{at.toLocaleDateString(undefined, { month: "short" })}</span>
-        <span className="text-title2 leading-7 tabular-nums">{at.getDate()}</span>
+        <span className="text-caption2 font-semibold uppercase">{at.toLocaleDateString(undefined, { month: "short" })}</span>
+        <span className="text-title2 font-semibold leading-7 tabular-nums">{at.getDate()}</span>
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-headline">{b.peer.name}</span>
-          <span className={clsx("inline-flex h-[46px] shrink-0 items-center rounded-full px-4 text-footnote", s.cls)}>{b.role === "fellow" && b.status === "requested" ? "Needs your reply" : s.label}</span>
+          <span className={clsx("inline-flex h-[46px] shrink-0 items-center rounded-full px-4 text-footnote font-semibold", s.cls)}>{b.role === "fellow" && b.status === "requested" ? "Needs your reply" : s.label}</span>
         </div>
         <div className="text-subhead text-charcoal-60">{activityName(b.activity)} · {fmtHour(at.getHours())} · {b.hours} hr{b.role === "fellow" ? " · You're the Fellow" : ""}</div>
         <div className="mt-1 flex items-center gap-1 truncate text-footnote text-charcoal-60">
           {b.meeting === "in_person" ? <MapPin className="h-6 w-6 shrink-0" /> : b.meeting === "video" ? <Video className="h-6 w-6" /> : <Phone className="h-6 w-6" />}
           <span className="truncate">{b.location ?? (b.meeting === "video" ? "Video call" : "Voice call")}</span>
         </div>
-        {b.status === "completed" && !b.reviewed && <div className="mt-1.5 text-footnote text-forest">Leave a review</div>}
-        {b.status === "confirmed" && ended(b) && <div className="mt-1.5 text-footnote text-forest">Mark as completed</div>}
+        {b.status === "completed" && !b.reviewed && <div className="mt-1.5 text-footnote font-semibold text-forest">Leave a review</div>}
+        {b.status === "confirmed" && ended(b) && <div className="mt-1.5 text-footnote font-semibold text-forest">Mark as completed</div>}
       </div>
     </button>
   );
@@ -94,7 +94,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
     <Sheet open onClose={onClose} title="Booking">
       <div className="flex flex-col items-center px-6 pt-2 text-center">
         <Avatar fellow={avatarOf(b)} size={72} />
-        <h2 className="mt-3 text-title2">{activityName(b.activity)} with {first}</h2>
+        <h2 className="mt-3 text-title2 font-semibold">{activityName(b.activity)} with {first}</h2>
         <p className="text-subhead text-charcoal-60">{at.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
       </div>
       <Group className="mt-5">

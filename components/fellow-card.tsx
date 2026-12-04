@@ -34,7 +34,7 @@ export function FellowTile({ f }: { f: Fellow }) {
         <Portrait fellow={f} className="h-full w-full" initialsClass="text-[52px]" />
         <SaveButton id={f.id} className="absolute right-2.5 top-2.5" />
         {onlineOnly && (
-          <span className="material-dark absolute left-2.5 top-2.5 inline-flex h-[46px] items-center gap-1.5 rounded-full px-4 text-footnote text-white">
+          <span className="material-dark absolute left-2.5 top-2.5 inline-flex h-[46px] items-center gap-1.5 rounded-full px-4 text-footnote font-semibold text-white">
             <Video className="h-6 w-6" /> Online
           </span>
         )}
@@ -48,7 +48,7 @@ export function FellowTile({ f }: { f: Fellow }) {
           {onlineOnly ? "Online" : `${f.city}${f.distanceMi !== undefined ? `, ${f.distanceMi < 10 ? f.distanceMi.toFixed(1) : Math.round(f.distanceMi)} mi` : ""}`}
         </div>
         <div className="mt-0.5 flex items-center justify-between text-footnote">
-          <span><span className="">${lowestRate(f)}</span><span className="text-charcoal-60">/hr</span></span>
+          <span><span className="font-semibold">${lowestRate(f)}</span><span className="text-charcoal-60">/hr</span></span>
           {f.reviewCount > 0 && <Stars value={f.rating} size={12} />}
         </div>
       </div>
@@ -63,12 +63,12 @@ export function FellowFeature({ f }: { f: Fellow }) {
       <SaveButton id={f.id} className="absolute right-3 top-3" />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-16 text-white">
         <div className="flex items-center gap-1.5">
-          <span className="text-title3">{f.displayName}</span>
+          <span className="text-title3 font-semibold">{f.displayName}</span>
           {f.verified && <Verified className="h-6 w-6 text-white" />}
         </div>
         <div className="text-footnote text-white/80">{f.activities.slice(0, 2).map(activityName).join(" and ")}</div>
         <div className="mt-2 flex items-center justify-between text-subhead">
-          <span className="">From ${lowestRate(f)}/hr</span>
+          <span className="font-semibold">From ${lowestRate(f)}/hr</span>
           {f.reviewCount > 0 && <span className="text-white/90"><Stars value={f.rating} /></span>}
         </div>
       </div>

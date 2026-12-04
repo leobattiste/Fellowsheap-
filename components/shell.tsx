@@ -48,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="relative">
                     <Icon className={"h-6 w-6"} strokeWidth={active ? 2.3 : 1.9} />
                     {href === "/messages" && unread > 0 && (
-                      <span className="absolute -right-2 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#2B2B2B] px-1 text-[11px] text-white">{unread}</span>
+                      <span className="absolute -right-2 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#2B2B2B] px-1 text-[11px] font-semibold text-white">{unread}</span>
                     )}
                   </span>
                 </Link>
@@ -69,7 +69,7 @@ function StatusBar() {
     f(); const i = setInterval(f, 15000); return () => clearInterval(i);
   }, []);
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-[70] hidden h-[50px] items-center justify-between px-8 pt-1 text-[15px] sm:flex" aria-hidden>
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-[70] hidden h-[50px] items-center justify-between px-8 pt-1 text-[15px] font-semibold sm:flex" aria-hidden>
       <span className="w-14 text-center tabular-nums">{t}</span>
       <span className="absolute left-1/2 top-[11px] h-[34px] w-[120px] -translate-x-1/2 rounded-full bg-black" />
       <span className="flex items-center gap-1.5">
