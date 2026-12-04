@@ -270,7 +270,7 @@ export function Toast({ text }: { text: string | null }) {
   if (!text) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(108px+var(--safe-bottom))] z-[60] flex justify-center px-6" role="status" aria-live="polite">
-      <div className="animate-sheet material-dark rounded-full px-4 py-2.5 text-subhead font-semibold text-white">{text}</div>
+      <div className="animate-sheet rounded-full bg-forest px-4 py-2.5 text-subhead font-semibold text-white">{text}</div>
     </div>
   );
 }
