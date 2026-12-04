@@ -86,7 +86,7 @@ export default function ListingEditor() {
       <Group header={`Gallery (${gallery.length}/6)`} footer="Photos of you doing the things you offer help Members choose.">
         <div className="grid grid-cols-3 gap-2 p-2">
           {gallery.map((url, i) => (
-            <div key={url} className="relative aspect-square overflow-hidden rounded-[10px] bg-sage-100">
+            <div key={url} className="relative aspect-square overflow-hidden rounded-[20px] bg-sage-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={`Gallery photo ${i + 1}`} className="h-full w-full object-cover" />
               <button aria-label={`Remove photo ${i + 1}`} onClick={() => set({ gallery: gallery.filter((x) => x !== url) })}
@@ -95,7 +95,7 @@ export default function ListingEditor() {
           ))}
           {gallery.length < 6 && (
             <button onClick={() => galleryInput.current?.click()} disabled={uploading !== null}
-              className="grid aspect-square place-items-center rounded-[10px] bg-charcoal/[.05] text-forest" aria-label="Add gallery photos">
+              className="grid aspect-square place-items-center rounded-[20px] bg-charcoal/[.05] text-forest" aria-label="Add gallery photos">
               {uploading === "gallery" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Plus className="h-7 w-7" />}
             </button>
           )}
@@ -138,7 +138,7 @@ export default function ListingEditor() {
             const on = f.meeting.includes(m);
             return (
               <button key={m} aria-pressed={on} onClick={() => set({ meeting: toggle<MeetingType>(f.meeting, m) })}
-                className={clsx("flex flex-col items-center gap-1 rounded-[10px] py-3 text-footnote font-semibold", on ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
+                className={clsx("flex flex-col items-center gap-1 rounded-[20px] py-3 text-footnote font-semibold", on ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
                 <I className="h-5 w-5" />{l}
               </button>
             );
@@ -152,7 +152,7 @@ export default function ListingEditor() {
         <div className="grid grid-cols-7 gap-1 p-2">
           {DOW.map((d, i) => (
             <button key={d} aria-pressed={f.availability.includes(i)} onClick={() => set({ availability: toggle(f.availability, i).sort() })}
-              className={clsx("h-11 rounded-[9px] text-footnote font-semibold", f.availability.includes(i) ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>{d[0]}</button>
+              className={clsx("h-11 rounded-full text-footnote font-semibold", f.availability.includes(i) ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>{d[0]}</button>
           ))}
         </div>
         <HourRow label="From" value={f.hours[0]} min={5} max={f.hours[1] - 1} onChange={(h) => set({ hours: [h, f.hours[1]] })} />
@@ -188,7 +188,7 @@ export default function ListingEditor() {
 function RateRow({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
     <Row label={label} right={
-      <span className="flex items-center gap-1 rounded-[9px] bg-charcoal/[.06] p-1">
+      <span className="flex items-center gap-1 rounded-full bg-charcoal/[.06] p-1">
         <button aria-label={`Lower ${label}`} className="h-7 w-8 text-title3" onClick={() => onChange(Math.max(10, value - 5))}>−</button>
         <span className="w-14 text-center text-headline tabular-nums">${value}</span>
         <button aria-label={`Raise ${label}`} className="h-7 w-8 text-title3" onClick={() => onChange(Math.min(200, value + 5))}>+</button>
@@ -199,7 +199,7 @@ function RateRow({ label, value, onChange }: { label: string; value: number; onC
 function HourRow({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <Row label={label} right={
-      <select value={value} onChange={(e) => onChange(+e.target.value)} className="rounded-[8px] bg-charcoal/[.06] px-2 py-1 text-body focus:outline-none" aria-label={label}>
+      <select value={value} onChange={(e) => onChange(+e.target.value)} className="rounded-full bg-charcoal/[.06] px-2 py-1 text-body focus:outline-none" aria-label={label}>
         {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((h) => <option key={h} value={h}>{h === 24 ? "Midnight" : fmtHour(h)}</option>)}
       </select>} />
   );

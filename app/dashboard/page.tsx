@@ -51,7 +51,7 @@ export default function Dashboard() {
       <NavBar title="Dashboard" back="/profile" />
 
       {inReview && (
-        <div className="mx-4 mb-3 flex gap-3 rounded-[18px] bg-clay/20 p-4">
+        <div className="mx-4 mb-3 flex gap-3 rounded-[20px] bg-clay/20 p-4">
           <Hourglass className="mt-0.5 h-5 w-5 shrink-0 text-[#5A5A5A]" />
           <div>
             <div className="text-headline text-[#2B2B2B]">Your listing is in review</div>
@@ -75,7 +75,7 @@ export default function Dashboard() {
         <div className="mt-5 flex h-24 items-end gap-2" aria-label="Completed-session earnings, last six months">
           {stats.series.map((s, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-              <div className="w-full rounded-[6px] bg-cream/90" style={{ height: `${Math.max(3, (s.total / max) * 72)}px`, opacity: i === 5 ? 1 : 0.35 }} title={money(s.total)} />
+              <div className="w-full rounded-full bg-cream/90" style={{ height: `${Math.max(3, (s.total / max) * 72)}px`, opacity: i === 5 ? 1 : 0.35 }} title={money(s.total)} />
               <span className="text-caption2 opacity-70">{s.label}</span>
             </div>
           ))}
@@ -85,7 +85,7 @@ export default function Dashboard() {
 
       <div className="mx-4 mt-3 grid grid-cols-3 gap-2">
         {[[completed.length, "Completed"], [stats.hours, "Hours"], [listing.reviewCount ? listing.rating.toFixed(1) : "–", "Rating"]].map(([v, l]) => (
-          <div key={l} className="rounded-[16px] bg-white p-3">
+          <div key={l} className="rounded-[20px] bg-white p-3">
             <div className="text-title2 font-semibold tabular-nums">{v}</div>
             <div className="text-caption text-charcoal-60">{l}</div>
           </div>

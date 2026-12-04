@@ -44,7 +44,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
           const P = PRICING[p];
           return (
             <button key={p} role="radio" aria-checked={on} onClick={() => setPlan(p)}
-              className={clsx("pressable flex items-center gap-3 rounded-[16px] bg-white p-4 text-left transition-shadow",
+              className={clsx("pressable flex items-center gap-3 rounded-[20px] bg-white p-4 text-left transition-shadow",
                 on ? "shadow-[inset_0_0_0_2px_#161616]" : "shadow-[inset_0_0_0_.5px_rgba(36,36,36,.18)]")}>
               <span className={clsx("grid h-6 w-6 place-items-center rounded-full", on ? "bg-forest text-cream" : "shadow-[inset_0_0_0_1.5px_rgba(36,36,36,.25)]")}>
                 {on && <Check className="h-4 w-4" strokeWidth={3} />}

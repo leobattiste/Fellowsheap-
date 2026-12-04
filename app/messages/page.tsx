@@ -16,7 +16,7 @@ export default function Messages() {
   return (
     <>
       <NavBar title="Messages">
-        <label className="flex h-9 items-center gap-1.5 rounded-[10px] bg-charcoal/[.07] px-2">
+        <label className="flex h-9 items-center gap-1.5 rounded-full bg-charcoal/[.07] px-2">
           <Search className="h-[17px] w-[17px] text-charcoal-60" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-full flex-1 bg-transparent text-body placeholder:text-charcoal/45 focus:outline-none" aria-label="Search conversations" />
         </label>

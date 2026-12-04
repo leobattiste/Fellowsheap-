@@ -30,7 +30,7 @@ export default {
         caption: ["12px", { lineHeight: "16px" }],
         caption2: ["11px", { lineHeight: "13px" }],
       },
-      borderRadius: { card: "22px", sheet: "14px", group: "12px" },
+      borderRadius: { card: "20px", sheet: "20px", group: "20px" },
       transitionTimingFunction: { ios: "cubic-bezier(.32,.72,0,1)" },
     },
   },

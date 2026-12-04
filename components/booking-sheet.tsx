@@ -74,7 +74,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <p className="mt-2 text-subhead text-charcoal-60">
             {DOW[at.getDay()]}, {at.toLocaleDateString(undefined, { month: "long", day: "numeric" })} at {fmtHour(at.getHours())} · {done.hours} hr · {money(done.total)}
           </p>
-          <p className="mt-4 rounded-[14px] bg-white px-4 py-3 text-footnote text-charcoal-60">
+          <p className="mt-4 rounded-[20px] bg-white px-4 py-3 text-footnote text-charcoal-60">
             You&apos;re only charged if {first} accepts. You&apos;ll get a notification and a message in your thread.
           </p>
         </div>
@@ -95,7 +95,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
             const on = m === meeting;
             return (
               <button key={m} onClick={() => setMeeting(m)} aria-pressed={on}
-                className={clsx("pressable flex flex-col items-center gap-1 rounded-[10px] py-3 transition-colors", on ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
+                className={clsx("pressable flex flex-col items-center gap-1 rounded-[20px] py-3 transition-colors", on ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
                 <Icon className="h-5 w-5" />
                 <span className="text-footnote font-semibold">{label}</span>
                 <span className={clsx("text-caption", on ? "text-cream/80" : "text-charcoal-60")}>${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr</span>
@@ -113,7 +113,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
             return (
               <button key={i} disabled={!avail} onClick={() => { setDayIdx(i); setHour(null); }} aria-pressed={on}
                 aria-label={d.toDateString()}
-                className={clsx("flex w-[52px] shrink-0 flex-col items-center rounded-[10px] py-2 transition-colors",
+                className={clsx("flex w-[52px] shrink-0 flex-col items-center rounded-full py-2 transition-colors",
                   on ? "bg-forest text-cream" : avail ? "active:bg-charcoal/5" : "opacity-30")}>
                 <span className="text-caption2 font-semibold uppercase">{i === 0 ? "Today" : DOW[d.getDay()]}</span>
                 <span className="mt-0.5 text-title3 font-semibold tabular-nums">{d.getDate()}</span>
@@ -134,7 +134,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <div className="grid grid-cols-4 gap-1.5 p-2">
             {slots.map((h) => (
               <button key={h} onClick={() => setHour(h)} aria-pressed={hour === h}
-                className={clsx("h-9 rounded-[9px] text-subhead font-medium tabular-nums transition-colors", hour === h ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
+                className={clsx("h-9 rounded-full text-subhead font-medium tabular-nums transition-colors", hour === h ? "bg-forest text-cream" : "bg-charcoal/[.05]")}>
                 {fmtHour(h)}
               </button>
             ))}

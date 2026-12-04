@@ -86,7 +86,7 @@ export default function Discover() {
           </>
         }
       >
-        <label className="flex h-9 items-center gap-1.5 rounded-[10px] bg-charcoal/[.07] px-2">
+        <label className="flex h-9 items-center gap-1.5 rounded-full bg-charcoal/[.07] px-2">
           <Search className="h-[17px] w-[17px] text-charcoal-60" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
             className="h-full flex-1 bg-transparent text-body placeholder:text-charcoal/45 focus:outline-none" aria-label="Search Fellows" />
@@ -210,10 +210,10 @@ function FilterForm({ value: f, onChange, languages }: { value: Filters; onChang
 
 function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
   return (
-    <div className="flex flex-1 items-center justify-between rounded-[9px] bg-charcoal/[.06] p-1" aria-label={label}>
-      <button aria-label={`Decrease ${label}`} className={clsx("h-8 w-10 rounded-[7px] text-title3", value <= min && "opacity-30")} onClick={() => value > min && onChange(value - 1)}>−</button>
+    <div className="flex flex-1 items-center justify-between rounded-full bg-charcoal/[.06] p-1" aria-label={label}>
+      <button aria-label={`Decrease ${label}`} className={clsx("h-8 w-10 rounded-full text-title3", value <= min && "opacity-30")} onClick={() => value > min && onChange(value - 1)}>−</button>
       <span className="text-headline tabular-nums">{value}</span>
-      <button aria-label={`Increase ${label}`} className={clsx("h-8 w-10 rounded-[7px] text-title3", value >= max && "opacity-30")} onClick={() => value < max && onChange(value + 1)}>+</button>
+      <button aria-label={`Increase ${label}`} className={clsx("h-8 w-10 rounded-full text-title3", value >= max && "opacity-30")} onClick={() => value < max && onChange(value + 1)}>+</button>
     </div>
   );
 }

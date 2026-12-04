@@ -131,7 +131,7 @@ export function Row({
 }) {
   const inner = (
     <div className="group flex min-h-[44px] items-center gap-3 pl-4 active:bg-charcoal/5">
-      {icon && <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-[7px] text-white" style={{ background: iconBg }}>{icon}</span>}
+      {icon && <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-full text-white" style={{ background: iconBg }}>{icon}</span>}
       <div className="row-sep flex min-h-[44px] flex-1 items-center gap-2 py-2.5 pr-4">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
@@ -167,9 +167,9 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
 export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <div className={clsx("relative grid rounded-[9px] bg-charcoal/[.07] p-[2px]", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
+    <div className={clsx("relative grid rounded-full bg-charcoal/[.07] p-[2px]", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
       <span
-        className="absolute bottom-[2px] top-[2px] rounded-[7px] bg-white shadow-[0_3px_8px_rgba(0,0,0,.12),0_3px_1px_rgba(0,0,0,.04)] transition-transform duration-300 ease-ios"
+        className="absolute bottom-[2px] top-[2px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.12),0_3px_1px_rgba(0,0,0,.04)] transition-transform duration-300 ease-ios"
         style={{ width: `calc((100% - 4px) / ${options.length})`, transform: `translateX(${i * 100}%)`, left: 2 }}
       />
       {options.map((o) => (
@@ -188,7 +188,7 @@ export function Button({ children, variant = "filled", className, ...p }: React.
     <button
       {...p}
       className={clsx(
-        "pressable inline-flex h-[50px] items-center justify-center gap-2 rounded-[14px] px-5 text-headline disabled:opacity-40",
+        "pressable inline-flex h-[50px] items-center justify-center gap-2 rounded-full px-5 text-headline disabled:opacity-40",
         variant === "filled" && "bg-forest text-cream",
         variant === "tinted" && "bg-forest/10 text-forest",
         variant === "dark" && "bg-charcoal text-cream",

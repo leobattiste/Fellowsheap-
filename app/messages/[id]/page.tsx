@@ -104,7 +104,7 @@ function Chat({ id }: { id: string }) {
               )}
               {m.from === "system" ? (
                 b ? (
-                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[18px] bg-white shadow-[inset_0_0_0_.5px_rgba(36,36,36,.12)]">
+                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] bg-white shadow-[inset_0_0_0_.5px_rgba(36,36,36,.12)]">
                     <div className="flex items-center gap-2 bg-forest px-3.5 py-2 text-footnote font-semibold text-cream">
                       <CalendarDays className="h-4 w-4" /> {m.text}
                     </div>
@@ -139,17 +139,17 @@ function Chat({ id }: { id: string }) {
 
       <div className="material-bar hairline-top sticky bottom-0 z-30 px-3 pb-[calc(8px+var(--safe-bottom))] pt-2">
         {warning && (
-          <div className="mb-2 flex items-start gap-2 rounded-[12px] bg-clay/20 px-3 py-2 text-footnote text-[#2B2B2B]" role="alert">
+          <div className="mb-2 flex items-start gap-2 rounded-[20px] bg-clay/20 px-3 py-2 text-footnote text-[#2B2B2B]" role="alert">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {warning}
           </div>
         )}
         {!canStart ? (
-          <Link href="/profile/membership" className="block rounded-[14px] bg-forest/10 py-3 text-center text-subhead font-semibold text-forest">Join to message {first}</Link>
+          <Link href="/profile/membership" className="block rounded-full bg-forest/10 py-3 text-center text-subhead font-semibold text-forest">Join to message {first}</Link>
         ) : isBlocked ? (
           <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead font-semibold text-forest">Unblock {first}</button>
         ) : (
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <div className="flex min-h-[36px] flex-1 items-center rounded-[18px] bg-white px-3.5 shadow-[inset_0_0_0_.5px_rgba(36,36,36,.2)]">
+            <div className="flex min-h-[36px] flex-1 items-center rounded-[20px] bg-white px-3.5 shadow-[inset_0_0_0_.5px_rgba(36,36,36,.2)]">
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} placeholder="Message" maxLength={4000}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                 className="max-h-28 w-full resize-none bg-transparent py-[7px] text-body placeholder:text-charcoal/40 focus:outline-none" aria-label="Message" />
