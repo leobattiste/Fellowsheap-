@@ -69,9 +69,10 @@ export default function Discover() {
   }, [fellows, q, mode, activity, filters, sort]);
 
   const featured = useMemo(() => {
-    const day = new Date().getDay();
-    return fellows.filter((f) => f.availability.includes(day) && f.verified).slice(0, 6);
-  }, [fellows]);
+    // "Near me": nearest first by distance; without distance data, Fellows in my city come first.
+    const rank = (f: Fellow) => f.distanceMi ?? (f.city === me.city ? 500 : 1000);
+    return [...fellows].sort((a, b) => rank(a) - rank(b) || b.rating - a.rating).slice(0, 6);
+  }, [fellows, me.city]);
   const browsing = !q && activeFilterCount === 0;
 
   return (
@@ -94,7 +95,7 @@ export default function Discover() {
       {browsing && featured.length > 0 && (
         <section className="mt-5">
           <div className="flex items-baseline justify-between px-4">
-            <h2 className="text-title3 font-semibold">Available today</h2>
+            <h2 className="text-title3 font-semibold">Near me</h2>
             <span className="text-subhead text-charcoal-60">{me.city}</span>
           </div>
           <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
