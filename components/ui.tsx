@@ -130,7 +130,7 @@ export function Row({
   onClick?: () => void; chevron?: boolean; right?: React.ReactNode; destructive?: boolean; sub?: React.ReactNode;
 }) {
   const inner = (
-    <div className="row-card flex min-h-[46px] items-center gap-3 rounded-[23px] border border-line px-4 active:bg-charcoal/5">
+    <div className="row-card flex min-h-[46px] items-center gap-3 rounded-[28px] border border-line p-4 active:bg-charcoal/5">
       {icon && <span className="grid h-6 w-6 shrink-0 place-items-center text-forest">{icon}</span>}
       <div className="flex flex-1 items-center gap-2">
         <div className="min-w-0 flex-1">

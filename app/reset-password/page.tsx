@@ -25,9 +25,9 @@ export default function ResetPassword() {
     <>
       <NavBar title="New password" large={false} />
       <Group className="mt-4" footer="Use at least 8 characters.">
-        <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line px-4">
+        <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
           <span className="w-24 text-body">Password</span>
-          <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className="h-[46px] flex-1 bg-transparent text-body focus:outline-none" />
+          <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className="h-6 flex-1 bg-transparent text-body focus:outline-none" />
         </label>
       </Group>
       {error && <p className="mx-8 mt-3 text-footnote text-[#2B2B2B]" role="alert">{error}</p>}

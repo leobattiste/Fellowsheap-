@@ -58,7 +58,7 @@ export default function Account() {
 
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line px-4">
+    <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
       <span className="flex flex-1 items-center gap-3">
         <span className="w-20 text-body">{label}</span>
         <input value={value} onChange={(e) => onChange(e.target.value)} className="flex-1 bg-transparent text-right text-body text-charcoal-60 focus:text-charcoal focus:outline-none" />
