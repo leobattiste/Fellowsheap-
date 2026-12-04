@@ -68,12 +68,12 @@ import {
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 
-/* Hugeicons wrapped with a simple className/strokeWidth API. Size comes from Tailwind classes (h-5 w-5 etc.). */
+/* Hugeicons wrapped with a simple className/strokeWidth API. Size comes from Tailwind classes. Stroke is fixed at 1.5 so every icon has the same weight (any strokeWidth prop is ignored). */
 export type LucideIcon = ComponentType<{ className?: string; strokeWidth?: number; style?: CSSProperties; "aria-label"?: string }>;
 type IconData = Parameters<typeof HugeiconsIcon>[0]["icon"];
 const mk = (icon: IconData): LucideIcon =>
-  function Icon({ className, strokeWidth, style, "aria-label": label }) {
-    return <HugeiconsIcon icon={icon} className={className} strokeWidth={strokeWidth} style={style} aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined} />;
+  function Icon({ className, style, "aria-label": label }) {
+    return <HugeiconsIcon icon={icon} className={className} strokeWidth={1.5} style={style} aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined} />;
   };
 
 export const ArrowUp = mk(ArrowUp02Icon);
