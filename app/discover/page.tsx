@@ -79,7 +79,7 @@ export default function Discover() {
     <>
       <NavBar title="Discover">
         <div className="flex items-center gap-2">
-          <label className="flex h-[46px] flex-1 items-center gap-2 rounded-full border border-line px-4">
+          <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">
             <Search className="h-6 w-6 text-charcoal-60" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
               className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search Fellows" />

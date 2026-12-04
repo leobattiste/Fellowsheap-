@@ -3,9 +3,9 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Compass, Heart, CalendarDays, MessageCircle, UserRound } from "@/components/hi";
+import { Compass, Heart, CalendarDays, MessageCircle, UserRound, Bell, Menu } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { Toast } from "./ui";
+import { Toast, Sheet } from "./ui";
 
 const TABS = [
   { href: "/discover", label: "Discover", Icon: Compass },
@@ -31,32 +31,63 @@ export function Shell({ children }: { children: React.ReactNode }) {
     if (hydrated && !onboarded && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal")) router.replace("/welcome");
   }, [hydrated, onboarded, path, router]);
 
+  const [menu, setMenu] = useState(false);
+  useEffect(() => { setMenu(false); }, [path]);
+  const inNotifs = path.startsWith("/profile/notifications");
+  const inProfile = !inNotifs && (path.startsWith("/profile") || path.startsWith("/dashboard") || path.startsWith("/admin"));
+
+  const iconBtn = (active: boolean) =>
+    clsx("relative grid h-[46px] w-[46px] place-items-center rounded-full border transition-colors duration-200",
+      active ? "border-forest bg-forest text-cream" : "border-line text-forest active:bg-charcoal/5");
+
   return (
-    <div className="app-frame">
-      <main ref={scrollRef} className={clsx("app-scroll no-scrollbar", showTabs && "pb-[calc(96px+var(--safe-bottom))]")}>{children}</main>
+    <div className="app-frame flex flex-col">
+      {showTabs && (
+        <header className="relative z-40 flex shrink-0 items-center justify-between border-b border-line bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
+          <Link href="/discover" className="flex items-center gap-2.5" aria-label="Fellowsheap home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.svg" alt="" className="h-[34px] w-[34px] rounded-[22%]" />
+            <span className="text-headline font-bold tracking-tight">Fellowsheap</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/profile" aria-label="Profile" aria-current={inProfile ? "page" : undefined} className={iconBtn(inProfile)}>
+              <UserRound className="h-6 w-6" />
+            </Link>
+            <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn(inNotifs)}>
+              <Bell className="h-6 w-6" />
+            </Link>
+            <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn(false)}>
+              <Menu className="h-6 w-6" />
+              {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full border-2 border-cream bg-forest" />}
+            </button>
+          </div>
+        </header>
+      )}
+      <main
+        ref={scrollRef}
+        className={clsx("app-scroll no-scrollbar", showTabs && "!h-auto min-h-0 flex-1 pb-[calc(24px+var(--safe-bottom))]")}
+        style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
+      >{children}</main>
       <Toast text={toast} />
       <StatusBar />
-      {showTabs && (
-        <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(10px+var(--safe-bottom))]" aria-label="Tabs">
-          <div className="material-thin pointer-events-auto flex w-full max-w-[340px] items-stretch border border-line justify-between rounded-full p-1 shadow-[0_8px_32px_rgba(36,36,36,.16),inset_0_0_0_.5px_rgba(255,255,255,.7),inset_0_.5px_0_rgba(255,255,255,.9)]">
-            {TABS.map(({ href, label, Icon }) => {
-              const active = path === href || path.startsWith(href + "/") || (href === "/profile" && (path.startsWith("/dashboard") || path.startsWith("/admin")));
-              return (
-                <Link key={href} href={href} aria-label={label} aria-current={active ? "page" : undefined}
-                  className={clsx("relative flex flex-1 flex-col items-center justify-center h-[46px] gap-0 rounded-full transition-colors duration-200",
-                    active ? "bg-sage-200 text-forest" : "text-charcoal/60")}>
-                  <span className="relative">
-                    <Icon className={"h-6 w-6"} strokeWidth={active ? 2.3 : 1.9} />
-                    {href === "/messages" && unread > 0 && (
-                      <span className="absolute -right-2 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#2B2B2B] px-1 text-[11px] font-semibold text-white">{unread}</span>
-                    )}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" detent="medium">
+        <nav className="flex flex-col gap-2.5 px-4 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
+          {TABS.map(({ href, label, Icon }) => {
+            const active = path === href || path.startsWith(href + "/");
+            return (
+              <Link key={href} href={href} onClick={() => setMenu(false)} aria-current={active ? "page" : undefined}
+                className={clsx("flex min-h-[46px] items-center gap-3 rounded-[28px] border p-4",
+                  active ? "border-forest bg-forest text-cream" : "border-line active:bg-charcoal/5")}>
+                <Icon className="h-6 w-6" />
+                <span className="flex-1 text-body font-normal">{label}</span>
+                {href === "/messages" && unread > 0 && (
+                  <span className={clsx("grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[12px] font-semibold", active ? "bg-cream text-forest" : "bg-forest text-cream")}>{unread}</span>
+                )}
+              </Link>
+            );
+          })}
         </nav>
-      )}
+      </Sheet>
     </div>
   );
 }

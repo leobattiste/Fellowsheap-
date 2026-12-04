@@ -40,6 +40,7 @@ import {
   Logout01Icon,
   Mail01Icon,
   Message01Icon,
+  Menu01Icon,
   Message02Icon,
   MoreHorizontalIcon,
   Notification01Icon,
@@ -92,6 +93,7 @@ export const CreditCard = mk(CreditCardIcon);
 export const Sprout = mk(PlantIcon);
 export const LayoutDashboard = mk(DashboardSquare01Icon);
 export const Bell = mk(Notification01Icon);
+export const Menu = mk(Menu01Icon);
 export const Shield = mk(Shield01Icon);
 export const LifeBuoy = mk(HelpCircleIcon);
 export const FileText = mk(File01Icon);
