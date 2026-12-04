@@ -214,7 +214,7 @@ export function Chip({ active, children, onClick, icon }: { active?: boolean; ch
 export function Stars({ value, size = 13 }: { value: number; size?: number }) {
   return (
     <span className="inline-flex items-center gap-1">
-      <Star className="fill-forest text-forest" style={{ width: size, height: size }} />
+      <Star className="fill-current text-current" style={{ width: size, height: size }} />
       <span className="font-semibold tabular-nums">{value.toFixed(1)}</span>
     </span>
   );

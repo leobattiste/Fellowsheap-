@@ -10,8 +10,8 @@ import { Toast } from "./ui";
 const TABS = [
   { href: "/discover", label: "Discover", Icon: Compass },
   { href: "/saved", label: "Saved", Icon: Heart },
-  { href: "/bookings", label: "Bookings", Icon: CalendarDays },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
+  { href: "/bookings", label: "Bookings", Icon: CalendarDays },
   { href: "/profile", label: "Profile", Icon: UserRound },
 ];
 

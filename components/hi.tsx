@@ -24,7 +24,7 @@ import {
   DashboardSquare01Icon,
   DumbbellIcon,
   FaceIdIcon,
-  FavouriteIcon,
+  Bookmark01Icon,
   File01Icon,
   Flag02Icon,
   GameController01Icon,
@@ -111,7 +111,7 @@ export const Check = mk(Tick02Icon);
 export const Search = mk(Search01Icon);
 export const MessageCircle = mk(Message01Icon);
 export const CalendarCheck = mk(CalendarCheckIn01Icon);
-export const Heart = mk(FavouriteIcon);
+export const Heart = mk(Bookmark01Icon);
 export const Share = mk(Share01Icon);
 export const Lock = mk(LockIcon);
 export const Clock = mk(Clock01Icon);
