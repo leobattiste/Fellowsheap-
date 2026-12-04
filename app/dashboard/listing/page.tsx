@@ -71,7 +71,7 @@ export default function ListingEditor() {
       <input ref={mainInput} type="file" accept="image/*" hidden onChange={(e) => { onPick("main", e.target.files); e.target.value = ""; }} />
       <input ref={galleryInput} type="file" accept="image/*" multiple hidden onChange={(e) => { onPick("gallery", e.target.files); e.target.value = ""; }} />
       <div className="flex flex-col items-center pt-3">
-        <button onClick={() => mainInput.current?.click()} className="pressable relative h-28 w-28 overflow-hidden rounded-full" aria-label={f.photoUrl ? "Change profile photo" : "Add profile photo"}>
+        <button onClick={() => mainInput.current?.click()} className="pressable relative h-28 w-28 overflow-hidden rounded-[22%]" aria-label={f.photoUrl ? "Change profile photo" : "Add profile photo"}>
           <Portrait fellow={f} className="h-full w-full" initialsClass="text-[38px]" />
           <span className="material-dark absolute inset-x-0 bottom-0 grid h-8 place-items-center text-white">
             {uploading === "main" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}

@@ -25,7 +25,7 @@ export default function Profile() {
       ) : (
       <Group>
         <Link href="/profile/account" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
-          <span className="grid h-[60px] w-[60px] place-items-center rounded-full bg-forest font-serif text-title2 font-semibold text-cream">{initials}</span>
+          <span className="grid h-[60px] w-[60px] place-items-center rounded-[22%] bg-forest font-serif text-title2 font-semibold text-cream">{initials}</span>
           <div className="min-w-0 flex-1">
             <div className="text-title3 font-semibold">{me.name}</div>
             <div className="truncate text-subhead text-charcoal-60">{me.email || me.city}</div>

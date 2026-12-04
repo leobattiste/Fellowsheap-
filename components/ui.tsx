@@ -41,7 +41,7 @@ export function Portrait({ fellow, className, initialsClass }: { fellow: Pick<Fe
 
 export function Avatar({ fellow, size = 44 }: { fellow: Pick<Fellow, "displayName" | "photoUrl" | "tone">; size?: number }) {
   return (
-    <div style={{ width: size, height: size }} className="shrink-0 overflow-hidden rounded-full">
+    <div style={{ width: size, height: size }} className="shrink-0 overflow-hidden rounded-[22%]">
       <Portrait fellow={fellow} className="h-full w-full" initialsClass={size > 60 ? "text-[26px]" : size > 40 ? "text-[16px]" : "text-[13px]"} />
     </div>
   );

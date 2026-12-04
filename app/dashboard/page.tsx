@@ -61,7 +61,7 @@ export default function Dashboard() {
       )}
 
       <div className="mx-4 flex items-center gap-3 rounded-[20px] border border-line p-4">
-        <div className="h-12 w-12 overflow-hidden rounded-full"><Portrait fellow={listing} className="h-full w-full" initialsClass="text-[16px]" /></div>
+        <div className="h-12 w-12 overflow-hidden rounded-[22%]"><Portrait fellow={listing} className="h-full w-full" initialsClass="text-[16px]" /></div>
         <div className="flex-1">
           <div className="text-headline">{me.fellowHidden ? "Away" : "Available"}</div>
           <div className="text-footnote text-charcoal-60">{me.fellowHidden ? "Hidden from Discover" : inReview ? "Visible once approved" : "Members can find and book you"}</div>
