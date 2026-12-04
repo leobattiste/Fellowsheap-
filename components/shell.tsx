@@ -43,10 +43,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               const active = path === href || path.startsWith(href + "/") || (href === "/profile" && (path.startsWith("/dashboard") || path.startsWith("/admin")));
               return (
                 <Link key={href} href={href} aria-current={active ? "page" : undefined}
-                  className={clsx("relative flex flex-1 flex-col items-center justify-center h-[46px] gap-[2px] rounded-full transition-colors duration-200",
+                  className={clsx("relative flex flex-1 flex-col items-center justify-center h-[46px] gap-0 rounded-full transition-colors duration-200",
                     active ? "bg-forest/[.09] text-forest" : "text-charcoal/70")}>
                   <span className="relative">
-                    <Icon className={clsx("h-[23px] w-[23px]", active && "fill-forest/15")} strokeWidth={active ? 2.3 : 1.9} />
+                    <Icon className={clsx("h-[30px] w-[30px]", active && "fill-forest/15")} strokeWidth={active ? 2.3 : 1.9} />
                     {href === "/messages" && unread > 0 && (
                       <span className="absolute -right-2 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#2B2B2B] px-1 text-[11px] font-semibold text-white">{unread}</span>
                     )}

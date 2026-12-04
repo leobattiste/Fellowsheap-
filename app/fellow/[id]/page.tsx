@@ -59,16 +59,16 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
   return (
     <div ref={ref} className="relative pb-[calc(100px+var(--safe-bottom))]">
       {/* Floating chrome, turns into a bar after the hero */}
-      <div className={clsx("sticky top-0 z-30 -mb-[calc(52px+var(--safe-top))] flex items-center justify-between px-3 pb-2 pt-[calc(8px+var(--safe-top))] transition-colors duration-200",
+      <div className={clsx("sticky top-0 z-30 -mb-[calc(62px+var(--safe-top))] flex items-center justify-between px-3 pb-2 pt-[calc(8px+var(--safe-top))] transition-colors duration-200",
         compact && "material-bar hairline")}>
-        <button onClick={() => router.back()} aria-label="Back" className={clsx("grid h-9 w-9 place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
-          <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
+        <button onClick={() => router.back()} aria-label="Back" className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
+          <ChevronLeft className="h-8 w-8" strokeWidth={2.4} />
         </button>
         <span className={clsx("text-headline transition-opacity", compact ? "opacity-100" : "opacity-0")}>{f.displayName}</span>
         <div className="flex gap-2">
           <button aria-label="Share" onClick={() => { navigator.clipboard?.writeText(location.href); showToast("Link copied"); }}
-            className={clsx("grid h-9 w-9 place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
-            <Share className="h-[18px] w-[18px]" strokeWidth={2.2} />
+            className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
+            <Share className="h-[26px] w-[26px]" strokeWidth={2.2} />
           </button>
           <SaveButton id={f.id} />
         </div>
@@ -154,7 +154,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
               {DOW.map((d, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5">
                   <span className="text-caption text-charcoal-60">{d}</span>
-                  <span className={clsx("h-8 w-full rounded-full", f.availability.includes(i) ? "bg-forest" : "border border-line")} aria-label={f.availability.includes(i) ? "Available" : "Unavailable"} />
+                  <span className={clsx("h-[46px] w-full rounded-full", f.availability.includes(i) ? "bg-forest" : "border border-line")} aria-label={f.availability.includes(i) ? "Available" : "Unavailable"} />
                 </div>
               ))}
             </div>
@@ -166,9 +166,9 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
         </Section>
 
         <Group className="mt-6 !px-4" >
-          <Row icon={<Languages className="h-[17px] w-[17px]" />} label="Languages" detail={f.languages.join(", ")} />
-          <Row icon={<MapPin className="h-[17px] w-[17px]" />} iconBg="#6B6B6B" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
-          <Row icon={<ShieldCheck className="h-[17px] w-[17px]" />} iconBg="#555555" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
+          <Row icon={<Languages className="h-6 w-6" />} label="Languages" detail={f.languages.join(", ")} />
+          <Row icon={<MapPin className="h-6 w-6" />} iconBg="#6B6B6B" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
+          <Row icon={<ShieldCheck className="h-6 w-6" />} iconBg="#555555" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
         </Group>
 
         {f.boundaries && (

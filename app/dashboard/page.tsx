@@ -125,11 +125,11 @@ export default function Dashboard() {
       )}
 
       <Group header="Manage">
-        <Row icon={<Sprout className="h-[17px] w-[17px]" />} label="Edit listing" href="/dashboard/listing" />
-        <Row icon={<Eye className="h-[17px] w-[17px]" />} iconBg="#555555" label="Preview my profile" href="/fellow/me" />
-        <Row icon={<CalendarClock className="h-[17px] w-[17px]" />} iconBg="#6B6B6B" label="Availability" detail={`${listing.availability.length} days`} href="/dashboard/listing" />
-        <Row icon={<Wallet className="h-[17px] w-[17px]" />} iconBg="#3A3A3A" label="Rates and payouts" detail={listing.meeting.includes("in_person") ? `$${listing.rateInPerson}/hr` : `$${listing.rateOnline}/hr`} href="/dashboard/listing" />
-        <Row icon={<Star className="h-[17px] w-[17px]" />} iconBg="#A8A8A8" label="Reviews" detail={listing.reviewCount || "None yet"} />
+        <Row icon={<Sprout className="h-6 w-6" />} label="Edit listing" href="/dashboard/listing" />
+        <Row icon={<Eye className="h-6 w-6" />} iconBg="#555555" label="Preview my profile" href="/fellow/me" />
+        <Row icon={<CalendarClock className="h-6 w-6" />} iconBg="#6B6B6B" label="Availability" detail={`${listing.availability.length} days`} href="/dashboard/listing" />
+        <Row icon={<Wallet className="h-6 w-6" />} iconBg="#3A3A3A" label="Rates and payouts" detail={listing.meeting.includes("in_person") ? `$${listing.rateInPerson}/hr` : `$${listing.rateOnline}/hr`} href="/dashboard/listing" />
+        <Row icon={<Star className="h-6 w-6" />} iconBg="#A8A8A8" label="Reviews" detail={listing.reviewCount || "None yet"} />
       </Group>
     </>
   );

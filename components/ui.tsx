@@ -73,7 +73,7 @@ export function NavBar({
       className="pressable -ml-2 flex items-center text-body text-forest"
       aria-label="Back"
     >
-      <ChevronLeft className="h-7 w-7" strokeWidth={2.2} />
+      <ChevronLeft className="h-8 w-8" strokeWidth={2.2} />
       <span className="-ml-1">Back</span>
     </button>
   );
@@ -130,16 +130,16 @@ export function Row({
   onClick?: () => void; chevron?: boolean; right?: React.ReactNode; destructive?: boolean; sub?: React.ReactNode;
 }) {
   const inner = (
-    <div className="group flex min-h-[44px] items-center gap-3 pl-4 active:bg-charcoal/5">
-      {icon && <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
-      <div className="row-sep flex min-h-[44px] flex-1 items-center gap-2 py-2.5 pr-4">
+    <div className="group flex min-h-[46px] items-center gap-3 pl-4 active:bg-charcoal/5">
+      {icon && <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
+      <div className="row-sep flex min-h-[46px] flex-1 items-center gap-2 py-2.5 pr-4">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
           {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}
         </div>
         {detail && <span className="text-body text-charcoal-60">{detail}</span>}
         {right}
-        {(chevron ?? Boolean(href)) && <ChevronRight className="h-5 w-5 text-charcoal-30" strokeWidth={2.4} />}
+        {(chevron ?? Boolean(href)) && <ChevronRight className="h-6 w-6 text-charcoal-30" strokeWidth={2.4} />}
       </div>
     </div>
   );
@@ -153,11 +153,11 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   return (
     <button
       role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-      className={clsx("relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200", checked ? "bg-forest" : "bg-charcoal/15")}
+      className={clsx("relative h-[46px] w-[76px] shrink-0 rounded-full transition-colors duration-200", checked ? "bg-forest" : "bg-charcoal/15")}
     >
       <span className={clsx(
-        "absolute left-0 top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.15),0_1px_1px_rgba(0,0,0,.16)] transition-transform duration-300 ease-ios",
-        checked ? "translate-x-[22px]" : "translate-x-[2px]",
+        "absolute left-0 top-[4px] h-[38px] w-[38px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.15),0_1px_1px_rgba(0,0,0,.16)] transition-transform duration-300 ease-ios",
+        checked ? "translate-x-[34px]" : "translate-x-[4px]",
       )} />
     </button>
   );
@@ -278,7 +278,7 @@ export function Toast({ text }: { text: string | null }) {
 export function Empty({ icon, title, text, action }: { icon: React.ReactNode; title: string; text: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center px-10 pt-20 text-center">
-      <div className="mb-4 grid h-16 w-16 place-items-center rounded-full border border-line text-forest">{icon}</div>
+      <div className="mb-4 grid h-24 w-24 place-items-center rounded-full border border-line text-forest [&_svg]:h-11 [&_svg]:w-11">{icon}</div>
       <h3 className="text-title3 font-semibold">{title}</h3>
       <p className="mt-1.5 text-subhead text-charcoal-60">{text}</p>
       {action && <div className="mt-5">{action}</div>}

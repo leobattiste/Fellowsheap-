@@ -79,13 +79,13 @@ export default function Discover() {
       <NavBar title="Discover">
         <div className="flex items-center gap-2">
           <label className="flex h-[46px] flex-1 items-center gap-2 rounded-full border border-line px-4">
-            <Search className="h-[17px] w-[17px] text-charcoal-60" />
+            <Search className="h-6 w-6 text-charcoal-60" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
               className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search Fellows" />
             {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 rounded-full bg-charcoal/30 p-0.5 text-white" /></button>}
           </label>
           <button aria-label="Filters and sorting" onClick={() => setSheet("filters")} className="pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line">
-            <SlidersHorizontal className="h-[18px] w-[18px]" />
+            <SlidersHorizontal className="h-7 w-7" />
             {activeFilterCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] font-bold text-cream">{activeFilterCount}</span>}
           </button>
         </div>
@@ -157,7 +157,7 @@ function FilterForm({ value: f, onChange, languages, mode, setMode, activity, se
           {ACTIVITIES.map((a) => {
             const Icon = ACTIVITY_ICON[a.id];
             return (
-              <Chip key={a.id} active={activity === a.id} onClick={() => setActivity(activity === a.id ? null : a.id)} icon={<Icon className="h-[15px] w-[15px]" />}>{a.name}</Chip>
+              <Chip key={a.id} active={activity === a.id} onClick={() => setActivity(activity === a.id ? null : a.id)} icon={<Icon className="h-6 w-6" />}>{a.name}</Chip>
             );
           })}
         </div>

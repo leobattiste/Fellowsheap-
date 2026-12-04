@@ -14,9 +14,9 @@ export function SaveButton({ id, className }: { id: string; className?: string }
     <button
       aria-label={on ? "Remove from Saved" : "Save"} aria-pressed={on}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); }}
-      className={clsx("material-dark grid h-9 w-9 place-items-center rounded-full text-white", className)}
+      className={clsx("material-dark grid h-[46px] w-[46px] place-items-center rounded-full text-white", className)}
     >
-      <Heart key={String(on)} className={clsx("h-[18px] w-[18px]", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
+      <Heart key={String(on)} className={clsx("h-[26px] w-[26px]", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
     </button>
   );
 }
@@ -34,8 +34,8 @@ export function FellowTile({ f }: { f: Fellow }) {
         <Portrait fellow={f} className="h-full w-full" initialsClass="text-[52px]" />
         <SaveButton id={f.id} className="absolute right-2.5 top-2.5" />
         {onlineOnly && (
-          <span className="material-dark absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2 py-1 text-caption font-semibold text-white">
-            <Video className="h-3 w-3" /> Online
+          <span className="material-dark absolute left-2.5 top-2.5 inline-flex h-[46px] items-center gap-1.5 rounded-full px-4 text-footnote font-semibold text-white">
+            <Video className="h-4 w-4" /> Online
           </span>
         )}
       </div>

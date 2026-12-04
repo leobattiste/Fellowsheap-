@@ -71,7 +71,7 @@ export default function Admin() {
               [Tags, "#A8A8A8", "Categories", `${ACTIVITIES.length} activities`], [BarChart3, "#161616", "Analytics", "Growth, retention, conversion"],
               [Settings2, "#161616", "Settings", "Platform policies"],
             ] as const).map(([I, c, l, s]) => (
-              <Row key={l} icon={<I className="h-[17px] w-[17px]" />} iconBg={c} label={l} sub={s} chevron
+              <Row key={l} icon={<I className="h-6 w-6" />} iconBg={c} label={l} sub={s} chevron
                 onClick={() => l === "Moderation" ? setTab("moderation") : l === "Fellows" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
             ))}
           </Group>
@@ -96,7 +96,7 @@ export default function Admin() {
           {queue.length ? queue.map((q) => (
             <div key={q.id} className="rounded-[20px] border border-line p-4">
               <div className="flex items-center justify-between">
-                <span className={clsx("rounded-full px-2 py-0.5 text-caption font-semibold", q.kind === "Report" ? "border border-forest text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
+                <span className={clsx("inline-flex h-[46px] items-center rounded-full px-4 text-footnote font-semibold", q.kind === "Report" ? "border border-forest text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
                 <span className="text-footnote text-charcoal-60">{q.from}</span>
               </div>
               <div className="mt-2 text-headline">{q.reason}</div>

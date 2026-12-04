@@ -113,7 +113,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
             return (
               <button key={i} disabled={!avail} onClick={() => { setDayIdx(i); setHour(null); }} aria-pressed={on}
                 aria-label={d.toDateString()}
-                className={clsx("flex w-[52px] shrink-0 flex-col items-center rounded-full py-2 transition-colors",
+                className={clsx("flex h-[46px] w-[52px] shrink-0 flex-col items-center justify-center rounded-full transition-colors",
                   on ? "border border-forest bg-forest text-cream" : avail ? "border border-line active:bg-charcoal/5" : "opacity-30")}>
                 <span className="text-caption2 font-semibold uppercase">{i === 0 ? "Today" : DOW[d.getDay()]}</span>
                 <span className="mt-0.5 text-title3 font-semibold tabular-nums">{d.getDate()}</span>

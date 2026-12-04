@@ -164,12 +164,12 @@ function Chat({ id }: { id: string }) {
 
       <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} detent="medium">
         <Group>
-          {iAmMember && <Row icon={<UserRound className="h-[17px] w-[17px]" />} label="View profile" href={`/fellow/${peer.id}`} />}
-          <Row icon={<CalendarDays className="h-[17px] w-[17px]" />} iconBg="#6B6B6B" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
+          {iAmMember && <Row icon={<UserRound className="h-6 w-6" />} label="View profile" href={`/fellow/${peer.id}`} />}
+          <Row icon={<CalendarDays className="h-6 w-6" />} iconBg="#6B6B6B" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
         </Group>
         <Group className="mt-6">
-          <Row icon={<Flag className="h-[17px] w-[17px]" />} iconBg="#2B2B2B" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
-          <Row icon={<Ban className="h-[17px] w-[17px]" />} iconBg="#2B2B2B" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
+          <Row icon={<Flag className="h-6 w-6" />} iconBg="#2B2B2B" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
+          <Row icon={<Ban className="h-6 w-6" />} iconBg="#2B2B2B" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
             onClick={() => { setBlocked(peer.id, !isBlocked); setSheet(null); showToast(isBlocked ? "Unblocked" : `${first} blocked`); }} />
         </Group>
       </Sheet>

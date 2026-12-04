@@ -31,7 +31,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
           const I = Icon as typeof Search;
           return (
             <li key={t as string} className="flex items-center gap-3 text-body">
-              <span className="grid h-8 w-8 place-items-center rounded-full border border-line text-forest"><I className="h-[17px] w-[17px]" /></span>
+              <span className="grid h-8 w-8 place-items-center rounded-full border border-line text-forest"><I className="h-6 w-6" /></span>
               {t as string}
             </li>
           );
