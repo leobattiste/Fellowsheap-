@@ -38,7 +38,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const iconBtn = (active: boolean) =>
     clsx("relative grid h-[46px] w-[46px] place-items-center rounded-full border transition-colors duration-200",
-      active ? "border-forest bg-forest text-cream" : "border-line text-forest active:bg-charcoal/5");
+      active ? "border-forest bg-forest text-cream" : "border-sage bg-sage-200 text-forest");
 
   return (
     <div className="app-frame flex flex-col">
@@ -77,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             return (
               <Link key={href} href={href} onClick={() => setMenu(false)} aria-current={active ? "page" : undefined}
                 className={clsx("flex min-h-[46px] items-center gap-3 rounded-[28px] border p-4",
-                  active ? "border-forest bg-forest text-cream" : "border-line active:bg-charcoal/5")}>
+                  active ? "border-forest bg-forest text-cream" : "border-sage bg-sage-200")}>
                 <Icon className="h-6 w-6" />
                 <span className="flex-1 text-body font-normal">{label}</span>
                 {href === "/messages" && unread > 0 && (

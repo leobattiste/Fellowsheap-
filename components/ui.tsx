@@ -172,7 +172,7 @@ export function Segmented<T extends string>({ options, value, onChange, classNam
         return (
           <button key={o.value} role="tab" aria-selected={on} onClick={() => onChange(o.value)}
             className={clsx("pressable h-[46px] rounded-full border px-3 text-body font-normal transition-colors",
-              on ? "border-forest bg-forest text-cream" : "border-line text-charcoal")}>
+              on ? "border-forest bg-forest text-cream" : "border-sage bg-sage-200 text-charcoal")}>
             {o.label}
           </button>
         );
@@ -204,7 +204,7 @@ export function Chip({ active, children, onClick, icon }: { active?: boolean; ch
   return (
     <button onClick={onClick}
       className={clsx("pressable inline-flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-4 text-body font-normal transition-colors",
-        active ? "border border-forest bg-forest text-cream" : "border border-line text-charcoal")}>
+        active ? "border border-forest bg-forest text-cream" : "border border-sage bg-sage-200 text-charcoal")}>
       {icon}{children}
     </button>
   );
