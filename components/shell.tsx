@@ -37,8 +37,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const inProfile = !inNotifs && (path.startsWith("/profile") || path.startsWith("/dashboard") || path.startsWith("/admin"));
 
   const iconBtn = (active: boolean) =>
-    clsx("relative grid h-[46px] w-[46px] place-items-center rounded-full border transition-colors duration-200",
-      active ? "border-forest bg-forest text-cream" : "border-sage bg-sage-200 text-forest");
+    clsx("relative grid h-[46px] w-[46px] place-items-center rounded-full transition-colors duration-200",
+      active ? "text-forest" : "text-charcoal/60");
 
   return (
     <div className="app-frame flex flex-col">
@@ -49,7 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <img src="/icon.svg" alt="" className="h-[34px] w-[34px] rounded-[22%]" />
             <span className="text-headline font-bold tracking-tight">Fellowsheap</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="-mr-[11px] flex items-center">
             <Link href="/profile" aria-label="Profile" aria-current={inProfile ? "page" : undefined} className={iconBtn(inProfile)}>
               <UserRound className="h-6 w-6" />
             </Link>
@@ -58,7 +58,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
             <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn(false)}>
               <Menu className="h-6 w-6" />
-              {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full border-2 border-cream bg-forest" />}
+              {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-forest" />}
             </button>
           </div>
         </header>
