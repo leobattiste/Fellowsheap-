@@ -41,7 +41,7 @@ export default function Profile() {
       {signedIn && <>
       <Group header="Membership" footer={me.membership ? `Renews ${renews}. Bookings are paid separately to each Fellow.` : "Membership unlocks full profiles, messaging and booking."}>
         <Row icon={<CreditCard className="h-6 w-6" />} label="Membership" href="/profile/membership"
-          detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className="font-semibold text-forest">Join</span>} />
+          detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className="text-forest">Join</span>} />
       </Group>
 
       <Group header="Fellow" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Discover." : "Listing yourself is free. Set your own rates and hours."}>

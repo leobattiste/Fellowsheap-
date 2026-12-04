@@ -182,7 +182,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             <button onClick={() => setSheet("join")} className="flex w-full items-center gap-3 rounded-[20px] border border-line p-4 text-left">
               <Lock className="h-6 w-6 text-forest" />
               <span className="flex-1 text-subhead">Members can read all {f.reviewCount} reviews</span>
-              <span className="text-subhead font-semibold text-forest">Join</span>
+              <span className="text-body text-forest">Join</span>
             </button>
           ) : (reviews ?? f.reviews).length ? (
             <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4">

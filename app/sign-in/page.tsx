@@ -101,7 +101,7 @@ export default function SignIn() {
       {error && <p className="mx-8 mt-3 text-footnote text-[#2B2B2B]" role="alert">{error}</p>}
       <div className="px-4 pt-6">
         <Button className="w-full" disabled={!valid || busy} onClick={submit}>{busy ? "One moment…" : mode === "up" ? "Create account" : "Sign in"}</Button>
-        {mode === "in" && appMode === "live" && <button onClick={reset} className="mt-3 w-full text-subhead font-semibold text-forest">Forgot password?</button>}
+        {mode === "in" && appMode === "live" && <button onClick={reset} className="mt-3 w-full text-body text-forest">Forgot password?</button>}
         {mode === "up" && name.trim() && !name.trim().includes(" ") && <p className="mt-2 text-center text-footnote text-charcoal-60">Add your last name too</p>}
       </div>
       {appMode === "demo" && <p className="px-8 pt-4 text-center text-caption text-charcoal-60">Demo mode: accounts are stored on this device.</p>}

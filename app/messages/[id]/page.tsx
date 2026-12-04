@@ -146,7 +146,7 @@ function Chat({ id }: { id: string }) {
         {!canStart ? (
           <Link href="/profile/membership" className="block rounded-full border border-line py-3 text-center text-body font-normal text-forest">Join to message {first}</Link>
         ) : isBlocked ? (
-          <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead font-semibold text-forest">Unblock {first}</button>
+          <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-body text-forest">Unblock {first}</button>
         ) : (
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <div className="flex min-h-[46px] flex-1 items-center rounded-[23px] border border-line px-3.5">

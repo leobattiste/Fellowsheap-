@@ -18,7 +18,7 @@ export default function Account() {
   return (
     <>
       <NavBar title="Account" back large={false}
-        right={<button disabled={!dirty} onClick={async () => { await updateMe({ name: name.trim() || me.name, city }); showToast("Saved"); }} className="text-headline disabled:opacity-30">Save</button>} />
+        right={<button disabled={!dirty} onClick={async () => { await updateMe({ name: name.trim() || me.name, city }); showToast("Saved"); }} className="text-body disabled:opacity-30">Save</button>} />
       <Group header="Personal information" footer="Fellows see your first name and last initial only. Your legal surname, phone and address are never shown.">
         <Field label="Name" value={name} onChange={setName} />
         <Field label="City" value={city} onChange={setCity} />

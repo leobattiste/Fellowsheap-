@@ -65,7 +65,7 @@ export default function ListingEditor() {
   return (
     <>
       <NavBar title={isNew ? "Become a Fellow" : "Edit listing"} back large={isNew}
-        right={!isNew ? <button onClick={publish} disabled={!ready || saving} className="text-headline disabled:opacity-30">{saving ? "Saving…" : "Save"}</button> : undefined} />
+        right={!isNew ? <button onClick={publish} disabled={!ready || saving} className="text-body disabled:opacity-30">{saving ? "Saving…" : "Save"}</button> : undefined} />
       {isNew && <p className="px-4 pb-2 text-subhead text-charcoal-60">Listing yourself is free. Members find you by interests and activities, then request a time that suits you. You accept or decline every request.</p>}
 
       <input ref={mainInput} type="file" accept="image/*" hidden onChange={(e) => { onPick("main", e.target.files); e.target.value = ""; }} />
@@ -77,7 +77,7 @@ export default function ListingEditor() {
             {uploading === "main" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
           </span>
         </button>
-        <button className="mt-2 text-subhead font-semibold text-forest" onClick={() => mainInput.current?.click()}>
+        <button className="mt-2 text-body text-forest" onClick={() => mainInput.current?.click()}>
           {f.photoUrl ? "Change profile photo" : "Add profile photo"}
         </button>
         <p className="text-caption text-charcoal-60">{f.photoUrl ? "A clear, recent photo of your face works best" : "Required. A clear, recent photo of your face"}</p>

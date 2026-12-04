@@ -85,7 +85,7 @@ export default function Admin() {
               label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
               sub={`${l.city}${l.hidden ? " · Hidden by Fellow" : ""}`}
               right={!l.approved
-                ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote font-semibold text-cream">Approve</button>
+                ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote text-cream">Approve</button>
                 : <button onClick={() => setApproval(l, false)} className="text-footnote text-charcoal-60">Live · Unpublish</button>} />
           ))}
         </Group>
