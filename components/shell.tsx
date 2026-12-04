@@ -37,13 +37,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Toast text={toast} />
       <StatusBar />
       {showTabs && (
-        <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(10px+var(--safe-bottom))]" aria-label="Tabs">
-          <div className="material-thin pointer-events-auto flex w-full max-w-[400px] items-stretch justify-between rounded-full p-1 shadow-[0_8px_32px_rgba(36,36,36,.16),inset_0_0_0_.5px_rgba(255,255,255,.7),inset_0_.5px_0_rgba(255,255,255,.9)]">
+        <nav className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center px-2.5 pb-[calc(10px+var(--safe-bottom))]" aria-label="Tabs">
+          <div className="material-thin pointer-events-auto flex w-full items-stretch justify-between rounded-full p-1 shadow-[0_8px_32px_rgba(36,36,36,.16),inset_0_0_0_.5px_rgba(255,255,255,.7),inset_0_.5px_0_rgba(255,255,255,.9)]">
             {TABS.map(({ href, label, Icon }) => {
               const active = path === href || path.startsWith(href + "/") || (href === "/profile" && (path.startsWith("/dashboard") || path.startsWith("/admin")));
               return (
                 <Link key={href} href={href} aria-label={label} aria-current={active ? "page" : undefined}
-                  className={clsx("relative flex flex-1 flex-col items-center justify-center h-[46px] gap-0 rounded-full transition-colors duration-200",
+                  className={clsx("relative flex flex-1 flex-col items-center justify-center h-[42px] gap-0 rounded-full transition-colors duration-200",
                     active ? "bg-sage-200 text-forest" : "text-charcoal/60")}>
                   <span className="relative">
                     <Icon className={"h-6 w-6"} strokeWidth={active ? 2.3 : 1.9} />
