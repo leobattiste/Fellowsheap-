@@ -163,21 +163,20 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-/* ───────── Segmented control ───────── */
+/* ───────── Segmented control: selected = primary button, others = secondary ───────── */
 export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
-  const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <div className={clsx("relative grid rounded-full border border-line p-[2px]", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
-      <span
-        className="absolute bottom-[2px] top-[2px] rounded-full border border-forest transition-transform duration-300 ease-ios"
-        style={{ width: `calc((100% - 4px) / ${options.length})`, transform: `translateX(${i * 100}%)`, left: 2 }}
-      />
-      {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={o.value === value} onClick={() => onChange(o.value)}
-          className={clsx("relative z-10 h-[40px] text-[14px] transition-[font-weight]", o.value === value ? "font-semibold" : "font-medium text-charcoal/80")}>
-          {o.label}
-        </button>
-      ))}
+    <div className={clsx("grid gap-2", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button key={o.value} role="tab" aria-selected={on} onClick={() => onChange(o.value)}
+            className={clsx("pressable h-[46px] rounded-full border px-3 text-subhead font-semibold transition-colors",
+              on ? "border-forest bg-forest text-cream" : "border-line text-charcoal")}>
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
