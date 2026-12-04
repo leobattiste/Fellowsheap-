@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { NavBar, Empty, Button } from "@/components/ui";
 import { FellowTile } from "@/components/fellow-card";

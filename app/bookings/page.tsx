@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { CalendarDays, MapPin, Video, Phone, Star, ShieldCheck } from "lucide-react";
+import { CalendarDays, MapPin, Video, Phone, Star, ShieldCheck } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import type { Booking } from "@/lib/types";
 import { activityName } from "@/lib/demo-data";
@@ -115,7 +115,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
 
       {b.meeting === "in_person" && canCancel && (
         <Group header="Safety" footer="Share your booking with someone you trust before you meet.">
-          <Row icon={<ShieldCheck className="h-6 w-6" />} label="Share with a trusted contact" chevron onClick={() => {
+          <Row icon={<ShieldCheck className="h-5 w-5" />} label="Share with a trusted contact" chevron onClick={() => {
             const t = `I'm meeting ${b.peer.name} via Fellowsheap at ${b.location} on ${at.toLocaleString()}.`;
             navigator.share ? navigator.share({ text: t }).catch(() => {}) : (navigator.clipboard?.writeText(t), showToast("Details copied"));
           }} />

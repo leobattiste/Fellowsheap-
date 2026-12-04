@@ -1,0 +1,143 @@
+import type { ComponentType, CSSProperties } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Add01Icon,
+  Alert02Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  ArrowUp02Icon,
+  BookOpen01Icon,
+  Calendar03Icon,
+  CalendarCheckIn01Icon,
+  CalendarSetting01Icon,
+  Call02Icon,
+  Camera01Icon,
+  Cancel01Icon,
+  CancelCircleIcon,
+  ChartBarLineIcon,
+  CheckmarkBadge01Icon,
+  Clock01Icon,
+  Coffee01Icon,
+  Navigation03Icon,
+  CreditCardIcon,
+  DashboardSpeed01Icon,
+  DashboardSquare01Icon,
+  DumbbellIcon,
+  FaceIdIcon,
+  FavouriteIcon,
+  File01Icon,
+  Flag02Icon,
+  GameController01Icon,
+  HeartCheckIcon,
+  HelpCircleIcon,
+  HourglassIcon,
+  Invoice01Icon,
+  LanguageSquareIcon,
+  LicenseIcon,
+  Loading03Icon,
+  Location01Icon,
+  LockIcon,
+  Logout01Icon,
+  Mail01Icon,
+  Message01Icon,
+  Message02Icon,
+  MoreHorizontalIcon,
+  Notification01Icon,
+  PaintBoardIcon,
+  PlantIcon,
+  Refresh01Icon,
+  Search01Icon,
+  SecurityCheckIcon,
+  Settings02Icon,
+  Share01Icon,
+  Shield01Icon,
+  ShieldEnergyIcon,
+  ShoppingBag01Icon,
+  SlidersHorizontalIcon,
+  StarIcon,
+  Sun01Icon,
+  Tag01Icon,
+  Tick02Icon,
+  Ticket01Icon,
+  TreeIcon,
+  UserCheck01Icon,
+  UserIcon,
+  UserMultipleIcon,
+  Video01Icon,
+  ViewIcon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
+
+/* Hugeicons wrapped with a simple className/strokeWidth API. Size comes from Tailwind classes (h-5 w-5 etc.). */
+export type LucideIcon = ComponentType<{ className?: string; strokeWidth?: number; style?: CSSProperties; "aria-label"?: string }>;
+type IconData = Parameters<typeof HugeiconsIcon>[0]["icon"];
+const mk = (icon: IconData): LucideIcon =>
+  function Icon({ className, strokeWidth, style, "aria-label": label }) {
+    return <HugeiconsIcon icon={icon} className={className} strokeWidth={strokeWidth} style={style} aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined} />;
+  };
+
+export const ArrowUp = mk(ArrowUp02Icon);
+export const ChevronLeft = mk(ArrowLeft01Icon);
+export const ChevronRight = mk(ArrowRight01Icon);
+export const MoreHorizontal = mk(MoreHorizontalIcon);
+export const CalendarDays = mk(Calendar03Icon);
+export const AlertTriangle = mk(Alert02Icon);
+export const Video = mk(Video01Icon);
+export const Phone = mk(Call02Icon);
+export const Ban = mk(CancelCircleIcon);
+export const Flag = mk(Flag02Icon);
+export const UserRound = mk(UserIcon);
+export const BadgeCheck = mk(CheckmarkBadge01Icon);
+export const CreditCard = mk(CreditCardIcon);
+export const Sprout = mk(PlantIcon);
+export const LayoutDashboard = mk(DashboardSquare01Icon);
+export const Bell = mk(Notification01Icon);
+export const Shield = mk(Shield01Icon);
+export const LifeBuoy = mk(HelpCircleIcon);
+export const FileText = mk(File01Icon);
+export const ScrollText = mk(LicenseIcon);
+export const Users = mk(UserMultipleIcon);
+export const LogOut = mk(Logout01Icon);
+export const RotateCcw = mk(Refresh01Icon);
+export const Gauge = mk(DashboardSpeed01Icon);
+export const MapPin = mk(Location01Icon);
+export const Star = mk(StarIcon);
+export const ShieldCheck = mk(SecurityCheckIcon);
+export const Camera = mk(Camera01Icon);
+export const Plus = mk(Add01Icon);
+export const X = mk(Cancel01Icon);
+export const Loader2 = mk(Loading03Icon);
+export const Check = mk(Tick02Icon);
+export const Search = mk(Search01Icon);
+export const MessageCircle = mk(Message01Icon);
+export const CalendarCheck = mk(CalendarCheckIn01Icon);
+export const Heart = mk(FavouriteIcon);
+export const Share = mk(Share01Icon);
+export const Lock = mk(LockIcon);
+export const Clock = mk(Clock01Icon);
+export const Languages = mk(LanguageSquareIcon);
+export const Compass = mk(Navigation03Icon);
+export const Mail = mk(Mail01Icon);
+export const MessagesSquare = mk(Message02Icon);
+export const Coffee = mk(Coffee01Icon);
+export const Ticket = mk(Ticket01Icon);
+export const Dumbbell = mk(DumbbellIcon);
+export const Trees = mk(TreeIcon);
+export const Palette = mk(PaintBoardIcon);
+export const Gamepad2 = mk(GameController01Icon);
+export const BookOpen = mk(BookOpen01Icon);
+export const ShoppingBag = mk(ShoppingBag01Icon);
+export const Sun = mk(Sun01Icon);
+export const ScanFace = mk(FaceIdIcon);
+export const SlidersHorizontal = mk(SlidersHorizontalIcon);
+export const UserCheck = mk(UserCheck01Icon);
+export const Eye = mk(ViewIcon);
+export const HeartHandshake = mk(HeartCheckIcon);
+export const CalendarClock = mk(CalendarSetting01Icon);
+export const Wallet = mk(Wallet01Icon);
+export const Hourglass = mk(HourglassIcon);
+export const Receipt = mk(Invoice01Icon);
+export const ShieldAlert = mk(ShieldEnergyIcon);
+export const Tags = mk(Tag01Icon);
+export const BarChart3 = mk(ChartBarLineIcon);
+export const Settings2 = mk(Settings02Icon);

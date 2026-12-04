@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ShieldCheck, MapPin, UserCheck, Eye, Ban, Phone, HeartHandshake } from "lucide-react";
+import { ShieldCheck, MapPin, UserCheck, Eye, Ban, Phone, HeartHandshake } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { NavBar, Group, Row, Switch } from "@/components/ui";
 
@@ -29,12 +29,12 @@ export default function Safety() {
         <Row label="Check in after in-person sessions" right={<Switch label="Check-ins" checked={p.checkins} onChange={(v) => set({ ...p, checkins: v })} />} />
       </Group>
       <Group header="Privacy" footer="Your exact location, legal surname and contact details are never shown.">
-        <Row icon={<MapPin className="h-6 w-6" />} label="Show approximate distance" right={<Switch label="Show distance" checked={p.distance} onChange={(v) => set({ ...p, distance: v })} />} />
-        <Row icon={<Eye className="h-6 w-6" />} iconBg="#555555" label="Show when I'm active" right={<Switch label="Show activity" checked={p.online} onChange={(v) => set({ ...p, online: v })} />} />
+        <Row icon={<MapPin className="h-5 w-5" />} label="Show approximate distance" right={<Switch label="Show distance" checked={p.distance} onChange={(v) => set({ ...p, distance: v })} />} />
+        <Row icon={<Eye className="h-5 w-5" />} iconBg="#555555" label="Show when I'm active" right={<Switch label="Show activity" checked={p.online} onChange={(v) => set({ ...p, online: v })} />} />
       </Group>
       <Group header="Blocked">
         {blocked.length ? blocked.map((id) => {
-          return <Row key={id} icon={<Ban className="h-6 w-6" />} iconBg="#2B2B2B" label={nameOf(id)}
+          return <Row key={id} icon={<Ban className="h-5 w-5" />} iconBg="#2B2B2B" label={nameOf(id)}
             right={<button className="text-subhead font-semibold text-forest" onClick={() => { setBlocked(id, false); showToast("Unblocked"); }}>Unblock</button>} />;
         }) : <Row label={<span className="text-charcoal-60">No one blocked</span>} />}
       </Group>

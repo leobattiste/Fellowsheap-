@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { Camera, Users, Video, Phone, Plus, X, Loader2 } from "lucide-react";
+import { Camera, Users, Video, Phone, Plus, X, Loader2 } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { ACTIVITIES } from "@/lib/demo-data";
 import type { ActivityId, Fellow, MeetingType } from "@/lib/types";

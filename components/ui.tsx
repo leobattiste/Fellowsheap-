@@ -3,7 +3,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Star, BadgeCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star, BadgeCheck } from "@/components/hi";
 import type { Fellow } from "@/lib/types";
 
 /* ───────── Portrait ───────── */
@@ -73,7 +73,7 @@ export function NavBar({
       className="pressable -ml-2 flex items-center text-body text-forest"
       aria-label="Back"
     >
-      <ChevronLeft className="h-8 w-8" strokeWidth={2.2} />
+      <ChevronLeft className="h-7 w-7" strokeWidth={2.2} />
       <span className="-ml-1">Back</span>
     </button>
   );
@@ -131,7 +131,7 @@ export function Row({
 }) {
   const inner = (
     <div className="group flex min-h-[46px] items-center gap-3 pl-4 active:bg-charcoal/5">
-      {icon && <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
+      {icon && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
       <div className="row-sep flex min-h-[46px] flex-1 items-center gap-2 py-2.5 pr-4">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
@@ -139,7 +139,7 @@ export function Row({
         </div>
         {detail && <span className="text-body text-charcoal-60">{detail}</span>}
         {right}
-        {(chevron ?? Boolean(href)) && <ChevronRight className="h-6 w-6 text-charcoal-30" strokeWidth={2.4} />}
+        {(chevron ?? Boolean(href)) && <ChevronRight className="h-5 w-5 text-charcoal-30" strokeWidth={2.4} />}
       </div>
     </div>
   );
@@ -278,7 +278,7 @@ export function Toast({ text }: { text: string | null }) {
 export function Empty({ icon, title, text, action }: { icon: React.ReactNode; title: string; text: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center px-10 pt-20 text-center">
-      <div className="mb-4 grid h-24 w-24 place-items-center rounded-full border border-line text-forest [&_svg]:h-11 [&_svg]:w-11">{icon}</div>
+      <div className="mb-4 grid h-16 w-16 place-items-center rounded-full border border-line text-forest">{icon}</div>
       <h3 className="text-title3 font-semibold">{title}</h3>
       <p className="mt-1.5 text-subhead text-charcoal-60">{text}</p>
       {action && <div className="mt-5">{action}</div>}

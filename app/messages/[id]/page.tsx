@@ -3,7 +3,7 @@ import { Suspense, use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ArrowUp, ChevronLeft, MoreHorizontal, CalendarDays, AlertTriangle, Video, Phone, Ban, Flag, UserRound } from "lucide-react";
+import { ArrowUp, ChevronLeft, MoreHorizontal, CalendarDays, AlertTriangle, Video, Phone, Ban, Flag, UserRound } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { activityName } from "@/lib/demo-data";
 import { screenMessage } from "@/lib/format";
@@ -73,7 +73,7 @@ function Chat({ id }: { id: string }) {
               <span className="mt-0.5 text-caption font-medium">{peer.name} · Member</span>
             </div>
           )}
-          <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-9 w-9 place-items-center text-forest"><MoreHorizontal className="h-6 w-6" /></button>
+          <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-9 w-9 place-items-center text-forest"><MoreHorizontal className="h-5 w-5" /></button>
         </div>
       </header>
 
@@ -164,12 +164,12 @@ function Chat({ id }: { id: string }) {
 
       <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} detent="medium">
         <Group>
-          {iAmMember && <Row icon={<UserRound className="h-6 w-6" />} label="View profile" href={`/fellow/${peer.id}`} />}
-          <Row icon={<CalendarDays className="h-6 w-6" />} iconBg="#6B6B6B" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
+          {iAmMember && <Row icon={<UserRound className="h-5 w-5" />} label="View profile" href={`/fellow/${peer.id}`} />}
+          <Row icon={<CalendarDays className="h-5 w-5" />} iconBg="#6B6B6B" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
         </Group>
         <Group className="mt-6">
-          <Row icon={<Flag className="h-6 w-6" />} iconBg="#2B2B2B" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
-          <Row icon={<Ban className="h-6 w-6" />} iconBg="#2B2B2B" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
+          <Row icon={<Flag className="h-5 w-5" />} iconBg="#2B2B2B" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
+          <Row icon={<Ban className="h-5 w-5" />} iconBg="#2B2B2B" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
             onClick={() => { setBlocked(peer.id, !isBlocked); setSheet(null); showToast(isBlocked ? "Unblocked" : `${first} blocked`); }} />
         </Group>
       </Sheet>

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Mail } from "lucide-react";
+import { Mail } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { getSupabase } from "@/lib/supabase";
 import { NavBar, Button, Group, Segmented } from "@/components/ui";

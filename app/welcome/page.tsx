@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, CalendarCheck, Sprout } from "lucide-react";
+import { Search, CalendarCheck, Sprout } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Button, Portrait } from "@/components/ui";
 

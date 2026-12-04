@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { MapPin, Video, Phone, Users, ShieldCheck } from "lucide-react";
+import { MapPin, Video, Phone, Users, ShieldCheck } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import type { ActivityId, Booking, Fellow, MeetingType } from "@/lib/types";
 import { activityName } from "@/lib/demo-data";

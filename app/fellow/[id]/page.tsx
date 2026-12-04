@@ -3,7 +3,7 @@ import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { ChevronLeft, Share, Lock, MapPin, Clock, Languages, Video, Phone, Users, Flag, Ban, MessageCircle, ShieldCheck } from "lucide-react";
+import { ChevronLeft, Share, Lock, MapPin, Clock, Languages, Video, Phone, Users, Flag, Ban, MessageCircle, ShieldCheck } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { activityName } from "@/lib/demo-data";
 import { ACTIVITY_ICON } from "@/components/icons";
@@ -62,13 +62,13 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
       <div className={clsx("sticky top-0 z-30 -mb-[calc(62px+var(--safe-top))] flex items-center justify-between px-3 pb-2 pt-[calc(8px+var(--safe-top))] transition-colors duration-200",
         compact && "material-bar hairline")}>
         <button onClick={() => router.back()} aria-label="Back" className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
-          <ChevronLeft className="h-8 w-8" strokeWidth={2.4} />
+          <ChevronLeft className="h-5 w-5" strokeWidth={2.4} />
         </button>
         <span className={clsx("text-headline transition-opacity", compact ? "opacity-100" : "opacity-0")}>{f.displayName}</span>
         <div className="flex gap-2">
           <button aria-label="Share" onClick={() => { navigator.clipboard?.writeText(location.href); showToast("Link copied"); }}
             className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
-            <Share className="h-[26px] w-[26px]" strokeWidth={2.2} />
+            <Share className="h-5 w-5" strokeWidth={2.2} />
           </button>
           <SaveButton id={f.id} />
         </div>
@@ -80,7 +80,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
         <div className="absolute inset-x-5 bottom-9 text-white">
           <div className="flex items-center gap-2">
             <h1 className="font-serif text-[34px] font-semibold leading-tight">{f.displayName}</h1>
-            {f.verified && <Verified className="h-6 w-6 [&>path:first-child]:fill-white [&>path:last-child]:stroke-forest" />}
+            {f.verified && <Verified className="h-6 w-6" />}
           </div>
           <p className="text-subhead text-white/85">{f.age} · {f.city === "Online" ? "Online only" : `${f.city}, ${f.state}`}</p>
         </div>
@@ -166,9 +166,9 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
         </Section>
 
         <Group className="mt-6 !px-4" >
-          <Row icon={<Languages className="h-6 w-6" />} label="Languages" detail={f.languages.join(", ")} />
-          <Row icon={<MapPin className="h-6 w-6" />} iconBg="#6B6B6B" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
-          <Row icon={<ShieldCheck className="h-6 w-6" />} iconBg="#555555" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
+          <Row icon={<Languages className="h-5 w-5" />} label="Languages" detail={f.languages.join(", ")} />
+          <Row icon={<MapPin className="h-5 w-5" />} iconBg="#6B6B6B" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
+          <Row icon={<ShieldCheck className="h-5 w-5" />} iconBg="#555555" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
         </Group>
 
         {f.boundaries && (

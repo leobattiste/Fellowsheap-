@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import clsx from "clsx";
-import { Heart, Video } from "lucide-react";
+import { Heart, Video } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import type { Fellow } from "@/lib/types";
 import { activityName } from "@/lib/demo-data";
@@ -16,7 +16,7 @@ export function SaveButton({ id, className }: { id: string; className?: string }
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); }}
       className={clsx("material-dark grid h-[46px] w-[46px] place-items-center rounded-full text-white", className)}
     >
-      <Heart key={String(on)} className={clsx("h-[26px] w-[26px]", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
+      <Heart key={String(on)} className={clsx("h-5 w-5", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
     </button>
   );
 }

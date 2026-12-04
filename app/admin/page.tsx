@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getSupabase, errText, hashTone } from "@/lib/supabase";
 import clsx from "clsx";
-import { Users, Sprout, ScanFace, CalendarDays, CreditCard, Receipt, Flag, ShieldAlert, Tags, BarChart3, Settings2 } from "lucide-react";
+import { Users, Sprout, ScanFace, CalendarDays, CreditCard, Receipt, Flag, ShieldAlert, Tags, BarChart3, Settings2 } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { ACTIVITIES } from "@/lib/demo-data";
 import { NavBar, Group, Row, Segmented, Avatar, Verified, Button } from "@/components/ui";
@@ -71,7 +71,7 @@ export default function Admin() {
               [Tags, "#A8A8A8", "Categories", `${ACTIVITIES.length} activities`], [BarChart3, "#161616", "Analytics", "Growth, retention, conversion"],
               [Settings2, "#161616", "Settings", "Platform policies"],
             ] as const).map(([I, c, l, s]) => (
-              <Row key={l} icon={<I className="h-6 w-6" />} iconBg={c} label={l} sub={s} chevron
+              <Row key={l} icon={<I className="h-5 w-5" />} iconBg={c} label={l} sub={s} chevron
                 onClick={() => l === "Moderation" ? setTab("moderation") : l === "Fellows" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
             ))}
           </Group>

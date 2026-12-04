@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ScanFace, Check } from "lucide-react";
+import { ScanFace, Check } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { NavBar, Group, Row, Button, Sheet } from "@/components/ui";
 
@@ -25,7 +25,7 @@ export default function Account() {
         <Row label="Email" detail={me.email || "Not set"} />
       </Group>
       <Group header="Verification" footer="Identity and age verification is required before booking or offering sessions.">
-        <Row icon={<ScanFace className="h-6 w-6" />} label="Identity & age" detail={me.verified ? "Verified" : "Not verified"} chevron={!me.verified}
+        <Row icon={<ScanFace className="h-5 w-5" />} label="Identity & age" detail={me.verified ? "Verified" : "Not verified"} chevron={!me.verified}
           onClick={me.verified ? undefined : () => setVerify("intro")} />
       </Group>
 

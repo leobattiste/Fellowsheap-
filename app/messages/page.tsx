@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { MessageCircle, Search } from "lucide-react";
+import { MessageCircle, Search } from "@/components/hi";
 import { useState } from "react";
 import { useApp } from "@/lib/store";
 import { NavBar, Empty, Avatar, Button } from "@/components/ui";
@@ -17,7 +17,7 @@ export default function Messages() {
     <>
       <NavBar title="Messages">
         <label className="flex h-[46px] items-center gap-2 rounded-full border border-line px-4">
-          <Search className="h-6 w-6 text-charcoal-60" />
+          <Search className="h-5 w-5 text-charcoal-60" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-full flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search conversations" />
         </label>
       </NavBar>

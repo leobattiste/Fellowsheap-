@@ -1,4 +1,4 @@
-import { MessagesSquare, Coffee, Compass, Ticket, Dumbbell, Trees, Palette, Gamepad2, Languages, BookOpen, ShoppingBag, Sun, type LucideIcon } from "lucide-react";
+import { MessagesSquare, Coffee, Compass, Ticket, Dumbbell, Trees, Palette, Gamepad2, Languages, BookOpen, ShoppingBag, Sun, type LucideIcon } from "@/components/hi";
 import type { ActivityId } from "@/lib/types";
 
 export const ACTIVITY_ICON: Record<ActivityId, LucideIcon> = {
