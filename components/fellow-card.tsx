@@ -30,7 +30,7 @@ export function FellowTile({ f }: { f: Fellow }) {
   const onlineOnly = !f.meeting.includes("in_person");
   return (
     <Link href={`/fellow/${f.id}`} className="pressable block">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-sage">
+      <div className="relative aspect-square overflow-hidden rounded-card bg-sage">
         <Portrait fellow={f} className="h-full w-full" initialsClass="text-[52px]" />
         <SaveButton id={f.id} className="absolute right-2.5 top-2.5" />
         {onlineOnly && (
@@ -42,7 +42,7 @@ export function FellowTile({ f }: { f: Fellow }) {
       <div className="px-1 pt-2">
         <div className="flex items-center gap-1">
           <span className="truncate text-headline">{f.displayName}</span>
-          {f.verified && <Verified className="h-6 w-6 text-white" />}
+          {f.verified && <Verified className="h-6 w-6 text-forest" />}
         </div>
         <div className="truncate text-footnote text-charcoal-60">
           {onlineOnly ? "Online" : `${f.city}${f.distanceMi !== undefined ? `, ${f.distanceMi < 10 ? f.distanceMi.toFixed(1) : Math.round(f.distanceMi)} mi` : ""}`}
@@ -58,7 +58,7 @@ export function FellowTile({ f }: { f: Fellow }) {
 
 export function FellowFeature({ f }: { f: Fellow }) {
   return (
-    <Link href={`/fellow/${f.id}`} className="pressable relative block h-[300px] w-[250px] shrink-0 snap-start overflow-hidden rounded-card">
+    <Link href={`/fellow/${f.id}`} className="pressable relative block h-[250px] w-[250px] shrink-0 snap-start overflow-hidden rounded-card">
       <Portrait fellow={f} className="h-full w-full" initialsClass="text-[64px]" />
       <SaveButton id={f.id} className="absolute right-3 top-3" />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-16 text-white">
