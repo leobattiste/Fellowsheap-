@@ -174,7 +174,7 @@ export function Segmented<T extends string>({ options, value, onChange, classNam
       />
       {options.map((o) => (
         <button key={o.value} role="tab" aria-selected={o.value === value} onClick={() => onChange(o.value)}
-          className={clsx("relative z-10 h-[28px] text-[13px] transition-[font-weight]", o.value === value ? "font-semibold" : "font-medium text-charcoal/80")}>
+          className={clsx("relative z-10 h-[40px] text-[14px] transition-[font-weight]", o.value === value ? "font-semibold" : "font-medium text-charcoal/80")}>
           {o.label}
         </button>
       ))}
@@ -188,7 +188,7 @@ export function Button({ children, variant = "filled", className, ...p }: React.
     <button
       {...p}
       className={clsx(
-        "pressable inline-flex h-[50px] items-center justify-center gap-2 rounded-full px-5 text-headline disabled:opacity-40",
+        "pressable inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-5 text-headline disabled:opacity-40",
         variant === "filled" && "bg-forest text-cream",
         variant === "tinted" && "border border-line text-forest",
         variant === "dark" && "bg-charcoal text-cream",
@@ -204,7 +204,7 @@ export function Button({ children, variant = "filled", className, ...p }: React.
 export function Chip({ active, children, onClick, icon }: { active?: boolean; children: React.ReactNode; onClick?: () => void; icon?: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className={clsx("pressable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-subhead font-medium transition-colors",
+      className={clsx("pressable inline-flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-4 text-subhead font-medium transition-colors",
         active ? "border border-forest bg-forest text-cream" : "border border-line text-charcoal")}>
       {icon}{children}
     </button>

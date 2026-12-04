@@ -121,7 +121,7 @@ export default function ListingEditor() {
           {f.interests.map((i) => <Chip key={i} active onClick={() => set({ interests: f.interests.filter((x) => x !== i) })}>{i} ✕</Chip>)}
           <form onSubmit={(e) => { e.preventDefault(); const v = interest.trim(); if (v && !f.interests.includes(v)) set({ interests: [...f.interests, v] }); setInterest(""); }}>
             <input value={interest} onChange={(e) => setInterest(e.target.value)} placeholder="Add interest"
-              className="h-8 w-32 rounded-full border border-line px-3 text-subhead placeholder:text-charcoal/60 focus:outline-none" aria-label="Add interest" />
+              className="h-[46px] w-40 rounded-full border border-line px-4 text-subhead placeholder:text-charcoal/60 focus:outline-none" aria-label="Add interest" />
           </form>
         </div>
       </Group>
@@ -152,7 +152,7 @@ export default function ListingEditor() {
         <div className="grid grid-cols-7 gap-1 p-2">
           {DOW.map((d, i) => (
             <button key={d} aria-pressed={f.availability.includes(i)} onClick={() => set({ availability: toggle(f.availability, i).sort() })}
-              className={clsx("h-11 rounded-full text-footnote font-semibold", f.availability.includes(i) ? "border border-forest bg-forest text-cream" : "border border-line")}>{d[0]}</button>
+              className={clsx("h-[46px] rounded-full text-footnote font-semibold", f.availability.includes(i) ? "border border-forest bg-forest text-cream" : "border border-line")}>{d[0]}</button>
           ))}
         </div>
         <HourRow label="From" value={f.hours[0]} min={5} max={f.hours[1] - 1} onChange={(h) => set({ hours: [h, f.hours[1]] })} />
@@ -189,9 +189,9 @@ function RateRow({ label, value, onChange }: { label: string; value: number; onC
   return (
     <Row label={label} right={
       <span className="flex items-center gap-1 rounded-full border border-line p-1">
-        <button aria-label={`Lower ${label}`} className="h-7 w-8 text-title3" onClick={() => onChange(Math.max(10, value - 5))}>−</button>
+        <button aria-label={`Lower ${label}`} className="h-[36px] w-8 text-title3" onClick={() => onChange(Math.max(10, value - 5))}>−</button>
         <span className="w-14 text-center text-headline tabular-nums">${value}</span>
-        <button aria-label={`Raise ${label}`} className="h-7 w-8 text-title3" onClick={() => onChange(Math.min(200, value + 5))}>+</button>
+        <button aria-label={`Raise ${label}`} className="h-[36px] w-8 text-title3" onClick={() => onChange(Math.min(200, value + 5))}>+</button>
       </span>} />
   );
 }
@@ -199,7 +199,7 @@ function RateRow({ label, value, onChange }: { label: string; value: number; onC
 function HourRow({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <Row label={label} right={
-      <select value={value} onChange={(e) => onChange(+e.target.value)} className="rounded-full border border-line px-2 py-1 text-body focus:outline-none" aria-label={label}>
+      <select value={value} onChange={(e) => onChange(+e.target.value)} className="h-[46px] rounded-full border border-line px-4 text-body focus:outline-none" aria-label={label}>
         {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((h) => <option key={h} value={h}>{h === 24 ? "Midnight" : fmtHour(h)}</option>)}
       </select>} />
   );

@@ -37,7 +37,7 @@ export default function Bookings() {
       </div>
       {!signedIn ? (
         <Empty icon={<CalendarDays className="h-7 w-7" />} title="Sign in to see bookings" text="Requests, confirmed sessions and past bookings show up here."
-          action={<Link href="/sign-in"><Button variant="tinted" className="h-10 text-subhead">Sign in</Button></Link>} />
+          action={<Link href="/sign-in"><Button variant="tinted" className="text-subhead">Sign in</Button></Link>} />
       ) : list.length ? (
         <div className="space-y-3 px-4 pt-4">
           {list.map((b) => <BookingCard key={b.id} b={b} onOpen={() => setOpen(b.id)} />)}
@@ -45,7 +45,7 @@ export default function Bookings() {
       ) : loading ? null : (
         <Empty icon={<CalendarDays className="h-7 w-7" />} title={tab === "upcoming" ? "No upcoming sessions" : "No past sessions"}
           text={tab === "upcoming" ? "When you request a booking, it shows up here with its status." : "Completed and cancelled sessions show up here."}
-          action={tab === "upcoming" ? <Link href="/discover"><Button variant="tinted" className="h-10 text-subhead">Find a Fellow</Button></Link> : undefined} />
+          action={tab === "upcoming" ? <Link href="/discover"><Button variant="tinted" className="text-subhead">Find a Fellow</Button></Link> : undefined} />
       )}
       {active && <BookingDetail b={active} onClose={() => setOpen(null)} />}
     </>
@@ -139,7 +139,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
           </div>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="What made it good? Keep it about the experience."
             className="mt-3 block w-full resize-none border-t-[.5px] border-sep bg-transparent px-4 py-3 text-body placeholder:text-charcoal/60 focus:outline-none" />
-          <div className="p-3"><Button className="h-11 w-full" disabled={!rating || busy} onClick={() => run(() => leaveReview(b.id, rating, text))}>Post review</Button></div>
+          <div className="p-3"><Button className="w-full" disabled={!rating || busy} onClick={() => run(() => leaveReview(b.id, rating, text))}>Post review</Button></div>
         </Group>
       )}
 

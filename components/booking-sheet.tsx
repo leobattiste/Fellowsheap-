@@ -134,7 +134,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <div className="grid grid-cols-4 gap-1.5 p-2">
             {slots.map((h) => (
               <button key={h} onClick={() => setHour(h)} aria-pressed={hour === h}
-                className={clsx("h-9 rounded-full text-subhead font-medium tabular-nums transition-colors", hour === h ? "border border-forest bg-forest text-cream" : "border border-line")}>
+                className={clsx("h-[46px] rounded-full text-subhead font-medium tabular-nums transition-colors", hour === h ? "border border-forest bg-forest text-cream" : "border border-line")}>
                 {fmtHour(h)}
               </button>
             ))}
@@ -159,7 +159,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <label className="flex items-center gap-2 px-4">
             <MapPin className="h-5 w-5 text-forest" />
             <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Lake Eola Park, by the swan boats"
-              className="h-11 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Public meeting place" />
+              className="h-[46px] flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Public meeting place" />
           </label>
         </Group>
       )}

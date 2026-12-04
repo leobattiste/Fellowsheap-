@@ -149,13 +149,13 @@ function Chat({ id }: { id: string }) {
           <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead font-semibold text-forest">Unblock {first}</button>
         ) : (
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <div className="flex min-h-[36px] flex-1 items-center rounded-[20px] border border-line px-3.5">
+            <div className="flex min-h-[46px] flex-1 items-center rounded-[20px] border border-line px-3.5">
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} placeholder="Message" maxLength={4000}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                className="max-h-28 w-full resize-none bg-transparent py-[7px] text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Message" />
+                className="max-h-28 w-full resize-none bg-transparent py-[11px] text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Message" />
             </div>
             <button type="submit" disabled={!text.trim() || sending} aria-label="Send"
-              className="mb-[2px] grid h-8 w-8 place-items-center rounded-full bg-forest text-cream transition-opacity disabled:opacity-30">
+              className="grid h-[46px] w-[46px] place-items-center rounded-full bg-forest text-cream transition-opacity disabled:opacity-30">
               <ArrowUp className="h-5 w-5" strokeWidth={2.6} />
             </button>
           </form>

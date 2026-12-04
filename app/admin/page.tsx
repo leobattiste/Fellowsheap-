@@ -102,8 +102,8 @@ export default function Admin() {
               <div className="mt-2 text-headline">{q.reason}</div>
               <p className="mt-1 rounded-[20px] bg-cream px-3 py-2 text-subhead italic text-charcoal/80">“{q.excerpt}”</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button variant="tinted" className="h-10 text-subhead" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Dismissed"); }}>Dismiss</Button>
-                <Button variant="dark" className="h-10 text-subhead" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Action taken"); }}>Remove & warn</Button>
+                <Button variant="tinted" className="text-subhead" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Dismissed"); }}>Dismiss</Button>
+                <Button variant="dark" className="text-subhead" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Action taken"); }}>Remove & warn</Button>
               </div>
             </div>
           )) : <p className="pt-16 text-center text-subhead text-charcoal-60">The queue is clear.</p>}

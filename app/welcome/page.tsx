@@ -57,7 +57,7 @@ export default function Welcome() {
       <div className="mt-4 grid gap-2.5">
         <Button onClick={() => go("/discover")}>Find a Fellow</Button>
         <Button variant="tinted" onClick={() => go("/dashboard/listing")}>Become a Fellow</Button>
-        <button onClick={() => go("/sign-in")} className="h-10 text-subhead font-semibold text-forest">I already have an account</button>
+        <button onClick={() => go("/sign-in")} className="h-[46px] text-subhead font-semibold text-forest">I already have an account</button>
       </div>
     </div>
   );

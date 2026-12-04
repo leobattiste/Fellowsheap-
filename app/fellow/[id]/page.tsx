@@ -213,7 +213,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             <div className="text-headline">${lowestRate(f)}<span className="text-subhead font-normal text-charcoal-60"> / hour</span></div>
             <div className="text-footnote text-charcoal-60">{f.minHours} hr minimum</div>
           </div>
-          <button onClick={() => gated("message")} aria-label={`Message ${first}`} className="pressable grid h-[50px] w-[50px] place-items-center rounded-full border border-line text-forest">
+          <button onClick={() => gated("message")} aria-label={`Message ${first}`} className="pressable grid h-[46px] w-[46px] place-items-center rounded-full border border-line text-forest">
             <MessageCircle className="h-[22px] w-[22px]" />
           </button>
           <Button onClick={() => gated("book")} className="px-6">{member ? "Request booking" : "Join to book"}</Button>
