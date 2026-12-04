@@ -73,7 +73,7 @@ export function NavBar({
       className="pressable -ml-2 flex items-center text-body text-forest"
       aria-label="Back"
     >
-      <ChevronLeft className="h-7 w-7" strokeWidth={2.2} />
+      <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
       <span className="-ml-1">Back</span>
     </button>
   );
@@ -131,7 +131,7 @@ export function Row({
 }) {
   const inner = (
     <div className="group flex min-h-[46px] items-center gap-3 pl-4 active:bg-charcoal/5">
-      {icon && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
+      {icon && <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
       <div className="row-sep flex min-h-[46px] flex-1 items-center gap-2 py-2.5 pr-4">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
@@ -139,7 +139,7 @@ export function Row({
         </div>
         {detail && <span className="text-body text-charcoal-60">{detail}</span>}
         {right}
-        {(chevron ?? Boolean(href)) && <ChevronRight className="h-5 w-5 text-charcoal-30" strokeWidth={2.4} />}
+        {(chevron ?? Boolean(href)) && <ChevronRight className="h-6 w-6 text-charcoal-30" strokeWidth={2.4} />}
       </div>
     </div>
   );
@@ -221,7 +221,7 @@ export function Stars({ value, size = 13 }: { value: number; size?: number }) {
 }
 
 export function Verified({ className }: { className?: string }) {
-  return <BadgeCheck className={clsx("fill-forest text-cream", className ?? "h-[18px] w-[18px]")} aria-label="Verified" />;
+  return <BadgeCheck className={clsx(className ?? "h-6 w-6 text-forest")} aria-label="Verified" />;
 }
 
 /* ───────── Bottom sheet ───────── */

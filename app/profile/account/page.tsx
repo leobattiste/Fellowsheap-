@@ -25,14 +25,14 @@ export default function Account() {
         <Row label="Email" detail={me.email || "Not set"} />
       </Group>
       <Group header="Verification" footer="Identity and age verification is required before booking or offering sessions.">
-        <Row icon={<ScanFace className="h-5 w-5" />} label="Identity & age" detail={me.verified ? "Verified" : "Not verified"} chevron={!me.verified}
+        <Row icon={<ScanFace className="h-6 w-6" />} label="Identity & age" detail={me.verified ? "Verified" : "Not verified"} chevron={!me.verified}
           onClick={me.verified ? undefined : () => setVerify("intro")} />
       </Group>
 
       <Sheet open={verify !== null} onClose={() => setVerify(null)} title="Verify identity">
         {verify === "intro" ? (
           <div className="px-6 pt-6 text-center">
-            <ScanFace className="mx-auto h-16 w-16 text-forest" strokeWidth={1.4} />
+            <ScanFace className="h-6 w-6 mx-auto text-forest" strokeWidth={1.4} />
             <h2 className="mt-4 font-serif text-title1 font-semibold">Confirm it&apos;s you</h2>
             <p className="mt-2 text-subhead text-charcoal-60">Scan a government ID and take a quick selfie. Your documents go to our verification partner and are never shown on your profile.</p>
             <ol className="mt-6 space-y-3 text-left text-body">
@@ -45,7 +45,7 @@ export default function Account() {
           </div>
         ) : (
           <div className="px-6 pt-16 text-center">
-            <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest text-cream"><Check className="h-[46px] w-10" strokeWidth={3} /></span>
+            <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest text-cream"><Check className="h-6 w-6" strokeWidth={3} /></span>
             <h2 className="mt-5 font-serif text-title1 font-semibold">You&apos;re verified</h2>
             <p className="mt-2 text-subhead text-charcoal-60">A verified badge now shows wherever Fellows see you.</p>
             <Button className="mt-8 w-full" onClick={() => setVerify(null)}>Done</Button>

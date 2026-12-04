@@ -96,7 +96,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
             return (
               <button key={m} onClick={() => setMeeting(m)} aria-pressed={on}
                 className={clsx("pressable flex flex-col items-center gap-1 rounded-[20px] py-3 transition-colors", on ? "border border-forest bg-forest text-cream" : "border border-line")}>
-                <Icon className="h-5 w-5" />
+                <Icon className="h-6 w-6" />
                 <span className="text-footnote font-semibold">{label}</span>
                 <span className={clsx("text-caption", on ? "text-cream/80" : "text-charcoal-60")}>${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr</span>
               </button>
@@ -146,7 +146,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
         <div className="flex flex-wrap gap-2 p-3">
           {f.activities.map((a) => {
             const I = ACTIVITY_ICON[a];
-            return <Chip key={a} active={activity === a} onClick={() => setActivity(a)} icon={<I className="h-[15px] w-[15px]" />}>{activityName(a)}</Chip>;
+            return <Chip key={a} active={activity === a} onClick={() => setActivity(a)} icon={<I className="h-6 w-6" />}>{activityName(a)}</Chip>;
           })}
         </div>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3}
@@ -157,7 +157,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
       {meeting === "in_person" && (
         <Group header="Meeting place" footer="In-person sessions happen in public places, like a café, park, museum or venue.">
           <label className="flex items-center gap-2 px-4">
-            <MapPin className="h-5 w-5 text-forest" />
+            <MapPin className="h-6 w-6 text-forest" />
             <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Lake Eola Park, by the swan boats"
               className="h-[46px] flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Public meeting place" />
           </label>
@@ -171,7 +171,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
         </div>
       </Group>
       <p className="flex items-start gap-2 px-8 pt-3 text-footnote text-charcoal-60">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
+        <ShieldCheck className="h-6 w-6 mt-0.5 shrink-0 text-forest" />
         Payment is collected only when {first} accepts. Companionship on Fellowsheap is strictly platonic.
       </p>
 

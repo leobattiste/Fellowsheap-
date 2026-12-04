@@ -71,7 +71,7 @@ export default function Admin() {
               [Tags, "#A8A8A8", "Categories", `${ACTIVITIES.length} activities`], [BarChart3, "#161616", "Analytics", "Growth, retention, conversion"],
               [Settings2, "#161616", "Settings", "Platform policies"],
             ] as const).map(([I, c, l, s]) => (
-              <Row key={l} icon={<I className="h-5 w-5" />} iconBg={c} label={l} sub={s} chevron
+              <Row key={l} icon={<I className="h-6 w-6" />} iconBg={c} label={l} sub={s} chevron
                 onClick={() => l === "Moderation" ? setTab("moderation") : l === "Fellows" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
             ))}
           </Group>
@@ -82,7 +82,7 @@ export default function Admin() {
         <Group header={`${listings.length} listings · ${pending.length} awaiting review`} className="mt-2">
           {listings.map((l) => (
             <Row key={l.id} icon={<Avatar fellow={{ displayName: l.name, photoUrl: fellows.find((f) => f.id === l.id)?.photoUrl, tone: hashTone(l.id) }} size={29} />} iconBg="transparent"
-              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified className="h-4 w-4" />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
+              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
               sub={`${l.city}${l.hidden ? " · Hidden by Fellow" : ""}`}
               right={!l.approved
                 ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote font-semibold text-cream">Approve</button>

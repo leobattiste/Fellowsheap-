@@ -16,7 +16,7 @@ export default function Saved() {
           {list.map((f) => <FellowTile key={f!.id} f={f!} />)}
         </div>
       ) : (
-        <Empty icon={<Heart className="h-7 w-7" />} title="Nothing saved yet" text="Tap the heart on any Fellow to keep them here for your next plan."
+        <Empty icon={<Heart className="h-6 w-6" />} title="Nothing saved yet" text="Tap the heart on any Fellow to keep them here for your next plan."
           action={<Link href="/discover"><Button variant="tinted" className="text-subhead">Browse Fellows</Button></Link>} />
       )}
     </>

@@ -46,7 +46,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
     return () => s.removeEventListener("scroll", on);
   }, []);
 
-  if (!f) return <Empty icon={<Users className="h-7 w-7" />} title="Fellow not found" text="This profile may be hidden or no longer listed." action={<Link href="/discover"><Button variant="tinted">Back to Discover</Button></Link>} />;
+  if (!f) return <Empty icon={<Users className="h-6 w-6" />} title="Fellow not found" text="This profile may be hidden or no longer listed." action={<Link href="/discover"><Button variant="tinted">Back to Discover</Button></Link>} />;
 
   const first = f.displayName.split(" ")[0];
   const gated = (next: "book" | "message") => {
@@ -62,13 +62,13 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
       <div className={clsx("sticky top-0 z-30 -mb-[calc(62px+var(--safe-top))] flex items-center justify-between px-3 pb-2 pt-[calc(8px+var(--safe-top))] transition-colors duration-200",
         compact && "material-bar hairline")}>
         <button onClick={() => router.back()} aria-label="Back" className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
-          <ChevronLeft className="h-5 w-5" strokeWidth={2.4} />
+          <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
         </button>
         <span className={clsx("text-headline transition-opacity", compact ? "opacity-100" : "opacity-0")}>{f.displayName}</span>
         <div className="flex gap-2">
           <button aria-label="Share" onClick={() => { navigator.clipboard?.writeText(location.href); showToast("Link copied"); }}
             className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
-            <Share className="h-5 w-5" strokeWidth={2.2} />
+            <Share className="h-6 w-6" strokeWidth={2.2} />
           </button>
           <SaveButton id={f.id} />
         </div>
@@ -80,7 +80,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
         <div className="absolute inset-x-5 bottom-9 text-white">
           <div className="flex items-center gap-2">
             <h1 className="font-serif text-[34px] font-semibold leading-tight">{f.displayName}</h1>
-            {f.verified && <Verified className="h-6 w-6" />}
+            {f.verified && <Verified className="h-6 w-6 text-white" />}
           </div>
           <p className="text-subhead text-white/85">{f.age} · {f.city === "Online" ? "Online only" : `${f.city}, ${f.state}`}</p>
         </div>
@@ -127,7 +127,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
               const Icon = m === "in_person" ? Users : m === "video" ? Video : Phone;
               return (
                 <div key={m} className={clsx("rounded-[20px] border border-line p-3", !on && "opacity-35")}>
-                  <Icon className="h-5 w-5 text-forest" />
+                  <Icon className="h-6 w-6 text-forest" />
                   <div className="mt-2 text-footnote font-semibold">{m === "in_person" ? "In person" : m === "video" ? "Video" : "Voice"}</div>
                   <div className="text-footnote text-charcoal-60">{on ? `$${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr` : "Not offered"}</div>
                 </div>
@@ -140,7 +140,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           <div className="flex flex-wrap gap-2">
             {f.activities.map((a) => {
               const I = ACTIVITY_ICON[a];
-              return <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-subhead font-medium text-forest"><I className="h-4 w-4" />{activityName(a)}</span>;
+              return <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-subhead font-medium text-forest"><I className="h-6 w-6" />{activityName(a)}</span>;
             })}
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -159,16 +159,16 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
               ))}
             </div>
             <div className="mt-3 flex items-center gap-4 text-footnote text-charcoal-60">
-              <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{fmtHour(f.hours[0])} – {fmtHour(f.hours[1])}</span>
+              <span className="inline-flex items-center gap-1"><Clock className="h-6 w-6" />{fmtHour(f.hours[0])} – {fmtHour(f.hours[1])}</span>
               <span>{f.noticeHours} hr notice</span>
             </div>
           </div>
         </Section>
 
         <Group className="mt-6 !px-4" >
-          <Row icon={<Languages className="h-5 w-5" />} label="Languages" detail={f.languages.join(", ")} />
-          <Row icon={<MapPin className="h-5 w-5" />} iconBg="#6B6B6B" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
-          <Row icon={<ShieldCheck className="h-5 w-5" />} iconBg="#555555" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
+          <Row icon={<Languages className="h-6 w-6" />} label="Languages" detail={f.languages.join(", ")} />
+          <Row icon={<MapPin className="h-6 w-6" />} iconBg="#6B6B6B" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
+          <Row icon={<ShieldCheck className="h-6 w-6" />} iconBg="#555555" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
         </Group>
 
         {f.boundaries && (
@@ -180,7 +180,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
         <Section title="Reviews" action={f.reviewCount ? <Stars value={f.rating} size={15} /> : undefined}>
           {!member ? (
             <button onClick={() => setSheet("join")} className="flex w-full items-center gap-3 rounded-[20px] border border-line p-4 text-left">
-              <Lock className="h-5 w-5 text-forest" />
+              <Lock className="h-6 w-6 text-forest" />
               <span className="flex-1 text-subhead">Members can read all {f.reviewCount} reviews</span>
               <span className="text-subhead font-semibold text-forest">Join</span>
             </button>
@@ -201,8 +201,8 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
         </Section>
 
         <div className="mt-8 flex justify-center gap-6 pb-4">
-          <button onClick={() => setSheet("report")} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Flag className="h-4 w-4" /> Report</button>
-          <button onClick={async () => { if (!requireAccount()) return; await setBlocked(f.id, true); showToast(`${first} blocked`); router.push("/discover"); }} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Ban className="h-4 w-4" /> Block</button>
+          <button onClick={() => setSheet("report")} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Flag className="h-6 w-6" /> Report</button>
+          <button onClick={async () => { if (!requireAccount()) return; await setBlocked(f.id, true); showToast(`${first} blocked`); router.push("/discover"); }} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Ban className="h-6 w-6" /> Block</button>
         </div>
       </div>
 
@@ -214,7 +214,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             <div className="text-footnote text-charcoal-60">{f.minHours} hr minimum</div>
           </div>
           <button onClick={() => gated("message")} aria-label={`Message ${first}`} className="pressable grid h-[46px] w-[46px] place-items-center rounded-full border border-line text-forest">
-            <MessageCircle className="h-[22px] w-[22px]" />
+            <MessageCircle className="h-6 w-6" />
           </button>
           <Button onClick={() => gated("book")} className="px-6">{member ? "Request booking" : "Join to book"}</Button>
         </div>

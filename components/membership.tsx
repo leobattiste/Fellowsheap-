@@ -31,7 +31,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
           const I = Icon as typeof Search;
           return (
             <li key={t as string} className="flex items-center gap-3 text-body">
-              <span className="grid h-8 w-8 place-items-center rounded-full border border-line text-forest"><I className="h-5 w-5" /></span>
+              <span className="grid h-8 w-8 place-items-center rounded-full border border-line text-forest"><I className="h-6 w-6" /></span>
               {t as string}
             </li>
           );
@@ -47,7 +47,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
               className={clsx("pressable flex items-center gap-3 rounded-[20px] border p-4 text-left transition-colors",
                 on ? "border-forest" : "border-line")}>
               <span className={clsx("grid h-6 w-6 place-items-center rounded-full", on ? "bg-forest text-cream" : "border border-line")}>
-                {on && <Check className="h-4 w-4" strokeWidth={3} />}
+                {on && <Check className="h-6 w-6" strokeWidth={3} />}
               </span>
               <span className="flex-1">
                 <span className="flex items-center gap-2 text-headline">

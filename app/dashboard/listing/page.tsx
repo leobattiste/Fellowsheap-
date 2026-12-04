@@ -74,7 +74,7 @@ export default function ListingEditor() {
         <button onClick={() => mainInput.current?.click()} className="pressable relative h-28 w-28 overflow-hidden rounded-full" aria-label={f.photoUrl ? "Change profile photo" : "Add profile photo"}>
           <Portrait fellow={f} className="h-full w-full" initialsClass="text-[38px]" />
           <span className="material-dark absolute inset-x-0 bottom-0 grid h-8 place-items-center text-white">
-            {uploading === "main" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+            {uploading === "main" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
           </span>
         </button>
         <button className="mt-2 text-subhead font-semibold text-forest" onClick={() => mainInput.current?.click()}>
@@ -90,13 +90,13 @@ export default function ListingEditor() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={`Gallery photo ${i + 1}`} className="h-full w-full object-cover" />
               <button aria-label={`Remove photo ${i + 1}`} onClick={() => set({ gallery: gallery.filter((x) => x !== url) })}
-                className="material-dark absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full text-white"><X className="h-3.5 w-3.5" strokeWidth={2.6} /></button>
+                className="material-dark absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full text-white"><X className="h-6 w-6" strokeWidth={2.6} /></button>
             </div>
           ))}
           {gallery.length < 6 && (
             <button onClick={() => galleryInput.current?.click()} disabled={uploading !== null}
               className="grid aspect-square place-items-center rounded-[20px] border border-line text-forest" aria-label="Add gallery photos">
-              {uploading === "gallery" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Plus className="h-7 w-7" />}
+              {uploading === "gallery" ? <Loader2 className="h-6 w-6 animate-spin" /> : <Plus className="h-6 w-6" />}
             </button>
           )}
         </div>
@@ -111,7 +111,7 @@ export default function ListingEditor() {
         <div className="flex flex-wrap gap-2 p-3">
           {ACTIVITIES.map((a) => {
             const I = ACTIVITY_ICON[a.id];
-            return <Chip key={a.id} active={f.activities.includes(a.id)} onClick={() => set({ activities: toggle<ActivityId>(f.activities, a.id) })} icon={<I className="h-[15px] w-[15px]" />}>{a.name}</Chip>;
+            return <Chip key={a.id} active={f.activities.includes(a.id)} onClick={() => set({ activities: toggle<ActivityId>(f.activities, a.id) })} icon={<I className="h-6 w-6" />}>{a.name}</Chip>;
           })}
         </div>
       </Group>
@@ -139,7 +139,7 @@ export default function ListingEditor() {
             return (
               <button key={m} aria-pressed={on} onClick={() => set({ meeting: toggle<MeetingType>(f.meeting, m) })}
                 className={clsx("flex flex-col items-center gap-1 rounded-[20px] py-3 text-footnote font-semibold", on ? "border border-forest bg-forest text-cream" : "border border-line")}>
-                <I className="h-5 w-5" />{l}
+                <I className="h-6 w-6" />{l}
               </button>
             );
           })}

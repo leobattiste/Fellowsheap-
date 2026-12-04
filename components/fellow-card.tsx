@@ -16,7 +16,7 @@ export function SaveButton({ id, className }: { id: string; className?: string }
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); }}
       className={clsx("material-dark grid h-[46px] w-[46px] place-items-center rounded-full text-white", className)}
     >
-      <Heart key={String(on)} className={clsx("h-5 w-5", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
+      <Heart key={String(on)} className={clsx("h-6 w-6", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
     </button>
   );
 }
@@ -35,14 +35,14 @@ export function FellowTile({ f }: { f: Fellow }) {
         <SaveButton id={f.id} className="absolute right-2.5 top-2.5" />
         {onlineOnly && (
           <span className="material-dark absolute left-2.5 top-2.5 inline-flex h-[46px] items-center gap-1.5 rounded-full px-4 text-footnote font-semibold text-white">
-            <Video className="h-4 w-4" /> Online
+            <Video className="h-6 w-6" /> Online
           </span>
         )}
       </div>
       <div className="px-1 pt-2">
         <div className="flex items-center gap-1">
           <span className="truncate text-headline">{f.displayName}</span>
-          {f.verified && <Verified className="h-4 w-4" />}
+          {f.verified && <Verified className="h-6 w-6 text-white" />}
         </div>
         <div className="truncate text-footnote text-charcoal-60">
           {onlineOnly ? "Online" : `${f.city}${f.distanceMi !== undefined ? `, ${f.distanceMi < 10 ? f.distanceMi.toFixed(1) : Math.round(f.distanceMi)} mi` : ""}`}
@@ -64,7 +64,7 @@ export function FellowFeature({ f }: { f: Fellow }) {
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-16 text-white">
         <div className="flex items-center gap-1.5">
           <span className="text-title3 font-semibold">{f.displayName}</span>
-          {f.verified && <Verified className="h-[18px] w-[18px] [&>path:first-child]:fill-white" />}
+          {f.verified && <Verified className="h-6 w-6 text-white" />}
         </div>
         <div className="text-footnote text-white/80">{f.activities.slice(0, 2).map(activityName).join(" and ")}</div>
         <div className="mt-2 flex items-center justify-between text-subhead">

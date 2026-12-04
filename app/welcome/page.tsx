@@ -41,7 +41,7 @@ export default function Welcome() {
           { Icon: Sprout, t: "Become a Fellow", d: "List yourself for free, set your rates and choose your hours." },
         ].map(({ Icon, t, d }) => (
           <li key={t} className="flex gap-4">
-            <Icon className="mt-0.5 h-7 w-7 shrink-0 text-forest" strokeWidth={1.8} />
+            <Icon className="h-6 w-6 mt-0.5 shrink-0 text-forest" strokeWidth={1.8} />
             <div>
               <div className="text-headline">{t}</div>
               <div className="text-subhead text-charcoal-60">{d}</div>

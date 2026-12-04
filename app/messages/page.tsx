@@ -17,12 +17,12 @@ export default function Messages() {
     <>
       <NavBar title="Messages">
         <label className="flex h-[46px] items-center gap-2 rounded-full border border-line px-4">
-          <Search className="h-5 w-5 text-charcoal-60" />
+          <Search className="h-6 w-6 text-charcoal-60" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-full flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search conversations" />
         </label>
       </NavBar>
       {!signedIn ? (
-        <Empty icon={<MessageCircle className="h-7 w-7" />} title="Sign in to see messages" text="Your conversations with Fellows and Members live here."
+        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Your conversations with Fellows and Members live here."
           action={<Link href="/sign-in"><Button variant="tinted" className="text-subhead">Sign in</Button></Link>} />
       ) : list.length ? (
         <ul className="pt-1">
@@ -47,7 +47,7 @@ export default function Messages() {
           ))}
         </ul>
       ) : loading ? null : (
-        <Empty icon={<MessageCircle className="h-7 w-7" />} title="No messages yet" text="Say hello to a Fellow before you book. Every conversation stays inside Fellowsheap."
+        <Empty icon={<MessageCircle className="h-6 w-6" />} title="No messages yet" text="Say hello to a Fellow before you book. Every conversation stays inside Fellowsheap."
           action={<Link href="/discover"><Button variant="tinted" className="text-subhead">Find a Fellow</Button></Link>} />
       )}
     </>

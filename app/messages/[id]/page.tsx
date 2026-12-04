@@ -61,7 +61,7 @@ function Chat({ id }: { id: string }) {
     <div className="flex min-h-full flex-col">
       <header className="material-bar hairline sticky top-0 z-30 pt-[var(--safe-top)]">
         <div className="flex h-[58px] items-center justify-between px-2">
-          <button onClick={() => router.push("/messages")} className="flex items-center text-forest" aria-label="Back to messages"><ChevronLeft className="h-7 w-7" strokeWidth={2.2} /></button>
+          <button onClick={() => router.push("/messages")} className="flex items-center text-forest" aria-label="Back to messages"><ChevronLeft className="h-6 w-6" strokeWidth={2.2} /></button>
           {iAmMember ? (
             <Link href={`/fellow/${peer.id}`} className="flex flex-col items-center">
               <Avatar fellow={avatar} size={32} />
@@ -73,7 +73,7 @@ function Chat({ id }: { id: string }) {
               <span className="mt-0.5 text-caption font-medium">{peer.name} · Member</span>
             </div>
           )}
-          <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-9 w-9 place-items-center text-forest"><MoreHorizontal className="h-5 w-5" /></button>
+          <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-9 w-9 place-items-center text-forest"><MoreHorizontal className="h-6 w-6" /></button>
         </div>
       </header>
 
@@ -106,7 +106,7 @@ function Chat({ id }: { id: string }) {
                 b ? (
                   <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] border border-line">
                     <div className="flex items-center gap-2 bg-forest px-3.5 py-2 text-footnote font-semibold text-cream">
-                      <CalendarDays className="h-4 w-4" /> {m.text}
+                      <CalendarDays className="h-6 w-6" /> {m.text}
                     </div>
                     <div className="px-3.5 py-2.5">
                       <div className="text-headline">{activityName(b.activity)}</div>
@@ -114,7 +114,7 @@ function Chat({ id }: { id: string }) {
                         {new Date(b.date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · {fmtHour(new Date(b.date).getHours())} · {b.hours} hr · {money(b.total)}
                       </div>
                       <div className="mt-1 flex items-center gap-1 text-footnote text-charcoal-60">
-                        {b.meeting === "video" ? <Video className="h-3.5 w-3.5" /> : b.meeting === "voice" ? <Phone className="h-3.5 w-3.5" /> : null}
+                        {b.meeting === "video" ? <Video className="h-6 w-6" /> : b.meeting === "voice" ? <Phone className="h-6 w-6" /> : null}
                         {b.location ?? (b.meeting === "video" ? "Video call" : "Voice call")}
                       </div>
                     </div>
@@ -140,7 +140,7 @@ function Chat({ id }: { id: string }) {
       <div className="material-bar hairline-top sticky bottom-0 z-30 px-3 pb-[calc(8px+var(--safe-bottom))] pt-2">
         {warning && (
           <div className="mb-2 flex items-start gap-2 rounded-[20px] border border-forest px-3 py-2 text-footnote text-[#2B2B2B]" role="alert">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {warning}
+            <AlertTriangle className="h-6 w-6 mt-0.5 shrink-0" /> {warning}
           </div>
         )}
         {!canStart ? (
@@ -156,7 +156,7 @@ function Chat({ id }: { id: string }) {
             </div>
             <button type="submit" disabled={!text.trim() || sending} aria-label="Send"
               className="grid h-[46px] w-[46px] place-items-center rounded-full bg-forest text-cream transition-opacity disabled:opacity-30">
-              <ArrowUp className="h-5 w-5" strokeWidth={2.6} />
+              <ArrowUp className="h-6 w-6" strokeWidth={2.6} />
             </button>
           </form>
         )}
@@ -164,12 +164,12 @@ function Chat({ id }: { id: string }) {
 
       <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} detent="medium">
         <Group>
-          {iAmMember && <Row icon={<UserRound className="h-5 w-5" />} label="View profile" href={`/fellow/${peer.id}`} />}
-          <Row icon={<CalendarDays className="h-5 w-5" />} iconBg="#6B6B6B" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
+          {iAmMember && <Row icon={<UserRound className="h-6 w-6" />} label="View profile" href={`/fellow/${peer.id}`} />}
+          <Row icon={<CalendarDays className="h-6 w-6" />} iconBg="#6B6B6B" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
         </Group>
         <Group className="mt-6">
-          <Row icon={<Flag className="h-5 w-5" />} iconBg="#2B2B2B" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
-          <Row icon={<Ban className="h-5 w-5" />} iconBg="#2B2B2B" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
+          <Row icon={<Flag className="h-6 w-6" />} iconBg="#2B2B2B" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
+          <Row icon={<Ban className="h-6 w-6" />} iconBg="#2B2B2B" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
             onClick={() => { setBlocked(peer.id, !isBlocked); setSheet(null); showToast(isBlocked ? "Unblocked" : `${first} blocked`); }} />
         </Group>
       </Sheet>

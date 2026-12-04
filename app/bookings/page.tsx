@@ -36,14 +36,14 @@ export default function Bookings() {
         <Segmented value={tab} onChange={setTab} options={[{ value: "upcoming", label: `Upcoming${upcoming.length ? ` (${upcoming.length})` : ""}` }, { value: "past", label: "Past" }]} />
       </div>
       {!signedIn ? (
-        <Empty icon={<CalendarDays className="h-7 w-7" />} title="Sign in to see bookings" text="Requests, confirmed sessions and past bookings show up here."
+        <Empty icon={<CalendarDays className="h-6 w-6" />} title="Sign in to see bookings" text="Requests, confirmed sessions and past bookings show up here."
           action={<Link href="/sign-in"><Button variant="tinted" className="text-subhead">Sign in</Button></Link>} />
       ) : list.length ? (
         <div className="space-y-3 px-4 pt-4">
           {list.map((b) => <BookingCard key={b.id} b={b} onOpen={() => setOpen(b.id)} />)}
         </div>
       ) : loading ? null : (
-        <Empty icon={<CalendarDays className="h-7 w-7" />} title={tab === "upcoming" ? "No upcoming sessions" : "No past sessions"}
+        <Empty icon={<CalendarDays className="h-6 w-6" />} title={tab === "upcoming" ? "No upcoming sessions" : "No past sessions"}
           text={tab === "upcoming" ? "When you request a booking, it shows up here with its status." : "Completed and cancelled sessions show up here."}
           action={tab === "upcoming" ? <Link href="/discover"><Button variant="tinted" className="text-subhead">Find a Fellow</Button></Link> : undefined} />
       )}
@@ -68,7 +68,7 @@ function BookingCard({ b, onOpen }: { b: Booking; onOpen: () => void }) {
         </div>
         <div className="text-subhead text-charcoal-60">{activityName(b.activity)} · {fmtHour(at.getHours())} · {b.hours} hr{b.role === "fellow" ? " · You're the Fellow" : ""}</div>
         <div className="mt-1 flex items-center gap-1 truncate text-footnote text-charcoal-60">
-          {b.meeting === "in_person" ? <MapPin className="h-3.5 w-3.5 shrink-0" /> : b.meeting === "video" ? <Video className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
+          {b.meeting === "in_person" ? <MapPin className="h-6 w-6 shrink-0" /> : b.meeting === "video" ? <Video className="h-6 w-6" /> : <Phone className="h-6 w-6" />}
           <span className="truncate">{b.location ?? (b.meeting === "video" ? "Video call" : "Voice call")}</span>
         </div>
         {b.status === "completed" && !b.reviewed && <div className="mt-1.5 text-footnote font-semibold text-forest">Leave a review</div>}
@@ -115,7 +115,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
 
       {b.meeting === "in_person" && canCancel && (
         <Group header="Safety" footer="Share your booking with someone you trust before you meet.">
-          <Row icon={<ShieldCheck className="h-5 w-5" />} label="Share with a trusted contact" chevron onClick={() => {
+          <Row icon={<ShieldCheck className="h-6 w-6" />} label="Share with a trusted contact" chevron onClick={() => {
             const t = `I'm meeting ${b.peer.name} via Fellowsheap at ${b.location} on ${at.toLocaleString()}.`;
             navigator.share ? navigator.share({ text: t }).catch(() => {}) : (navigator.clipboard?.writeText(t), showToast("Details copied"));
           }} />

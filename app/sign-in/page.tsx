@@ -66,7 +66,7 @@ export default function SignIn() {
     <>
       <NavBar title="" back large={false} />
       <div className="px-8 pt-16 text-center">
-        <Mail className="mx-auto h-14 w-14 text-forest" strokeWidth={1.5} />
+        <Mail className="h-6 w-6 mx-auto text-forest" strokeWidth={1.5} />
         <h1 className="mt-4 font-serif text-title1 font-semibold">Check your email</h1>
         <p className="mt-2 text-subhead text-charcoal-60">
           {sent === "confirm"
