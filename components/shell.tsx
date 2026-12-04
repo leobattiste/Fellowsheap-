@@ -42,7 +42,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {TABS.map(({ href, label, Icon }) => {
               const active = path === href || path.startsWith(href + "/") || (href === "/profile" && (path.startsWith("/dashboard") || path.startsWith("/admin")));
               return (
-                <Link key={href} href={href} aria-current={active ? "page" : undefined}
+                <Link key={href} href={href} aria-label={label} aria-current={active ? "page" : undefined}
                   className={clsx("relative flex flex-1 flex-col items-center justify-center h-[46px] gap-0 rounded-full transition-colors duration-200",
                     active ? "text-forest" : "text-charcoal/60")}>
                   <span className="relative">
@@ -51,7 +51,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
                       <span className="absolute -right-2 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#2B2B2B] px-1 text-[11px] font-semibold text-white">{unread}</span>
                     )}
                   </span>
-                  <span className="text-[10px] font-semibold">{label}</span>
                 </Link>
               );
             })}
