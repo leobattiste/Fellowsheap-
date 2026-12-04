@@ -108,7 +108,7 @@ export default function ListingEditor() {
       </Group>
 
       <Group header="Activities you offer">
-        <div className="flex flex-wrap gap-2 px-2.5">
+        <div className="flex flex-wrap gap-2 px-4">
           {ACTIVITIES.map((a) => {
             const I = ACTIVITY_ICON[a.id];
             return <Chip key={a.id} active={f.activities.includes(a.id)} onClick={() => set({ activities: toggle<ActivityId>(f.activities, a.id) })} icon={<I className="h-6 w-6" />}>{a.name}</Chip>;
@@ -117,7 +117,7 @@ export default function ListingEditor() {
       </Group>
 
       <Group header="Interests">
-        <div className="flex flex-wrap gap-2 px-2.5">
+        <div className="flex flex-wrap gap-2 px-4">
           {f.interests.map((i) => <Chip key={i} active onClick={() => set({ interests: f.interests.filter((x) => x !== i) })}>{i} ✕</Chip>)}
           <form onSubmit={(e) => { e.preventDefault(); const v = interest.trim(); if (v && !f.interests.includes(v)) set({ interests: [...f.interests, v] }); setInterest(""); }}>
             <input value={interest} onChange={(e) => setInterest(e.target.value)} placeholder="Add interest"
@@ -127,7 +127,7 @@ export default function ListingEditor() {
       </Group>
 
       <Group header="Languages">
-        <div className="flex flex-wrap gap-2 px-2.5">
+        <div className="flex flex-wrap gap-2 px-4">
           {LANGS.map((l) => <Chip key={l} active={f.languages.includes(l)} onClick={() => set({ languages: toggle(f.languages, l) })}>{l}</Chip>)}
         </div>
       </Group>

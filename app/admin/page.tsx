@@ -54,7 +54,7 @@ export default function Admin() {
               ["Members", "1,284", "+12% this month"], ["Fellows", String(listings.length), `${pending.length} awaiting review`],
               ["Bookings", String(bookings.length + 214), "this month"], ["MRR", "$9,860", "membership revenue"],
             ].map(([l, v, s]) => (
-              <div key={l} className="rounded-[20px] border border-line p-2.5">
+              <div key={l} className="rounded-[20px] border border-line p-4">
                 <div className="text-footnote text-charcoal-60">{l}</div>
                 <div className="text-title1 font-semibold tabular-nums">{v}</div>
                 <div className="text-caption text-charcoal-60">{s}</div>
@@ -94,7 +94,7 @@ export default function Admin() {
       {tab === "moderation" && (
         <div className="space-y-3 px-4 pt-4">
           {queue.length ? queue.map((q) => (
-            <div key={q.id} className="rounded-[20px] border border-line p-2.5">
+            <div key={q.id} className="rounded-[20px] border border-line p-4">
               <div className="flex items-center justify-between">
                 <span className={clsx("inline-flex h-[46px] items-center rounded-full px-4 text-footnote font-semibold", q.kind === "Report" ? "border border-forest text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
                 <span className="text-footnote text-charcoal-60">{q.from}</span>

@@ -104,7 +104,7 @@ function Chat({ id }: { id: string }) {
               )}
               {m.from === "system" ? (
                 b ? (
-                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] border border-line p-2.5">
+                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] border border-line p-4">
                     <div className="flex items-center gap-2 pb-3 text-footnote font-semibold">
                       <CalendarDays className="h-6 w-6" /> {m.text}
                     </div>
@@ -139,7 +139,7 @@ function Chat({ id }: { id: string }) {
 
       <div className="material-bar hairline-top sticky bottom-0 z-30 px-3 pb-[calc(8px+var(--safe-bottom))] pt-2">
         {warning && (
-          <div className="mb-2 flex items-start gap-2 rounded-[20px] border border-forest p-2.5 text-footnote text-[#2B2B2B]" role="alert">
+          <div className="mb-2 flex items-start gap-2 rounded-[20px] border border-forest p-4 text-footnote text-[#2B2B2B]" role="alert">
             <AlertTriangle className="h-6 w-6 mt-0.5 shrink-0" /> {warning}
           </div>
         )}
@@ -149,7 +149,7 @@ function Chat({ id }: { id: string }) {
           <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead font-semibold text-forest">Unblock {first}</button>
         ) : (
           <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send(); }}>
-            <div className="flex min-h-[46px] flex-1 items-center rounded-[20px] border border-line px-3.5">
+            <div className="flex min-h-[46px] flex-1 items-center rounded-[23px] border border-line px-3.5">
               <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} placeholder="Message" maxLength={4000}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                 className="max-h-28 w-full resize-none bg-transparent py-[11px] text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Message" />
