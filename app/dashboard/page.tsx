@@ -107,8 +107,8 @@ export default function Dashboard() {
               {r.location && <div className="text-footnote text-charcoal-60">{r.location}</div>}
               {r.note && <p className="mt-1.5 text-subhead">{r.note}</p>}
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button variant="tinted" className="text-subhead" disabled={busy === r.id} onClick={() => respond(r.id, false)}><X className="h-6 w-6" /> Decline</Button>
-                <Button className="text-subhead" disabled={busy === r.id} onClick={() => respond(r.id, true)}><Check className="h-6 w-6" /> Accept</Button>
+                <Button variant="tinted" disabled={busy === r.id} onClick={() => respond(r.id, false)}><X className="h-6 w-6" /> Decline</Button>
+                <Button disabled={busy === r.id} onClick={() => respond(r.id, true)}><Check className="h-6 w-6" /> Accept</Button>
               </div>
             </div>
           );

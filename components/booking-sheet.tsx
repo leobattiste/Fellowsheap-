@@ -97,7 +97,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
               <button key={m} onClick={() => setMeeting(m)} aria-pressed={on}
                 className={clsx("pressable flex flex-col items-center gap-1 rounded-[20px] py-3 transition-colors", on ? "border border-forest bg-forest text-cream" : "border border-line")}>
                 <Icon className="h-6 w-6" />
-                <span className="text-footnote font-semibold">{label}</span>
+                <span className="text-body font-normal">{label}</span>
                 <span className={clsx("text-caption", on ? "text-cream/80" : "text-charcoal-60")}>${m === "in_person" ? f.rateInPerson : f.rateOnline}/hr</span>
               </button>
             );
@@ -134,7 +134,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <div className="grid grid-cols-4 gap-1.5 p-2">
             {slots.map((h) => (
               <button key={h} onClick={() => setHour(h)} aria-pressed={hour === h}
-                className={clsx("h-[46px] rounded-full text-subhead font-medium tabular-nums transition-colors", hour === h ? "border border-forest bg-forest text-cream" : "border border-line")}>
+                className={clsx("h-[46px] rounded-full text-body font-normal tabular-nums transition-colors", hour === h ? "border border-forest bg-forest text-cream" : "border border-line")}>
                 {fmtHour(h)}
               </button>
             ))}

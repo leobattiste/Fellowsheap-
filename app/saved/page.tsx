@@ -17,7 +17,7 @@ export default function Saved() {
         </div>
       ) : (
         <Empty icon={<Heart className="h-6 w-6" />} title="Nothing saved yet" text="Tap the heart on any Fellow to keep them here for your next plan."
-          action={<Link href="/discover"><Button variant="tinted" className="text-subhead">Browse Fellows</Button></Link>} />
+          action={<Link href="/discover"><Button variant="tinted">Browse Fellows</Button></Link>} />
       )}
     </>
   );

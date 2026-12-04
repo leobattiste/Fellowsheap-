@@ -144,7 +144,7 @@ function Chat({ id }: { id: string }) {
           </div>
         )}
         {!canStart ? (
-          <Link href="/profile/membership" className="block rounded-full border border-line py-3 text-center text-subhead font-semibold text-forest">Join to message {first}</Link>
+          <Link href="/profile/membership" className="block rounded-full border border-line py-3 text-center text-body font-normal text-forest">Join to message {first}</Link>
         ) : isBlocked ? (
           <button onClick={() => { setBlocked(peer.id, false); showToast("Unblocked"); }} className="w-full py-3 text-subhead font-semibold text-forest">Unblock {first}</button>
         ) : (

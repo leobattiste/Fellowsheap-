@@ -171,7 +171,7 @@ export function Segmented<T extends string>({ options, value, onChange, classNam
         const on = o.value === value;
         return (
           <button key={o.value} role="tab" aria-selected={on} onClick={() => onChange(o.value)}
-            className={clsx("pressable h-[46px] rounded-full border px-3 text-subhead font-semibold transition-colors",
+            className={clsx("pressable h-[46px] rounded-full border px-3 text-body font-normal transition-colors",
               on ? "border-forest bg-forest text-cream" : "border-line text-charcoal")}>
             {o.label}
           </button>
@@ -187,7 +187,7 @@ export function Button({ children, variant = "filled", className, ...p }: React.
     <button
       {...p}
       className={clsx(
-        "pressable inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-5 text-headline disabled:opacity-40",
+        "pressable inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-5 text-body font-normal disabled:opacity-40",
         variant === "filled" && "bg-forest text-cream",
         variant === "tinted" && "border border-line text-forest",
         variant === "dark" && "bg-charcoal text-cream",
@@ -203,7 +203,7 @@ export function Button({ children, variant = "filled", className, ...p }: React.
 export function Chip({ active, children, onClick, icon }: { active?: boolean; children: React.ReactNode; onClick?: () => void; icon?: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className={clsx("pressable inline-flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-4 text-subhead font-medium transition-colors",
+      className={clsx("pressable inline-flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-4 text-body font-normal transition-colors",
         active ? "border border-forest bg-forest text-cream" : "border border-line text-charcoal")}>
       {icon}{children}
     </button>

@@ -114,7 +114,7 @@ export default function Discover() {
           </div>
         ) : (
           <Empty icon={<Search className="h-6 w-6" />} title="No Fellows match" text="Try widening the distance, raising the rate limit or clearing an activity."
-            action={<Button variant="tinted" className="text-subhead" onClick={() => { resetAll(); setQ(""); }}>Clear all filters</Button>} />
+            action={<Button variant="tinted" onClick={() => { resetAll(); setQ(""); }}>Clear all filters</Button>} />
         )}
       </section>
 

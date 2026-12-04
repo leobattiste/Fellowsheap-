@@ -138,7 +138,7 @@ export default function ListingEditor() {
             const on = f.meeting.includes(m);
             return (
               <button key={m} aria-pressed={on} onClick={() => set({ meeting: toggle<MeetingType>(f.meeting, m) })}
-                className={clsx("flex flex-col items-center gap-1 rounded-[20px] py-3 text-footnote font-semibold", on ? "border border-forest bg-forest text-cream" : "border border-line")}>
+                className={clsx("flex flex-col items-center gap-1 rounded-[20px] py-3 text-body font-normal", on ? "border border-forest bg-forest text-cream" : "border border-line")}>
                 <I className="h-6 w-6" />{l}
               </button>
             );
@@ -152,7 +152,7 @@ export default function ListingEditor() {
         <div className="grid grid-cols-7 gap-1 p-2">
           {DOW.map((d, i) => (
             <button key={d} aria-pressed={f.availability.includes(i)} onClick={() => set({ availability: toggle(f.availability, i).sort() })}
-              className={clsx("h-[46px] rounded-full text-footnote font-semibold", f.availability.includes(i) ? "border border-forest bg-forest text-cream" : "border border-line")}>{d[0]}</button>
+              className={clsx("h-[46px] rounded-full text-body font-normal", f.availability.includes(i) ? "border border-forest bg-forest text-cream" : "border border-line")}>{d[0]}</button>
           ))}
         </div>
         <HourRow label="From" value={f.hours[0]} min={5} max={f.hours[1] - 1} onChange={(h) => set({ hours: [h, f.hours[1]] })} />
