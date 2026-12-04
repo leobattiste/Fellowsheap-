@@ -139,7 +139,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
           </div>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="What made it good? Keep it about the experience."
             className="mt-3 block w-full resize-none border-t-[.5px] border-sep bg-transparent px-4 py-3 text-body placeholder:text-charcoal/60 focus:outline-none" />
-          <div className="p-3"><Button className="w-full" disabled={!rating || busy} onClick={() => run(() => leaveReview(b.id, rating, text))}>Post review</Button></div>
+          <div className="px-5"><Button className="w-full" disabled={!rating || busy} onClick={() => run(() => leaveReview(b.id, rating, text))}>Post review</Button></div>
         </Group>
       )}
 

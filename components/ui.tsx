@@ -117,7 +117,7 @@ export function Group({ header, footer, children, className }: { header?: string
   return (
     <section className={clsx("px-4", className)}>
       {header && <h3 className="px-4 pb-1.5 pt-6 text-footnote text-charcoal-60">{header}</h3>}
-      <div className="group-list overflow-hidden rounded-group border border-line">{children}</div>
+      <div className="group-list overflow-hidden rounded-group border border-line py-5">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
     </section>
   );
@@ -130,9 +130,9 @@ export function Row({
   onClick?: () => void; chevron?: boolean; right?: React.ReactNode; destructive?: boolean; sub?: React.ReactNode;
 }) {
   const inner = (
-    <div className="group flex min-h-[46px] items-center gap-3 pl-4 active:bg-charcoal/5">
+    <div className="group flex min-h-[46px] items-center gap-3 pl-5 active:bg-charcoal/5">
       {icon && <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-forest">{icon}</span>}
-      <div className="row-sep flex min-h-[46px] flex-1 items-center gap-2 py-2.5 pr-4">
+      <div className="row-sep flex min-h-[46px] flex-1 items-center gap-2 py-1.5 pr-5">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
           {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}

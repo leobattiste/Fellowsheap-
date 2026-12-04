@@ -143,7 +143,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
       </Group>
 
       <Group header="Activity">
-        <div className="flex flex-wrap gap-2 p-3">
+        <div className="flex flex-wrap gap-2 px-5">
           {f.activities.map((a) => {
             const I = ACTIVITY_ICON[a];
             return <Chip key={a} active={activity === a} onClick={() => setActivity(a)} icon={<I className="h-6 w-6" />}>{activityName(a)}</Chip>;
