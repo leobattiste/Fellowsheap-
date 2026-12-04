@@ -15,7 +15,7 @@ export default function Membership() {
   return (
     <>
       <NavBar title="Membership" back />
-      <div className="mx-4 mt-2 rounded-[20px] border border-line p-5 text-forest">
+      <div className="mx-4 mt-2 rounded-[20px] border border-line p-2.5 text-forest">
         <div className="font-serif text-[15px] opacity-80">fellowsheap. member</div>
         <div className="mt-6 text-title1 font-semibold">{P.label} plan</div>
         <div className="text-subhead opacity-80">${P.price} per {P.period} · since {fmt(m.since)}</div>

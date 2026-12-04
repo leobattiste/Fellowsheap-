@@ -74,11 +74,11 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <p className="mt-2 text-subhead text-charcoal-60">
             {DOW[at.getDay()]}, {at.toLocaleDateString(undefined, { month: "long", day: "numeric" })} at {fmtHour(at.getHours())} · {done.hours} hr · {money(done.total)}
           </p>
-          <p className="mt-4 rounded-[20px] border border-line p-5 text-footnote text-charcoal-60">
+          <p className="mt-4 rounded-[20px] border border-line p-2.5 text-footnote text-charcoal-60">
             You&apos;re only charged if {first} accepts. You&apos;ll get a notification and a message in your thread.
           </p>
         </div>
-        <div className="mt-10 grid gap-2.5 px-5">
+        <div className="mt-10 grid gap-2.5 px-2.5">
           <Link href="/bookings" onClick={close}><Button className="w-full">View bookings</Button></Link>
           <Link href={`/messages/new?fellow=${f.id}`} onClick={close}><Button variant="tinted" className="w-full">Message {first}</Button></Link>
         </div>
@@ -143,7 +143,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
       </Group>
 
       <Group header="Activity">
-        <div className="flex flex-wrap gap-2 px-5">
+        <div className="flex flex-wrap gap-2 px-2.5">
           {f.activities.map((a) => {
             const I = ACTIVITY_ICON[a];
             return <Chip key={a} active={activity === a} onClick={() => setActivity(a)} icon={<I className="h-6 w-6" />}>{activityName(a)}</Chip>;

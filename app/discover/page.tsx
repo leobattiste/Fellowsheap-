@@ -144,17 +144,17 @@ function FilterForm({ value: f, onChange, languages, mode, setMode, activity, se
   return (
     <>
       <Group header="Sort by">
-        <div className="flex flex-wrap gap-2 px-5">
+        <div className="flex flex-wrap gap-2 px-2.5">
           {SORTS.map((o) => <Chip key={o.v} active={sort === o.v} onClick={() => setSort(o.v)}>{o.l}</Chip>)}
         </div>
       </Group>
       <Group header="Meeting type">
-        <div className="px-5">
+        <div className="px-2.5">
           <Segmented value={mode} onChange={setMode} options={[{ value: "all", label: "All" }, { value: "in_person", label: "In person" }, { value: "online", label: "Online" }]} />
         </div>
       </Group>
       <Group header="Activity">
-        <div className="flex flex-wrap gap-2 px-5">
+        <div className="flex flex-wrap gap-2 px-2.5">
           {ACTIVITIES.map((a) => {
             const Icon = ACTIVITY_ICON[a.id];
             return (
@@ -164,32 +164,32 @@ function FilterForm({ value: f, onChange, languages, mode, setMode, activity, se
         </div>
       </Group>
       <Group header="Distance from you">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto px-5">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-2.5">
           {[null, 5, 10, 25, 50].map((d) => (
             <Chip key={String(d)} active={f.distance === d} onClick={() => set({ distance: d })}>{d ? `${d} mi` : "Any"}</Chip>
           ))}
         </div>
       </Group>
       <Group header="Availability">
-        <div className="px-5">
+        <div className="px-2.5">
           <Segmented value={f.when} onChange={(when) => set({ when })} options={[{ value: "any", label: "Any day" }, { value: "today", label: "Today" }, { value: "tomorrow", label: "Tomorrow" }]} />
         </div>
       </Group>
       <Group header="Hourly rate" footer={`Up to $${f.maxRate}${f.maxRate >= 60 ? "+" : ""} per hour`}>
-        <div className="px-5">
+        <div className="px-2.5">
           <input type="range" min={10} max={60} step={5} value={f.maxRate} onChange={(e) => set({ maxRate: +e.target.value })}
             className="w-full accent-forest" aria-label="Maximum hourly rate" />
         </div>
       </Group>
       <Group header="Age range" footer="All Fellows are verified adults.">
-        <div className="flex items-center gap-3 px-5">
+        <div className="flex items-center gap-3 px-2.5">
           <Stepper label="Min age" value={f.ageMin} min={18} max={f.ageMax} onChange={(ageMin) => set({ ageMin })} />
           <span className="text-charcoal-60">to</span>
           <Stepper label="Max age" value={f.ageMax} min={f.ageMin} max={80} onChange={(ageMax) => set({ ageMax })} />
         </div>
       </Group>
       <Group header="Languages">
-        <div className="flex flex-wrap gap-2 px-5">
+        <div className="flex flex-wrap gap-2 px-2.5">
           {languages.map((l) => (
             <Chip key={l} active={f.languages.includes(l)} onClick={() => set({ languages: f.languages.includes(l) ? f.languages.filter((x) => x !== l) : [...f.languages, l] })}>{l}</Chip>
           ))}

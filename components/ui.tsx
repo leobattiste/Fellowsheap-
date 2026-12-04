@@ -117,7 +117,7 @@ export function Group({ header, footer, children, className }: { header?: string
   return (
     <section className={clsx("px-4", className)}>
       {header && <h3 className="px-4 pb-1.5 pt-6 text-footnote text-charcoal-60">{header}</h3>}
-      <div className="group-list flex flex-col gap-2.5 [&:not(:has(.row-card))]:overflow-hidden [&:not(:has(.row-card))]:rounded-group [&:not(:has(.row-card))]:border [&:not(:has(.row-card))]:border-line [&:not(:has(.row-card))]:py-5">{children}</div>
+      <div className="group-list flex flex-col gap-2.5 [&:not(:has(.row-card))]:overflow-hidden [&:not(:has(.row-card))]:rounded-group [&:not(:has(.row-card))]:border [&:not(:has(.row-card))]:border-line [&:not(:has(.row-card))]:py-2.5">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
     </section>
   );
@@ -130,7 +130,7 @@ export function Row({
   onClick?: () => void; chevron?: boolean; right?: React.ReactNode; destructive?: boolean; sub?: React.ReactNode;
 }) {
   const inner = (
-    <div className="row-card flex min-h-[46px] items-center gap-3 rounded-group border border-line p-5 active:bg-charcoal/5">
+    <div className="row-card flex min-h-[46px] items-center gap-3 rounded-group border border-line p-2.5 active:bg-charcoal/5">
       {icon && <span className="grid h-6 w-6 shrink-0 place-items-center text-forest">{icon}</span>}
       <div className="flex flex-1 items-center gap-2">
         <div className="min-w-0 flex-1">

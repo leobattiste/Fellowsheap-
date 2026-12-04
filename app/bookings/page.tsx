@@ -56,7 +56,7 @@ function BookingCard({ b, onOpen }: { b: Booking; onOpen: () => void }) {
   const at = new Date(b.date);
   const s = STATUS[b.status];
   return (
-    <button onClick={onOpen} className="pressable flex w-full gap-3 rounded-[20px] border border-line p-5 text-left">
+    <button onClick={onOpen} className="pressable flex w-full gap-3 rounded-[20px] border border-line p-2.5 text-left">
       <div className="flex w-[54px] shrink-0 flex-col items-center justify-center rounded-[20px] bg-forest text-cream">
         <span className="text-caption2 font-semibold uppercase">{at.toLocaleDateString(undefined, { month: "short" })}</span>
         <span className="text-title2 font-semibold leading-7 tabular-nums">{at.getDate()}</span>
@@ -139,7 +139,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
           </div>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="What made it good? Keep it about the experience."
             className="mt-3 block w-full resize-none border-t-[.5px] border-sep bg-transparent px-4 py-3 text-body placeholder:text-charcoal/60 focus:outline-none" />
-          <div className="px-5"><Button className="w-full" disabled={!rating || busy} onClick={() => run(() => leaveReview(b.id, rating, text))}>Post review</Button></div>
+          <div className="px-2.5"><Button className="w-full" disabled={!rating || busy} onClick={() => run(() => leaveReview(b.id, rating, text))}>Post review</Button></div>
         </Group>
       )}
 

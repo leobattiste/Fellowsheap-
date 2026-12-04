@@ -51,7 +51,7 @@ export default function Dashboard() {
       <NavBar title="Dashboard" back="/profile" />
 
       {inReview && (
-        <div className="mx-4 mb-3 flex gap-3 rounded-[20px] border border-forest p-5">
+        <div className="mx-4 mb-3 flex gap-3 rounded-[20px] border border-forest p-2.5">
           <Hourglass className="h-6 w-6 mt-0.5 shrink-0 text-[#5A5A5A]" />
           <div>
             <div className="text-headline text-[#2B2B2B]">Your listing is in review</div>
@@ -60,7 +60,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="mx-4 flex items-center gap-3 rounded-[20px] border border-line p-5">
+      <div className="mx-4 flex items-center gap-3 rounded-[20px] border border-line p-2.5">
         <div className="h-12 w-12 overflow-hidden rounded-full"><Portrait fellow={listing} className="h-full w-full" initialsClass="text-[16px]" /></div>
         <div className="flex-1">
           <div className="text-headline">{me.fellowHidden ? "Away" : "Available"}</div>
@@ -69,7 +69,7 @@ export default function Dashboard() {
         <Switch label="Available" checked={!me.fellowHidden} onChange={(v) => { setListingHidden(!v); showToast(v ? "You're available" : "You're away"); }} />
       </div>
 
-      <section className="mx-4 mt-4 rounded-[20px] border border-line p-5 text-forest">
+      <section className="mx-4 mt-4 rounded-[20px] border border-line p-2.5 text-forest">
         <div className="text-subhead opacity-80">Earnings this month</div>
         <div className="mt-1 font-serif text-[44px] font-semibold leading-none tabular-nums">{money(stats.month)}</div>
         <div className="mt-5 flex h-24 items-end gap-2" aria-label="Completed-session earnings, last six months">
@@ -85,7 +85,7 @@ export default function Dashboard() {
 
       <div className="mx-4 mt-3 grid grid-cols-3 gap-2">
         {[[completed.length, "Completed"], [stats.hours, "Hours"], [listing.reviewCount ? listing.rating.toFixed(1) : "–", "Rating"]].map(([v, l]) => (
-          <div key={l} className="rounded-[20px] border border-line p-5">
+          <div key={l} className="rounded-[20px] border border-line p-2.5">
             <div className="text-title2 font-semibold tabular-nums">{v}</div>
             <div className="text-caption text-charcoal-60">{l}</div>
           </div>

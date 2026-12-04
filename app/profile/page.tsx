@@ -14,7 +14,7 @@ export default function Profile() {
       <NavBar title="Profile" />
       {!signedIn ? (
         <Group footer="Browse freely. You'll need an account to save, message or book Fellows.">
-          <Link href="/sign-in" className="flex items-center gap-3.5 p-5 active:bg-charcoal/5">
+          <Link href="/sign-in" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
             <span className="grid h-[60px] w-[60px] place-items-center rounded-full border border-line text-forest"><UserRound className="h-6 w-6" /></span>
             <div className="flex-1">
               <div className="text-title3 font-semibold">Sign in or create account</div>
@@ -24,7 +24,7 @@ export default function Profile() {
         </Group>
       ) : (
       <Group>
-        <Link href="/profile/account" className="flex items-center gap-3.5 p-5 active:bg-charcoal/5">
+        <Link href="/profile/account" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
           <span className="grid h-[60px] w-[60px] place-items-center rounded-full bg-forest font-serif text-title2 font-semibold text-cream">{initials}</span>
           <div className="min-w-0 flex-1">
             <div className="text-title3 font-semibold">{me.name}</div>

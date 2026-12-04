@@ -104,7 +104,7 @@ function Chat({ id }: { id: string }) {
               )}
               {m.from === "system" ? (
                 b ? (
-                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] border border-line p-5">
+                  <Link href="/bookings" className="mx-auto my-2 block w-[80%] overflow-hidden rounded-[20px] border border-line p-2.5">
                     <div className="flex items-center gap-2 pb-3 text-footnote font-semibold">
                       <CalendarDays className="h-6 w-6" /> {m.text}
                     </div>
@@ -139,7 +139,7 @@ function Chat({ id }: { id: string }) {
 
       <div className="material-bar hairline-top sticky bottom-0 z-30 px-3 pb-[calc(8px+var(--safe-bottom))] pt-2">
         {warning && (
-          <div className="mb-2 flex items-start gap-2 rounded-[20px] border border-forest p-5 text-footnote text-[#2B2B2B]" role="alert">
+          <div className="mb-2 flex items-start gap-2 rounded-[20px] border border-forest p-2.5 text-footnote text-[#2B2B2B]" role="alert">
             <AlertTriangle className="h-6 w-6 mt-0.5 shrink-0" /> {warning}
           </div>
         )}

@@ -12,7 +12,7 @@ export default function Safety() {
   return (
     <>
       <NavBar title="Privacy & Safety" back />
-      <div className="mx-4 rounded-[20px] border border-line p-5">
+      <div className="mx-4 rounded-[20px] border border-line p-2.5">
         <div className="flex items-center gap-2 text-headline text-forest"><ShieldCheck className="h-6 w-6" /> Safety center</div>
         <ul className="mt-3 space-y-2.5 text-subhead">
           {[
