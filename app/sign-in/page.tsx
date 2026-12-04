@@ -87,7 +87,7 @@ export default function SignIn() {
         <Input label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="8+ characters" />
       </Group>
       {mode === "up" && (
-        <Group footer={underage ? <span className="text-[#C2453A]">You must be 18 or older to use Fellowsheap.</span> : "Your birthday stays private. It's only used to confirm you're 18+."}>
+        <Group footer={underage ? <span className="text-[#2B2B2B]">You must be 18 or older to use Fellowsheap.</span> : "Your birthday stays private. It's only used to confirm you're 18+."}>
           <Input label="Birthday" type="date" value={birthdate} onChange={setBirthdate} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} />
           <Input label="City" value={city} onChange={setCity} autoComplete="address-level2" placeholder="City, State" />
         </Group>
@@ -98,7 +98,7 @@ export default function SignIn() {
           I agree to the Terms and Community Guidelines, including that Fellowsheap is for platonic companionship only.
         </label>
       )}
-      {error && <p className="mx-8 mt-3 text-footnote text-[#C2453A]" role="alert">{error}</p>}
+      {error && <p className="mx-8 mt-3 text-footnote text-[#2B2B2B]" role="alert">{error}</p>}
       <div className="px-4 pt-6">
         <Button className="w-full" disabled={!valid || busy} onClick={submit}>{busy ? "One moment…" : mode === "up" ? "Create account" : "Sign in"}</Button>
         {mode === "in" && appMode === "live" && <button onClick={reset} className="mt-3 w-full text-subhead font-semibold text-forest">Forgot password?</button>}

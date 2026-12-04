@@ -139,7 +139,7 @@ function Chat({ id }: { id: string }) {
 
       <div className="material-bar hairline-top sticky bottom-0 z-30 px-3 pb-[calc(8px+var(--safe-bottom))] pt-2">
         {warning && (
-          <div className="mb-2 flex items-start gap-2 rounded-[12px] bg-clay/20 px-3 py-2 text-footnote text-[#7A4B2C]" role="alert">
+          <div className="mb-2 flex items-start gap-2 rounded-[12px] bg-clay/20 px-3 py-2 text-footnote text-[#2B2B2B]" role="alert">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {warning}
           </div>
         )}
@@ -165,11 +165,11 @@ function Chat({ id }: { id: string }) {
       <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} detent="medium">
         <Group>
           {iAmMember && <Row icon={<UserRound className="h-[17px] w-[17px]" />} label="View profile" href={`/fellow/${peer.id}`} />}
-          <Row icon={<CalendarDays className="h-[17px] w-[17px]" />} iconBg="#B9805A" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
+          <Row icon={<CalendarDays className="h-[17px] w-[17px]" />} iconBg="#6B6B6B" label="Bookings" href={iAmMember ? "/bookings" : "/dashboard"} />
         </Group>
         <Group className="mt-6">
-          <Row icon={<Flag className="h-[17px] w-[17px]" />} iconBg="#C2453A" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
-          <Row icon={<Ban className="h-[17px] w-[17px]" />} iconBg="#C2453A" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
+          <Row icon={<Flag className="h-[17px] w-[17px]" />} iconBg="#2B2B2B" label={`Report ${first}`} destructive onClick={() => setSheet("report")} />
+          <Row icon={<Ban className="h-[17px] w-[17px]" />} iconBg="#2B2B2B" label={isBlocked ? `Unblock ${first}` : `Block ${first}`} destructive
             onClick={() => { setBlocked(peer.id, !isBlocked); setSheet(null); showToast(isBlocked ? "Unblocked" : `${first} blocked`); }} />
         </Group>
       </Sheet>

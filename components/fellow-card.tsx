@@ -16,7 +16,7 @@ export function SaveButton({ id, className }: { id: string; className?: string }
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); }}
       className={clsx("material-dark grid h-9 w-9 place-items-center rounded-full text-white", className)}
     >
-      <Heart key={String(on)} className={clsx("h-[18px] w-[18px]", on && "animate-pop fill-clay text-clay")} strokeWidth={2.2} />
+      <Heart key={String(on)} className={clsx("h-[18px] w-[18px]", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
     </button>
   );
 }

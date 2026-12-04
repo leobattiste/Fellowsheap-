@@ -5,12 +5,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        forest: { DEFAULT: "#354B3D", 600: "#2C4033", 50: "#E8EDE6" },
-        sage: { DEFAULT: "#C4CEB8", 200: "#DCE3D3", 100: "#ECF0E6" },
-        cream: { DEFAULT: "#F5F2E9", 200: "#EDE8DA" },
-        clay: { DEFAULT: "#D9A47D", 600: "#B9805A" },
-        charcoal: { DEFAULT: "#242424", 60: "rgba(36,36,36,.6)", 30: "rgba(36,36,36,.3)" },
-        sep: "rgba(36,36,36,.12)",
+        forest: { DEFAULT: "#161616", 600: "#000000", 50: "#EDEDED" },
+        sage: { DEFAULT: "#D9D9D9", 200: "#E8E8E8", 100: "#F1F1F1" },
+        cream: { DEFAULT: "#FAFAFA", 200: "#F0F0F0" },
+        clay: { DEFAULT: "#A8A8A8", 600: "#6B6B6B" },
+        charcoal: { DEFAULT: "#1A1A1A", 60: "rgba(26,26,26,.6)", 30: "rgba(26,26,26,.3)" },
+        sep: "rgba(0,0,0,.12)",
       },
       fontFamily: {
         sans: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "system-ui", "Segoe UI", "Roboto", "sans-serif"],

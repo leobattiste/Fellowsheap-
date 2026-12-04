@@ -167,8 +167,8 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
 
         <Group className="mt-6 !px-4" >
           <Row icon={<Languages className="h-[17px] w-[17px]" />} label="Languages" detail={f.languages.join(", ")} />
-          <Row icon={<MapPin className="h-[17px] w-[17px]" />} iconBg="#B9805A" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
-          <Row icon={<ShieldCheck className="h-[17px] w-[17px]" />} iconBg="#5C6F60" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
+          <Row icon={<MapPin className="h-[17px] w-[17px]" />} iconBg="#6B6B6B" label="Area" detail={f.city === "Online" ? "Online" : `${f.city}, ${f.state}`} />
+          <Row icon={<ShieldCheck className="h-[17px] w-[17px]" />} iconBg="#555555" label="Identity" detail={f.verified ? "Verified" : "Pending"} />
         </Group>
 
         {f.boundaries && (
@@ -190,7 +190,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
                 <figure key={r.id} className="w-[280px] shrink-0 snap-start rounded-[16px] bg-white p-4">
                   <div className="flex items-center justify-between">
                     <span className="text-headline">{r.author}</span>
-                    <span className="text-clay">{"★".repeat(r.rating)}</span>
+                    <span className="text-forest">{"★".repeat(r.rating)}</span>
                   </div>
                   <blockquote className="mt-1.5 text-subhead leading-5">{r.text}</blockquote>
                   <figcaption className="mt-2 text-caption text-charcoal-60">{r.activity && activityName(r.activity)} · {new Date(r.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</figcaption>

@@ -64,12 +64,12 @@ export default function Admin() {
           <p className="px-8 pt-2 text-center text-caption text-charcoal-60">Sample figures for layout. Wire to Supabase views once live.</p>
           <Group header="Manage">
             {([
-              [Users, "#354B3D", "Users", "All registered accounts"], [Sprout, "#B9805A", "Fellows", "Approve and manage listings"],
-              [ScanFace, "#4F6B57", "Verification", "Identity checks"], [CalendarDays, "#5C6F60", "Bookings", "Requests and cancellations"],
-              [CreditCard, "#7A5A44", "Memberships", "Subscriptions"], [Receipt, "#8FA488", "Transactions", "Payments, refunds, disputes"],
-              [Flag, "#C2453A", "Reports", "User complaints"], [ShieldAlert, "#C2453A", "Moderation", "Flagged profiles and messages"],
-              [Tags, "#D9A47D", "Categories", `${ACTIVITIES.length} activities`], [BarChart3, "#354B3D", "Analytics", "Growth, retention, conversion"],
-              [Settings2, "#242424", "Settings", "Platform policies"],
+              [Users, "#161616", "Users", "All registered accounts"], [Sprout, "#6B6B6B", "Fellows", "Approve and manage listings"],
+              [ScanFace, "#3A3A3A", "Verification", "Identity checks"], [CalendarDays, "#555555", "Bookings", "Requests and cancellations"],
+              [CreditCard, "#444444", "Memberships", "Subscriptions"], [Receipt, "#8A8A8A", "Transactions", "Payments, refunds, disputes"],
+              [Flag, "#2B2B2B", "Reports", "User complaints"], [ShieldAlert, "#2B2B2B", "Moderation", "Flagged profiles and messages"],
+              [Tags, "#A8A8A8", "Categories", `${ACTIVITIES.length} activities`], [BarChart3, "#161616", "Analytics", "Growth, retention, conversion"],
+              [Settings2, "#161616", "Settings", "Platform policies"],
             ] as const).map(([I, c, l, s]) => (
               <Row key={l} icon={<I className="h-[17px] w-[17px]" />} iconBg={c} label={l} sub={s} chevron
                 onClick={() => l === "Moderation" ? setTab("moderation") : l === "Fellows" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
@@ -96,7 +96,7 @@ export default function Admin() {
           {queue.length ? queue.map((q) => (
             <div key={q.id} className="rounded-[18px] bg-white p-4">
               <div className="flex items-center justify-between">
-                <span className={clsx("rounded-full px-2 py-0.5 text-caption font-semibold", q.kind === "Report" ? "bg-clay/25 text-[#8A5A38]" : "bg-[#C2453A]/12 text-[#A83A30]")}>{q.kind}</span>
+                <span className={clsx("rounded-full px-2 py-0.5 text-caption font-semibold", q.kind === "Report" ? "bg-clay/25 text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
                 <span className="text-footnote text-charcoal-60">{q.from}</span>
               </div>
               <div className="mt-2 text-headline">{q.reason}</div>

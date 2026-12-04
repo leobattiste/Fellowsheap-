@@ -10,7 +10,7 @@ import { NavBar, Segmented, Empty, Button, Avatar, Sheet, Group, Row, money } fr
 import { fmtHour } from "@/components/booking-sheet";
 
 const STATUS: Record<Booking["status"], { label: string; cls: string }> = {
-  requested: { label: "Awaiting reply", cls: "bg-clay/25 text-[#8A5A38]" },
+  requested: { label: "Awaiting reply", cls: "bg-clay/25 text-[#5A5A5A]" },
   confirmed: { label: "Confirmed", cls: "bg-forest/12 text-forest" },
   completed: { label: "Completed", cls: "bg-charcoal/[.07] text-charcoal/70" },
   declined: { label: "Declined", cls: "bg-charcoal/[.07] text-charcoal/70" },
@@ -133,7 +133,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
           <div className="flex justify-center gap-2 pt-4">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} aria-label={`${n} stars`} onClick={() => setRating(n)}>
-                <Star className={clsx("h-9 w-9 transition-colors", n <= rating ? "fill-clay text-clay" : "text-charcoal/20")} strokeWidth={1.5} />
+                <Star className={clsx("h-9 w-9 transition-colors", n <= rating ? "fill-forest text-forest" : "text-charcoal/20")} strokeWidth={1.5} />
               </button>
             ))}
           </div>
@@ -145,7 +145,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
 
       <div className="grid gap-2 px-4 pt-5">
         <Link href={msgHref}><Button variant="tinted" className="w-full">Message {first}</Button></Link>
-        {canCancel && <Button variant="plain" disabled={busy} className="text-[#C2453A]" onClick={() => run(() => cancelBooking(b.id))}>Cancel booking</Button>}
+        {canCancel && <Button variant="plain" disabled={busy} className="text-[#2B2B2B]" onClick={() => run(() => cancelBooking(b.id))}>Cancel booking</Button>}
       </div>
     </Sheet>
   );

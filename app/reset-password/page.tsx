@@ -30,7 +30,7 @@ export default function ResetPassword() {
           <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className="h-10 flex-1 bg-transparent text-body focus:outline-none" />
         </label>
       </Group>
-      {error && <p className="mx-8 mt-3 text-footnote text-[#C2453A]" role="alert">{error}</p>}
+      {error && <p className="mx-8 mt-3 text-footnote text-[#2B2B2B]" role="alert">{error}</p>}
       <div className="px-4 pt-6"><Button className="w-full" disabled={pw.length < 8 || busy} onClick={save}>Save password</Button></div>
     </>
   );

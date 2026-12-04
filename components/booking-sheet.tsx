@@ -66,8 +66,8 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
       <Sheet open={open} onClose={close} detent="large">
         <div className="flex flex-col items-center px-8 pt-16 text-center">
           <svg viewBox="0 0 64 64" className="h-20 w-20" aria-hidden>
-            <circle cx="32" cy="32" r="30" fill="#354B3D" />
-            <path d="M19 33 l9 9 l17-19" fill="none" stroke="#F5F2E9" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
+            <circle cx="32" cy="32" r="30" fill="#161616" />
+            <path d="M19 33 l9 9 l17-19" fill="none" stroke="#FAFAFA" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
               style={{ strokeDasharray: 48, animation: "check-draw .5s .15s cubic-bezier(.32,.72,0,1) both" }} />
           </svg>
           <h2 className="mt-6 font-serif text-title1 font-semibold">Request sent to {first}</h2>

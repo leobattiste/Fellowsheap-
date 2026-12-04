@@ -9,14 +9,14 @@ import type { Fellow } from "@/lib/types";
 /* ───────── Portrait ───────── */
 // Fallback portraits drawn from the brand palette when a Fellow has no photo yet.
 const TONES: [string, string, string][] = [
-  ["#354B3D", "#6E8B6F", "#F5F2E9"],
-  ["#B9805A", "#D9A47D", "#F5F2E9"],
-  ["#8FA488", "#C4CEB8", "#242424"],
-  ["#242424", "#4A5A4E", "#D9A47D"],
-  ["#D9A47D", "#EBC9AE", "#354B3D"],
-  ["#4F6B57", "#9BB09A", "#F5F2E9"],
-  ["#7A5A44", "#B9805A", "#F5F2E9"],
-  ["#5C6F60", "#C4CEB8", "#242424"],
+  ["#161616", "#4A4A4A", "#FAFAFA"],
+  ["#6B6B6B", "#A8A8A8", "#FAFAFA"],
+  ["#BDBDBD", "#E4E4E4", "#161616"],
+  ["#2B2B2B", "#5E5E5E", "#E4E4E4"],
+  ["#D4D4D4", "#EFEFEF", "#161616"],
+  ["#3A3A3A", "#8A8A8A", "#FAFAFA"],
+  ["#555555", "#9A9A9A", "#FAFAFA"],
+  ["#A8A8A8", "#D9D9D9", "#161616"],
 ];
 
 export function Portrait({ fellow, className, initialsClass }: { fellow: Pick<Fellow, "displayName" | "photoUrl" | "tone">; className?: string; initialsClass?: string }) {
@@ -124,7 +124,7 @@ export function Group({ header, footer, children, className }: { header?: string
 }
 
 export function Row({
-  icon, iconBg = "#354B3D", label, detail, href, onClick, chevron, right, destructive, sub,
+  icon, iconBg = "#161616", label, detail, href, onClick, chevron, right, destructive, sub,
 }: {
   icon?: React.ReactNode; iconBg?: string; label: React.ReactNode; detail?: React.ReactNode; href?: string;
   onClick?: () => void; chevron?: boolean; right?: React.ReactNode; destructive?: boolean; sub?: React.ReactNode;
@@ -134,7 +134,7 @@ export function Row({
       {icon && <span className="grid h-[29px] w-[29px] shrink-0 place-items-center rounded-[7px] text-white" style={{ background: iconBg }}>{icon}</span>}
       <div className="row-sep flex min-h-[44px] flex-1 items-center gap-2 py-2.5 pr-4">
         <div className="min-w-0 flex-1">
-          <div className={clsx("text-body", destructive && "text-[#C2453A]")}>{label}</div>
+          <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
           {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}
         </div>
         {detail && <span className="text-body text-charcoal-60">{detail}</span>}
@@ -214,7 +214,7 @@ export function Chip({ active, children, onClick, icon }: { active?: boolean; ch
 export function Stars({ value, size = 13 }: { value: number; size?: number }) {
   return (
     <span className="inline-flex items-center gap-1">
-      <Star className="fill-clay text-clay" style={{ width: size, height: size }} />
+      <Star className="fill-forest text-forest" style={{ width: size, height: size }} />
       <span className="font-semibold tabular-nums">{value.toFixed(1)}</span>
     </span>
   );

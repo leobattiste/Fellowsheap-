@@ -48,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="relative">
                     <Icon className={clsx("h-[23px] w-[23px]", active && "fill-forest/15")} strokeWidth={active ? 2.3 : 1.9} />
                     {href === "/messages" && unread > 0 && (
-                      <span className="absolute -right-2 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#C2453A] px-1 text-[11px] font-semibold text-white">{unread}</span>
+                      <span className="absolute -right-2 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#2B2B2B] px-1 text-[11px] font-semibold text-white">{unread}</span>
                     )}
                   </span>
                   <span className="text-[10px] font-semibold">{label}</span>

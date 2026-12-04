@@ -52,10 +52,10 @@ export default function Dashboard() {
 
       {inReview && (
         <div className="mx-4 mb-3 flex gap-3 rounded-[18px] bg-clay/20 p-4">
-          <Hourglass className="mt-0.5 h-5 w-5 shrink-0 text-[#8A5A38]" />
+          <Hourglass className="mt-0.5 h-5 w-5 shrink-0 text-[#5A5A5A]" />
           <div>
-            <div className="text-headline text-[#6E4529]">Your listing is in review</div>
-            <p className="text-subhead text-[#6E4529]/80">We check every new Fellow before they appear in Discover. You&apos;ll be notified once it&apos;s live.</p>
+            <div className="text-headline text-[#2B2B2B]">Your listing is in review</div>
+            <p className="text-subhead text-[#2B2B2B]/80">We check every new Fellow before they appear in Discover. You&apos;ll be notified once it&apos;s live.</p>
           </div>
         </div>
       )}
@@ -126,10 +126,10 @@ export default function Dashboard() {
 
       <Group header="Manage">
         <Row icon={<Sprout className="h-[17px] w-[17px]" />} label="Edit listing" href="/dashboard/listing" />
-        <Row icon={<Eye className="h-[17px] w-[17px]" />} iconBg="#5C6F60" label="Preview my profile" href="/fellow/me" />
-        <Row icon={<CalendarClock className="h-[17px] w-[17px]" />} iconBg="#B9805A" label="Availability" detail={`${listing.availability.length} days`} href="/dashboard/listing" />
-        <Row icon={<Wallet className="h-[17px] w-[17px]" />} iconBg="#4F6B57" label="Rates and payouts" detail={listing.meeting.includes("in_person") ? `$${listing.rateInPerson}/hr` : `$${listing.rateOnline}/hr`} href="/dashboard/listing" />
-        <Row icon={<Star className="h-[17px] w-[17px]" />} iconBg="#D9A47D" label="Reviews" detail={listing.reviewCount || "None yet"} />
+        <Row icon={<Eye className="h-[17px] w-[17px]" />} iconBg="#555555" label="Preview my profile" href="/fellow/me" />
+        <Row icon={<CalendarClock className="h-[17px] w-[17px]" />} iconBg="#6B6B6B" label="Availability" detail={`${listing.availability.length} days`} href="/dashboard/listing" />
+        <Row icon={<Wallet className="h-[17px] w-[17px]" />} iconBg="#3A3A3A" label="Rates and payouts" detail={listing.meeting.includes("in_person") ? `$${listing.rateInPerson}/hr` : `$${listing.rateOnline}/hr`} href="/dashboard/listing" />
+        <Row icon={<Star className="h-[17px] w-[17px]" />} iconBg="#A8A8A8" label="Reviews" detail={listing.reviewCount || "None yet"} />
       </Group>
     </>
   );
