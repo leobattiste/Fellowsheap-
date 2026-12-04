@@ -3,7 +3,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Compass, Heart, CalendarDays, MessageCircle, UserRound, Bell, Menu } from "@/components/hi";
+import { Compass, Heart, CalendarDays, MessageCircle, UserRound, Bell, Menu, Settings2, LogOut } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
@@ -12,7 +12,7 @@ const TABS = [
   { href: "/saved", label: "Saved", Icon: Heart },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
-  { href: "/profile", label: "Profile", Icon: UserRound },
+  { href: "/profile", label: "Settings", Icon: Settings2 },
 ];
 
 const TABBED = ["/discover", "/saved", "/bookings", "/messages", "/profile", "/dashboard", "/admin"];
@@ -20,7 +20,7 @@ const TABBED = ["/discover", "/saved", "/bookings", "/messages", "/profile", "/d
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { toast, conversations, onboarded, hydrated } = useApp();
+  const { toast, conversations, onboarded, hydrated, session, signOut, showToast, me, listing } = useApp();
   const showTabs = TABBED.some((t) => path === t || (path.startsWith(t + "/") && !path.startsWith("/messages/")));
   const unread = conversations.reduce((n, c) => n + c.unread, 0);
 
@@ -36,6 +36,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const inNotifs = path.startsWith("/profile/notifications");
   const inProfile = !inNotifs && (path.startsWith("/profile") || path.startsWith("/dashboard") || path.startsWith("/admin"));
 
+  const publicProfile = me.isFellow || listing ? "/fellow/me" : "/profile";
   const iconBtn = (active: boolean) =>
     clsx("relative grid h-[46px] w-[46px] place-items-center rounded-full transition-colors duration-200",
       "text-forest");
@@ -48,7 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="text-body font-normal">Fellowsheap</span>
           </Link>
           <div className="-mr-[11px] flex items-center">
-            <Link href="/profile" aria-label="Profile" aria-current={inProfile ? "page" : undefined} className={iconBtn(inProfile)}>
+            <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn(inProfile)}>
               <UserRound className="h-6 w-6" />
             </Link>
             <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn(inNotifs)}>
@@ -84,6 +85,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+          {session && (
+            <button onClick={() => { setMenu(false); signOut().then(() => showToast("Signed out")); }}
+              className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-[#D92D20]">
+              <LogOut className="h-6 w-6" />
+              <span className="flex-1 text-body font-normal">Sign out</span>
+            </button>
+          )}
         </nav>
       </Sheet>
     </div>
