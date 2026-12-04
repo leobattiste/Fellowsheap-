@@ -74,7 +74,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
           <p className="mt-2 text-subhead text-charcoal-60">
             {DOW[at.getDay()]}, {at.toLocaleDateString(undefined, { month: "long", day: "numeric" })} at {fmtHour(at.getHours())} · {done.hours} hr · {money(done.total)}
           </p>
-          <p className="mt-4 rounded-[20px] border border-line px-4 py-3 text-footnote text-charcoal-60">
+          <p className="mt-4 rounded-[20px] border border-line p-5 text-footnote text-charcoal-60">
             You&apos;re only charged if {first} accepts. You&apos;ll get a notification and a message in your thread.
           </p>
         </div>

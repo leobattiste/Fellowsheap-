@@ -56,7 +56,7 @@ function BookingCard({ b, onOpen }: { b: Booking; onOpen: () => void }) {
   const at = new Date(b.date);
   const s = STATUS[b.status];
   return (
-    <button onClick={onOpen} className="pressable flex w-full gap-3 rounded-[20px] border border-line p-3.5 text-left">
+    <button onClick={onOpen} className="pressable flex w-full gap-3 rounded-[20px] border border-line p-5 text-left">
       <div className="flex w-[54px] shrink-0 flex-col items-center justify-center rounded-[20px] bg-forest text-cream">
         <span className="text-caption2 font-semibold uppercase">{at.toLocaleDateString(undefined, { month: "short" })}</span>
         <span className="text-title2 font-semibold leading-7 tabular-nums">{at.getDate()}</span>
