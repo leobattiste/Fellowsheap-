@@ -111,8 +111,8 @@ export default function SignIn() {
 
 function Input({ label, value, onChange, ...p }: { label: string; value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
   return (
-    <label className="flex min-h-[46px] items-center pl-4">
-      <span className="row-sep flex flex-1 items-center gap-3 py-1 pr-4">
+    <label className="row-card flex min-h-[66px] items-center rounded-group border border-line px-5">
+      <span className="flex flex-1 items-center gap-3">
         <span className="w-24 shrink-0 text-body">{label}</span>
         <input {...p} value={value} onChange={(e) => onChange(e.target.value)} className="h-[46px] min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/35 focus:outline-none" />
       </span>
