@@ -44,7 +44,7 @@ export default function Profile() {
           detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className="text-forest">Join</span>} />
       </Group>
 
-      <Group header="Fellow" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Discover." : "Listing yourself is free. Set your own rates and hours."}>
+      <Group header="Fellow" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Fellows." : "Listing yourself is free. Set your own rates and hours."}>
         {me.isFellow ? (
           <>
             <Row icon={<LayoutDashboard className="h-6 w-6" />} iconBg="#6B6B6B" label="Fellow dashboard" href="/dashboard" detail={listing && listing.approved === false ? "In review" : undefined} />

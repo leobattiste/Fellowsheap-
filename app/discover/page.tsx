@@ -78,7 +78,7 @@ export default function Discover() {
   return (
     <>
       <div className="px-4 pb-2 pt-0.5">
-          <h2 className="font-serif text-largetitle">Discover</h2>
+          <h2 className="font-serif text-largetitle">Fellows</h2>
         </div>
         <div className="flex items-center gap-2 px-4 pb-2">
           <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">

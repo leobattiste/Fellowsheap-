@@ -261,9 +261,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toggleSave: async (id) => {
       if (!requireAccount()) return;
       const on = !data.saved.includes(id);
-      if (LIVE && on && !data.me.membership) { showToast("Saving Fellows comes with membership"); router.push("/profile/membership"); return; }
+      if (LIVE && on && !data.me.membership) { showToast("Bookmarks come with membership"); router.push("/profile/membership"); return; }
       set((d) => ({ ...d, saved: on ? [id, ...d.saved] : d.saved.filter((x) => x !== id) }));
-      showToast(on ? "Saved" : "Removed from Saved");
+      showToast(on ? "Bookmarked" : "Bookmark removed");
       if (!LIVE) return;
       const { error } = on
         ? await sb!.from("saved_fellows").insert({ member_id: data.me.id, fellow_id: id })

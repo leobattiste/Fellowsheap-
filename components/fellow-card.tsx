@@ -12,7 +12,7 @@ export function SaveButton({ id, className }: { id: string; className?: string }
   const on = saved.includes(id);
   return (
     <button
-      aria-label={on ? "Remove from Saved" : "Save"} aria-pressed={on}
+      aria-label={on ? "Remove bookmark" : "Bookmark"} aria-pressed={on}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); }}
       className={clsx("material-dark grid h-[46px] w-[46px] place-items-center rounded-full text-white", className)}
     >

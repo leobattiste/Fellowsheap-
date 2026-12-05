@@ -25,7 +25,7 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
           [Search, "See every full profile"],
           [MessageCircle, "Message Fellows before you book"],
           [CalendarCheck, "Book in person, video or voice"],
-          [Heart, "Save Fellows for later"],
+          [Heart, "Bookmark Fellows for later"],
           [Star, "Leave reviews after sessions"],
         ].map(([Icon, t]) => {
           const I = Icon as typeof Search;

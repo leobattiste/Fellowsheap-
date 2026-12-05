@@ -3,15 +3,15 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Compass, Heart, CalendarDays, MessageCircle, UserRound, Bell, Menu, Settings2, LogOut } from "@/components/hi";
+import { UserCircle, UsersGroup, Heart, CalendarDays, MessageCircle, Bell, Menu, Settings2, LogOut } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
-  { href: "/discover", label: "Discover", Icon: Compass },
-  { href: "/saved", label: "Saved", Icon: Heart },
+  { href: "/discover", label: "Fellows", Icon: UsersGroup },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
+  { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/profile", label: "Settings", Icon: Settings2 },
 ];
 
@@ -50,7 +50,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </Link>
           <div className="-mr-[11px] flex items-center">
             <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn(inProfile)}>
-              <UserRound className="h-6 w-6" />
+              <UserCircle className="h-6 w-6" />
             </Link>
             <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn(inNotifs)}>
               <Bell className="h-6 w-6" />

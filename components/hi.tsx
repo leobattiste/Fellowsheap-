@@ -19,6 +19,9 @@ import {
   Clock01Icon,
   Coffee01Icon,
   Navigation03Icon,
+  DiscoverCircleIcon,
+  UserCircle02Icon,
+  UserMultiple02Icon,
   CreditCardIcon,
   DashboardSpeed01Icon,
   DashboardSquare01Icon,
@@ -118,7 +121,9 @@ export const Share = mk(Share01Icon);
 export const Lock = mk(LockIcon);
 export const Clock = mk(Clock01Icon);
 export const Languages = mk(LanguageSquareIcon);
-export const Compass = mk(Navigation03Icon);
+export const Compass = mk(DiscoverCircleIcon);
+export const UserCircle = mk(UserCircle02Icon);
+export const UsersGroup = mk(UserMultiple02Icon);
 export const Mail = mk(Mail01Icon);
 export const MessagesSquare = mk(Message02Icon);
 export const Coffee = mk(Coffee01Icon);

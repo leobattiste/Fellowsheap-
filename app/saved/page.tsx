@@ -10,13 +10,13 @@ export default function Saved() {
   const list = saved.map(fellow).filter(Boolean);
   return (
     <>
-      <NavBar title="Saved" />
+      <NavBar title="Bookmarks" />
       {list.length ? (
         <div className="grid grid-cols-2 gap-x-3 gap-y-5 px-4 pt-2">
           {list.map((f) => <FellowTile key={f!.id} f={f!} />)}
         </div>
       ) : (
-        <Empty icon={<Heart className="h-6 w-6" />} title="Nothing saved yet" text="Tap the heart on any Fellow to keep them here for your next plan."
+        <Empty icon={<Heart className="h-6 w-6" />} title="No bookmarks yet" text="Tap the bookmark on any Fellow to keep them here for your next plan."
           action={<Link href="/discover"><Button variant="tinted">Browse Fellows</Button></Link>} />
       )}
     </>
