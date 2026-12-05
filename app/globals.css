@@ -37,7 +37,7 @@ body {
 
 /* iOS-style materials */
 /* Flat surfaces (no blur) */
-.material-bar { background: #FAFAFA; }
+.material-bar { background: #FFFFFF; }
 .material-thin { background: #FFFFFF; }
 .material-dark { background: rgba(22, 22, 22, .6); }
 

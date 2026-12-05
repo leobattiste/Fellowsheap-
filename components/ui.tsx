@@ -9,13 +9,13 @@ import type { Fellow } from "@/lib/types";
 /* ───────── Portrait ───────── */
 // Fallback portraits drawn from the brand palette when a Fellow has no photo yet.
 const TONES: [string, string, string][] = [
-  ["#161616", "#4A4A4A", "#FAFAFA"],
-  ["#6B6B6B", "#A8A8A8", "#FAFAFA"],
+  ["#161616", "#4A4A4A", "#FFFFFF"],
+  ["#6B6B6B", "#A8A8A8", "#FFFFFF"],
   ["#BDBDBD", "#E4E4E4", "#161616"],
   ["#2B2B2B", "#5E5E5E", "#E4E4E4"],
   ["#D4D4D4", "#EFEFEF", "#161616"],
-  ["#3A3A3A", "#8A8A8A", "#FAFAFA"],
-  ["#555555", "#9A9A9A", "#FAFAFA"],
+  ["#3A3A3A", "#8A8A8A", "#FFFFFF"],
+  ["#555555", "#9A9A9A", "#FFFFFF"],
   ["#A8A8A8", "#D9D9D9", "#161616"],
 ];
 

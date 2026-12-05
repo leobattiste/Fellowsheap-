@@ -7,7 +7,7 @@ export default {
       colors: {
         forest: { DEFAULT: "#161616", 600: "#000000", 50: "#EDEDED" },
         sage: { DEFAULT: "#D9D9D9", 200: "#E8E8E8", 100: "#F1F1F1" },
-        cream: { DEFAULT: "#FAFAFA", 200: "#F0F0F0" },
+        cream: { DEFAULT: "#FFFFFF", 200: "#F0F0F0" },
         clay: { DEFAULT: "#A8A8A8", 600: "#6B6B6B" },
         charcoal: { DEFAULT: "#1A1A1A", 60: "rgba(26,26,26,.7)", 30: "rgba(26,26,26,.3)" },
         sep: "rgba(0,0,0,.12)",
