@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { ACTIVITIES } from "@/lib/demo-data";
 import type { ActivityId, Fellow } from "@/lib/types";
-import { NavBar, Segmented, Chip, Sheet, Group, Row, Switch, Button, Empty } from "@/components/ui";
+import { Segmented, Chip, Sheet, Group, Row, Switch, Button, Empty } from "@/components/ui";
 import { FellowTile, FellowFeature, lowestRate } from "@/components/fellow-card";
 import { ACTIVITY_ICON } from "@/components/icons";
 
@@ -77,7 +77,9 @@ export default function Discover() {
 
   return (
     <>
-      <NavBar title="Discover" />
+      <div className="px-4 pb-2 pt-0.5">
+          <h2 className="font-serif text-largetitle">Discover</h2>
+        </div>
         <div className="flex items-center gap-2 px-4 pb-2">
           <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">
             <Search className="h-6 w-6 text-charcoal-60" />
