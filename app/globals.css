@@ -18,7 +18,7 @@ body {
 
 /* The app column: full screen on phones, a device-sized canvas on desktop */
 .app-frame {
-  @apply relative mx-auto h-[100dvh] w-full max-w-[430px] overflow-hidden bg-cream;
+  @apply fixed inset-0 mx-auto w-full max-w-[430px] overflow-hidden bg-cream;
   /* makes position:fixed children anchor to the app frame, not the browser window */
   transform: translateZ(0);
 }
@@ -27,7 +27,7 @@ body {
   :root { --safe-top: 50px; --safe-bottom: 18px; }
   body { @apply flex items-center justify-center py-6; }
   .app-frame {
-    @apply h-[calc(100dvh-48px)] max-h-[880px] rounded-[48px];
+    @apply relative inset-auto h-[calc(100dvh-48px)] max-h-[880px] rounded-[48px];
     box-shadow: 0 0 0 11px #161616, 0 0 0 12.5px #4a4a4a, 0 40px 90px -20px rgba(0, 0, 0, .5);
   }
 }
