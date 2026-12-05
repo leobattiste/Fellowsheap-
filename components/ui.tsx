@@ -61,10 +61,11 @@ export function NavBar({
   useEffect(() => {
     const scroller = ref.current?.closest(".app-scroll");
     if (!scroller) return;
-    const on = () => setScrolled(scroller.scrollTop > (large ? 38 : 4));
+    const on = () => setScrolled(Math.max(scroller.scrollTop, window.scrollY) > (large ? 38 : 4));
     on();
     scroller.addEventListener("scroll", on, { passive: true });
-    return () => scroller.removeEventListener("scroll", on);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { scroller.removeEventListener("scroll", on); window.removeEventListener("scroll", on); };
   }, [large]);
 
   const backBtn = back && (

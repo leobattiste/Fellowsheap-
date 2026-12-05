@@ -25,7 +25,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const unread = conversations.reduce((n, c) => n + c.unread, 0);
 
   const scrollRef = useRef<HTMLElement>(null);
-  useEffect(() => { scrollRef.current?.scrollTo(0, 0); }, [path]);
+  useEffect(() => { scrollRef.current?.scrollTo(0, 0); window.scrollTo(0, 0); }, [path]);
 
   useEffect(() => {
     if (hydrated && !onboarded && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal")) router.replace("/welcome");
@@ -44,7 +44,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-frame flex flex-col">
       {showTabs && (
-        <header className="relative z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
+        <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
           <Link href="/discover" className="flex items-center" aria-label="Fellowsheap home">
             <span className="text-body font-normal">Fellowsheap</span>
           </Link>
@@ -64,7 +64,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       )}
       <main
         ref={scrollRef}
-        className={clsx("app-scroll no-scrollbar", showTabs && "!h-auto min-h-0 flex-1 pb-[calc(24px+var(--safe-bottom))]")}
+        className={clsx("app-scroll no-scrollbar", showTabs && "sm:!h-auto sm:min-h-0 sm:flex-1 pb-[calc(24px+var(--safe-bottom))]")}
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
       <Toast text={toast} />

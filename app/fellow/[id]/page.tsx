@@ -41,9 +41,10 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
   useEffect(() => {
     const s = ref.current?.closest(".app-scroll");
     if (!s) return;
-    const on = () => setCompact(s.scrollTop > 380);
+    const on = () => setCompact(Math.max(s.scrollTop, window.scrollY) > 380);
     s.addEventListener("scroll", on, { passive: true });
-    return () => s.removeEventListener("scroll", on);
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { s.removeEventListener("scroll", on); window.removeEventListener("scroll", on); };
   }, []);
 
   if (!f) return <Empty icon={<Users className="h-6 w-6" />} title="Fellow not found" text="This profile may be hidden or no longer listed." action={<Link href="/discover"><Button variant="tinted">Back to Discover</Button></Link>} />;

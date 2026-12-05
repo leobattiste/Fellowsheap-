@@ -12,7 +12,7 @@ export default function Welcome() {
   const faces = fellows.slice(0, 5);
 
   return (
-    <div className="flex min-h-full flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
+    <div className="flex min-h-[100dvh] flex-col sm:min-h-full px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
       <div className="font-serif text-[22px] font-semibold tracking-tight text-forest">fellowsheap.</div>
 
       {/* Fanned stack of Fellows — the welcome moment */}
