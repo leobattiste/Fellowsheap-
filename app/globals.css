@@ -10,7 +10,7 @@
 
 html, body { height: 100%; }
 body {
-  @apply bg-sage-200 text-charcoal font-sans antialiased;
+  @apply bg-cream text-charcoal font-sans antialiased;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
@@ -25,7 +25,7 @@ body {
 .app-scroll { @apply h-full overflow-y-auto overscroll-contain; -webkit-overflow-scrolling: touch; }
 @media (min-width: 640px) {
   :root { --safe-top: 50px; --safe-bottom: 18px; }
-  body { @apply flex items-center justify-center py-6; }
+  body { @apply flex items-center justify-center bg-sage-200 py-6; }
   .app-frame {
     @apply h-[calc(100dvh-48px)] max-h-[880px] rounded-[48px];
     box-shadow: 0 0 0 11px #161616, 0 0 0 12.5px #4a4a4a, 0 40px 90px -20px rgba(0, 0, 0, .5);
