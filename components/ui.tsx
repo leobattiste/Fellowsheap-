@@ -3,7 +3,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Star, BadgeCheck } from "@/components/hi";
+import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/components/hi";
 import type { Fellow } from "@/lib/types";
 
 /* ───────── Portrait ───────── */
@@ -225,7 +225,7 @@ export function Verified({ className }: { className?: string }) {
 }
 
 /* ───────── Bottom sheet ───────── */
-export function Sheet({ open, onClose, children, title, detent = "large" }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; detent?: "medium" | "large" }) {
+export function Sheet({ open, onClose, children, title, hideTitle, detent = "large" }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" }) {
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
 
@@ -255,8 +255,8 @@ export function Sheet({ open, onClose, children, title, detent = "large" }: { op
         </div>
         {title && (
           <div className="relative flex h-11 items-center justify-center px-4">
-            <span className="text-headline">{title}</span>
-            <button onClick={onClose} className="absolute right-4 text-body text-forest">Close</button>
+            {!hideTitle && <span className="text-headline">{title}</span>}
+            <button onClick={onClose} aria-label="Close" className="absolute right-1.5 grid h-[46px] w-[46px] place-items-center text-forest"><CloseX className="h-6 w-6" /></button>
           </div>
         )}
         <div className="no-scrollbar flex-1 overflow-y-auto pb-[calc(16px+var(--safe-bottom))]">{children}</div>

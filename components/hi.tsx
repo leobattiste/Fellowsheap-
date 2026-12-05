@@ -19,6 +19,10 @@ import {
   Clock01Icon,
   Coffee01Icon,
   Navigation03Icon,
+  User02Icon,
+  Menu09Icon,
+  Logout03Icon,
+  XIcon,
   DiscoverCircleIcon,
   UserCircle02Icon,
   UserMultiple02Icon,
@@ -96,13 +100,13 @@ export const CreditCard = mk(CreditCardIcon);
 export const Sprout = mk(PlantIcon);
 export const LayoutDashboard = mk(DashboardSquare01Icon);
 export const Bell = mk(Notification01Icon);
-export const Menu = mk(Menu01Icon);
+export const Menu = mk(Menu09Icon);
 export const Shield = mk(Shield01Icon);
 export const LifeBuoy = mk(HelpCircleIcon);
 export const FileText = mk(File01Icon);
 export const ScrollText = mk(LicenseIcon);
 export const Users = mk(UserMultipleIcon);
-export const LogOut = mk(Logout01Icon);
+export const LogOut = mk(Logout03Icon);
 export const RotateCcw = mk(Refresh01Icon);
 export const Gauge = mk(DashboardSpeed01Icon);
 export const MapPin = mk(Location01Icon);
@@ -122,7 +126,8 @@ export const Lock = mk(LockIcon);
 export const Clock = mk(Clock01Icon);
 export const Languages = mk(LanguageSquareIcon);
 export const Compass = mk(DiscoverCircleIcon);
-export const UserCircle = mk(UserCircle02Icon);
+export const UserCircle = mk(User02Icon);
+export const CloseX = mk(XIcon);
 export const UsersGroup = mk(UserMultiple02Icon);
 export const Mail = mk(Mail01Icon);
 export const MessagesSquare = mk(Message02Icon);

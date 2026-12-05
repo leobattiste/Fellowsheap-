@@ -68,12 +68,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
       <Toast text={toast} />
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" detent="medium">
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="medium">
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
           {TABS.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");
             return (
-              <Link key={href} href={href} onClick={() => setMenu(false)} aria-current={active ? "page" : undefined}
+              <div key={href}>
+              <Link href={href} onClick={() => setMenu(false)} aria-current={active ? "page" : undefined}
                 className={clsx("flex min-h-[46px] items-center gap-3 px-4 py-3 transition-colors",
                   active ? "text-forest" : "text-charcoal/60")}>
                 <Icon className="h-6 w-6" />
@@ -82,6 +83,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-forest px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
+              {(href === "/discover" || href === "/saved") && <div className="mx-4 my-1 h-px bg-line" />}
+              </div>
             );
           })}
           {session && (
