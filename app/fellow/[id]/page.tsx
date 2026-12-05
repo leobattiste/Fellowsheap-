@@ -208,7 +208,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
       </div>
 
       {/* Bottom action bar */}
-      <div className="material-bar hairline-top fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(10px+var(--safe-bottom))] pt-3 sm:pb-6">
+      <div className="material-bar hairline-top fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(10px+var(--safe-bottom))] pt-3">
         <div className="flex items-center gap-3">
           <div className="flex-1">
             <div className="text-headline">${lowestRate(f)}<span className="text-subhead font-normal text-charcoal-60"> / hour</span></div>

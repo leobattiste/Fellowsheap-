@@ -58,7 +58,7 @@ function Chat({ id }: { id: string }) {
   let lastDay = "";
   const avatar = { displayName: peer.name, photoUrl: peer.photoUrl, tone: peer.tone ?? hashTone(peer.id) };
   return (
-    <div className="flex min-h-[100dvh] flex-col sm:min-h-full">
+    <div className="flex min-h-[100dvh] flex-col">
       <header className="material-bar hairline sticky top-0 z-30 pt-[var(--safe-top)]">
         <div className="flex h-[58px] items-center justify-between px-2">
           <button onClick={() => router.push("/messages")} className="flex items-center text-forest" aria-label="Back to messages"><ChevronLeft className="h-6 w-6" strokeWidth={2.2} /></button>

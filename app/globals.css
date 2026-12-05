@@ -16,25 +16,12 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* The app column: full screen on phones, a device-sized canvas on desktop */
+/* The app column */
 .app-frame {
   /* Phones: the document itself scrolls, so content runs under Safari's floating bars like a native page */
   @apply relative mx-auto min-h-[100dvh] w-full max-w-[430px] bg-cream;
 }
 .app-scroll { @apply min-h-[100dvh]; }
-@media (min-width: 640px) {
-  :root { --safe-top: 50px; --safe-bottom: 18px; }
-  html, body { height: 100%; }
-  body { @apply flex items-center justify-center py-6; }
-  .app-scroll { @apply h-full min-h-0 overflow-y-auto overscroll-contain; -webkit-overflow-scrolling: touch; }
-  .app-frame {
-    @apply h-[calc(100dvh-48px)] min-h-0 max-h-[880px] overflow-hidden rounded-[48px];
-    /* desktop preview: fixed children anchor to the device frame */
-    transform: translateZ(0);
-    box-shadow: 0 0 0 11px #161616, 0 0 0 12.5px #4a4a4a, 0 40px 90px -20px rgba(0, 0, 0, .5);
-  }
-}
-
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
