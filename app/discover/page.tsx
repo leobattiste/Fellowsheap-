@@ -77,8 +77,8 @@ export default function Discover() {
 
   return (
     <>
-      <NavBar title="Discover">
-        <div className="flex items-center gap-2">
+      <NavBar title="Discover" />
+        <div className="flex items-center gap-2 px-4 pb-2">
           <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">
             <Search className="h-6 w-6 text-charcoal-60" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
@@ -90,7 +90,6 @@ export default function Discover() {
             {activeFilterCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-forest px-1 text-[10px] font-bold text-cream">{activeFilterCount}</span>}
           </button>
         </div>
-      </NavBar>
 
       {browsing && featured.length > 0 && (
         <section className="mt-5">
