@@ -1,115 +1,113 @@
-export type MeetingType = "in_person" | "video" | "voice";
+export type CategoryId =
+  | "food" | "housing" | "utilities" | "transportation" | "tuition" | "books"
+  | "technology" | "health" | "personal_care" | "clothing" | "childcare" | "emergency";
 
-export type ActivityId =
-  | "conversation" | "food" | "exploration" | "events" | "fitness" | "outdoors"
-  | "arts" | "gaming" | "language" | "learning" | "shopping" | "everyday";
+export type CampaignStatus = "draft" | "pending" | "active" | "rejected" | "closed";
 
-export interface Activity {
-  id: ActivityId;
+/** Anyone shown on the platform: a student, a supporter, a message partner. */
+export interface Person {
+  id: string;
   name: string;
-  blurb: string;
-  icon: string;
-}
-
-export interface Review {
-  id: string;
-  author: string;
-  rating: number;
-  text: string;
-  date: string;
-  activity?: ActivityId;
-}
-
-export interface Fellow {
-  id: string;
-  displayName: string;
-  age: number;
-  city: string;
-  state: string;
-  photoUrl?: string | null;
-  gallery?: string[];
-  tone: number;
-  about: string;
-  languages: string[];
-  interests: string[];
-  activities: ActivityId[];
-  meeting: MeetingType[];
-  rateInPerson: number;
-  rateOnline: number;
-  minHours: number;
-  noticeHours: number;
-  travelMiles: number;
-  boundaries: string;
+  username: string | null;
+  avatarUrl: string | null;
+  /** Verified college student */
   verified: boolean;
-  rating: number;
-  reviewCount: number;
-  joined: string;
-  distanceMi?: number;
-  availability: number[];
-  hours: [number, number];
-  reviews: Review[];
-  approved?: boolean;
-  hidden?: boolean;
 }
 
-/** The other person in a booking or conversation. */
-export interface Peer {
+export interface Campaign {
   id: string;
-  name: string;
-  photoUrl?: string | null;
-  tone: number;
+  title: string;
+  category: CategoryId;
+  description: string;
+  goalCents: number;
+  raisedCents: number;
+  supporters: number;
+  coverUrl: string | null;
+  photos: string[];
+  college: string;
+  status: CampaignStatus;
+  reviewNote: string | null;
+  createdAt: string;
+  closedAt: string | null;
+  student: Person;
 }
 
-export type Role = "member" | "fellow"; // which side *I* am on
-
-export type BookingStatus = "requested" | "confirmed" | "completed" | "declined" | "cancelled";
-
-export interface Booking {
+export interface CampaignUpdate {
   id: string;
-  role: Role;
-  peer: Peer;
-  fellowId: string;
-  meeting: MeetingType;
-  date: string;
-  hours: number;
-  activity: ActivityId;
-  note: string;
-  location?: string;
-  rate: number;
-  total: number;
-  status: BookingStatus;
-  reviewed?: boolean;
+  body: string;
+  photoUrl: string | null;
   createdAt: string;
 }
 
-export interface Message {
+export interface Supporter {
   id: string;
-  from: "me" | "them" | "system";
-  text: string;
-  at: string;
-  bookingId?: string;
+  /** null when the donor chose to stay anonymous */
+  name: string | null;
+  username: string | null;
+  amountCents: number;
+  message: string | null;
+  createdAt: string;
 }
 
-export interface Conversation {
-  id: string;
-  role: Role;
-  peer: Peer;
-  messages: Message[];
-  loaded: boolean;
-  unread: number;
-  lastAt?: string;
-  lastText?: string;
-  lastFrom?: Message["from"];
+export interface CampaignDetail extends Campaign {
+  updates: CampaignUpdate[];
+  recent: Supporter[];
+  studentCollege: string | null;
+  studentBio: string;
 }
 
 export interface Me {
   id: string;
-  name: string;
   email: string;
-  city: string;
-  verified: boolean;
-  membership: null | { plan: "monthly" | "annual"; since: string; renews: string };
-  isFellow: boolean;
-  fellowHidden: boolean;
+  name: string;
+  username: string | null;
+  bio: string;
+  avatarUrl: string | null;
+  college: string | null;
+  schoolEmail: string | null;
+  student: boolean;
+  allowRequests: boolean;
   isAdmin: boolean;
+  payouts: { connected: boolean; enabled: boolean } | null;
+  pendingCodeEmail: string | null;
+  testBilling: boolean;
+}
+
+export interface Message {
+  id: string;
+  fromMe: boolean;
+  text: string;
+  at: string;
+  flagged: boolean;
+}
+
+export interface Thread {
+  id: string;
+  peer: Person;
+  status: "request" | "accepted" | "declined";
+  requestedByMe: boolean;
+  unread: number;
+  lastAt?: string;
+  lastText?: string;
+  lastFromMe?: boolean;
+  messages: Message[];
+  loaded: boolean;
+}
+
+export interface PublicProfile extends Person {
+  bio: string;
+  college: string | null;
+  joined: string;
+  allowRequests: boolean;
+  campaigns: Campaign[];
+}
+
+export interface CampaignInput {
+  title: string;
+  category: CategoryId;
+  description: string;
+  goalCents: number;
+  coverUrl: string | null;
+  photos: string[];
+  college: string;
 }

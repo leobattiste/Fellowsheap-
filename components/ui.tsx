@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/components/hi";
-import type { Fellow } from "@/lib/types";
+import { hashTone } from "@/lib/supabase";
 
-/* ───────── Portrait ───────── */
-// Fallback portraits drawn from the brand palette when a Friend has no photo yet.
+/* ───────── Avatars ───────── */
+// Fallback tones from the monotone palette when someone has no photo yet.
 const TONES: [string, string, string][] = [
   ["#161616", "#4A4A4A", "#FFFFFF"],
   ["#6B6B6B", "#A8A8A8", "#FFFFFF"],
@@ -18,31 +18,39 @@ const TONES: [string, string, string][] = [
   ["#555555", "#9A9A9A", "#FFFFFF"],
   ["#A8A8A8", "#D9D9D9", "#161616"],
 ];
+export const toneOf = (id: string) => TONES[hashTone(id) % TONES.length];
 
-export function Portrait({ fellow, className, initialsClass }: { fellow: Pick<Fellow, "displayName" | "photoUrl" | "tone">; className?: string; initialsClass?: string }) {
-  const [a, b, ink] = TONES[fellow.tone % TONES.length];
-  const initials = fellow.displayName.split(" ").map((p) => p[0]).join("").replace(".", "");
-  if (fellow.photoUrl) {
+type Who = { id: string; name: string; avatarUrl?: string | null };
+
+export function Portrait({ person, className, initialsClass }: { person: Who; className?: string; initialsClass?: string }) {
+  const [a, b, ink] = toneOf(person.id);
+  const initials = person.name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").replace(".", "").toUpperCase();
+  if (person.avatarUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={fellow.photoUrl} alt={fellow.displayName} className={clsx("object-cover", className)} />;
+    return <img src={person.avatarUrl} alt={person.name} className={clsx("object-cover", className)} />;
   }
   return (
-    <div className={clsx("relative overflow-hidden", className)} style={{ background: `radial-gradient(120% 90% at 20% 10%, ${b} 0%, ${a} 70%)` }} role="img" aria-label={fellow.displayName}>
-      <svg className="absolute inset-0 h-full w-full opacity-[.18]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <circle cx="78" cy="22" r="34" fill={ink} />
-        <circle cx="8" cy="96" r="40" fill={ink} />
-      </svg>
-      <span className={clsx("absolute inset-0 grid place-items-center font-serif font-semibold", initialsClass ?? "text-[44px]")} style={{ color: ink }}>
+    <div className={clsx("relative overflow-hidden", className)} style={{ background: `radial-gradient(120% 90% at 20% 10%, ${b} 0%, ${a} 70%)` }} role="img" aria-label={person.name}>
+      <span className={clsx("absolute inset-0 grid place-items-center font-semibold", initialsClass ?? "text-[44px]")} style={{ color: ink }}>
         {initials}
       </span>
     </div>
   );
 }
 
-export function Avatar({ fellow, size = 44 }: { fellow: Pick<Fellow, "displayName" | "photoUrl" | "tone">; size?: number }) {
+export function Avatar({ person, size = 44 }: { person: Who; size?: number }) {
   return (
     <div style={{ width: size, height: size }} className="shrink-0 overflow-hidden rounded-[22%]">
-      <Portrait fellow={fellow} className="h-full w-full" initialsClass={size > 60 ? "text-[26px]" : size > 40 ? "text-[16px]" : "text-[13px]"} />
+      <Portrait person={person} className="h-full w-full" initialsClass={size > 60 ? "text-[26px]" : size > 40 ? "text-[16px]" : "text-[13px]"} />
+    </div>
+  );
+}
+
+/** Thin progress bar for campaign funding. */
+export function Progress({ value, className }: { value: number; className?: string }) {
+  return (
+    <div className={clsx("h-2 w-full overflow-hidden rounded-full border border-line", className)} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+      <div className="h-full rounded-full bg-forest" style={{ width: `${Math.max(value, value > 0 ? 3 : 0)}%` }} />
     </div>
   );
 }
@@ -221,7 +229,7 @@ export function Stars({ value, size = 13 }: { value: number; size?: number }) {
 }
 
 export function Verified({ className }: { className?: string }) {
-  return <BadgeCheck className={clsx(className ?? "h-6 w-6 text-forest")} aria-label="Verified" />;
+  return <BadgeCheck className={clsx(className ?? "h-6 w-6 text-forest")} aria-label="Verified student" />;
 }
 
 /* ───────── Bottom sheet ───────── */

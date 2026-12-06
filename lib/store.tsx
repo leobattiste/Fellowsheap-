@@ -2,124 +2,125 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
-import { DEMO_FELLOWS } from "./demo-data";
-import { downscale, errText, getSupabase, hashTone, rowToFellow, supabaseConfigured, type ListingRow } from "./supabase";
-import type { ActivityId, Booking, BookingStatus, Conversation, Fellow, Me, MeetingType, Message, Peer, Role } from "./types";
+import { DEMO_CAMPAIGNS, DEMO_THREADS } from "./demo-data";
+import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
+import type { Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, Me, Message, Person, PublicProfile, Thread } from "./types";
 
 /*
  * One store, two backends.
- *  - live: Supabase is configured. Data comes from RPCs/RLS tables; writes go to the database.
- *  - demo: no keys. Everything runs on sample data and persists in localStorage.
+ *  - live: Supabase is configured. Reads come from RPCs, writes go to the database and server routes.
+ *  - preview: no keys. Fictional sample data that persists in localStorage.
  */
 export const LIVE = supabaseConfigured;
 
 const uid = () => Math.random().toString(36).slice(2, 10);
-const daysAt = (days: number, hour: number, min = 0) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(hour, min, 0, 0); return d.toISOString(); };
-const peerOf = (f: Fellow): Peer => ({ id: f.id, name: f.displayName, photoUrl: f.photoUrl, tone: f.tone });
 
-const GUEST: Me = { id: "", name: "", email: "", city: "Orlando, FL", verified: false, membership: null, isFellow: false, fellowHidden: false, isAdmin: false };
+const GUEST: Me = {
+  id: "", email: "", name: "", username: null, bio: "", avatarUrl: null, college: null, schoolEmail: null,
+  student: false, allowRequests: true, isAdmin: false, payouts: null, pendingCodeEmail: null, testBilling: true,
+};
 
 interface Data {
   me: Me;
   saved: string[];
   blocked: string[];
-  bookings: Booking[];
-  conversations: Conversation[];
-  listing: Fellow | null;
+  myCampaigns: Campaign[];
+  threads: Thread[];
 }
 
-const demoData = (): Data => {
-  const rosa = DEMO_FELLOWS.find((f) => f.id === "rosa-g")!;
-  return {
-    me: { ...GUEST, id: "me", name: "Leo" },
-    saved: ["maya-t"],
-    blocked: [],
-    listing: null,
-    bookings: [{
-      id: "b-past", role: "member", peer: peerOf(rosa), fellowId: "rosa-g", meeting: "in_person", date: daysAt(-9, 9), hours: 2,
-      activity: "shopping", note: "Winter Park Farmers' Market and coffee after.", location: "Winter Park Farmers' Market",
-      rate: 20, total: 40, status: "completed", reviewed: false, createdAt: daysAt(-12, 19, 14),
-    }],
-    conversations: [{
-      id: "c-rosa", role: "member", peer: peerOf(rosa), unread: 1, loaded: true,
-      messages: [
-        { id: uid(), from: "system", text: "Booking confirmed", at: daysAt(-11, 10, 2), bookingId: "b-past" },
-        { id: uid(), from: "them", text: "Looking forward to Saturday! I'll be by the flower stalls at 9.", at: daysAt(-10, 18, 41) },
-        { id: uid(), from: "me", text: "Perfect, see you there.", at: daysAt(-10, 18, 47) },
-        { id: uid(), from: "them", text: "So lovely meeting you. If you'd like to leave a review, it helps new Friends find me.", at: daysAt(-9, 13, 20) },
-      ],
-    }],
-  };
-};
+const demoData = (): Data => ({
+  me: { ...GUEST, id: "me", email: "you@example.com", name: "Leo Battiste", username: "leo", bio: "Orlando. Happy to help students where I can." },
+  saved: ["c-laptop"],
+  blocked: [],
+  myCampaigns: [],
+  threads: DEMO_THREADS,
+});
+const emptyData = (): Data => ({ me: GUEST, saved: [], blocked: [], myCampaigns: [], threads: [] });
 
-const emptyData = (): Data => ({ me: GUEST, saved: [], blocked: [], bookings: [], conversations: [], listing: null });
+/* ───────── Row mappers (live) ───────── */
+type Row = Record<string, unknown>;
+const toPerson = (r: Row): Person => ({
+  id: String(r.id), name: (r.name as string) || "Frensheap member", username: (r.username as string) ?? null,
+  avatarUrl: (r.avatar_url as string) ?? null, verified: Boolean(r.verified),
+});
+const toCampaign = (r: Row): Campaign => ({
+  id: String(r.id), title: String(r.title), category: r.category as CategoryId, description: String(r.description ?? ""),
+  goalCents: Number(r.goal_cents), raisedCents: Number(r.raised_cents ?? 0), supporters: Number(r.supporters ?? 0),
+  coverUrl: (r.cover_url as string) ?? null, photos: (r.photos as string[]) ?? [], college: String(r.college ?? ""),
+  status: r.status as CampaignStatus, reviewNote: (r.review_note as string) ?? null, createdAt: String(r.created_at),
+  closedAt: (r.closed_at as string) ?? null, student: toPerson((r.student as Row) ?? {}),
+});
+const toDetail = (r: Row): CampaignDetail => ({
+  ...toCampaign(r),
+  updates: ((r.updates as Row[]) ?? []).map((u) => ({ id: String(u.id), body: String(u.body), photoUrl: (u.photo_url as string) ?? null, createdAt: String(u.created_at) })),
+  recent: ((r.recent as Row[]) ?? []).map((d) => ({
+    id: String(d.id), name: (d.name as string) ?? null, username: (d.username as string) ?? null,
+    amountCents: Number(d.amount_cents), message: (d.message as string) ?? null, createdAt: String(d.created_at),
+  })),
+  studentCollege: (r.student_college as string) ?? null,
+  studentBio: String(r.student_bio ?? ""),
+});
+interface ThreadRow { id: string; peer_id: string; peer_name: string; peer_username: string | null; peer_avatar: string | null; peer_student: boolean; status: Thread["status"]; requested_by_me: boolean; unread: number; last_at: string; last_body: string | null; last_from_me: boolean | null }
+interface MsgRow { id: string; thread_id: string; sender_id: string | null; body: string; flagged: boolean; created_at: string }
+const toThread = (r: ThreadRow, prev?: Thread): Thread => ({
+  id: r.id, peer: { id: r.peer_id, name: r.peer_name || "Frensheap member", username: r.peer_username, avatarUrl: r.peer_avatar, verified: r.peer_student },
+  status: r.status, requestedByMe: r.requested_by_me, unread: r.unread, lastAt: r.last_at, lastText: r.last_body ?? undefined,
+  lastFromMe: r.last_from_me ?? undefined, messages: prev?.messages ?? [], loaded: prev?.loaded ?? false,
+});
+const toMsg = (r: MsgRow, me: string): Message => ({ id: r.id, fromMe: r.sender_id === me, text: r.body, at: r.created_at, flagged: r.flagged });
 
-export interface BookingInput { fellowId: string; meeting: MeetingType; date: string; hours: number; activity: ActivityId; note: string; location?: string }
+export interface DonationInput { campaignId: string; amountCents: number; tipCents: number; anonymous: boolean; message: string }
 
 interface Store extends Data {
-  mode: "demo" | "live";
-  fellows: Fellow[];
+  mode: "preview" | "live";
+  campaigns: Campaign[];
   session: Session | null;
   signedIn: boolean;
   hydrated: boolean;
   loading: boolean;
   onboarded: boolean;
   toast: string | null;
+  unread: number;
   showToast: (t: string) => void;
-  fellow: (id: string) => Fellow | undefined;
-  /** In live mode, sends signed-out users to sign in. Returns true when the action may proceed. */
+  /** Sends signed-out visitors to sign in. Returns true when the action may proceed. */
   requireAccount: () => boolean;
   refresh: () => Promise<void>;
+  campaign: (id: string) => Campaign | undefined;
+  loadCampaign: (id: string) => Promise<CampaignDetail | null>;
+  loadProfile: (username: string) => Promise<PublicProfile | null>;
   toggleSave: (id: string) => Promise<void>;
-  subscribe: (plan: "monthly" | "annual") => Promise<boolean>;
-  cancelMembership: () => Promise<void>;
-  requestBooking: (b: BookingInput) => Promise<Booking | null>;
-  cancelBooking: (id: string) => Promise<void>;
-  respondBooking: (id: string, accept: boolean) => Promise<void>;
-  completeBooking: (id: string) => Promise<void>;
-  sendMessage: (peerId: string, text: string) => Promise<string | null>;
-  openConversation: (convId: string) => Promise<void>;
-  leaveReview: (bookingId: string, rating: number, text: string) => Promise<void>;
-  setBlocked: (peerId: string, blocked: boolean) => Promise<void>;
-  report: (subjectId: string, reason: string) => Promise<void>;
-  updateMe: (patch: Partial<Pick<Me, "name" | "city">>) => Promise<void>;
-  verify: () => Promise<boolean>;
-  saveListing: (l: Fellow) => Promise<boolean>;
-  setListingHidden: (hidden: boolean) => Promise<void>;
+  donate: (d: DonationInput) => Promise<boolean>;
+  confirmDonation: (sessionId: string, campaignId: string) => Promise<boolean>;
+  requestSchoolCode: (email: string) => Promise<string | null>;
+  verifySchoolCode: (code: string) => Promise<boolean>;
+  saveCampaign: (input: CampaignInput, opts: { id?: string; submit: boolean }) => Promise<string | null>;
+  setCampaignStatus: (id: string, status: "pending" | "closed" | "draft") => Promise<void>;
+  postUpdate: (campaignId: string, body: string) => Promise<boolean>;
+  deleteUpdate: (updateId: string) => Promise<void>;
   uploadPhoto: (file: File) => Promise<string | null>;
+  uploadDocument: (campaignId: string, file: File) => Promise<boolean>;
+  connectPayouts: () => Promise<void>;
+  refreshPayouts: () => Promise<void>;
+  updateProfile: (patch: Partial<Pick<Me, "name" | "username" | "bio" | "avatarUrl" | "college" | "allowRequests">>) => Promise<boolean>;
+  sendMessage: (peerId: string, text: string) => Promise<string | null>;
+  openThread: (id: string) => Promise<void>;
+  respondThread: (id: string, accept: boolean) => Promise<void>;
+  setBlocked: (peerId: string, blocked: boolean) => Promise<void>;
+  report: (r: { subjectId: string; campaignId?: string; reason: string; details?: string }) => Promise<void>;
   finishOnboarding: () => void;
   signOut: () => Promise<void>;
-  resetDemo: () => void;
 }
 
 const Ctx = createContext<Store | null>(null);
-const DEMO_KEY = "fellowsheap:v2";
-const ONBOARD_KEY = "fellowsheap:onboarded";
-
-/* ───────── Row mappers (live) ───────── */
-interface BookingRow { id: string; role: Role; peer_id: string; peer_name: string; peer_photo: string | null; meeting_type: MeetingType; starts_at: string; hours: number; activity: ActivityId; note: string; location: string | null; hourly_rate: string | number; total: string | number; status: BookingStatus; reviewed: boolean; created_at: string }
-interface ConvRow { id: string; role: Role; peer_id: string; peer_name: string; peer_photo: string | null; unread: number; last_at: string | null; last_body: string | null; last_sender: Message["from"] | null }
-interface MsgRow { id: string; sender_id: string | null; body: string; booking_id: string | null; created_at: string; conversation_id: string }
-
-const mapBooking = (r: BookingRow): Booking => ({
-  id: r.id, role: r.role, peer: { id: r.peer_id, name: r.peer_name ?? "Member", photoUrl: r.peer_photo, tone: hashTone(r.peer_id) },
-  fellowId: r.role === "member" ? r.peer_id : "", meeting: r.meeting_type, date: r.starts_at, hours: r.hours, activity: r.activity,
-  note: r.note, location: r.location ?? undefined, rate: Number(r.hourly_rate), total: Number(r.total), status: r.status,
-  reviewed: r.reviewed, createdAt: r.created_at,
-});
-const mapConv = (r: ConvRow, prev?: Conversation): Conversation => ({
-  id: r.id, role: r.role, peer: { id: r.peer_id, name: r.peer_name ?? "Member", photoUrl: r.peer_photo, tone: hashTone(r.peer_id) },
-  unread: r.unread, lastAt: r.last_at ?? undefined, lastText: r.last_body ?? undefined, lastFrom: r.last_sender ?? undefined,
-  messages: prev?.messages ?? [], loaded: prev?.loaded ?? false,
-});
-const mapMsg = (r: MsgRow, me: string): Message => ({
-  id: r.id, from: r.sender_id === null ? "system" : r.sender_id === me ? "me" : "them", text: r.body, at: r.created_at, bookingId: r.booking_id ?? undefined,
-});
+const DEMO_KEY = "frensheap:fund:v1";
+const DEMO_CAMPAIGNS_KEY = "frensheap:fund:campaigns:v1";
+const ONBOARD_KEY = "frensheap:onboarded";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [data, setData] = useState<Data>(LIVE ? emptyData : demoData);
-  const [fellows, setFellows] = useState<Fellow[]>(LIVE ? [] : DEMO_FELLOWS);
+  const [campaigns, setCampaigns] = useState<Campaign[]>(LIVE ? [] : DEMO_CAMPAIGNS);
+  const [demoDetails, setDemoDetails] = useState<CampaignDetail[]>(DEMO_CAMPAIGNS);
   const [hydrated, setHydrated] = useState(false);
   const [loading, setLoading] = useState(LIVE);
   const [onboarded, setOnboarded] = useState(true);
@@ -132,65 +133,72 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback((t: string) => {
     setToast(t);
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 2400);
+    toastTimer.current = setTimeout(() => setToast(null), 2600);
   }, []);
   const fail = useCallback((e: unknown) => { showToast(errText(e)); }, [showToast]);
 
-  /* ───────── Demo persistence ───────── */
+  /* ───────── Preview persistence ───────── */
   useEffect(() => {
     try {
       setOnboarded(localStorage.getItem(ONBOARD_KEY) === "1");
       if (!LIVE) {
         const raw = localStorage.getItem(DEMO_KEY);
         if (raw) setData({ ...demoData(), ...JSON.parse(raw) });
+        const rawC = localStorage.getItem(DEMO_CAMPAIGNS_KEY);
+        if (rawC) { const list = JSON.parse(rawC) as CampaignDetail[]; setDemoDetails(list); setCampaigns(list.filter((c) => c.status === "active")); }
       }
     } catch {}
     setHydrated(true);
   }, []);
   useEffect(() => {
     if (!hydrated || LIVE) return;
-    try { localStorage.setItem(DEMO_KEY, JSON.stringify(data)); } catch {}
-  }, [data, hydrated]);
+    try {
+      localStorage.setItem(DEMO_KEY, JSON.stringify(data));
+      localStorage.setItem(DEMO_CAMPAIGNS_KEY, JSON.stringify(demoDetails));
+    } catch {}
+  }, [data, demoDetails, hydrated]);
+  // Preview: keep the public list and my campaigns in step with the detail records
+  useEffect(() => {
+    if (LIVE) return;
+    setCampaigns(demoDetails.filter((c) => c.status === "active"));
+    setData((d) => ({ ...d, myCampaigns: demoDetails.filter((c) => c.student.id === d.me.id) }));
+  }, [demoDetails]);
 
   /* ───────── Live loading ───────── */
-  const loadDirectory = useCallback(async () => {
+  const loadExplore = useCallback(async () => {
     const sb = getSupabase();
     if (!sb) return;
-    const { data: rows, error } = await sb.rpc("fellow_directory");
-    if (!error && rows) setFellows((rows as ListingRow[]).map(rowToFellow));
+    const { data: rows, error } = await sb.rpc("explore_campaigns");
+    if (!error && rows) setCampaigns((rows as Row[]).map(toCampaign));
   }, []);
-
   const loadAccount = useCallback(async (s: Session | null) => {
     const sb = getSupabase();
     if (!sb) return;
     if (!s) { setData(emptyData()); return; }
-    const [acct, bk, cv] = await Promise.all([sb.rpc("my_account"), sb.rpc("my_bookings"), sb.rpc("my_conversations")]);
-    const a = acct.data as null | {
-      id: string; first_name: string; last_initial: string; city: string | null; state: string | null; verified: boolean; is_admin: boolean;
-      membership: null | { plan: "monthly" | "annual"; since: string; renews: string };
-      listing: (ListingRow & { hidden: boolean; approved: boolean }) | null; saved: string[]; blocked: string[];
-    };
+    const [acct, th] = await Promise.all([sb.rpc("my_account"), sb.rpc("my_threads")]);
+    const a = acct.data as Row | null;
     if (!a) { setData({ ...emptyData(), me: { ...GUEST, id: s.user.id, email: s.user.email ?? "" } }); return; }
-    const name = [a.first_name, a.last_initial].filter(Boolean).join(" ");
-    const listing = a.listing ? { ...rowToFellow(a.listing), displayName: a.last_initial ? `${a.first_name} ${a.last_initial}.` : a.first_name, city: a.city ?? "Online", state: a.state ?? "", verified: a.verified } : null;
     setData((prev) => ({
       me: {
-        id: a.id, name: name || (s.user.email ?? "").split("@")[0], email: s.user.email ?? "",
-        city: [a.city, a.state].filter(Boolean).join(", ") || "Orlando, FL", verified: a.verified, membership: a.membership,
-        isFellow: Boolean(a.listing), fellowHidden: Boolean(a.listing?.hidden), isAdmin: a.is_admin,
+        id: String(a.id), email: s.user.email ?? "", name: (a.name as string) || (s.user.email ?? "").split("@")[0],
+        username: (a.username as string) ?? null, bio: String(a.bio ?? ""), avatarUrl: (a.avatar_url as string) ?? null,
+        college: (a.college as string) ?? null, schoolEmail: (a.school_email as string) ?? null, student: Boolean(a.student),
+        allowRequests: a.allow_requests !== false, isAdmin: Boolean(a.is_admin),
+        payouts: (a.payouts as Me["payouts"]) ?? null, pendingCodeEmail: (a.pending_code_email as string) ?? null,
+        testBilling: Boolean(a.test_billing),
       },
-      saved: a.saved ?? [], blocked: a.blocked ?? [], listing,
-      bookings: ((bk.data ?? []) as BookingRow[]).map(mapBooking),
-      conversations: ((cv.data ?? []) as ConvRow[]).map((r) => mapConv(r, prev.conversations.find((c) => c.id === r.id))),
+      saved: (a.saved as string[]) ?? [],
+      blocked: (a.blocked as string[]) ?? [],
+      myCampaigns: ((a.campaigns as Row[]) ?? []).map(toCampaign),
+      threads: ((th.data ?? []) as ThreadRow[]).map((r) => toThread(r, prev.threads.find((t) => t.id === r.id))),
     }));
   }, []);
-
   const refresh = useCallback(async () => {
     if (!LIVE) return;
     const sb = getSupabase()!;
     const { data: s } = await sb.auth.getSession();
-    await Promise.all([loadDirectory(), loadAccount(s.session)]);
-  }, [loadAccount, loadDirectory]);
+    await Promise.all([loadExplore(), loadAccount(s.session)]);
+  }, [loadAccount, loadExplore]);
 
   useEffect(() => {
     if (!LIVE) return;
@@ -198,51 +206,43 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let first = true;
     sb.auth.getSession().then(async ({ data: s }) => {
       setSession(s.session);
-      await Promise.all([loadDirectory(), loadAccount(s.session)]);
+      await Promise.all([loadExplore(), loadAccount(s.session)]);
       setLoading(false);
       first = false;
     });
     const { data: sub } = sb.auth.onAuthStateChange((event, s) => {
       setSession(s);
-      if (!first && (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) {
-        loadAccount(s); loadDirectory();
-      }
+      if (!first && (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) { loadAccount(s); loadExplore(); }
     });
     return () => sub.subscription.unsubscribe();
-  }, [loadAccount, loadDirectory]);
+  }, [loadAccount, loadExplore]);
 
-  // Realtime: new messages in any of my conversations
+  // Realtime: new messages in any of my threads
   const userId = session?.user.id;
   useEffect(() => {
     if (!LIVE || !userId) return;
     const sb = getSupabase()!;
-    const ch = sb.channel(`messages:${userId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
+    const ch = sb.channel(`dm:${userId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "thread_messages" }, (payload) => {
         const r = payload.new as MsgRow;
-        const known = dataRef.current.conversations.find((c) => c.id === r.conversation_id);
+        const known = dataRef.current.threads.find((t) => t.id === r.thread_id);
         if (!known) { loadAccount(session); return; }
-        const m = mapMsg(r, userId);
+        const m = toMsg(r, userId);
         setData((d) => ({
           ...d,
-          conversations: d.conversations.map((c) => c.id !== r.conversation_id ? c : {
-            ...c,
-            messages: c.loaded && !c.messages.some((x) => x.id === m.id) ? [...c.messages.filter((x) => !x.id.startsWith("tmp-")), m] : c.messages,
-            unread: m.from === "them" ? c.unread + 1 : c.unread, lastAt: m.at, lastText: m.text, lastFrom: m.from,
+          threads: d.threads.map((t) => t.id !== r.thread_id ? t : {
+            ...t,
+            messages: t.loaded && !t.messages.some((x) => x.id === m.id) ? [...t.messages.filter((x) => !x.id.startsWith("tmp-")), m] : t.messages,
+            unread: m.fromMe ? t.unread : t.unread + 1, lastAt: m.at, lastText: m.text, lastFromMe: m.fromMe,
+            status: !m.fromMe && t.requestedByMe && t.status === "request" ? "accepted" : t.status,
           }).sort((a, b) => +new Date(b.lastAt ?? 0) - +new Date(a.lastAt ?? 0)),
         }));
-        // Booking cards mean a booking changed: refresh bookings.
-        if (r.booking_id) sb.rpc("my_bookings").then(({ data: bk }) => bk && setData((d) => ({ ...d, bookings: (bk as BookingRow[]).map(mapBooking) })));
       })
       .subscribe();
     return () => { sb.removeChannel(ch); };
   }, [userId, session, loadAccount]);
 
   /* ───────── Helpers ───────── */
-  const fellow = useCallback((id: string) => {
-    if (id === "me" || (data.listing && id === data.me.id)) return data.listing ?? fellows.find((f) => f.id === id);
-    return fellows.find((f) => f.id === id);
-  }, [fellows, data.listing, data.me.id]);
-
   const signedIn = LIVE ? Boolean(session) : true;
   const requireAccount = useCallback(() => {
     if (signedIn) return true;
@@ -250,211 +250,180 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     router.push("/sign-in");
     return false;
   }, [signedIn, router, showToast]);
-
   const sb = getSupabase();
   const set = setData;
+  const authHeaders = useCallback((): Record<string, string> => (
+    session ? { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" }
+  ), [session]);
+  const campaign = useCallback((id: string) => campaigns.find((c) => c.id === id) ?? data.myCampaigns.find((c) => c.id === id), [campaigns, data.myCampaigns]);
+  const unread = data.threads.reduce((n, t) => n + (t.status === "declined" ? 0 : t.unread), 0);
 
   /* ───────── Actions ───────── */
   const store: Store = useMemo(() => ({
-    ...data, mode: LIVE ? "live" : "demo", fellows, session, signedIn, hydrated, loading, onboarded, toast, showToast, fellow, requireAccount, refresh,
+    ...data, mode: LIVE ? "live" : "preview", campaigns, session, signedIn, hydrated, loading, onboarded, toast, unread,
+    showToast, requireAccount, refresh, campaign,
+
+    loadCampaign: async (id) => {
+      if (!LIVE) return demoDetails.find((c) => c.id === id) ?? null;
+      const { data: row, error } = await sb!.rpc("campaign_detail", { p_id: id });
+      if (error || !row) return null;
+      return toDetail(row as Row);
+    },
+
+    loadProfile: async (username) => {
+      if (!LIVE) {
+        const me = data.me;
+        if (username === me.username || username === me.id) {
+          return { id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, campaigns: data.myCampaigns };
+        }
+        const c = demoDetails.find((x) => x.student.username === username || x.student.id === username);
+        const p = c?.student ?? data.threads.find((t) => t.peer.username === username)?.peer;
+        if (!p) return null;
+        return { ...p, bio: c?.studentBio ?? "", college: c?.studentCollege ?? null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, campaigns: demoDetails.filter((x) => x.student.id === p.id && x.status === "active") };
+      }
+      const { data: row } = await sb!.rpc("public_profile", { p_username: username });
+      if (!row) return null;
+      const r = row as Row;
+      return { ...toPerson(r), bio: String(r.bio ?? ""), college: (r.college as string) ?? null, joined: String(r.joined), allowRequests: r.allow_requests !== false, campaigns: ((r.campaigns as Row[]) ?? []).map(toCampaign) };
+    },
 
     toggleSave: async (id) => {
       if (!requireAccount()) return;
       const on = !data.saved.includes(id);
-      if (LIVE && on && !data.me.membership) { showToast("Bookmarks come with membership"); router.push("/profile/membership"); return; }
       set((d) => ({ ...d, saved: on ? [id, ...d.saved] : d.saved.filter((x) => x !== id) }));
-      showToast(on ? "Bookmarked" : "Bookmark removed");
+      showToast(on ? "Saved" : "Removed from Saved");
       if (!LIVE) return;
       const { error } = on
-        ? await sb!.from("saved_fellows").insert({ member_id: data.me.id, fellow_id: id })
-        : await sb!.from("saved_fellows").delete().match({ member_id: data.me.id, fellow_id: id });
+        ? await sb!.from("saved_campaigns").insert({ user_id: data.me.id, campaign_id: id })
+        : await sb!.from("saved_campaigns").delete().match({ user_id: data.me.id, campaign_id: id });
       if (error) { fail(error); set((d) => ({ ...d, saved: on ? d.saved.filter((x) => x !== id) : [id, ...d.saved] })); }
     },
 
-    subscribe: async (plan) => {
-      if (!requireAccount()) return false;
-      if (LIVE) {
-        const { error } = await sb!.rpc("start_test_membership", { p_plan: plan });
-        if (error) { fail(error); return false; }
-        await loadAccount(session);
+    donate: async (d) => {
+      if (!LIVE) {
+        const donor = d.anonymous ? null : data.me.name;
+        setDemoDetails((list) => list.map((c) => c.id !== d.campaignId ? c : {
+          ...c, raisedCents: c.raisedCents + d.amountCents, supporters: c.supporters + 1,
+          recent: [{ id: uid(), name: donor, username: d.anonymous ? null : data.me.username, amountCents: d.amountCents, message: d.message.trim() || null, createdAt: new Date().toISOString() }, ...c.recent],
+        }));
+        showToast("Thank you for your donation");
         return true;
       }
-      const now = new Date(); const renews = new Date(now);
-      plan === "monthly" ? renews.setMonth(now.getMonth() + 1) : renews.setFullYear(now.getFullYear() + 1);
-      set((d) => ({ ...d, me: { ...d.me, membership: { plan, since: now.toISOString(), renews: renews.toISOString() } } }));
+      // Real payments when Stripe is set up; otherwise the server answers "test" and we record a test donation.
+      const res = await fetch("/api/stripe/checkout", { method: "POST", headers: authHeaders(), body: JSON.stringify(d) });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.url) { window.location.href = body.url; return true; }
+      if (body.mode === "test") {
+        const { error } = await sb!.rpc("test_donate", {
+          p_campaign: d.campaignId, p_amount_cents: d.amountCents, p_tip_cents: d.tipCents, p_anonymous: d.anonymous, p_message: d.message,
+        });
+        if (error) { fail(error); return false; }
+        showToast("Test donation recorded. No money was charged.");
+        loadExplore();
+        return true;
+      }
+      showToast(body.error ?? "Couldn't start the donation. Try again.");
+      return false;
+    },
+
+    confirmDonation: async (sessionId, campaignId) => {
+      if (!LIVE) return true;
+      const res = await fetch("/api/stripe/confirm", { method: "POST", headers: authHeaders(), body: JSON.stringify({ sessionId, campaignId }) });
+      if (res.ok) { loadExplore(); return true; }
+      return false;
+    },
+
+    requestSchoolCode: async (email) => {
+      if (!requireAccount()) return "Sign in first";
+      if (!LIVE) {
+        if (!/^[^@\s]+@([a-z0-9-]+\.)+edu$/i.test(email.trim())) return "Use your school email address ending in .edu";
+        set((d) => ({ ...d, me: { ...d.me, pendingCodeEmail: email.trim().toLowerCase() } }));
+        showToast("Preview: any 6-digit code works");
+        return null;
+      }
+      const res = await fetch("/api/verify-school", { method: "POST", headers: authHeaders(), body: JSON.stringify({ email }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) return body.error ?? "Couldn't send the code. Try again.";
+      set((d) => ({ ...d, me: { ...d.me, pendingCodeEmail: email.trim().toLowerCase() } }));
+      return null;
+    },
+
+    verifySchoolCode: async (code) => {
+      if (!LIVE) {
+        if (!/^\d{6}$/.test(code.trim())) { showToast("Enter the 6-digit code"); return false; }
+        set((d) => ({ ...d, me: { ...d.me, student: true, schoolEmail: d.me.pendingCodeEmail, pendingCodeEmail: null } }));
+        showToast("You're verified");
+        return true;
+      }
+      const { data: ok, error } = await sb!.rpc("verify_school_code", { p_code: code });
+      if (error) { fail(error); return false; }
+      if (!ok) { showToast("That code doesn't match. Check the email and try again."); return false; }
+      await loadAccount(session);
+      showToast("You're verified");
       return true;
     },
-    cancelMembership: async () => {
-      if (LIVE) { const { error } = await sb!.rpc("cancel_test_membership"); if (error) return fail(error); return loadAccount(session); }
-      set((d) => ({ ...d, me: { ...d.me, membership: null } }));
-    },
 
-    requestBooking: async (b) => {
+    saveCampaign: async (input, { id, submit }) => {
       if (!requireAccount()) return null;
-      const f = fellows.find((x) => x.id === b.fellowId)!;
-      const rate = b.meeting === "in_person" ? f.rateInPerson : f.rateOnline;
-      if (LIVE) {
-        const { data: row, error } = await sb!.from("bookings").insert({
-          member_id: data.me.id, fellow_id: b.fellowId, meeting_type: b.meeting, starts_at: b.date, hours: b.hours,
-          activity: b.activity, note: b.note, location: b.location ?? null,
-        }).select("id, hourly_rate, total, created_at").single();
+      const status: CampaignStatus = submit ? "pending" : "draft";
+      if (!LIVE) {
+        const me = data.me;
+        const existing = id ? demoDetails.find((c) => c.id === id) : undefined;
+        const nextId = id ?? `c-${uid()}`;
+        // Preview: campaigns are approved right away so you can see them in Explore.
+        const nextStatus: CampaignStatus = submit ? "active" : existing?.status === "active" ? "active" : "draft";
+        const rec: CampaignDetail = {
+          ...(existing ?? { raisedCents: 0, supporters: 0, updates: [], recent: [], createdAt: new Date().toISOString(), closedAt: null, reviewNote: null, studentBio: me.bio, studentCollege: me.college }),
+          ...input, id: nextId, status: nextStatus,
+          student: { id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student },
+        };
+        setDemoDetails((list) => existing ? list.map((c) => c.id === nextId ? rec : c) : [rec, ...list]);
+        return nextId;
+      }
+      const row = {
+        title: input.title.trim(), category: input.category, description: input.description.trim(), goal_cents: input.goalCents,
+        cover_url: input.coverUrl, photos: input.photos, college: input.college.trim(),
+      };
+      if (id) {
+        const current = data.myCampaigns.find((c) => c.id === id);
+        const patch = current && current.status !== "active" ? { ...row, status } : row;
+        const { error } = await sb!.from("campaigns").update(patch).eq("id", id);
         if (error) { fail(error); return null; }
-        const booking: Booking = { ...b, id: row.id, role: "member", peer: peerOf(f), rate: Number(row.hourly_rate), total: Number(row.total), status: "requested", createdAt: row.created_at };
-        set((d) => ({ ...d, bookings: [booking, ...d.bookings] }));
-        loadAccount(session);
-        return booking;
-      }
-      const booking: Booking = { ...b, id: uid(), role: "member", peer: peerOf(f), rate, total: rate * b.hours, status: "requested", createdAt: new Date().toISOString() };
-      set((d) => {
-        const conv = d.conversations.find((c) => c.peer.id === b.fellowId);
-        const sys: Message = { id: uid(), from: "system", text: "Booking requested", at: booking.createdAt, bookingId: booking.id };
-        const conversations = conv
-          ? d.conversations.map((c) => c.id === conv.id ? { ...c, messages: [...c.messages, sys], lastAt: sys.at, lastText: sys.text, lastFrom: sys.from } : c)
-          : [{ id: uid(), role: "member" as const, peer: peerOf(f), unread: 0, loaded: true, messages: [sys], lastAt: sys.at, lastText: sys.text, lastFrom: sys.from }, ...d.conversations];
-        return { ...d, bookings: [booking, ...d.bookings], conversations };
-      });
-      // Demo: the Friend accepts shortly after
-      setTimeout(() => {
-        const now = new Date().toISOString();
-        set((d) => ({
-          ...d,
-          bookings: d.bookings.map((x) => x.id === booking.id && x.status === "requested" ? { ...x, status: "confirmed" } : x),
-          conversations: d.conversations.map((c) => c.peer.id === b.fellowId ? {
-            ...c, unread: c.unread + 1, lastAt: now, lastText: "Accepted! Looking forward to it.", lastFrom: "them",
-            messages: [...c.messages,
-              { id: uid(), from: "system", text: "Booking confirmed", at: now, bookingId: booking.id },
-              { id: uid(), from: "them", text: "Accepted! Looking forward to it. Message me here if anything changes.", at: now }],
-          } : c),
-        }));
-      }, 6000);
-      return booking;
-    },
-
-    cancelBooking: async (id) => {
-      if (LIVE) { const { error } = await sb!.rpc("cancel_booking", { p_booking: id }); if (error) return fail(error); }
-      set((d) => ({ ...d, bookings: d.bookings.map((b) => b.id === id ? { ...b, status: "cancelled" } : b) }));
-      showToast("Booking cancelled");
-    },
-    respondBooking: async (id, accept) => {
-      if (LIVE) { const { error } = await sb!.rpc("respond_booking", { p_booking: id, p_accept: accept }); if (error) return fail(error); }
-      set((d) => ({ ...d, bookings: d.bookings.map((b) => b.id === id ? { ...b, status: accept ? "confirmed" : "declined" } : b) }));
-      showToast(accept ? "Booking accepted" : "Request declined");
-    },
-    completeBooking: async (id) => {
-      if (LIVE) { const { error } = await sb!.rpc("complete_booking", { p_booking: id }); if (error) return fail(error); }
-      set((d) => ({ ...d, bookings: d.bookings.map((b) => b.id === id ? { ...b, status: "completed" } : b) }));
-      showToast("Marked as completed");
-    },
-
-    sendMessage: async (peerId, text) => {
-      if (!requireAccount()) return null;
-      const existing = data.conversations.find((c) => c.peer.id === peerId);
-      const now = new Date().toISOString();
-      if (LIVE) {
-        const tmp: Message = { id: `tmp-${uid()}`, from: "me", text, at: now };
-        if (existing) set((d) => ({ ...d, conversations: d.conversations.map((c) => c.id === existing.id ? { ...c, messages: [...c.messages, tmp], lastAt: now, lastText: text, lastFrom: "me" } : c) }));
-        const { error } = await sb!.rpc("send_message", { p_peer: peerId, p_body: text });
-        if (error) {
-          fail(error);
-          if (existing) set((d) => ({ ...d, conversations: d.conversations.map((c) => c.id === existing.id ? { ...c, messages: c.messages.filter((m) => m.id !== tmp.id) } : c) }));
-          return null;
-        }
-        if (existing) return existing.id;
-        const { data: cv } = await sb!.rpc("my_conversations");
-        const rows = (cv ?? []) as ConvRow[];
-        set((d) => ({ ...d, conversations: rows.map((r) => mapConv(r, d.conversations.find((c) => c.id === r.id))) }));
-        return rows.find((r) => r.peer_id === peerId)?.id ?? null;
-      }
-      const msg: Message = { id: uid(), from: "me", text, at: now };
-      const f = fellows.find((x) => x.id === peerId);
-      const convId = existing?.id ?? uid();
-      set((d) => existing
-        ? { ...d, conversations: d.conversations.map((c) => c.id === existing.id ? { ...c, messages: [...c.messages, msg], lastAt: now, lastText: text, lastFrom: "me" } : c) }
-        : { ...d, conversations: [{ id: convId, role: "member", peer: f ? peerOf(f) : { id: peerId, name: "Friend", tone: 0 }, unread: 0, loaded: true, messages: [msg], lastAt: now, lastText: text, lastFrom: "me" }, ...d.conversations] });
-      return convId;
-    },
-
-    openConversation: async (convId) => {
-      const c = data.conversations.find((x) => x.id === convId);
-      if (!c) return;
-      if (!LIVE) { if (c.unread) set((d) => ({ ...d, conversations: d.conversations.map((x) => x.id === convId ? { ...x, unread: 0 } : x) })); return; }
-      const { data: rows, error } = await sb!.from("messages").select("id, sender_id, body, booking_id, created_at, conversation_id")
-        .eq("conversation_id", convId).order("created_at").limit(500);
-      if (error) return fail(error);
-      set((d) => ({ ...d, conversations: d.conversations.map((x) => x.id === convId ? { ...x, loaded: true, unread: 0, messages: (rows as MsgRow[]).map((r) => mapMsg(r, d.me.id)) } : x) }));
-      if (c.unread) sb!.rpc("mark_read", { p_conversation: convId });
-    },
-
-    leaveReview: async (bookingId, rating, text) => {
-      if (LIVE) {
-        const { error } = await sb!.from("reviews").insert({ booking_id: bookingId, author_id: data.me.id, rating, body: text });
-        if (error) return fail(error);
-      }
-      set((d) => ({ ...d, bookings: d.bookings.map((b) => b.id === bookingId ? { ...b, reviewed: true } : b) }));
-      showToast("Review posted");
-    },
-
-    setBlocked: async (peerId, blocked) => {
-      if (LIVE) {
-        const { error } = blocked
-          ? await sb!.from("blocks").insert({ blocker_id: data.me.id, blocked_id: peerId })
-          : await sb!.from("blocks").delete().match({ blocker_id: data.me.id, blocked_id: peerId });
-        if (error) return fail(error);
-        loadDirectory();
-      }
-      set((d) => ({ ...d, blocked: blocked ? [...d.blocked, peerId] : d.blocked.filter((x) => x !== peerId) }));
-    },
-
-    report: async (subjectId, reason) => {
-      if (LIVE && !requireAccount()) return;
-      if (LIVE) { const { error } = await sb!.from("reports").insert({ reporter_id: data.me.id, subject_id: subjectId, reason }); if (error) return fail(error); }
-      showToast("Report sent. Thank you.");
-    },
-
-    updateMe: async (patch) => {
-      if (LIVE) {
-        const upd: Record<string, string> = {};
-        if (patch.name !== undefined) {
-          const [first, ...rest] = patch.name.trim().split(/\s+/);
-          upd.first_name = first ?? ""; upd.last_initial = (rest.join(" ")[0] ?? "").toUpperCase();
-        }
-        if (patch.city !== undefined) { const [c, s] = patch.city.split(",").map((x) => x.trim()); upd.city = c ?? ""; upd.state = s ?? ""; }
-        const { error } = await sb!.from("profiles").update(upd).eq("id", data.me.id);
-        if (error) return fail(error);
         await loadAccount(session);
+        return id;
+      }
+      const { data: created, error } = await sb!.from("campaigns").insert({ ...row, student_id: data.me.id, status }).select("id").single();
+      if (error) { fail(error); return null; }
+      await loadAccount(session);
+      return created.id as string;
+    },
+
+    setCampaignStatus: async (id, status) => {
+      if (!LIVE) {
+        setDemoDetails((list) => list.map((c) => c.id === id ? { ...c, status: status === "pending" ? "active" : status, closedAt: status === "closed" ? new Date().toISOString() : c.closedAt } : c));
         return;
       }
-      set((d) => ({ ...d, me: { ...d.me, ...patch } }));
+      const { error } = await sb!.from("campaigns").update({ status }).eq("id", id);
+      if (error) return fail(error);
+      await Promise.all([loadAccount(session), loadExplore()]);
     },
 
-    verify: async () => {
-      if (LIVE) { const { error } = await sb!.rpc("complete_test_verification"); if (error) { fail(error); return false; } await loadAccount(session); return true; }
-      set((d) => ({ ...d, me: { ...d.me, verified: true } }));
-      return true;
-    },
-
-    saveListing: async (l) => {
-      if (!requireAccount()) return false;
-      if (LIVE) {
-        const { error } = await sb!.rpc("upsert_my_listing", { p: {
-          about: l.about, photo_url: l.photoUrl ?? null, gallery: l.gallery ?? [], languages: l.languages, interests: l.interests,
-          activities: l.activities, meeting_types: l.meeting,
-          rate_in_person: l.meeting.includes("in_person") ? l.rateInPerson : null,
-          rate_online: l.meeting.some((m) => m !== "in_person") ? l.rateOnline : null,
-          min_hours: l.minHours, notice_hours: l.noticeHours, travel_miles: l.travelMiles, boundaries: l.boundaries,
-          available_days: l.availability, start_hour: l.hours[0], end_hour: l.hours[1], hidden: data.me.fellowHidden,
-        } });
-        if (error) { fail(error); return false; }
-        await Promise.all([loadAccount(session), loadDirectory()]);
+    postUpdate: async (campaignId, body) => {
+      if (!LIVE) {
+        setDemoDetails((list) => list.map((c) => c.id === campaignId ? { ...c, updates: [{ id: uid(), body: body.trim(), photoUrl: null, createdAt: new Date().toISOString() }, ...c.updates] } : c));
+        showToast("Update posted");
         return true;
       }
-      set((d) => ({ ...d, listing: { ...l, id: "me", approved: true }, me: { ...d.me, isFellow: true } }));
+      const { error } = await sb!.from("campaign_updates").insert({ campaign_id: campaignId, body: body.trim() });
+      if (error) { fail(error); return false; }
+      showToast("Update posted");
       return true;
     },
 
-    setListingHidden: async (hidden) => {
-      if (LIVE) { const { error } = await sb!.rpc("set_listing_hidden", { p_hidden: hidden }); if (error) return fail(error); loadDirectory(); }
-      set((d) => ({ ...d, me: { ...d.me, fellowHidden: hidden }, listing: d.listing ? { ...d.listing, hidden } : d.listing }));
+    deleteUpdate: async (updateId) => {
+      if (!LIVE) { setDemoDetails((list) => list.map((c) => ({ ...c, updates: c.updates.filter((u) => u.id !== updateId) }))); return; }
+      const { error } = await sb!.from("campaign_updates").delete().eq("id", updateId);
+      if (error) fail(error);
     },
 
     uploadPhoto: async (file) => {
@@ -464,19 +433,135 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const blob = await downscale(file);
         const ext = blob.type === "image/jpeg" ? "jpg" : (file.name.split(".").pop() ?? "jpg").toLowerCase();
         const path = `${data.me.id}/${Date.now()}-${uid()}.${ext}`;
-        const { error } = await sb!.storage.from("fellow-photos").upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
+        const { error } = await sb!.storage.from("campaign-photos").upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
         if (error) { fail(error); return null; }
-        return sb!.storage.from("fellow-photos").getPublicUrl(path).data.publicUrl;
+        return sb!.storage.from("campaign-photos").getPublicUrl(path).data.publicUrl;
       }
-      // Demo: small data URL so it survives in localStorage
-      const blob = await downscale(file, 640, 0.8);
+      const blob = await downscale(file, 720, 0.8);
       return await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(blob); });
+    },
+
+    uploadDocument: async (campaignId, file) => {
+      if (file.size > 10 * 1024 * 1024) { showToast("Files must be under 10 MB"); return false; }
+      if (!LIVE) { showToast("Document attached (preview)"); return true; }
+      const safe = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
+      const path = `${data.me.id}/${campaignId}/${Date.now()}-${safe}`;
+      const up = await sb!.storage.from("campaign-docs").upload(path, file, { contentType: file.type || "application/octet-stream" });
+      if (up.error) { fail(up.error); return false; }
+      const { error } = await sb!.from("campaign_documents").insert({ campaign_id: campaignId, owner_id: data.me.id, path, name: file.name.slice(0, 120) });
+      if (error) { fail(error); return false; }
+      showToast("Document attached. Only the review team can see it.");
+      return true;
+    },
+
+    connectPayouts: async () => {
+      if (!LIVE) { set((d) => ({ ...d, me: { ...d.me, payouts: { connected: true, enabled: true } } })); showToast("Payouts connected (preview)"); return; }
+      const res = await fetch("/api/stripe/connect", { method: "POST", headers: authHeaders() });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.url) { window.location.href = body.url; return; }
+      showToast(body.error ?? "Couldn't open payout setup. Try again.");
+    },
+
+    refreshPayouts: async () => {
+      if (!LIVE) return;
+      await fetch("/api/stripe/connect", { method: "GET", headers: authHeaders() }).catch(() => null);
+      await loadAccount(session);
+    },
+
+    updateProfile: async (patch) => {
+      if (!requireAccount()) return false;
+      if (LIVE) {
+        const upd: Record<string, unknown> = {};
+        if (patch.name !== undefined) {
+          const name = patch.name.trim().slice(0, 60);
+          const [first, ...rest] = name.split(/\s+/);
+          upd.display_name = name; upd.first_name = first ?? ""; upd.last_initial = (rest.join(" ")[0] ?? "").toUpperCase();
+        }
+        if (patch.username !== undefined) upd.username = patch.username ? patch.username.toLowerCase() : null;
+        if (patch.bio !== undefined) upd.bio = patch.bio.slice(0, 500);
+        if (patch.avatarUrl !== undefined) upd.avatar_url = patch.avatarUrl;
+        if (patch.college !== undefined) upd.college = patch.college?.trim() || null;
+        if (patch.allowRequests !== undefined) upd.allow_requests = patch.allowRequests;
+        const { error } = await sb!.from("profiles").update(upd).eq("id", data.me.id);
+        if (error) {
+          showToast(error.message.includes("profiles_username_key") ? "That username is taken" : error.message.includes("username_format") ? "Usernames are 3 to 20 letters, numbers or _" : errText(error));
+          return false;
+        }
+        await loadAccount(session);
+        return true;
+      }
+      set((d) => ({ ...d, me: { ...d.me, ...patch } }));
+      return true;
+    },
+
+    sendMessage: async (peerId, text) => {
+      if (!requireAccount()) return null;
+      const existing = data.threads.find((t) => t.peer.id === peerId);
+      const now = new Date().toISOString();
+      if (LIVE) {
+        const tmp: Message = { id: `tmp-${uid()}`, fromMe: true, text, at: now, flagged: false };
+        if (existing) set((d) => ({ ...d, threads: d.threads.map((t) => t.id === existing.id ? { ...t, messages: [...t.messages, tmp], lastAt: now, lastText: text, lastFromMe: true } : t) }));
+        const { data: threadId, error } = await sb!.rpc("send_dm", { p_peer: peerId, p_body: text });
+        if (error) {
+          fail(error);
+          if (existing) set((d) => ({ ...d, threads: d.threads.map((t) => t.id === existing.id ? { ...t, messages: t.messages.filter((m) => m.id !== tmp.id) } : t) }));
+          return null;
+        }
+        if (!existing) await loadAccount(session);
+        return threadId as string;
+      }
+      const msg: Message = { id: uid(), fromMe: true, text, at: now, flagged: /venmo|cash ?app|zelle|paypal|\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/i.test(text) };
+      if (existing) {
+        set((d) => ({ ...d, threads: d.threads.map((t) => t.id === existing.id ? { ...t, status: t.status === "request" && !t.requestedByMe ? "accepted" : t.status, messages: [...t.messages, msg], lastAt: now, lastText: text, lastFromMe: true } : t) }));
+        return existing.id;
+      }
+      const peer = demoDetails.find((c) => c.student.id === peerId)?.student ?? { id: peerId, name: "Frensheap member", username: null, avatarUrl: null, verified: false };
+      const id = uid();
+      set((d) => ({ ...d, threads: [{ id, peer, status: "request", requestedByMe: true, unread: 0, loaded: true, messages: [msg], lastAt: now, lastText: text, lastFromMe: true }, ...d.threads] }));
+      return id;
+    },
+
+    openThread: async (id) => {
+      const t = data.threads.find((x) => x.id === id);
+      if (!t) return;
+      if (!LIVE) { if (t.unread) set((d) => ({ ...d, threads: d.threads.map((x) => x.id === id ? { ...x, unread: 0 } : x) })); return; }
+      const { data: rows, error } = await sb!.from("thread_messages").select("id, thread_id, sender_id, body, flagged, created_at")
+        .eq("thread_id", id).order("created_at").limit(500);
+      if (error) return fail(error);
+      set((d) => ({ ...d, threads: d.threads.map((x) => x.id === id ? { ...x, loaded: true, unread: 0, messages: (rows as MsgRow[]).map((r) => toMsg(r, d.me.id)) } : x) }));
+      if (t.unread) sb!.rpc("mark_thread_read", { p_thread: id });
+    },
+
+    respondThread: async (id, accept) => {
+      if (LIVE) { const { error } = await sb!.rpc("respond_thread", { p_thread: id, p_accept: accept }); if (error) return fail(error); }
+      set((d) => ({ ...d, threads: accept ? d.threads.map((t) => t.id === id ? { ...t, status: "accepted" } : t) : d.threads.filter((t) => t.id !== id) }));
+      showToast(accept ? "Request accepted" : "Request declined");
+    },
+
+    setBlocked: async (peerId, blocked) => {
+      if (!requireAccount()) return;
+      if (LIVE) {
+        const { error } = blocked
+          ? await sb!.from("blocks").insert({ blocker_id: data.me.id, blocked_id: peerId })
+          : await sb!.from("blocks").delete().match({ blocker_id: data.me.id, blocked_id: peerId });
+        if (error) return fail(error);
+        loadExplore();
+      }
+      set((d) => ({ ...d, blocked: blocked ? [...d.blocked, peerId] : d.blocked.filter((x) => x !== peerId) }));
+    },
+
+    report: async ({ subjectId, campaignId, reason, details }) => {
+      if (!requireAccount()) return;
+      if (LIVE) {
+        const { error } = await sb!.from("reports").insert({ reporter_id: data.me.id, subject_id: subjectId, campaign_id: campaignId ?? null, reason, details: details?.trim() || null });
+        if (error) return fail(error);
+      }
+      showToast("Report sent. Our team will review it.");
     },
 
     finishOnboarding: () => { try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {} setOnboarded(true); },
     signOut: async () => { await sb?.auth.signOut(); setSession(null); setData(emptyData()); },
-    resetDemo: () => { setData(demoData()); },
-  }), [data, fellows, session, signedIn, hydrated, loading, onboarded, toast, showToast, fellow, requireAccount, refresh, router, sb, set, fail, loadAccount, loadDirectory]);
+  }), [data, campaigns, demoDetails, session, signedIn, hydrated, loading, onboarded, toast, unread, showToast, requireAccount, refresh, campaign, sb, set, fail, loadAccount, loadExplore, authHeaders]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

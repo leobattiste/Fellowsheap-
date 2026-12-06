@@ -1,89 +1,64 @@
 "use client";
 import Link from "next/link";
-import { BadgeCheck, CreditCard, Sprout, LayoutDashboard, Bell, Shield, LifeBuoy, FileText, ScrollText, Users, LogOut, RotateCcw, Gauge, UserRound } from "@/components/hi";
+import { Bell, FileText, ScrollText, Users, LogOut, Gauge, UserRound, LifeBuoy, HandHelping, School, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { NavBar, Group, Row, Switch } from "@/components/ui";
+import { Group, Row, Avatar, Verified } from "@/components/ui";
 
-export default function Profile() {
-  const { me, session, signOut, resetDemo, setListingHidden, showToast, mode, signedIn, listing } = useApp();
-  const initials = me.name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "?";
-  const renews = me.membership && new Date(me.membership.renews).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+export default function Settings() {
+  const { me, session, signOut, showToast, mode, signedIn } = useApp();
 
   return (
     <>
-      <NavBar title="Profile" />
+      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Settings</h1></div>
       {!signedIn ? (
-        <Group footer="Browse freely. You'll need an account to save, message or book Friends.">
-          <Link href="/sign-in" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
-            <span className="grid h-[60px] w-[60px] place-items-center rounded-full border border-line text-forest"><UserRound className="h-6 w-6" /></span>
-            <div className="flex-1">
-              <div className="text-title3 font-semibold">Sign in or create account</div>
-              <div className="text-subhead text-charcoal-60">Join Frensheap for free</div>
+        <Group footer="Browse freely. You'll need an account to donate with your name, save campaigns, message or fundraise.">
+          <Row icon={<UserRound className="h-6 w-6" />} label="Sign in or create account" sub="Joining is free" href="/sign-in" />
+        </Group>
+      ) : (
+        <Group>
+          <Link href={`/u/${me.username ?? me.id}`} className="row-card flex items-center gap-3.5 rounded-[20px] border border-line p-4">
+            <Avatar person={{ id: me.id || "me", name: me.name || "?", avatarUrl: me.avatarUrl }} size={60} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1 text-title3 font-semibold">{me.name}{me.student && <Verified className="h-5 w-5 text-forest" />}</div>
+              <div className="truncate text-subhead text-charcoal-60">{me.username ? `@${me.username}` : "Choose a username"}</div>
+              <div className="truncate text-footnote text-charcoal-60">{me.student ? `Verified student${me.college ? ` · ${me.college}` : ""}` : me.email}</div>
             </div>
           </Link>
         </Group>
-      ) : (
-      <Group>
-        <Link href="/profile/account" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
-          <span className="grid h-[60px] w-[60px] place-items-center rounded-[22%] bg-forest font-serif text-title2 font-semibold text-cream">{initials}</span>
-          <div className="min-w-0 flex-1">
-            <div className="text-title3 font-semibold">{me.name}</div>
-            <div className="truncate text-subhead text-charcoal-60">{me.email || me.city}</div>
-            <div className="mt-0.5 flex items-center gap-1 text-footnote">
-              <BadgeCheck className={me.verified ? "h-6 w-6 text-forest" : "h-6 w-6 text-charcoal/40"} />
-              <span className={me.verified ? "text-forest" : "text-charcoal-60"}>{me.verified ? "Identity verified" : "Verify your identity"}</span>
-            </div>
-          </div>
-        </Link>
-      </Group>
       )}
 
-      {signedIn && <>
-      <Group header="Membership" footer={me.membership ? `Renews ${renews}. Bookings are paid separately to each Friend.` : "Membership unlocks full profiles, messaging and booking."}>
-        <Row icon={<CreditCard className="h-6 w-6" />} label="Membership" href="/profile/membership"
-          detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className="text-forest">Join</span>} />
+      {signedIn && (
+        <Group header="Account">
+          <Row icon={<Edit className="h-6 w-6" />} label="Edit profile" href="/profile/account" />
+          <Row icon={<School className="h-6 w-6" />} label="Student verification" detail={me.student ? "Verified" : "Not verified"} href="/fundraise" />
+          <Row icon={<HandHelping className="h-6 w-6" />} label="Your campaigns" href="/fundraise" />
+          <Row icon={<Bell className="h-6 w-6" />} label="Notifications" href="/profile/notifications" />
+        </Group>
+      )}
+
+      <Group header="About">
+        <Row icon={<Users className="h-6 w-6" />} label="About Frensheap" href="/legal/about" />
+        <Row icon={<Users className="h-6 w-6" />} label="Community guidelines" href="/legal/guidelines" />
+        <Row icon={<ScrollText className="h-6 w-6" />} label="Terms of service" href="/legal/terms" />
+        <Row icon={<FileText className="h-6 w-6" />} label="Privacy policy" href="/legal/privacy" />
+        <Row icon={<LifeBuoy className="h-6 w-6" />} label="Help and feedback" href="mailto:support@frensheap.com" />
       </Group>
 
-      <Group header="Friend" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Friends." : "Listing yourself is free. Set your own rates and hours."}>
-        {me.isFellow ? (
-          <>
-            <Row icon={<LayoutDashboard className="h-6 w-6" />} iconBg="#6B6B6B" label="Friend dashboard" href="/dashboard" detail={listing && listing.approved === false ? "In review" : undefined} />
-            <Row icon={<Sprout className="h-6 w-6" />} iconBg="#555555" label="Edit listing" href="/dashboard/listing" />
-            <Row label="Show my listing" right={<Switch label="Show my listing" checked={!me.fellowHidden}
-              onChange={(v) => { setListingHidden(!v); showToast(v ? "Listing visible" : "Listing hidden"); }} />} />
-          </>
-        ) : (
-          <Row icon={<Sprout className="h-6 w-6" />} iconBg="#6B6B6B" label="Become a Friend" href="/dashboard/listing" />
-        )}
-      </Group>
-
-      <Group header="Settings">
-        <Row icon={<UserRound className="h-6 w-6" />} iconBg="#3A3A3A" label="Account" href="/profile/account" />
-        <Row icon={<Bell className="h-6 w-6" />} iconBg="#2B2B2B" label="Notifications" href="/profile/notifications" />
-        <Row icon={<Shield className="h-6 w-6" />} iconBg="#161616" label="Privacy & Safety" href="/profile/safety" />
-      </Group>
-      </>}
-
-      <Group header="Support">
-        <Row icon={<LifeBuoy className="h-6 w-6" />} iconBg="#555555" label="Help & feedback" href="mailto:support@fellowsheap.com" />
-        <Row icon={<Users className="h-6 w-6" />} iconBg="#8A8A8A" label="Community guidelines" href="/legal/guidelines" />
-        <Row icon={<ScrollText className="h-6 w-6" />} iconBg="#444444" label="Terms of service" href="/legal/terms" />
-        <Row icon={<FileText className="h-6 w-6" />} iconBg="#444444" label="Privacy policy" href="/legal/privacy" />
-      </Group>
-
-      {(me.isAdmin || mode === "demo") && (
+      {(me.isAdmin || mode === "preview") && (
         <Group header="Admin">
-          <Row icon={<Gauge className="h-6 w-6" />} iconBg="#161616" label="Admin dashboard" href="/admin" />
+          <Row icon={<Gauge className="h-6 w-6" />} label="Review campaigns and reports" href="/admin" />
         </Group>
       )}
 
-      {(session || mode === "demo") && (
-        <Group className="mt-6" footer={mode === "demo" ? "Demo mode: data stays on this device." : undefined}>
-          {session && <Row icon={<LogOut className="h-6 w-6" />} iconBg="#2B2B2B" label="Sign out" destructive onClick={() => signOut().then(() => showToast("Signed out"))} />}
-          {mode === "demo" && <Row icon={<RotateCcw className="h-6 w-6" />} iconBg="#8A8A8A" label="Reset demo data" onClick={() => { resetDemo(); showToast("Demo reset"); }} />}
+      {session && (
+        <Group className="mt-6">
+          <button onClick={() => signOut().then(() => showToast("Signed out"))} className="row-card flex min-h-[46px] w-full items-center gap-3 rounded-[28px] border border-line p-4 text-left text-body text-[#D92D20]">
+            <LogOut className="h-6 w-6" />Sign out
+          </button>
         </Group>
       )}
-      <p className="pb-4 pt-6 text-center font-serif text-subhead text-charcoal-60">fellowsheap. · Good company, on your terms.</p>
+      {mode === "preview" && <p className="px-4 pt-4 text-center text-footnote text-charcoal-60">Preview mode: sample campaigns, nothing is charged, data stays on this device.</p>}
+      <p className="pb-4 pt-6 text-center text-subhead text-charcoal-60">Frensheap · Help college students afford the essentials.</p>
     </>
   );
 }

@@ -1,67 +1,82 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ScanFace, Check } from "@/components/hi";
+import { Camera } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { NavBar, Group, Row, Button, Sheet } from "@/components/ui";
+import { NavBar, Group, Row, Switch, Avatar } from "@/components/ui";
 
-export default function Account() {
-  const { me, updateMe, verify: runVerify, showToast, signedIn } = useApp();
+export default function EditProfile() {
+  const { me, updateProfile, uploadPhoto, showToast, signedIn, loading } = useApp();
   const router = useRouter();
-  useEffect(() => { if (!signedIn) router.replace("/sign-in"); }, [signedIn, router]);
+  useEffect(() => { if (!loading && !signedIn) router.replace("/sign-in"); }, [signedIn, loading, router]);
   const [name, setName] = useState(me.name);
-  const [city, setCity] = useState(me.city);
-  const [verify, setVerify] = useState<null | "intro" | "done">(null);
-  useEffect(() => { setName(me.name); setCity(me.city); }, [me.name, me.city]);
-  const dirty = name !== me.name || city !== me.city;
+  const [username, setUsername] = useState(me.username ?? "");
+  const [bio, setBio] = useState(me.bio);
+  const [college, setCollege] = useState(me.college ?? "");
+  const [avatar, setAvatar] = useState(me.avatarUrl);
+  const [busy, setBusy] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  useEffect(() => { setName(me.name); setUsername(me.username ?? ""); setBio(me.bio); setCollege(me.college ?? ""); setAvatar(me.avatarUrl); }, [me.name, me.username, me.bio, me.college, me.avatarUrl]);
+
+  const userOk = !username || /^[a-z0-9_]{3,20}$/.test(username);
+  const dirty = name !== me.name || username !== (me.username ?? "") || bio !== me.bio || college !== (me.college ?? "") || avatar !== me.avatarUrl;
+
+  const save = async () => {
+    if (!userOk) { showToast("Usernames are 3 to 20 lowercase letters, numbers or _"); return; }
+    if (!name.trim()) { showToast("Add your name"); return; }
+    setBusy(true);
+    const ok = await updateProfile({ name: name.trim(), username: username || null, bio, college: college || null, avatarUrl: avatar });
+    setBusy(false);
+    if (ok) showToast("Profile saved");
+  };
 
   return (
     <>
-      <NavBar title="Account" back large={false}
-        right={<button disabled={!dirty} onClick={async () => { await updateMe({ name: name.trim() || me.name, city }); showToast("Saved"); }} className="text-body disabled:opacity-30">Save</button>} />
-      <Group header="Personal information" footer="Friends see your first name and last initial only. Your legal surname, phone and address are never shown.">
-        <Field label="Name" value={name} onChange={setName} />
-        <Field label="City" value={city} onChange={setCity} />
-        <Row label="Email" detail={me.email || "Not set"} />
-      </Group>
-      <Group header="Verification" footer="Identity and age verification is required before booking or offering sessions.">
-        <Row icon={<ScanFace className="h-6 w-6" />} label="Identity & age" detail={me.verified ? "Verified" : "Not verified"} chevron={!me.verified}
-          onClick={me.verified ? undefined : () => setVerify("intro")} />
+      <NavBar title="Edit profile" back large={false}
+        right={<button disabled={!dirty || busy} onClick={save} className="text-body disabled:opacity-30">Save</button>} />
+      <div className="flex flex-col items-center pt-2">
+        <button onClick={() => file.current?.click()} className="relative" aria-label="Change profile photo">
+          <Avatar person={{ id: me.id || "me", name: name || "?", avatarUrl: avatar }} size={96} />
+          <span className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full border border-line bg-cream"><Camera className="h-5 w-5" /></span>
+        </button>
+        <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { const url = await uploadPhoto(f); if (url) setAvatar(url); } }} />
+        {avatar && <button onClick={() => setAvatar(null)} className="mt-2 text-subhead text-charcoal-60 underline underline-offset-4">Remove photo</button>}
+      </div>
+
+      <Group header="Profile" footer="Your name, username, bio and college are public. Your school email is never shown.">
+        <Field label="Name" value={name} onChange={(v) => setName(v.slice(0, 60))} />
+        <Field label="Username" value={username} onChange={(v) => setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))} prefix="@" />
+        {!userOk && <p className="px-4 text-footnote text-[#D92D20]">At least 3 characters: letters, numbers or _</p>}
+        <Field label="College" value={college} onChange={(v) => setCollege(v.slice(0, 120))} placeholder={me.student ? "Required for campaigns" : "Optional"} />
+        <label className="block rounded-[20px] border border-line p-4">
+          <span className="text-body">Bio</span>
+          <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 500))} rows={4} placeholder="A little about you"
+            className="mt-1 w-full resize-none bg-transparent text-body text-charcoal-60 outline-none focus:text-charcoal" />
+          <span className="block text-right text-caption text-charcoal-60">{bio.length}/500</span>
+        </label>
       </Group>
 
-      <Sheet open={verify !== null} onClose={() => setVerify(null)} title="Verify identity">
-        {verify === "intro" ? (
-          <div className="px-6 pt-6 text-center">
-            <ScanFace className="h-6 w-6 mx-auto text-forest" strokeWidth={1.4} />
-            <h2 className="mt-4 font-serif text-title1 font-semibold">Confirm it&apos;s you</h2>
-            <p className="mt-2 text-subhead text-charcoal-60">Scan a government ID and take a quick selfie. Your documents go to our verification partner and are never shown on your profile.</p>
-            <ol className="mt-6 space-y-3 text-left text-body">
-              {["Photograph the front of your ID", "Take a short selfie video", "Get a result in about two minutes"].map((t, i) => (
-                <li key={t} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full border border-line text-footnote font-semibold text-forest">{i + 1}</span>{t}</li>
-              ))}
-            </ol>
-            <Button className="mt-8 w-full" onClick={async () => { if (await runVerify()) setVerify("done"); }}>Start verification</Button>
-            <p className="mt-2 text-caption text-charcoal-60">Test mode: completes instantly. Launch uses Stripe Identity or a similar provider.</p>
-          </div>
-        ) : (
-          <div className="px-6 pt-16 text-center">
-            <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest text-cream"><Check className="h-6 w-6" strokeWidth={3} /></span>
-            <h2 className="mt-5 font-serif text-title1 font-semibold">You&apos;re verified</h2>
-            <p className="mt-2 text-subhead text-charcoal-60">A verified badge now shows wherever Friends see you.</p>
-            <Button className="mt-8 w-full" onClick={() => setVerify(null)}>Done</Button>
-          </div>
-        )}
-      </Sheet>
+      <Group header="Messages" footer="When off, people you haven't talked with can't send you new message requests.">
+        <Row label="Allow message requests" right={<Switch label="Allow message requests" checked={me.allowRequests}
+          onChange={async (v) => { if (await updateProfile({ allowRequests: v })) showToast(v ? "Message requests on" : "Message requests off"); }} />} />
+      </Group>
+
+      <Group header="Sign-in">
+        <Row label="Email" detail={me.email || "Not set"} />
+        <Row label="Change password" href="/reset-password" />
+      </Group>
     </>
   );
 }
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function Field({ label, value, onChange, prefix, placeholder }: { label: string; value: string; onChange: (v: string) => void; prefix?: string; placeholder?: string }) {
   return (
     <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
-      <span className="flex flex-1 items-center gap-3">
-        <span className="w-20 text-body">{label}</span>
-        <input value={value} onChange={(e) => onChange(e.target.value)} className="flex-1 bg-transparent text-right text-body text-charcoal-60 focus:text-charcoal focus:outline-none" />
+      <span className="w-24 text-body">{label}</span>
+      <span className="flex flex-1 items-center justify-end gap-0.5">
+        {prefix && <span className="text-body text-charcoal-60">{prefix}</span>}
+        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+          className="min-w-0 flex-1 bg-transparent text-right text-body text-charcoal-60 placeholder:text-charcoal/40 focus:text-charcoal focus:outline-none" />
       </span>
     </label>
   );

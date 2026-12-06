@@ -15,13 +15,13 @@ const ageFrom = (iso: string) => {
 
 export default function SignIn() {
   const router = useRouter();
-  const { updateMe, showToast, mode: appMode } = useApp();
+  const { updateProfile, showToast, mode: appMode } = useApp();
   const [mode, setMode] = useState<"in" | "up">("up");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [birthdate, setBirthdate] = useState("");
-  const [city, setCity] = useState("Orlando, FL");
+  const [username, setUsername] = useState("");
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,26 +30,30 @@ export default function SignIn() {
   const age = birthdate ? ageFrom(birthdate) : null;
   const underage = age !== null && age < 18;
   const emailOk = /\S+@\S+\.\S+/.test(email);
-  const valid = emailOk && password.length >= 8 && (mode === "in" || (name.trim().includes(" ") && age !== null && !underage && agree));
+  const userOk = /^[a-z0-9_]{3,20}$/.test(username);
+  const valid = emailOk && password.length >= 8 && (mode === "in" || (name.trim().length >= 2 && userOk && age !== null && !underage && agree));
 
   const submit = async () => {
     setError(null);
     const sb = getSupabase();
     if (!sb) {
-      if (name.trim()) await updateMe({ name: name.trim() });
+      if (name.trim()) await updateProfile({ name: name.trim(), username });
       showToast(mode === "up" ? "Account created" : "Signed in");
-      return router.push("/discover");
+      return router.push("/explore");
     }
     setBusy(true);
-    const [c, s] = city.split(",").map((x) => x.trim());
+    if (mode === "up") {
+      const { data: taken } = await sb.rpc("public_profile", { p_username: username });
+      if (taken) { setBusy(false); return setError("That username is taken. Try another."); }
+    }
     const res = mode === "up"
-      ? await sb.auth.signUp({ email, password, options: { data: { full_name: name.trim(), birthdate, city: c, state: s }, emailRedirectTo: `${location.origin}/discover` } })
+      ? await sb.auth.signUp({ email, password, options: { data: { full_name: name.trim(), username, birthdate }, emailRedirectTo: `${location.origin}/explore` } })
       : await sb.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (res.error) return setError(res.error.message === "Invalid login credentials" ? "That email and password don't match. Try again or reset your password." : res.error.message);
     if (mode === "up" && !res.data.session) return setSent("confirm");
     showToast(mode === "up" ? "Welcome to Frensheap" : "Signed in");
-    router.push("/discover");
+    router.push("/explore");
   };
 
   const reset = async () => {
@@ -81,30 +85,30 @@ export default function SignIn() {
     <>
       <NavBar title={mode === "up" ? "Create account" : "Sign in"} back />
       <div className="px-4 pt-1"><Segmented value={mode} onChange={(m) => { setMode(m); setError(null); }} options={[{ value: "up", label: "Create account" }, { value: "in", label: "Sign in" }]} /></div>
-      <Group className="mt-5" footer={mode === "up" ? "Friends see your first name and last initial only." : undefined}>
-        {mode === "up" && <Input label="Full name" value={name} onChange={setName} autoComplete="name" placeholder="First and last" />}
+      <Group className="mt-5" footer={mode === "up" ? "Your name and username are shown on your profile. Your email stays private." : undefined}>
+        {mode === "up" && <Input label="Name" value={name} onChange={(v) => setName(v.slice(0, 60))} autoComplete="name" placeholder="First and last" />}
+        {mode === "up" && <Input label="Username" value={username} onChange={(v) => setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))} autoComplete="username" autoCapitalize="none" placeholder="3 to 20 letters or numbers" />}
         <Input label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" inputMode="email" autoCapitalize="none" />
         <Input label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="8+ characters" />
       </Group>
       {mode === "up" && (
-        <Group footer={underage ? <span className="text-[#2B2B2B]">You must be 18 or older to use Frensheap.</span> : "Your birthday stays private. It's only used to confirm you're 18+."}>
+        <Group footer={underage ? <span className="text-[#2B2B2B]">You must be 18 or older to use Frensheap.</span> : "Your birthday stays private. It's only used to confirm you're 18 or older."}>
           <Input label="Birthday" type="date" value={birthdate} onChange={setBirthdate} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} />
-          <Input label="City" value={city} onChange={setCity} autoComplete="address-level2" placeholder="City, State" />
         </Group>
       )}
       {mode === "up" && (
         <label className="mx-8 mt-4 flex items-start gap-3 text-footnote text-charcoal-60">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-forest" />
-          I agree to the Terms and Community Guidelines, including that Frensheap is for platonic companionship only.
+          I&apos;m 18 or older and agree to the Terms, Privacy Policy and Community Guidelines.
         </label>
       )}
       {error && <p className="mx-8 mt-3 text-footnote text-[#2B2B2B]" role="alert">{error}</p>}
       <div className="px-4 pt-6">
         <Button className="w-full" disabled={!valid || busy} onClick={submit}>{busy ? "One moment…" : mode === "up" ? "Create account" : "Sign in"}</Button>
         {mode === "in" && appMode === "live" && <button onClick={reset} className="mt-3 w-full text-body text-forest">Forgot password?</button>}
-        {mode === "up" && name.trim() && !name.trim().includes(" ") && <p className="mt-2 text-center text-footnote text-charcoal-60">Add your last name too</p>}
+        {mode === "up" && username && !userOk && <p className="mt-2 text-center text-footnote text-charcoal-60">Usernames need at least 3 characters</p>}
       </div>
-      {appMode === "demo" && <p className="px-8 pt-4 text-center text-caption text-charcoal-60">Demo mode: accounts are stored on this device.</p>}
+      {appMode === "preview" && <p className="px-8 pt-4 text-center text-caption text-charcoal-60">Preview mode: accounts are stored on this device.</p>}
     </>
   );
 }

@@ -1,112 +1,135 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { getSupabase, errText, hashTone } from "@/lib/supabase";
+import Link from "next/link";
 import clsx from "clsx";
-import { Users, Sprout, ScanFace, CalendarDays, CreditCard, Receipt, Flag, ShieldAlert, Tags, BarChart3, Settings2 } from "@/components/hi";
+import { getSupabase, errText } from "@/lib/supabase";
+import { Attachment, Flag, HandHelping } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { ACTIVITIES } from "@/lib/demo-data";
-import { NavBar, Group, Row, Segmented, Avatar, Verified, Button } from "@/components/ui";
+import { dollars, category } from "@/lib/categories";
+import { NavBar, Button, Empty } from "@/components/ui";
+import { STATUS_LABEL } from "@/components/campaign-card";
 
-type Tab = "overview" | "fellows" | "moderation";
+type Tab = "campaigns" | "reports";
+interface AdminCampaign {
+  id: string; title: string; category: string; description: string; goal_cents: number; raised_cents: number; status: string;
+  college: string; created_at: string; school_email: string | null; reports: number;
+  documents: { path: string; name: string }[];
+  student: { id: string; name: string; username: string | null };
+}
+interface AdminReport {
+  id: string; reason: string; details: string | null; status: string; created_at: string; campaign_id: string | null; campaign_title: string | null;
+  subject: { id: string; name: string; username: string | null }; reporter: string;
+}
 
 export default function Admin() {
-  const { fellows, bookings, showToast, mode, me, refresh } = useApp();
-  const [tab, setTab] = useState<Tab>("overview");
-  const [queue, setQueue] = useState([
-    { id: "m1", kind: "Message", reason: "Off-platform payment", excerpt: "just venmo me instead and we skip the fees", from: "Member #4821" },
-    { id: "m2", kind: "Profile", reason: "Romantic terminology", excerpt: "Looking for a date night companion…", from: "Friend application" },
-    { id: "m3", kind: "Report", reason: "No-show", excerpt: "Friend didn't arrive and stopped replying", from: "Member #3310" },
-  ]);
-  // Listings: live data from admin_listings(); demo approves locally.
-  type L = { id: string; name: string; city: string; approved: boolean; hidden: boolean; sample: boolean; verified: boolean };
-  const [listings, setListings] = useState<L[]>(() => fellows.map((f) => ({ id: f.id, name: f.displayName, city: f.city, approved: f.verified, hidden: false, sample: true, verified: f.verified })));
-  const load = useCallback(async () => {
-    if (mode !== "live") return;
-    const { data, error } = await getSupabase()!.rpc("admin_listings");
-    if (error) return showToast(errText(error));
-    setListings((data as { id: string; display_name: string; city: string | null; approved: boolean; hidden: boolean; sample: boolean; verified: boolean }[])
-      .map((r) => ({ id: r.id, name: r.display_name, city: r.city ?? "Online", approved: r.approved, hidden: r.hidden, sample: r.sample, verified: r.verified })));
-  }, [mode, showToast]);
-  useEffect(() => { load(); }, [load]);
-  const setApproval = async (l: L, approved: boolean) => {
-    if (mode === "live") {
-      const { error } = await getSupabase()!.rpc("admin_set_approval", { p_fellow: l.id, p_approved: approved });
-      if (error) return showToast(errText(error));
-      await load(); refresh();
-    } else setListings((ls) => ls.map((x) => x.id === l.id ? { ...x, approved } : x));
-    showToast(approved ? `${l.name} approved` : `${l.name} unpublished`);
-  };
-  const pending = listings.filter((l) => !l.approved);
+  const { showToast, mode, me, campaigns, refresh } = useApp();
+  const [tab, setTab] = useState<Tab>("campaigns");
+  const [items, setItems] = useState<AdminCampaign[]>([]);
+  const [reports, setReports] = useState<AdminReport[]>([]);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const sb = getSupabase();
 
-  if (mode === "live" && !me.isAdmin) {
-    return (<><NavBar title="Admin" back="/profile" large={false} /><p className="px-8 pt-20 text-center text-subhead text-charcoal-60">This area is for Frensheap admins.</p></>);
-  }
+  const load = useCallback(async () => {
+    if (mode !== "live") {
+      setItems(campaigns.map((c) => ({ id: c.id, title: c.title, category: c.category, description: c.description, goal_cents: c.goalCents, raised_cents: c.raisedCents, status: c.status, college: c.college, created_at: c.createdAt, school_email: `${c.student.username}@school.edu`, reports: 0, documents: [], student: { id: c.student.id, name: c.student.name, username: c.student.username } })));
+      return;
+    }
+    const [a, r] = await Promise.all([sb!.rpc("admin_campaigns"), sb!.rpc("admin_reports")]);
+    if (a.error) return showToast(errText(a.error));
+    setItems((a.data ?? []) as AdminCampaign[]);
+    setReports((r.data ?? []) as AdminReport[]);
+  }, [mode, sb, showToast, campaigns]);
+  useEffect(() => { load(); }, [load]);
+
+  if (mode === "live" && !me.isAdmin) return <><NavBar title="Admin" back large={false} /><Empty icon={<Flag className="h-6 w-6" />} title="Admins only" text="This area is for the Frensheap review team." /></>;
+
+  const setStatus = async (id: string, status: "active" | "rejected" | "closed") => {
+    if (mode !== "live") { showToast("Preview only"); return; }
+    const { error } = await sb!.rpc("admin_set_campaign", { p_id: id, p_status: status, p_note: notes[id] ?? "" });
+    if (error) return showToast(errText(error));
+    showToast(status === "active" ? "Approved" : status === "rejected" ? "Sent back with note" : "Campaign closed");
+    load(); refresh();
+  };
+  const openDoc = async (path: string) => {
+    const { data, error } = await sb!.storage.from("campaign-docs").createSignedUrl(path, 60);
+    if (error) return showToast(errText(error));
+    window.open(data.signedUrl, "_blank", "noopener");
+  };
+  const resolve = async (id: string, status: "actioned" | "dismissed") => {
+    const { error } = await sb!.from("reports").update({ status }).eq("id", id);
+    if (error) return showToast(errText(error));
+    load();
+  };
+
+  const pending = items.filter((c) => c.status === "pending");
+  const live = items.filter((c) => c.status === "active");
 
   return (
     <>
-      <NavBar title="Admin" back="/profile" />
-      <div className="px-4 pt-1"><Segmented value={tab} onChange={setTab} options={[{ value: "overview", label: "Overview" }, { value: "fellows", label: "Friends" }, { value: "moderation", label: `Moderation${queue.length ? ` (${queue.length})` : ""}` }]} /></div>
+      <NavBar title="Admin" back large={false} />
+      <div role="tablist" className="flex border-b border-line px-4">
+        {(["campaigns", "reports"] as const).map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+            className={clsx("-mb-px h-[46px] flex-1 border-b-2 text-body", tab === t ? "border-forest text-forest" : "border-transparent text-charcoal-60")}>
+            {t === "campaigns" ? `Review${pending.length ? ` (${pending.length})` : ""}` : `Reports${reports.length ? ` (${reports.length})` : ""}`}
+          </button>
+        ))}
+      </div>
 
-      {tab === "overview" && (
-        <>
-          <div className="mx-4 mt-4 grid grid-cols-2 gap-2">
-            {[
-              ["Members", "1,284", "+12% this month"], ["Friends", String(listings.length), `${pending.length} awaiting review`],
-              ["Bookings", String(bookings.length + 214), "this month"], ["MRR", "$9,860", "membership revenue"],
-            ].map(([l, v, s]) => (
-              <div key={l} className="rounded-[20px] border border-line p-4">
-                <div className="text-footnote text-charcoal-60">{l}</div>
-                <div className="text-title1 font-semibold tabular-nums">{v}</div>
-                <div className="text-caption text-charcoal-60">{s}</div>
+      {tab === "campaigns" ? (
+        <div className="flex flex-col gap-3 px-4 pt-4">
+          {!pending.length && <p className="text-subhead text-charcoal-60">No campaigns waiting for review.</p>}
+          {pending.map((c) => (
+            <article key={c.id} className="rounded-[20px] border border-line p-4">
+              <p className="text-footnote text-charcoal-60">{category(c.category as never).name} · {dollars(c.goal_cents)} goal · {new Date(c.created_at).toLocaleDateString()}</p>
+              <Link href={`/campaign/${c.id}`} className="mt-1 block text-headline font-semibold underline-offset-4 hover:underline">{c.title}</Link>
+              <p className="mt-1 text-subhead">{c.student.name}{c.student.username ? ` (@${c.student.username})` : ""} · {c.college}</p>
+              <p className="text-footnote text-charcoal-60">School email: {c.school_email ?? "none"}</p>
+              <p className="mt-2 line-clamp-4 text-subhead">{c.description}</p>
+              {c.documents.length > 0 && (
+                <div className="mt-2 flex flex-col gap-1">
+                  {c.documents.map((d) => (
+                    <button key={d.path} onClick={() => openDoc(d.path)} className="flex items-center gap-2 text-left text-subhead underline underline-offset-4"><Attachment className="h-5 w-5" />{d.name}</button>
+                  ))}
+                </div>
+              )}
+              <textarea value={notes[c.id] ?? ""} onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })} rows={2} placeholder="Note to the student (shown if sent back)"
+                className="mt-3 w-full resize-none rounded-[20px] border border-line p-3 text-subhead outline-none" />
+              <div className="mt-2 flex gap-2">
+                <Button variant="tinted" className="flex-1" onClick={() => setStatus(c.id, "rejected")}>Send back</Button>
+                <Button className="flex-1" onClick={() => setStatus(c.id, "active")}>Approve</Button>
               </div>
-            ))}
-          </div>
-          <p className="px-8 pt-2 text-center text-caption text-charcoal-60">Sample figures for layout. Wire to Supabase views once live.</p>
-          <Group header="Manage">
-            {([
-              [Users, "#161616", "Users", "All registered accounts"], [Sprout, "#6B6B6B", "Friends", "Approve and manage listings"],
-              [ScanFace, "#3A3A3A", "Verification", "Identity checks"], [CalendarDays, "#555555", "Bookings", "Requests and cancellations"],
-              [CreditCard, "#444444", "Memberships", "Subscriptions"], [Receipt, "#8A8A8A", "Transactions", "Payments, refunds, disputes"],
-              [Flag, "#2B2B2B", "Reports", "User complaints"], [ShieldAlert, "#2B2B2B", "Moderation", "Flagged profiles and messages"],
-              [Tags, "#A8A8A8", "Categories", `${ACTIVITIES.length} activities`], [BarChart3, "#161616", "Analytics", "Growth, retention, conversion"],
-              [Settings2, "#161616", "Settings", "Platform policies"],
-            ] as const).map(([I, c, l, s]) => (
-              <Row key={l} icon={<I className="h-6 w-6" />} iconBg={c} label={l} sub={s} chevron
-                onClick={() => l === "Moderation" ? setTab("moderation") : l === "Friends" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
-            ))}
-          </Group>
-        </>
-      )}
-
-      {tab === "fellows" && (
-        <Group header={`${listings.length} listings · ${pending.length} awaiting review`} className="mt-2">
-          {listings.map((l) => (
-            <Row key={l.id} icon={<Avatar fellow={{ displayName: l.name, photoUrl: fellows.find((f) => f.id === l.id)?.photoUrl, tone: hashTone(l.id) }} size={29} />} iconBg="transparent"
-              label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
-              sub={`${l.city}${l.hidden ? " · Hidden by Friend" : ""}`}
-              right={!l.approved
-                ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote text-cream">Approve</button>
-                : <button onClick={() => setApproval(l, false)} className="text-footnote text-charcoal-60">Live · Unpublish</button>} />
+            </article>
           ))}
-        </Group>
-      )}
 
-      {tab === "moderation" && (
-        <div className="space-y-3 px-4 pt-4">
-          {queue.length ? queue.map((q) => (
-            <div key={q.id} className="rounded-[20px] border border-line p-4">
-              <div className="flex items-center justify-between">
-                <span className={clsx("inline-flex h-[46px] items-center rounded-full px-4 text-footnote font-semibold", q.kind === "Report" ? "border border-forest text-[#5A5A5A]" : "bg-[#2B2B2B]/12 text-[#161616]")}>{q.kind}</span>
-                <span className="text-footnote text-charcoal-60">{q.from}</span>
+          <h2 className="mt-4 text-title3 font-semibold">Live campaigns</h2>
+          {live.map((c) => (
+            <div key={c.id} className="flex items-center gap-3 rounded-[20px] border border-line p-4">
+              <HandHelping className="h-6 w-6 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <Link href={`/campaign/${c.id}`} className="block truncate text-body">{c.title}</Link>
+                <p className="text-footnote text-charcoal-60">{dollars(c.raised_cents)} of {dollars(c.goal_cents)}{c.reports ? ` · ${c.reports} open reports` : ""} · {STATUS_LABEL[c.status as "active"]}</p>
               </div>
-              <div className="mt-2 text-headline">{q.reason}</div>
-              <p className="mt-1 rounded-[20px] bg-cream px-3 py-2 text-subhead italic text-charcoal/80">“{q.excerpt}”</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button variant="tinted" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Dismissed"); }}>Dismiss</Button>
-                <Button variant="dark" onClick={() => { setQueue(queue.filter((x) => x.id !== q.id)); showToast("Action taken"); }}>Remove & warn</Button>
-              </div>
+              <Button variant="tinted" onClick={() => { if (confirm("Close this campaign?")) setStatus(c.id, "closed"); }}>Close</Button>
             </div>
-          )) : <p className="pt-16 text-center text-subhead text-charcoal-60">The queue is clear.</p>}
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3 px-4 pt-4">
+          {!reports.length && <p className="text-subhead text-charcoal-60">No open reports.</p>}
+          {reports.map((r) => (
+            <article key={r.id} className="rounded-[20px] border border-line p-4">
+              <p className="text-footnote text-charcoal-60">{new Date(r.created_at).toLocaleString()} · from {r.reporter}</p>
+              <p className="mt-1 text-headline font-semibold">{r.reason}</p>
+              <p className="text-subhead">About <Link className="underline underline-offset-4" href={`/u/${r.subject.username ?? r.subject.id}`}>{r.subject.name}</Link>
+                {r.campaign_id && <> · <Link className="underline underline-offset-4" href={`/campaign/${r.campaign_id}`}>{r.campaign_title}</Link></>}</p>
+              {r.details && <p className="mt-1 text-subhead text-charcoal-60">{r.details}</p>}
+              <div className="mt-3 flex gap-2">
+                <Button variant="tinted" className="flex-1" onClick={() => resolve(r.id, "dismissed")}>Dismiss</Button>
+                <Button className="flex-1" onClick={() => resolve(r.id, "actioned")}>Mark handled</Button>
+              </div>
+            </article>
+          ))}
         </div>
       )}
     </>

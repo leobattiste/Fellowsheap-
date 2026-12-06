@@ -1,6 +1,28 @@
 import type { ComponentType, CSSProperties } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  CheckmarkCircle02Icon,
+  ShoppingBasket01Icon,
+  Home01Icon,
+  BulbIcon,
+  Bus01Icon,
+  Mortarboard01Icon,
+  Book02Icon,
+  LaptopIcon,
+  Medicine01Icon,
+  ShampooIcon,
+  TShirtIcon,
+  Baby01Icon,
+  Alert01Icon,
+  Edit02Icon,
+  ImageAdd01Icon,
+  DocumentAttachmentIcon,
+  Megaphone01Icon,
+  School01Icon,
+  Coins01Icon,
+  Link01Icon,
+  PlusSignIcon,
+  HandHelpingIcon,
   Add01Icon,
   Alert02Icon,
   ArrowLeft01Icon,
@@ -153,3 +175,27 @@ export const ShieldAlert = mk(ShieldEnergyIcon);
 export const Tags = mk(Tag01Icon);
 export const BarChart3 = mk(ChartBarLineIcon);
 export const Settings2 = mk(Settings02Icon);
+
+/* Fundraising */
+export const Basket = mk(ShoppingBasket01Icon);
+export const House = mk(Home01Icon);
+export const Bulb = mk(BulbIcon);
+export const Bus = mk(Bus01Icon);
+export const GradCap = mk(Mortarboard01Icon);
+export const Books = mk(Book02Icon);
+export const Laptop = mk(LaptopIcon);
+export const Medicine = mk(Medicine01Icon);
+export const Shampoo = mk(ShampooIcon);
+export const Shirt = mk(TShirtIcon);
+export const Baby = mk(Baby01Icon);
+export const Alert = mk(Alert01Icon);
+export const Edit = mk(Edit02Icon);
+export const ImageAdd = mk(ImageAdd01Icon);
+export const Attachment = mk(DocumentAttachmentIcon);
+export const Megaphone = mk(Megaphone01Icon);
+export const School = mk(School01Icon);
+export const Coins = mk(Coins01Icon);
+export const LinkIcon = mk(Link01Icon);
+export const PlusSign = mk(PlusSignIcon);
+export const HandHelping = mk(HandHelpingIcon);
+export const CheckmarkCircle = mk(CheckmarkCircle02Icon);

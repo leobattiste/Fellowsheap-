@@ -1,54 +1,66 @@
 "use client";
 import Link from "next/link";
-import { MessageCircle, Search } from "@/components/hi";
 import { useState } from "react";
+import clsx from "clsx";
+import { MessageCircle } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { NavBar, Empty, Avatar, Button } from "@/components/ui";
+import { Empty, Avatar, Button, Verified } from "@/components/ui";
 import { relTime } from "@/lib/format";
 
 export default function Messages() {
-  const { conversations, signedIn, loading } = useApp();
-  const [q, setQ] = useState("");
-  const list = conversations
-    .filter((c) => c.lastAt && c.peer.name.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => +new Date(b.lastAt!) - +new Date(a.lastAt!));
+  const { threads, signedIn, loading } = useApp();
+  const [tab, setTab] = useState<"inbox" | "requests">("inbox");
+  const withLast = threads.map((t) => {
+    const m = t.messages[t.messages.length - 1];
+    return t.lastAt || !m ? t : { ...t, lastAt: m.at, lastText: m.text, lastFromMe: m.fromMe };
+  });
+  const requests = withLast.filter((t) => t.status === "request" && !t.requestedByMe);
+  const inbox = withLast.filter((t) => !(t.status === "request" && !t.requestedByMe));
+  const list = (tab === "inbox" ? inbox : requests).filter((t) => t.lastAt);
 
   return (
     <>
-      <NavBar title="Messages">
-        <label className="flex h-[46px] items-center gap-2 rounded-full border border-line px-4">
-          <Search className="h-6 w-6 text-charcoal-60" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-full flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search conversations" />
-        </label>
-      </NavBar>
+      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Messages</h1></div>
+      {signedIn && (
+        <div role="tablist" className="mt-2 flex border-b border-line px-4">
+          {(["inbox", "requests"] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+              className={clsx("-mb-px h-[46px] flex-1 border-b-2 text-body", tab === t ? "border-forest text-forest" : "border-transparent text-charcoal-60")}>
+              {t === "inbox" ? "Inbox" : `Requests${requests.length ? ` (${requests.length})` : ""}`}
+            </button>
+          ))}
+        </div>
+      )}
       {!signedIn ? (
-        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Your conversations with Friends and Members live here."
+        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Students and supporters can message each other privately."
           action={<Link href="/sign-in"><Button variant="tinted">Sign in</Button></Link>} />
       ) : list.length ? (
-        <ul className="pt-1">
-          {list.map((c) => (
-            <li key={c.id}>
-              <Link href={`/messages/${c.id}`} className="flex items-center gap-3 pl-4 active:bg-charcoal/5">
-                <div className="relative">
-                  {c.unread > 0 && <span className="absolute -left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-forest" aria-label="Unread" />}
-                  <Avatar fellow={{ displayName: c.peer.name, photoUrl: c.peer.photoUrl, tone: c.peer.tone }} size={52} />
-                </div>
-                <div className="hairline min-w-0 flex-1 py-3 pr-4">
+        <ul className="flex flex-col gap-2.5 px-4 pt-3">
+          {tab === "requests" && <p className="pb-1 text-subhead text-charcoal-60">Messages from people you haven&apos;t talked with yet. You never have to respond, and you can decline or block anyone.</p>}
+          {list.map((t) => (
+            <li key={t.id}>
+              <Link href={`/messages/${t.id}`} className="row-card flex items-center gap-3 rounded-[20px] border border-line p-4">
+                <Avatar person={t.peer} size={52} />
+                <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-headline">{c.peer.name}{c.role === "fellow" && <span className="ml-1.5 text-footnote font-normal text-charcoal-60">Member</span>}</span>
-                    <span className="shrink-0 text-subhead text-charcoal-60">{relTime(c.lastAt!)}</span>
+                    <span className="flex min-w-0 items-center gap-1 truncate text-headline font-semibold">{t.peer.name}{t.peer.verified && <Verified className="h-[18px] w-[18px] shrink-0 text-forest" />}</span>
+                    <span className="shrink-0 text-footnote text-charcoal-60">{relTime(t.lastAt!)}</span>
                   </div>
-                  <p className={`line-clamp-2 text-subhead ${c.unread ? "text-charcoal" : "text-charcoal-60"}`}>
-                    {c.lastFrom === "system" ? `📅 ${c.lastText}` : c.lastFrom === "me" ? `You: ${c.lastText}` : c.lastText}
+                  <p className={clsx("line-clamp-2 text-subhead", t.unread ? "text-charcoal" : "text-charcoal-60")}>
+                    {t.lastFromMe ? `You: ${t.lastText}` : t.lastText}
                   </p>
+                  {t.status === "request" && t.requestedByMe && <p className="mt-0.5 text-footnote text-charcoal-60">Request sent</p>}
                 </div>
+                {t.unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-forest" aria-label="Unread" />}
               </Link>
             </li>
           ))}
         </ul>
       ) : loading ? null : (
-        <Empty icon={<MessageCircle className="h-6 w-6" />} title="No messages yet" text="Say hello to a Friend before you book. Every conversation stays inside Frensheap."
-          action={<Link href="/discover"><Button variant="tinted">Find a Friend</Button></Link>} />
+        <Empty icon={<MessageCircle className="h-6 w-6" />}
+          title={tab === "inbox" ? "No messages yet" : "No requests"}
+          text={tab === "inbox" ? "Message a student from their campaign to share encouragement or advice." : "New message requests from people you don't know show up here."}
+          action={tab === "inbox" ? <Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link> : undefined} />
       )}
     </>
   );

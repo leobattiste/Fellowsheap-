@@ -3,59 +3,54 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, UsersGroup, Heart, CalendarDays, MessageCircle, Bell, Menu, Settings2, LogOut } from "@/components/hi";
+import { UserCircle, Compass, Heart, HandHelping, MessageCircle, Bell, Menu, Settings2, LogOut } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
-  { href: "/discover", label: "Friends", Icon: UsersGroup },
+  { href: "/explore", label: "Explore", Icon: Compass },
+  { href: "/saved", label: "Saved", Icon: Heart },
+  { href: "/fundraise", label: "Fundraise", Icon: HandHelping },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
-  { href: "/bookings", label: "Bookings", Icon: CalendarDays },
-  { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/profile", label: "Settings", Icon: Settings2 },
 ];
 
-const TABBED = ["/discover", "/saved", "/bookings", "/messages", "/profile", "/dashboard", "/admin"];
+const TABBED = ["/explore", "/saved", "/fundraise", "/messages", "/profile", "/admin", "/u"];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { toast, conversations, onboarded, hydrated, session, signOut, showToast, me, listing } = useApp();
-  const showTabs = TABBED.some((t) => path === t || (path.startsWith(t + "/") && !path.startsWith("/messages/")));
-  const unread = conversations.reduce((n, c) => n + c.unread, 0);
+  const { toast, unread, onboarded, hydrated, session, signOut, showToast, me, signedIn } = useApp();
+  const showTabs = TABBED.some((t) => path === t || (path.startsWith(t + "/") && !path.startsWith("/messages/") && !path.startsWith("/fundraise/edit")));
 
   const scrollRef = useRef<HTMLElement>(null);
   useEffect(() => { scrollRef.current?.scrollTo(0, 0); window.scrollTo(0, 0); }, [path]);
 
   useEffect(() => {
-    if (hydrated && !onboarded && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal")) router.replace("/welcome");
+    if (hydrated && !onboarded && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal") && !path.startsWith("/campaign/") && !path.startsWith("/u/")) router.replace("/welcome");
   }, [hydrated, onboarded, path, router]);
 
   const [menu, setMenu] = useState(false);
   useEffect(() => { setMenu(false); }, [path]);
   const inNotifs = path.startsWith("/profile/notifications");
-  const inProfile = !inNotifs && (path.startsWith("/profile") || path.startsWith("/dashboard") || path.startsWith("/admin"));
-
-  const publicProfile = me.isFellow || listing ? "/fellow/me" : "/profile";
-  const iconBtn = (active: boolean) =>
-    clsx("relative grid h-[46px] w-[46px] place-items-center rounded-full transition-colors duration-200",
-      "text-forest");
+  const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
+  const iconBtn = "relative grid h-[46px] w-[46px] place-items-center rounded-full text-forest";
 
   return (
     <div className="app-frame flex flex-col">
       {showTabs && (
         <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
-          <Link href="/discover" className="flex items-center" aria-label="Frensheap home">
+          <Link href="/explore" className="flex items-center" aria-label="Frensheap home">
             <span className="text-body font-normal">Frensheap</span>
           </Link>
           <div className="-mr-[11px] flex items-center">
-            <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn(inProfile)}>
+            <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn}>
               <UserCircle className="h-6 w-6" />
             </Link>
-            <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn(inNotifs)}>
+            <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn}>
               <Bell className="h-6 w-6" />
             </Link>
-            <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn(false)}>
+            <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn}>
               <Menu className="h-6 w-6" />
               {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-forest" />}
             </button>
@@ -83,7 +78,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-forest px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
-              {(href === "/discover" || href === "/saved") && <div className="mx-4 my-1 h-px bg-line" />}
+              {(href === "/explore" || href === "/messages") && <div className="mx-4 my-1 h-px bg-line" />}
               </div>
             );
           })}

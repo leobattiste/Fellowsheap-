@@ -18,7 +18,7 @@ export default function ResetPassword() {
     setBusy(false);
     if (e) return setError(e.message);
     showToast("Password updated");
-    router.replace("/discover");
+    router.replace("/explore");
   };
 
   return (

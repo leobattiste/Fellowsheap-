@@ -2,22 +2,23 @@
 import Link from "next/link";
 import { Heart } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { NavBar, Empty, Button } from "@/components/ui";
-import { FellowTile } from "@/components/fellow-card";
+import { Empty, Button } from "@/components/ui";
+import { CampaignCard } from "@/components/campaign-card";
 
 export default function Saved() {
-  const { saved, fellow } = useApp();
-  const list = saved.map(fellow).filter(Boolean);
+  const { saved, campaign, signedIn } = useApp();
+  const list = saved.map(campaign).filter((c): c is NonNullable<typeof c> => Boolean(c));
   return (
     <>
-      <NavBar title="Bookmarks" />
+      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Saved</h1></div>
       {list.length ? (
-        <div className="grid grid-cols-2 gap-x-3 gap-y-5 px-4 pt-2">
-          {list.map((f) => <FellowTile key={f!.id} f={f!} />)}
+        <div className="mt-3 flex flex-col gap-7 px-4 pb-6">
+          {list.map((c) => <CampaignCard key={c.id} c={c} />)}
         </div>
       ) : (
-        <Empty icon={<Heart className="h-6 w-6" />} title="No bookmarks yet" text="Tap the bookmark on any Friend to keep them here for your next plan."
-          action={<Link href="/discover"><Button variant="tinted">Browse Friends</Button></Link>} />
+        <Empty icon={<Heart className="h-6 w-6" />} title="Nothing saved yet"
+          text={signedIn ? "Tap the bookmark on any campaign to come back to it later." : "Sign in to save campaigns and come back to them later."}
+          action={signedIn ? <Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link> : <Link href="/sign-in"><Button variant="tinted">Sign in</Button></Link>} />
       )}
     </>
   );

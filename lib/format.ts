@@ -7,12 +7,12 @@ export const relTime = (iso: string) => {
   return d.toLocaleDateString(undefined, { month: "numeric", day: "numeric", year: "2-digit" });
 };
 
-/** Lightweight client-side screen; server-side moderation runs on insert (see supabase/functions). */
+/** Client-side hint shown while typing. The server also flags these messages on send. */
 export function screenMessage(text: string): null | string {
   const t = text.toLowerCase();
-  if (/\b(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(t) || /(cash ?app|venmo|zelle|paypal|whatsapp|telegram)/.test(t))
-    return "Keep contact and payments on Frensheap. Off-platform payments aren't protected.";
-  if (/(hook ?up|sexy|nudes|massage|overnight|girlfriend experience|\bgfe\b|date me)/.test(t))
-    return "Frensheap is strictly platonic. Romantic or sexual requests break the community guidelines.";
+  if (/\b(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(t) || /(cash ?app|venmo|zelle|paypal|apple ?pay|whatsapp|telegram)/.test(t))
+    return "Keep donations and contact on Frensheap. Money sent outside the platform isn't protected, and asking for it can get a campaign removed.";
+  if (/(hook ?up|sexy|nudes|sugar|date me|send (me )?(pics|photos))/.test(t))
+    return "Messages must stay respectful. Romantic or sexual requests break the community guidelines.";
   return null;
 }
