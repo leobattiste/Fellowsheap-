@@ -1,7 +1,7 @@
 # Fellowsheap native iOS app (SwiftUI)
 
 Goal: rebuild the web app as a native SwiftUI app. The backend does not change.
-Work happens on the Mac with Claude Code + Xcode, in `ios-native/` (not `ios/`, which is the old Capacitor shell; delete it once this replaces it).
+Work happens on the Mac with Claude Code + Xcode, in `ios-native/`. There is no web wrapper: the app is fully native.
 
 ## Backend (reuse as is)
 - Supabase project, same Auth (email + password, password reset), Storage (photos), RLS.
@@ -17,7 +17,7 @@ Work happens on the Mac with Claude Code + Xcode, in `ios-native/` (not `ios/`, 
 
 ## Design (match the web app exactly)
 Monotone. White background `#FFFFFF`, near-black `#161616` (primary, selected), grays: line `#DCDCDC`, secondary text charcoal at 60%.
-Font: Switzer (bundle the font files, falls back to SF).
+Font: Apple SF Pro (system font, `.font(.system(...))`), no bundled font files. Regular weight for controls, bold for titles/names/prices.
 Flat: no blur, no shadows. Borders instead of fills. Primary/selected = black fill, white text.
 Pills for every control and anything 46pt high. Cards: 20pt radius, 16pt padding on all sides. List rows are separate bordered cards (28pt radius).
 Icons: Hugeicons at 24pt, 1.7 stroke (export SVGs to the asset catalog as template images).
