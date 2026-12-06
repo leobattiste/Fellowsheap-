@@ -3,11 +3,11 @@ import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { ChevronLeft, Share, Lock, MapPin, Clock, Languages, Video, Phone, Users, Flag, Ban, MessageCircle, ShieldCheck } from "@/components/hi";
+import { ChevronLeft, Share, Lock, MapPin, Clock, Languages, Video, Phone, Users, Flag, Ban, MessageCircle, ShieldCheck, MoreHorizontal } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { activityName } from "@/lib/demo-data";
 import { ACTIVITY_ICON } from "@/components/icons";
-import { Portrait, Verified, Stars, Button, Sheet, Group, Row, Empty, Segmented } from "@/components/ui";
+import { Portrait, Verified, Stars, Button, Sheet, Group, Row, Empty } from "@/components/ui";
 import { SaveButton, lowestRate } from "@/components/fellow-card";
 import { BookingSheet, fmtHour } from "@/components/booking-sheet";
 import { MembershipPitch } from "@/components/membership";
@@ -59,7 +59,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
   };
 
   return (
-    <div ref={ref} className="relative pb-[calc(100px+var(--safe-bottom))]">
+    <div ref={ref} className="relative pb-[calc(32px+var(--safe-bottom))]">
       {/* Floating chrome, turns into a bar after the hero */}
       <div className={clsx("sticky top-0 z-30 -mb-[calc(62px+var(--safe-top))] flex items-center justify-between px-3 pb-2 pt-[calc(8px+var(--safe-top))] transition-colors duration-200",
         "bg-cream")}>
@@ -106,8 +106,21 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           ))}
         </div>
 
-        <div className="mt-6 px-4">
-          <Segmented value={tab} onChange={setTab} options={[{ value: "about", label: "About" }, { value: "gallery", label: "Gallery" }]} />
+        <div className="mt-6 flex gap-2 px-4">
+          <Button onClick={() => gated("book")} className="flex-1">{member ? "Book" : "Join to book"}</Button>
+          <Button variant="tinted" onClick={() => gated("message")} className="flex-1">Message</Button>
+          <button onClick={() => setSheet("more")} aria-label="More" className="pressable grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line text-forest">
+            <MoreHorizontal className="h-6 w-6" />
+          </button>
+        </div>
+
+        <div role="tablist" className="mt-6 flex border-b border-line px-4">
+          {(["about", "gallery"] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+              className={clsx("-mb-px h-[46px] flex-1 border-b-2 text-body", tab === t ? "border-forest text-forest" : "border-transparent text-charcoal-60")}>
+              {t === "about" ? "About" : "Gallery"}
+            </button>
+          ))}
         </div>
 
         {tab === "gallery" && (
@@ -213,29 +226,24 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
 
         </>)}
 
-        <div className="mt-8 flex justify-center gap-6 pb-4">
-          <button onClick={() => setSheet("report")} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Flag className="h-6 w-6" /> Report</button>
-          <button onClick={async () => { if (!requireAccount()) return; await setBlocked(f.id, true); showToast(`${first} blocked`); router.push("/discover"); }} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Ban className="h-6 w-6" /> Block</button>
-        </div>
-      </div>
-
-      {/* Bottom action bar */}
-      <div className="material-bar hairline-top fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(10px+var(--safe-bottom))] pt-3">
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <div className="text-headline">${lowestRate(f)}<span className="text-subhead font-normal text-charcoal-60"> / hour</span></div>
-            <div className="text-footnote text-charcoal-60">{f.minHours} hr minimum</div>
-          </div>
-          <button onClick={() => gated("message")} aria-label={`Message ${first}`} className="pressable grid h-[46px] w-[46px] place-items-center rounded-full border border-line text-forest">
-            <MessageCircle className="h-6 w-6" />
-          </button>
-          <Button onClick={() => gated("book")} className="px-6">{member ? "Request booking" : "Join to book"}</Button>
-        </div>
       </div>
 
       <BookingSheet fellow={f} open={sheet === "book"} onClose={() => setSheet(null)} />
       <Sheet open={sheet === "join"} onClose={() => setSheet(null)} title="Membership">
         <MembershipPitch onDone={() => setSheet(null)} />
+      </Sheet>
+      <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={first} detent="medium">
+        <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
+          {[
+            { Icon: Share, label: "Share profile", on: () => { navigator.clipboard?.writeText(location.href); showToast("Link copied"); setSheet(null); }, red: false },
+            { Icon: Flag, label: `Report ${first}`, on: () => setSheet("report"), red: false },
+            { Icon: Ban, label: `Block ${first}`, on: async () => { setSheet(null); if (!requireAccount()) return; await setBlocked(f.id, true); showToast(`${first} blocked`); router.push("/discover"); }, red: true },
+          ].map(({ Icon, label, on, red }) => (
+            <button key={label} onClick={on} className={clsx("flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body", red ? "text-[#D92D20]" : "text-forest")}>
+              <Icon className="h-6 w-6" />{label}
+            </button>
+          ))}
+        </div>
       </Sheet>
       <ReportSheet open={sheet === "report"} onClose={() => setSheet(null)} name={first} subjectId={f.id} />
     </div>
