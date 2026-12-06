@@ -7,7 +7,3 @@ out
 next-env.d.ts
 .vercel
 
-# Native iOS
-ios-native/Secrets.xcconfig
-ios-native/build/
-xcuserdata/
