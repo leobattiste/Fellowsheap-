@@ -6,3 +6,9 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Native iOS
+ios-native/Secrets.xcconfig
+ios-native/*.xcodeproj
+ios-native/build/
+xcuserdata/
