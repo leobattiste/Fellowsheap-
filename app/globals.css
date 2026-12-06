@@ -29,7 +29,7 @@ body {
 /* Flat surfaces (no blur) */
 .material-bar { background: #FFFFFF; }
 .material-thin { background: #FFFFFF; }
-.material-dark { background: rgba(22, 22, 22, .6); }
+.material-dark { background: #FFFFFF; color: #161616 !important; border: 1px solid #DCDCDC; }
 
 .hairline { box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, .14); }
 .hairline-top { box-shadow: inset 0 0.5px 0 rgba(0, 0, 0, .14); }

@@ -21,7 +21,7 @@ export default function Welcome() {
           const mid = (faces.length - 1) / 2;
           const off = i - mid;
           return (
-            <div key={f.id} className="absolute left-1/2 top-2 h-[170px] w-[124px] overflow-hidden rounded-[20px] shadow-[0_14px_30px_-10px_rgba(36,36,36,.45)] ring-[3px] ring-cream"
+            <div key={f.id} className="absolute left-1/2 top-2 h-[170px] w-[124px] overflow-hidden rounded-[20px] ring-[3px] ring-cream"
               style={{ transform: `translateX(calc(-50% + ${off * 58}px)) translateY(${Math.abs(off) * 14}px) rotate(${off * 7}deg)`, zIndex: 10 - Math.abs(off) }}>
               <Portrait fellow={f} className="h-full w-full" />
             </div>

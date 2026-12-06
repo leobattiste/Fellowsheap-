@@ -85,7 +85,7 @@ export default function Discover() {
             <Search className="h-6 w-6 text-charcoal-60" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
               className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search Friends" />
-            {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-6 w-6 rounded-full bg-charcoal/30 p-0.5 text-white" /></button>}
+            {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-6 w-6 rounded-full border border-line p-0.5 text-charcoal-60" /></button>}
           </label>
           <button aria-label="Filters and sorting" onClick={() => setSheet("filters")} className="pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line">
             <SlidersHorizontal className="h-6 w-6" />

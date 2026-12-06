@@ -14,9 +14,9 @@ export function SaveButton({ id, className }: { id: string; className?: string }
     <button
       aria-label={on ? "Remove bookmark" : "Bookmark"} aria-pressed={on}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleSave(id); }}
-      className={clsx("material-dark grid h-[46px] w-[46px] place-items-center rounded-full text-white", className)}
+      className={clsx("material-dark grid h-[46px] w-[46px] place-items-center rounded-full", className)}
     >
-      <Heart key={String(on)} className={clsx("h-6 w-6", on && "animate-pop fill-forest text-forest")} strokeWidth={2.2} />
+      <Heart key={String(on)} className={clsx("h-6 w-6", on && "animate-pop fill-current")} strokeWidth={2.2} />
     </button>
   );
 }

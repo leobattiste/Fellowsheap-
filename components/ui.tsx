@@ -154,11 +154,11 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   return (
     <button
       role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-      className={clsx("relative h-[46px] w-[76px] shrink-0 rounded-full transition-colors duration-200", checked ? "bg-forest" : "bg-charcoal/15")}
+      className={clsx("relative h-[46px] w-[76px] shrink-0 rounded-full transition-colors duration-200", checked ? "bg-forest" : "border border-line")}
     >
       <span className={clsx(
-        "absolute left-0 top-[4px] h-[38px] w-[38px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.15),0_1px_1px_rgba(0,0,0,.16)] transition-transform duration-300 ease-ios",
-        checked ? "translate-x-[34px]" : "translate-x-[4px]",
+        "absolute left-0 top-[4px] h-[38px] w-[38px] rounded-full transition-transform duration-300 ease-ios",
+        checked ? "translate-x-[34px] bg-white" : "translate-x-[3px] border border-line bg-white",
       )} />
     </button>
   );
@@ -173,7 +173,7 @@ export function Segmented<T extends string>({ options, value, onChange, classNam
         return (
           <button key={o.value} role="tab" aria-selected={on} onClick={() => onChange(o.value)}
             className={clsx("pressable h-[46px] rounded-full border px-3 text-body font-normal transition-colors",
-              on ? "border-forest bg-forest text-cream" : "border-sage bg-sage-200 text-charcoal")}>
+              on ? "border-forest bg-forest text-cream" : "border-line text-charcoal")}>
             {o.label}
           </button>
         );
@@ -205,7 +205,7 @@ export function Chip({ active, children, onClick, icon }: { active?: boolean; ch
   return (
     <button onClick={onClick}
       className={clsx("pressable inline-flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-4 text-body font-normal transition-colors",
-        active ? "border border-forest bg-forest text-cream" : "border border-sage bg-sage-200 text-charcoal")}>
+        active ? "border border-forest bg-forest text-cream" : "border border-line text-charcoal")}>
       {icon}{children}
     </button>
   );
@@ -241,7 +241,7 @@ export function Sheet({ open, onClose, children, title, hideTitle, detent = "lar
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
       <div className="animate-fade absolute inset-0 bg-black/35" onClick={onClose} />
       <div
-        className={clsx("animate-sheet absolute inset-x-0 bottom-0 flex flex-col rounded-t-sheet bg-cream shadow-[0_-10px_40px_rgba(0,0,0,.18)]",
+        className={clsx("animate-sheet absolute inset-x-0 bottom-0 flex flex-col rounded-t-sheet bg-cream",
           detent === "large" ? "top-[54px]" : "max-h-[62%]")}
         style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: start.current === null ? "transform .35s cubic-bezier(.32,.72,0,1)" : "none" }}
       >
