@@ -7,7 +7,7 @@ import { ChevronLeft, Share, Lock, MapPin, Clock, Languages, Video, Phone, Users
 import { useApp } from "@/lib/store";
 import { activityName } from "@/lib/demo-data";
 import { ACTIVITY_ICON } from "@/components/icons";
-import { Portrait, Verified, Stars, Button, Sheet, Group, Row, Empty } from "@/components/ui";
+import { Portrait, Verified, Stars, Button, Sheet, Group, Row, Empty, Segmented } from "@/components/ui";
 import { SaveButton, lowestRate } from "@/components/fellow-card";
 import { BookingSheet, fmtHour } from "@/components/booking-sheet";
 import { MembershipPitch } from "@/components/membership";
@@ -25,6 +25,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
   const f = fellow(id);
   const [sheet, setSheet] = useState<null | "book" | "join" | "more" | "report">(null);
   const [compact, setCompact] = useState(false);
+  const [tab, setTab] = useState<"about" | "gallery">("about");
   const ref = useRef<HTMLDivElement>(null);
   const member = Boolean(me.membership);
   const isMine = id === "me" || id === me.id;
@@ -61,33 +62,35 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
     <div ref={ref} className="relative pb-[calc(100px+var(--safe-bottom))]">
       {/* Floating chrome, turns into a bar after the hero */}
       <div className={clsx("sticky top-0 z-30 -mb-[calc(62px+var(--safe-top))] flex items-center justify-between px-3 pb-2 pt-[calc(8px+var(--safe-top))] transition-colors duration-200",
-        compact && "material-bar hairline")}>
-        <button onClick={() => router.back()} aria-label="Back" className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
+        "bg-cream")}>
+        <button onClick={() => router.back()} aria-label="Back" className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", "text-forest")}>
           <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
         </button>
         <span className={clsx("text-headline transition-opacity", compact ? "opacity-100" : "opacity-0")}>{f.displayName}</span>
         <div className="flex gap-2">
           <button aria-label="Share" onClick={() => { navigator.clipboard?.writeText(location.href); showToast("Link copied"); }}
-            className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", compact ? "text-forest" : "material-dark text-white")}>
+            className={clsx("grid h-[46px] w-[46px] place-items-center rounded-full", "text-forest")}>
             <Share className="h-6 w-6" strokeWidth={2.2} />
           </button>
           <SaveButton id={f.id} />
         </div>
       </div>
 
-      <div className="relative h-[460px] overflow-hidden">
-        <Portrait fellow={f} className="h-full w-full" initialsClass="text-[96px]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/55 to-transparent" />
-        <div className="absolute inset-x-5 bottom-9 text-white">
-          <div className="flex items-center gap-2">
-            <h1 className="font-serif text-[34px] font-semibold leading-tight">{f.displayName}</h1>
-            {f.verified && <Verified className="h-6 w-6 text-white" />}
-          </div>
-          <p className="text-subhead text-white/85">{f.age} · {f.city === "Online" ? "Online only" : `${f.city}, ${f.state}`}</p>
+      {/* Photo, its own square section */}
+      <div className="px-4 pt-[calc(62px+var(--safe-top))]">
+        <div className="aspect-square overflow-hidden rounded-[20px]">
+          <Portrait fellow={f} className="h-full w-full" initialsClass="text-[96px]" />
         </div>
       </div>
 
-      <div className="relative -mt-5 rounded-t-[20px] bg-cream pt-5">
+      <div className="pt-5">
+        <div className="mb-5 px-4">
+          <div className="flex items-center gap-2">
+            <h1 className="font-serif text-[34px] font-semibold leading-tight">{f.displayName}</h1>
+            {f.verified && <Verified />}
+          </div>
+          <p className="text-subhead text-charcoal-60">{f.age} · {f.city === "Online" ? "Online only" : `${f.city}, ${f.state}`}</p>
+        </div>
         {/* Stat strip, App Store style */}
         <div className="no-scrollbar mx-4 flex divide-x-[.5px] divide-sep overflow-x-auto text-center">
           {[
@@ -103,23 +106,30 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           ))}
         </div>
 
+        <div className="mt-6 px-4">
+          <Segmented value={tab} onChange={setTab} options={[{ value: "about", label: "About" }, { value: "gallery", label: "Gallery" }]} />
+        </div>
+
+        {tab === "gallery" && (
+          <section className="mt-5 px-4">
+            {[f.photoUrl, ...(f.gallery ?? [])].filter(Boolean).length ? (
+              <div className="grid grid-cols-2 gap-2">
+                {[f.photoUrl, ...(f.gallery ?? [])].filter((u): u is string => Boolean(u)).map((url, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={url} src={url} alt={`${f.displayName}, photo ${i + 1}`} className="aspect-square w-full rounded-[20px] object-cover" />
+                ))}
+              </div>
+            ) : <p className="text-subhead text-charcoal-60">{first} hasn&apos;t added photos yet.</p>}
+          </section>
+        )}
+
+        {tab === "about" && (<>
         <Section title="About">
           <div className={clsx("relative text-body leading-[24px]", !member && "max-h-[72px] overflow-hidden")}>
             {f.about}
             {!member && <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-cream" />}
           </div>
         </Section>
-
-        {(f.gallery?.length ?? 0) > 0 && (
-          <Section title="Photos">
-            <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4">
-              {f.gallery!.map((url, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={url} src={url} alt={`${f.displayName}, photo ${i + 1}`} className="h-44 w-36 shrink-0 snap-start rounded-[20px] object-cover" />
-              ))}
-            </div>
-          </Section>
-        )}
 
         <Section title="Ways to meet">
           <div className="grid grid-cols-3 gap-2">
@@ -200,6 +210,8 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
             </div>
           ) : <p className="text-subhead text-charcoal-60">No reviews yet. Be the first to book {first}.</p>}
         </Section>
+
+        </>)}
 
         <div className="mt-8 flex justify-center gap-6 pb-4">
           <button onClick={() => setSheet("report")} className="inline-flex items-center gap-1.5 text-subhead text-charcoal-60"><Flag className="h-6 w-6" /> Report</button>
