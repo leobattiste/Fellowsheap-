@@ -25,7 +25,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
   const f = fellow(id);
   const [sheet, setSheet] = useState<null | "book" | "join" | "more" | "report">(null);
   const [compact, setCompact] = useState(false);
-  const [tab, setTab] = useState<"about" | "gallery">("about");
+  const [slide, setSlide] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const member = Boolean(me.membership);
   const isMine = id === "me" || id === me.id;
@@ -51,6 +51,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
   if (!f) return <Empty icon={<Users className="h-6 w-6" />} title="Friend not found" text="This profile may be hidden or no longer listed." action={<Link href="/discover"><Button variant="tinted">Back to Discover</Button></Link>} />;
 
   const first = f.displayName.split(" ")[0];
+  const photos = [f.photoUrl, ...(f.gallery ?? [])].filter((u): u is string => Boolean(u));
   const gated = (next: "book" | "message") => {
     if (!requireAccount()) return;
     if (isMine) return showToast("This is your own listing");
@@ -78,8 +79,21 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
 
       {/* Photo, its own square section */}
       <div className="px-4 pt-[calc(62px+var(--safe-top))]">
-        <div className="aspect-square overflow-hidden rounded-[20px]">
-          <Portrait fellow={f} className="h-full w-full" initialsClass="text-[96px]" />
+        <div className="relative">
+          <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-[20px]"
+            onScroll={(e) => { const el = e.currentTarget; setSlide(Math.round(el.scrollLeft / el.clientWidth)); }}>
+            {photos.length ? photos.map((url, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={url} src={url} alt={`${f.displayName}, photo ${i + 1}`} className="aspect-square w-full shrink-0 snap-center object-cover" />
+            )) : (
+              <div className="aspect-square w-full shrink-0"><Portrait fellow={f} className="h-full w-full" initialsClass="text-[96px]" /></div>
+            )}
+          </div>
+          {photos.length > 1 && (
+            <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>
+              {photos.map((u, i) => <span key={u} className={clsx("h-2 w-2 rounded-full border border-white", i === slide ? "bg-white" : "bg-transparent")} />)}
+            </div>
+          )}
         </div>
       </div>
 
@@ -114,29 +128,6 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           </button>
         </div>
 
-        <div role="tablist" className="mt-6 flex border-b border-line px-4">
-          {(["about", "gallery"] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={clsx("-mb-px h-[46px] flex-1 border-b-2 text-body", tab === t ? "border-forest text-forest" : "border-transparent text-charcoal-60")}>
-              {t === "about" ? "About" : "Gallery"}
-            </button>
-          ))}
-        </div>
-
-        {tab === "gallery" && (
-          <section className="mt-5 px-4">
-            {[f.photoUrl, ...(f.gallery ?? [])].filter(Boolean).length ? (
-              <div className="grid grid-cols-2 gap-2">
-                {[f.photoUrl, ...(f.gallery ?? [])].filter((u): u is string => Boolean(u)).map((url, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={url} src={url} alt={`${f.displayName}, photo ${i + 1}`} className="aspect-square w-full rounded-[20px] object-cover" />
-                ))}
-              </div>
-            ) : <p className="text-subhead text-charcoal-60">{first} hasn&apos;t added photos yet.</p>}
-          </section>
-        )}
-
-        {tab === "about" && (<>
         <Section title="About">
           <div className={clsx("relative text-body leading-[24px]", !member && "max-h-[72px] overflow-hidden")}>
             {f.about}
@@ -224,7 +215,6 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           ) : <p className="text-subhead text-charcoal-60">No reviews yet. Be the first to book {first}.</p>}
         </Section>
 
-        </>)}
 
       </div>
 
