@@ -83,7 +83,7 @@ function Chat({ id }: { id: string }) {
           <div className="flex flex-col items-center px-8 pt-12 text-center">
             <Avatar fellow={avatar} size={80} />
             <h2 className="mt-3 text-title3 font-semibold">Say hi to {first}</h2>
-            <p className="mt-1 text-subhead text-charcoal-60">Share what you&apos;d like to do and when. Messages stay inside Fellowsheap.</p>
+            <p className="mt-1 text-subhead text-charcoal-60">Share what you&apos;d like to do and when. Messages stay inside Frensheap.</p>
           </div>
         )}
         {conv?.messages.map((m, i) => {

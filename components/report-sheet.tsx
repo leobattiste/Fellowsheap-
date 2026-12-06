@@ -2,7 +2,7 @@
 import { useApp } from "@/lib/store";
 import { Sheet, Group, Row } from "./ui";
 
-const REASONS = ["Romantic or sexual solicitation", "Harassment or threats", "Scam or payment outside Fellowsheap", "Fake or misleading profile", "Underage user", "Something else"];
+const REASONS = ["Romantic or sexual solicitation", "Harassment or threats", "Scam or payment outside Frensheap", "Fake or misleading profile", "Underage user", "Something else"];
 
 export function ReportSheet({ open, onClose, name, subjectId }: { open: boolean; onClose: () => void; name: string; subjectId: string }) {
   const { report } = useApp();

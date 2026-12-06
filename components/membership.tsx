@@ -17,15 +17,15 @@ export function MembershipPitch({ onDone, compact }: { onDone?: () => void; comp
       {!compact && (
         <div className="pt-2 text-center">
           <div className="font-serif text-[30px] font-semibold leading-9">Make time for good company.</div>
-          <p className="mx-auto mt-2 max-w-[300px] text-subhead text-charcoal-60">Membership unlocks the whole marketplace. Bookings are paid separately, straight to the Fellow.</p>
+          <p className="mx-auto mt-2 max-w-[300px] text-subhead text-charcoal-60">Membership unlocks the whole marketplace. Bookings are paid separately, straight to the Friend.</p>
         </div>
       )}
       <ul className="mt-6 space-y-3.5">
         {[
           [Search, "See every full profile"],
-          [MessageCircle, "Message Fellows before you book"],
+          [MessageCircle, "Message Friends before you book"],
           [CalendarCheck, "Book in person, video or voice"],
-          [Heart, "Bookmark Fellows for later"],
+          [Heart, "Bookmark Friends for later"],
           [Star, "Leave reviews after sessions"],
         ].map(([Icon, t]) => {
           const I = Icon as typeof Search;

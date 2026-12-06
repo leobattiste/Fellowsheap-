@@ -14,8 +14,8 @@ export default function Admin() {
   const [tab, setTab] = useState<Tab>("overview");
   const [queue, setQueue] = useState([
     { id: "m1", kind: "Message", reason: "Off-platform payment", excerpt: "just venmo me instead and we skip the fees", from: "Member #4821" },
-    { id: "m2", kind: "Profile", reason: "Romantic terminology", excerpt: "Looking for a date night companion…", from: "Fellow application" },
-    { id: "m3", kind: "Report", reason: "No-show", excerpt: "Fellow didn't arrive and stopped replying", from: "Member #3310" },
+    { id: "m2", kind: "Profile", reason: "Romantic terminology", excerpt: "Looking for a date night companion…", from: "Friend application" },
+    { id: "m3", kind: "Report", reason: "No-show", excerpt: "Friend didn't arrive and stopped replying", from: "Member #3310" },
   ]);
   // Listings: live data from admin_listings(); demo approves locally.
   type L = { id: string; name: string; city: string; approved: boolean; hidden: boolean; sample: boolean; verified: boolean };
@@ -39,19 +39,19 @@ export default function Admin() {
   const pending = listings.filter((l) => !l.approved);
 
   if (mode === "live" && !me.isAdmin) {
-    return (<><NavBar title="Admin" back="/profile" large={false} /><p className="px-8 pt-20 text-center text-subhead text-charcoal-60">This area is for Fellowsheap admins.</p></>);
+    return (<><NavBar title="Admin" back="/profile" large={false} /><p className="px-8 pt-20 text-center text-subhead text-charcoal-60">This area is for Frensheap admins.</p></>);
   }
 
   return (
     <>
       <NavBar title="Admin" back="/profile" />
-      <div className="px-4 pt-1"><Segmented value={tab} onChange={setTab} options={[{ value: "overview", label: "Overview" }, { value: "fellows", label: "Fellows" }, { value: "moderation", label: `Moderation${queue.length ? ` (${queue.length})` : ""}` }]} /></div>
+      <div className="px-4 pt-1"><Segmented value={tab} onChange={setTab} options={[{ value: "overview", label: "Overview" }, { value: "fellows", label: "Friends" }, { value: "moderation", label: `Moderation${queue.length ? ` (${queue.length})` : ""}` }]} /></div>
 
       {tab === "overview" && (
         <>
           <div className="mx-4 mt-4 grid grid-cols-2 gap-2">
             {[
-              ["Members", "1,284", "+12% this month"], ["Fellows", String(listings.length), `${pending.length} awaiting review`],
+              ["Members", "1,284", "+12% this month"], ["Friends", String(listings.length), `${pending.length} awaiting review`],
               ["Bookings", String(bookings.length + 214), "this month"], ["MRR", "$9,860", "membership revenue"],
             ].map(([l, v, s]) => (
               <div key={l} className="rounded-[20px] border border-line p-4">
@@ -64,7 +64,7 @@ export default function Admin() {
           <p className="px-8 pt-2 text-center text-caption text-charcoal-60">Sample figures for layout. Wire to Supabase views once live.</p>
           <Group header="Manage">
             {([
-              [Users, "#161616", "Users", "All registered accounts"], [Sprout, "#6B6B6B", "Fellows", "Approve and manage listings"],
+              [Users, "#161616", "Users", "All registered accounts"], [Sprout, "#6B6B6B", "Friends", "Approve and manage listings"],
               [ScanFace, "#3A3A3A", "Verification", "Identity checks"], [CalendarDays, "#555555", "Bookings", "Requests and cancellations"],
               [CreditCard, "#444444", "Memberships", "Subscriptions"], [Receipt, "#8A8A8A", "Transactions", "Payments, refunds, disputes"],
               [Flag, "#2B2B2B", "Reports", "User complaints"], [ShieldAlert, "#2B2B2B", "Moderation", "Flagged profiles and messages"],
@@ -72,7 +72,7 @@ export default function Admin() {
               [Settings2, "#161616", "Settings", "Platform policies"],
             ] as const).map(([I, c, l, s]) => (
               <Row key={l} icon={<I className="h-6 w-6" />} iconBg={c} label={l} sub={s} chevron
-                onClick={() => l === "Moderation" ? setTab("moderation") : l === "Fellows" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
+                onClick={() => l === "Moderation" ? setTab("moderation") : l === "Friends" ? setTab("fellows") : showToast(`${l} opens with the live database`)} />
             ))}
           </Group>
         </>
@@ -83,7 +83,7 @@ export default function Admin() {
           {listings.map((l) => (
             <Row key={l.id} icon={<Avatar fellow={{ displayName: l.name, photoUrl: fellows.find((f) => f.id === l.id)?.photoUrl, tone: hashTone(l.id) }} size={29} />} iconBg="transparent"
               label={<span className="flex items-center gap-1">{l.name}{l.verified && <Verified />}{l.sample && <span className="ml-1 rounded-full border border-line px-1.5 text-caption2 font-semibold text-charcoal-60">Sample</span>}</span>}
-              sub={`${l.city}${l.hidden ? " · Hidden by Fellow" : ""}`}
+              sub={`${l.city}${l.hidden ? " · Hidden by Friend" : ""}`}
               right={!l.approved
                 ? <button onClick={() => setApproval(l, true)} className="rounded-full bg-forest px-3 py-1 text-footnote text-cream">Approve</button>
                 : <button onClick={() => setApproval(l, false)} className="text-footnote text-charcoal-60">Live · Unpublish</button>} />

@@ -20,7 +20,7 @@ export default function Membership() {
         <div className="mt-6 text-title1 font-semibold">{P.label} plan</div>
         <div className="text-subhead opacity-80">${P.price} per {P.period} · since {fmt(m.since)}</div>
       </div>
-      <Group header="Billing" footer="Bookings are charged separately, only when a Fellow accepts.">
+      <Group header="Billing" footer="Bookings are charged separately, only when a Friend accepts.">
         <Row label="Next renewal" detail={fmt(m.renews)} />
         <Row label="Payment method" detail="Test mode" />
         <Row label="Billing history" detail="No charges yet" />

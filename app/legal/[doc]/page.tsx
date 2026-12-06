@@ -5,11 +5,11 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   guidelines: {
     title: "Community guidelines",
     body: [
-      ["Platonic only", "Fellowsheap is for non-romantic companionship. Romantic, sexual or escort services, and requests for them, are prohibited and lead to removal."],
-      ["Adults only", "Everyone on Fellowsheap is 18 or older and verifies their identity and age before booking or offering sessions."],
+      ["Platonic only", "Frensheap is for non-romantic companionship. Romantic, sexual or escort services, and requests for them, are prohibited and lead to removal."],
+      ["Adults only", "Everyone on Frensheap is 18 or older and verifies their identity and age before booking or offering sessions."],
       ["Meet in public", "In-person sessions take place in public settings such as cafés, parks, museums and venues."],
-      ["Respect boundaries", "Each Fellow sets their own boundaries. Pressure, coercion, harassment and threats aren't tolerated."],
-      ["Stay on the platform", "Keep messages and payments inside Fellowsheap so both people are protected if something goes wrong."],
+      ["Respect boundaries", "Each Friend sets their own boundaries. Pressure, coercion, harassment and threats aren't tolerated."],
+      ["Stay on the platform", "Keep messages and payments inside Frensheap so both people are protected if something goes wrong."],
       ["Not a substitute for care", "Companionship isn't therapy, professional caregiving, medical assistance or crisis counseling. In an emergency, call 911. For a mental health crisis, call or text 988."],
       ["Honest reviews", "Review the experience, not the person's appearance. Retaliatory reviews are removed."],
     ],
@@ -18,9 +18,9 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     title: "Terms of service",
     body: [
       ["Draft", "These terms are a placeholder pending legal review and must be finalized before live bookings open."],
-      ["Membership", "Membership is billed monthly or annually and renews until cancelled. Bookings are paid separately to Fellows."],
-      ["Bookings", "Payment is collected when a Fellow accepts a request. Cancellation and refund rules will be published here."],
-      ["Conduct", "Use of Fellowsheap requires following the Community Guidelines."],
+      ["Membership", "Membership is billed monthly or annually and renews until cancelled. Bookings are paid separately to Friends."],
+      ["Bookings", "Payment is collected when a Friend accepts a request. Cancellation and refund rules will be published here."],
+      ["Conduct", "Use of Frensheap requires following the Community Guidelines."],
     ],
   },
   privacy: {

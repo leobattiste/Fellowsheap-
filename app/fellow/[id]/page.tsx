@@ -47,7 +47,7 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
     return () => { s.removeEventListener("scroll", on); window.removeEventListener("scroll", on); };
   }, []);
 
-  if (!f) return <Empty icon={<Users className="h-6 w-6" />} title="Fellow not found" text="This profile may be hidden or no longer listed." action={<Link href="/discover"><Button variant="tinted">Back to Discover</Button></Link>} />;
+  if (!f) return <Empty icon={<Users className="h-6 w-6" />} title="Friend not found" text="This profile may be hidden or no longer listed." action={<Link href="/discover"><Button variant="tinted">Back to Discover</Button></Link>} />;
 
   const first = f.displayName.split(" ")[0];
   const gated = (next: "book" | "message") => {

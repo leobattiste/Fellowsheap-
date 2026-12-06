@@ -15,7 +15,7 @@ export default function Welcome() {
     <div className="flex min-h-[100dvh] flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
       <div className="font-serif text-[22px] font-semibold tracking-tight text-forest">fellowsheap.</div>
 
-      {/* Fanned stack of Fellows — the welcome moment */}
+      {/* Fanned stack of Friends — the welcome moment */}
       <div className="relative mx-auto mt-8 h-[200px] w-[300px]" aria-hidden>
         {faces.map((f, i) => {
           const mid = (faces.length - 1) / 2;
@@ -37,8 +37,8 @@ export default function Welcome() {
       <ul className="mt-7 space-y-5">
         {[
           { Icon: Search, t: "Discover", d: "Find people by interest, location, availability and activity." },
-          { Icon: CalendarCheck, t: "Connect", d: "Book a Fellow for an event, a conversation or an everyday plan." },
-          { Icon: Sprout, t: "Become a Fellow", d: "List yourself for free, set your rates and choose your hours." },
+          { Icon: CalendarCheck, t: "Connect", d: "Book a Friend for an event, a conversation or an everyday plan." },
+          { Icon: Sprout, t: "Become a Friend", d: "List yourself for free, set your rates and choose your hours." },
         ].map(({ Icon, t, d }) => (
           <li key={t} className="flex gap-4">
             <Icon className="h-6 w-6 mt-0.5 shrink-0 text-forest" strokeWidth={1.8} />
@@ -55,8 +55,8 @@ export default function Welcome() {
         A space for platonic connection only. Adults 18+. <Link href="/legal/guidelines" className="text-forest underline-offset-2 hover:underline">Community guidelines</Link>
       </p>
       <div className="mt-4 grid gap-2.5">
-        <Button onClick={() => go("/discover")}>Find a Fellow</Button>
-        <Button variant="tinted" onClick={() => go("/dashboard/listing")}>Become a Fellow</Button>
+        <Button onClick={() => go("/discover")}>Find a Friend</Button>
+        <Button variant="tinted" onClick={() => go("/dashboard/listing")}>Become a Friend</Button>
         <button onClick={() => go("/sign-in")} className="h-[46px] text-body font-normal text-forest">I already have an account</button>
       </div>
     </div>

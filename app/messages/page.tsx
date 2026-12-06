@@ -22,7 +22,7 @@ export default function Messages() {
         </label>
       </NavBar>
       {!signedIn ? (
-        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Your conversations with Fellows and Members live here."
+        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Your conversations with Friends and Members live here."
           action={<Link href="/sign-in"><Button variant="tinted">Sign in</Button></Link>} />
       ) : list.length ? (
         <ul className="pt-1">
@@ -47,8 +47,8 @@ export default function Messages() {
           ))}
         </ul>
       ) : loading ? null : (
-        <Empty icon={<MessageCircle className="h-6 w-6" />} title="No messages yet" text="Say hello to a Fellow before you book. Every conversation stays inside Fellowsheap."
-          action={<Link href="/discover"><Button variant="tinted">Find a Fellow</Button></Link>} />
+        <Empty icon={<MessageCircle className="h-6 w-6" />} title="No messages yet" text="Say hello to a Friend before you book. Every conversation stays inside Frensheap."
+          action={<Link href="/discover"><Button variant="tinted">Find a Friend</Button></Link>} />
       )}
     </>
   );

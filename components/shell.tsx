@@ -8,7 +8,7 @@ import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
-  { href: "/discover", label: "Fellows", Icon: UsersGroup },
+  { href: "/discover", label: "Friends", Icon: UsersGroup },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
   { href: "/saved", label: "Bookmarks", Icon: Heart },
@@ -45,8 +45,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="app-frame flex flex-col">
       {showTabs && (
         <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
-          <Link href="/discover" className="flex items-center" aria-label="Fellowsheap home">
-            <span className="text-body font-normal">Fellowsheap</span>
+          <Link href="/discover" className="flex items-center" aria-label="Frensheap home">
+            <span className="text-body font-normal">Frensheap</span>
           </Link>
           <div className="-mr-[11px] flex items-center">
             <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn(inProfile)}>

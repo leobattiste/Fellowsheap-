@@ -13,12 +13,12 @@ export default function Profile() {
     <>
       <NavBar title="Profile" />
       {!signedIn ? (
-        <Group footer="Browse freely. You'll need an account to save, message or book Fellows.">
+        <Group footer="Browse freely. You'll need an account to save, message or book Friends.">
           <Link href="/sign-in" className="flex items-center gap-3.5 p-2.5 active:bg-charcoal/5">
             <span className="grid h-[60px] w-[60px] place-items-center rounded-full border border-line text-forest"><UserRound className="h-6 w-6" /></span>
             <div className="flex-1">
               <div className="text-title3 font-semibold">Sign in or create account</div>
-              <div className="text-subhead text-charcoal-60">Join Fellowsheap for free</div>
+              <div className="text-subhead text-charcoal-60">Join Frensheap for free</div>
             </div>
           </Link>
         </Group>
@@ -39,21 +39,21 @@ export default function Profile() {
       )}
 
       {signedIn && <>
-      <Group header="Membership" footer={me.membership ? `Renews ${renews}. Bookings are paid separately to each Fellow.` : "Membership unlocks full profiles, messaging and booking."}>
+      <Group header="Membership" footer={me.membership ? `Renews ${renews}. Bookings are paid separately to each Friend.` : "Membership unlocks full profiles, messaging and booking."}>
         <Row icon={<CreditCard className="h-6 w-6" />} label="Membership" href="/profile/membership"
           detail={me.membership ? (me.membership.plan === "annual" ? "Annual" : "Monthly") : <span className="text-forest">Join</span>} />
       </Group>
 
-      <Group header="Fellow" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Fellows." : "Listing yourself is free. Set your own rates and hours."}>
+      <Group header="Friend" footer={me.isFellow ? "Hiding your listing keeps your account and reviews but removes you from Friends." : "Listing yourself is free. Set your own rates and hours."}>
         {me.isFellow ? (
           <>
-            <Row icon={<LayoutDashboard className="h-6 w-6" />} iconBg="#6B6B6B" label="Fellow dashboard" href="/dashboard" detail={listing && listing.approved === false ? "In review" : undefined} />
+            <Row icon={<LayoutDashboard className="h-6 w-6" />} iconBg="#6B6B6B" label="Friend dashboard" href="/dashboard" detail={listing && listing.approved === false ? "In review" : undefined} />
             <Row icon={<Sprout className="h-6 w-6" />} iconBg="#555555" label="Edit listing" href="/dashboard/listing" />
             <Row label="Show my listing" right={<Switch label="Show my listing" checked={!me.fellowHidden}
               onChange={(v) => { setListingHidden(!v); showToast(v ? "Listing visible" : "Listing hidden"); }} />} />
           </>
         ) : (
-          <Row icon={<Sprout className="h-6 w-6" />} iconBg="#6B6B6B" label="Become a Fellow" href="/dashboard/listing" />
+          <Row icon={<Sprout className="h-6 w-6" />} iconBg="#6B6B6B" label="Become a Friend" href="/dashboard/listing" />
         )}
       </Group>
 

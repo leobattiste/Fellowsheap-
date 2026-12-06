@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/component
 import type { Fellow } from "@/lib/types";
 
 /* ───────── Portrait ───────── */
-// Fallback portraits drawn from the brand palette when a Fellow has no photo yet.
+// Fallback portraits drawn from the brand palette when a Friend has no photo yet.
 const TONES: [string, string, string][] = [
   ["#161616", "#4A4A4A", "#FFFFFF"],
   ["#6B6B6B", "#A8A8A8", "#FFFFFF"],

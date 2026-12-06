@@ -172,7 +172,7 @@ export function BookingSheet({ fellow: f, open, onClose }: { fellow: Fellow; ope
       </Group>
       <p className="flex items-start gap-2 px-8 pt-3 text-footnote text-charcoal-60">
         <ShieldCheck className="h-6 w-6 mt-0.5 shrink-0 text-forest" />
-        Payment is collected only when {first} accepts. Companionship on Fellowsheap is strictly platonic.
+        Payment is collected only when {first} accepts. Companionship on Frensheap is strictly platonic.
       </p>
 
       <div className="px-5 pt-4">

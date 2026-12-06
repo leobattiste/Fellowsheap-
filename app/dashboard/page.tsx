@@ -35,9 +35,9 @@ export default function Dashboard() {
   if (!me.isFellow || !listing) {
     return (
       <>
-        <NavBar title="Fellow dashboard" back="/profile" large={false} />
+        <NavBar title="Friend dashboard" back="/profile" large={false} />
         <Empty icon={<Sprout className="h-6 w-6" />} title="You're not listed yet" text="Create a free listing to start receiving booking requests."
-          action={<Link href="/dashboard/listing"><Button>Become a Fellow</Button></Link>} />
+          action={<Link href="/dashboard/listing"><Button>Become a Friend</Button></Link>} />
       </>
     );
   }
@@ -55,7 +55,7 @@ export default function Dashboard() {
           <Hourglass className="h-6 w-6 mt-0.5 shrink-0 text-[#5A5A5A]" />
           <div>
             <div className="text-headline text-[#2B2B2B]">Your listing is in review</div>
-            <p className="text-subhead text-[#2B2B2B]/80">We check every new Fellow before they appear in Discover. You&apos;ll be notified once it&apos;s live.</p>
+            <p className="text-subhead text-[#2B2B2B]/80">We check every new Friend before they appear in Discover. You&apos;ll be notified once it&apos;s live.</p>
           </div>
         </div>
       )}

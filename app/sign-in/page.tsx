@@ -48,7 +48,7 @@ export default function SignIn() {
     setBusy(false);
     if (res.error) return setError(res.error.message === "Invalid login credentials" ? "That email and password don't match. Try again or reset your password." : res.error.message);
     if (mode === "up" && !res.data.session) return setSent("confirm");
-    showToast(mode === "up" ? "Welcome to Fellowsheap" : "Signed in");
+    showToast(mode === "up" ? "Welcome to Frensheap" : "Signed in");
     router.push("/discover");
   };
 
@@ -81,13 +81,13 @@ export default function SignIn() {
     <>
       <NavBar title={mode === "up" ? "Create account" : "Sign in"} back />
       <div className="px-4 pt-1"><Segmented value={mode} onChange={(m) => { setMode(m); setError(null); }} options={[{ value: "up", label: "Create account" }, { value: "in", label: "Sign in" }]} /></div>
-      <Group className="mt-5" footer={mode === "up" ? "Fellows see your first name and last initial only." : undefined}>
+      <Group className="mt-5" footer={mode === "up" ? "Friends see your first name and last initial only." : undefined}>
         {mode === "up" && <Input label="Full name" value={name} onChange={setName} autoComplete="name" placeholder="First and last" />}
         <Input label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" inputMode="email" autoCapitalize="none" />
         <Input label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="8+ characters" />
       </Group>
       {mode === "up" && (
-        <Group footer={underage ? <span className="text-[#2B2B2B]">You must be 18 or older to use Fellowsheap.</span> : "Your birthday stays private. It's only used to confirm you're 18+."}>
+        <Group footer={underage ? <span className="text-[#2B2B2B]">You must be 18 or older to use Frensheap.</span> : "Your birthday stays private. It's only used to confirm you're 18+."}>
           <Input label="Birthday" type="date" value={birthdate} onChange={setBirthdate} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} />
           <Input label="City" value={city} onChange={setCity} autoComplete="address-level2" placeholder="City, State" />
         </Group>
@@ -95,7 +95,7 @@ export default function SignIn() {
       {mode === "up" && (
         <label className="mx-8 mt-4 flex items-start gap-3 text-footnote text-charcoal-60">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-forest" />
-          I agree to the Terms and Community Guidelines, including that Fellowsheap is for platonic companionship only.
+          I agree to the Terms and Community Guidelines, including that Frensheap is for platonic companionship only.
         </label>
       )}
       {error && <p className="mx-8 mt-3 text-footnote text-[#2B2B2B]" role="alert">{error}</p>}

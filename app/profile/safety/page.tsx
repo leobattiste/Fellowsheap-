@@ -17,9 +17,9 @@ export default function Safety() {
         <ul className="mt-3 space-y-2.5 text-subhead">
           {[
             [MapPin, "Meet in public places, especially for a first session."],
-            [UserCheck, "Every Fellow and Member verifies their identity and age (18+)."],
+            [UserCheck, "Every Friend and Member verifies their identity and age (18+)."],
             [Phone, "Share your booking with a trusted contact from the booking screen."],
-            [HeartHandshake, "Fellowsheap is platonic only. Report any romantic or sexual request."],
+            [HeartHandshake, "Frensheap is platonic only. Report any romantic or sexual request."],
           ].map(([I, t]) => { const Icon = I as typeof MapPin; return <li key={t as string} className="flex gap-2.5"><Icon className="h-6 w-6 mt-0.5 shrink-0 text-forest" />{t as string}</li>; })}
         </ul>
         <p className="mt-3 text-footnote text-charcoal-60">Companionship isn&apos;t therapy, caregiving, medical help or crisis counseling. In an emergency, call 911. For a mental health crisis, call or text 988.</p>

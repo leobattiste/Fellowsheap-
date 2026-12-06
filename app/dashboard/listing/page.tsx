@@ -64,7 +64,7 @@ export default function ListingEditor() {
 
   return (
     <>
-      <NavBar title={isNew ? "Become a Fellow" : "Edit listing"} back large={isNew}
+      <NavBar title={isNew ? "Become a Friend" : "Edit listing"} back large={isNew}
         right={!isNew ? <button onClick={publish} disabled={!ready || saving} className="text-body disabled:opacity-30">{saving ? "Saving…" : "Save"}</button> : undefined} />
       {isNew && <p className="px-4 pb-2 text-subhead text-charcoal-60">Listing yourself is free. Members find you by interests and activities, then request a time that suits you. You accept or decline every request.</p>}
 

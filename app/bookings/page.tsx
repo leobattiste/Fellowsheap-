@@ -45,7 +45,7 @@ export default function Bookings() {
       ) : loading ? null : (
         <Empty icon={<CalendarDays className="h-6 w-6" />} title={tab === "upcoming" ? "No upcoming sessions" : "No past sessions"}
           text={tab === "upcoming" ? "When you request a booking, it shows up here with its status." : "Completed and cancelled sessions show up here."}
-          action={tab === "upcoming" ? <Link href="/discover"><Button variant="tinted">Find a Fellow</Button></Link> : undefined} />
+          action={tab === "upcoming" ? <Link href="/discover"><Button variant="tinted">Find a Friend</Button></Link> : undefined} />
       )}
       {active && <BookingDetail b={active} onClose={() => setOpen(null)} />}
     </>
@@ -66,7 +66,7 @@ function BookingCard({ b, onOpen }: { b: Booking; onOpen: () => void }) {
           <span className="truncate text-headline">{b.peer.name}</span>
           <span className={clsx("inline-flex h-[46px] shrink-0 items-center rounded-full px-4 text-footnote font-semibold", s.cls)}>{b.role === "fellow" && b.status === "requested" ? "Needs your reply" : s.label}</span>
         </div>
-        <div className="text-subhead text-charcoal-60">{activityName(b.activity)} · {fmtHour(at.getHours())} · {b.hours} hr{b.role === "fellow" ? " · You're the Fellow" : ""}</div>
+        <div className="text-subhead text-charcoal-60">{activityName(b.activity)} · {fmtHour(at.getHours())} · {b.hours} hr{b.role === "fellow" ? " · You're the Friend" : ""}</div>
         <div className="mt-1 flex items-center gap-1 truncate text-footnote text-charcoal-60">
           {b.meeting === "in_person" ? <MapPin className="h-6 w-6 shrink-0" /> : b.meeting === "video" ? <Video className="h-6 w-6" /> : <Phone className="h-6 w-6" />}
           <span className="truncate">{b.location ?? (b.meeting === "video" ? "Video call" : "Voice call")}</span>
@@ -116,7 +116,7 @@ function BookingDetail({ b, onClose }: { b: Booking; onClose: () => void }) {
       {b.meeting === "in_person" && canCancel && (
         <Group header="Safety" footer="Share your booking with someone you trust before you meet.">
           <Row icon={<ShieldCheck className="h-6 w-6" />} label="Share with a trusted contact" chevron onClick={() => {
-            const t = `I'm meeting ${b.peer.name} via Fellowsheap at ${b.location} on ${at.toLocaleString()}.`;
+            const t = `I'm meeting ${b.peer.name} via Frensheap at ${b.location} on ${at.toLocaleString()}.`;
             navigator.share ? navigator.share({ text: t }).catch(() => {}) : (navigator.clipboard?.writeText(t), showToast("Details copied"));
           }} />
         </Group>

@@ -69,7 +69,7 @@ export default function Discover() {
   }, [fellows, q, mode, activity, filters, sort]);
 
   const featured = useMemo(() => {
-    // "Near me": nearest first by distance; without distance data, Fellows in my city come first.
+    // "Near me": nearest first by distance; without distance data, Friends in my city come first.
     const rank = (f: Fellow) => f.distanceMi ?? (f.city === me.city ? 500 : 1000);
     return [...fellows].sort((a, b) => rank(a) - rank(b) || b.rating - a.rating).slice(0, 6);
   }, [fellows, me.city]);
@@ -78,13 +78,13 @@ export default function Discover() {
   return (
     <>
       <div className="px-4 pb-2 pt-0.5">
-          <h2 className="font-serif text-largetitle">Fellows</h2>
+          <h2 className="font-serif text-largetitle">Friends</h2>
         </div>
         <div className="flex items-center gap-2 px-4 pb-2">
           <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">
             <Search className="h-6 w-6 text-charcoal-60" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Interests, places, languages"
-              className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search Fellows" />
+              className="h-full min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/60 focus:outline-none" aria-label="Search Friends" />
             {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-6 w-6 rounded-full bg-charcoal/30 p-0.5 text-white" /></button>}
           </label>
           <button aria-label="Filters and sorting" onClick={() => setSheet("filters")} className="pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line">
@@ -107,21 +107,21 @@ export default function Discover() {
 
       <section className="mt-6 px-4">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-title3 font-semibold">{browsing ? "All Fellows" : `${list.length} ${list.length === 1 ? "Fellow" : "Fellows"}`}</h2>
+          <h2 className="text-title3 font-semibold">{browsing ? "All Friends" : `${list.length} ${list.length === 1 ? "Friend" : "Friends"}`}</h2>
         </div>
         {list.length ? (
           <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
             {list.map((f) => <FellowTile key={f.id} f={f} />)}
           </div>
         ) : (
-          <Empty icon={<Search className="h-6 w-6" />} title="No Fellows match" text="Try widening the distance, raising the rate limit or clearing an activity."
+          <Empty icon={<Search className="h-6 w-6" />} title="No Friends match" text="Try widening the distance, raising the rate limit or clearing an activity."
             action={<Button variant="tinted" onClick={() => { resetAll(); setQ(""); }}>Clear all filters</Button>} />
         )}
       </section>
 
       {!me.membership && (
         <p className="px-8 pt-8 text-center text-footnote text-charcoal-60">
-          You&apos;re previewing Fellows. Full profiles, messaging and booking come with membership.
+          You&apos;re previewing Friends. Full profiles, messaging and booking come with membership.
         </p>
       )}
 
@@ -130,7 +130,7 @@ export default function Discover() {
           mode={mode} setMode={setMode} activity={activity} setActivity={setActivity} sort={sort} setSort={setSort} />
         <div className="sticky bottom-0 mt-6 grid grid-cols-[auto_1fr] gap-3 bg-cream px-4 pt-2">
           <Button variant="plain" onClick={resetAll}>Reset</Button>
-          <Button onClick={() => setSheet(null)}>Show {list.length} {list.length === 1 ? "Fellow" : "Fellows"}</Button>
+          <Button onClick={() => setSheet(null)}>Show {list.length} {list.length === 1 ? "Friend" : "Friends"}</Button>
         </div>
       </Sheet>
     </>
@@ -182,7 +182,7 @@ function FilterForm({ value: f, onChange, languages, mode, setMode, activity, se
             className="w-full accent-forest" aria-label="Maximum hourly rate" />
         </div>
       </Group>
-      <Group header="Age range" footer="All Fellows are verified adults.">
+      <Group header="Age range" footer="All Friends are verified adults.">
         <div className="flex items-center gap-3 px-4">
           <Stepper label="Min age" value={f.ageMin} min={18} max={f.ageMax} onChange={(ageMin) => set({ ageMin })} />
           <span className="text-charcoal-60">to</span>

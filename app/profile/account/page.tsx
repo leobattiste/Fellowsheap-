@@ -19,7 +19,7 @@ export default function Account() {
     <>
       <NavBar title="Account" back large={false}
         right={<button disabled={!dirty} onClick={async () => { await updateMe({ name: name.trim() || me.name, city }); showToast("Saved"); }} className="text-body disabled:opacity-30">Save</button>} />
-      <Group header="Personal information" footer="Fellows see your first name and last initial only. Your legal surname, phone and address are never shown.">
+      <Group header="Personal information" footer="Friends see your first name and last initial only. Your legal surname, phone and address are never shown.">
         <Field label="Name" value={name} onChange={setName} />
         <Field label="City" value={city} onChange={setCity} />
         <Row label="Email" detail={me.email || "Not set"} />
@@ -47,7 +47,7 @@ export default function Account() {
           <div className="px-6 pt-16 text-center">
             <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-forest text-cream"><Check className="h-6 w-6" strokeWidth={3} /></span>
             <h2 className="mt-5 font-serif text-title1 font-semibold">You&apos;re verified</h2>
-            <p className="mt-2 text-subhead text-charcoal-60">A verified badge now shows wherever Fellows see you.</p>
+            <p className="mt-2 text-subhead text-charcoal-60">A verified badge now shows wherever Friends see you.</p>
             <Button className="mt-8 w-full" onClick={() => setVerify(null)}>Done</Button>
           </div>
         )}

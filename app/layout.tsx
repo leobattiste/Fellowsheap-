@@ -4,9 +4,9 @@ import { AppProvider } from "@/lib/store";
 import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
-  title: "Fellowsheap — Good company, on your terms.",
+  title: "Frensheap — Good company, on your terms.",
   description: "Discover and book people who share your interests for platonic companionship, in person or online.",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Fellowsheap" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Frensheap" },
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };

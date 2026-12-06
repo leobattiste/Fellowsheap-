@@ -46,7 +46,7 @@ const demoData = (): Data => {
         { id: uid(), from: "system", text: "Booking confirmed", at: daysAt(-11, 10, 2), bookingId: "b-past" },
         { id: uid(), from: "them", text: "Looking forward to Saturday! I'll be by the flower stalls at 9.", at: daysAt(-10, 18, 41) },
         { id: uid(), from: "me", text: "Perfect, see you there.", at: daysAt(-10, 18, 47) },
-        { id: uid(), from: "them", text: "So lovely meeting you. If you'd like to leave a review, it helps new Fellows find me.", at: daysAt(-9, 13, 20) },
+        { id: uid(), from: "them", text: "So lovely meeting you. If you'd like to leave a review, it helps new Friends find me.", at: daysAt(-9, 13, 20) },
       ],
     }],
   };
@@ -313,7 +313,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           : [{ id: uid(), role: "member" as const, peer: peerOf(f), unread: 0, loaded: true, messages: [sys], lastAt: sys.at, lastText: sys.text, lastFrom: sys.from }, ...d.conversations];
         return { ...d, bookings: [booking, ...d.bookings], conversations };
       });
-      // Demo: the Fellow accepts shortly after
+      // Demo: the Friend accepts shortly after
       setTimeout(() => {
         const now = new Date().toISOString();
         set((d) => ({
@@ -370,7 +370,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const convId = existing?.id ?? uid();
       set((d) => existing
         ? { ...d, conversations: d.conversations.map((c) => c.id === existing.id ? { ...c, messages: [...c.messages, msg], lastAt: now, lastText: text, lastFrom: "me" } : c) }
-        : { ...d, conversations: [{ id: convId, role: "member", peer: f ? peerOf(f) : { id: peerId, name: "Fellow", tone: 0 }, unread: 0, loaded: true, messages: [msg], lastAt: now, lastText: text, lastFrom: "me" }, ...d.conversations] });
+        : { ...d, conversations: [{ id: convId, role: "member", peer: f ? peerOf(f) : { id: peerId, name: "Friend", tone: 0 }, unread: 0, loaded: true, messages: [msg], lastAt: now, lastText: text, lastFrom: "me" }, ...d.conversations] });
       return convId;
     },
 
