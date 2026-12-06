@@ -106,9 +106,9 @@ export default function FellowPage({ params }: { params: Promise<{ id: string }>
           <p className="text-subhead text-charcoal-60">{f.age} · {f.city === "Online" ? "Online only" : `${f.city}, ${f.state}`}</p>
         </div>
         {/* Stat strip, App Store style */}
-        <div className="no-scrollbar mx-4 flex divide-x-[.5px] divide-sep overflow-x-auto text-center">
+        <div className="no-scrollbar mx-4 flex divide-x divide-line overflow-x-auto rounded-[20px] border border-line py-4 text-center">
           {[
-            [f.reviewCount ? f.rating.toFixed(1) : "New", f.reviewCount ? `${f.reviewCount} reviews` : "No reviews yet"],
+            [f.reviewCount ? f.rating.toFixed(1) : "New", f.reviewCount ? `${f.reviewCount} reviews` : "no reviews"],
             [`$${lowestRate(f)}`, "from / hour"],
             [`${f.minHours} hr`, "minimum"],
             [f.meeting.includes("in_person") ? `${f.travelMiles} mi` : "Online", f.meeting.includes("in_person") ? "travel radius" : "sessions"],
