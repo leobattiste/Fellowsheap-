@@ -9,6 +9,5 @@ next-env.d.ts
 
 # Native iOS
 ios-native/Secrets.xcconfig
-ios-native/*.xcodeproj
 ios-native/build/
 xcuserdata/

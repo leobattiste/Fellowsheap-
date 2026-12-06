@@ -1,17 +1,16 @@
 # Fellowsheap iOS (SwiftUI)
 
-Native app. Same Supabase backend as the website.
+Native app. Same Supabase backend as the website. No Homebrew needed.
 
 ```bash
-brew install xcodegen      # once
-cd ios-native
-xcodegen                   # generates Fellowsheap.xcodeproj
-open Fellowsheap.xcodeproj
+cd ~
+git clone https://github.com/leobattiste/Fellowsheap-.git Fellowsheap
+open Fellowsheap/ios-native/Fellowsheap.xcodeproj
 ```
 
-In Xcode: target Fellowsheap, Signing & Capabilities, pick your Team. Choose your iPhone or a simulator, press Run.
+In Xcode: wait for "Resolving packages" to finish, click the Fellowsheap target, Signing & Capabilities, pick your Team.
+Pick an iPhone simulator (or your iPhone) at the top, press Run (Cmd+R).
 
-Command-line build check:
-```bash
-xcodebuild -project Fellowsheap.xcodeproj -scheme Fellowsheap -destination 'generic/platform=iOS Simulator' build
-```
+Later updates: `cd ~/Fellowsheap && git pull`.
+
+If you add or rename Swift files, regenerate the project: `python3 gen_xcodeproj.py` (run inside ios-native).
