@@ -83,8 +83,8 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
             onScroll={(e) => { const el = e.currentTarget; setSlide(Math.round(el.scrollLeft / el.clientWidth)); }}>
             {photos.length ? photos.map((url, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} className="aspect-[4/3] w-full shrink-0 snap-center object-cover" />
-            )) : <Cover campaign={c} className="aspect-[4/3] w-full shrink-0" iconClass="h-20 w-20" />}
+              <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} className="aspect-square w-full shrink-0 snap-center object-cover" />
+            )) : <Cover campaign={c} className="aspect-square w-full shrink-0" iconClass="h-20 w-20" />}
           </div>
           {photos.length > 1 && (
             <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>

@@ -3,8 +3,8 @@ import Link from "next/link";
 import clsx from "clsx";
 import { Heart } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { category, dollars, progress } from "@/lib/categories";
-import { toneOf, Progress } from "./ui";
+import { category, dollars } from "@/lib/categories";
+import { toneOf } from "./ui";
 import type { Campaign } from "@/lib/types";
 
 /** Cover photo, or a monotone panel with the category icon when there is none. */
@@ -37,33 +37,25 @@ export function SaveButton({ id, className }: { id: string; className?: string }
   );
 }
 
-/** Explore list card: cover, category, title, location, progress. */
+/** Explore card: square cover, category, title, student and location, amounts. */
 export function CampaignCard({ c }: { c: Campaign }) {
-  const pct = progress(c.raisedCents, c.goalCents);
   return (
-    <Link href={`/campaign/${c.id}`} className="pressable block">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]">
+    <Link href={`/campaign/${c.id}`} className="pressable block rounded-[20px] border border-line p-4">
+      <div className="aspect-square overflow-hidden rounded-[14px]">
         <Cover campaign={c} className="h-full w-full" />
       </div>
-      <div className="mt-3">
-        <p className="mb-1 text-footnote text-charcoal-60">{category(c.category).name}</p>
-        <h3 className="text-headline font-semibold leading-snug">{c.title}</h3>
-        <p className="mt-0.5 flex items-center gap-1 text-subhead text-charcoal-60">
-          <span className="truncate">{c.student.name}{c.location ? ` · ${c.location}` : ""}</span>
-        </p>
-        <Progress value={pct} className="mt-3" />
-        <p className="mt-2 text-subhead">
-          <span className="font-semibold">{dollars(c.raisedCents)} raised</span>
-          <span className="text-charcoal-60"> of {dollars(c.goalCents)}</span>
-        </p>
-      </div>
+      <p className="mt-3 text-footnote text-charcoal-60">{category(c.category).name}</p>
+      <h3 className="mt-0.5 text-headline font-semibold leading-snug">{c.title}</h3>
+      <p className="mt-0.5 truncate text-subhead text-charcoal-60">{c.student.name}{c.location ? ` · ${c.location}` : ""}</p>
+      <p className="mt-2 text-subhead text-charcoal-60">
+        <span className="font-semibold text-forest">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)} · {c.supporters} {c.supporters === 1 ? "supporter" : "supporters"}
+      </p>
     </Link>
   );
 }
 
 /** Compact row for Saved, profiles and Fundraise. */
 export function CampaignRow({ c, href, right }: { c: Campaign; href?: string; right?: React.ReactNode }) {
-  const pct = progress(c.raisedCents, c.goalCents);
   return (
     <Link href={href ?? `/campaign/${c.id}`} className="row-card pressable flex items-center gap-3 rounded-[20px] border border-line p-4">
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[14px]">
@@ -72,7 +64,6 @@ export function CampaignRow({ c, href, right }: { c: Campaign; href?: string; ri
       <div className="min-w-0 flex-1">
         <p className="truncate text-body font-semibold">{c.title}</p>
         <p className="truncate text-footnote text-charcoal-60">{dollars(c.raisedCents)} of {dollars(c.goalCents)} · {c.supporters} {c.supporters === 1 ? "supporter" : "supporters"}</p>
-        <Progress value={pct} className="mt-2" />
       </div>
       {right}
     </Link>
