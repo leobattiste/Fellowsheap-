@@ -37,6 +37,7 @@ function Editor() {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
+  const [seen, setSeen] = useState(0);
   const loaded = useRef(false);
   const idRef = useRef(id);
   const [autoState, setAutoState] = useState<"idle" | "saving" | "saved">("idle");
@@ -46,7 +47,7 @@ function Editor() {
     if (existing) {
       setTitle(existing.title); setCat(existing.category); setGoal(String(existing.goalCents / 100));
       setStory(existing.description); setPhotos([existing.coverUrl, ...existing.photos].filter((u): u is string => Boolean(u)));
-      setCollege(existing.college || me.college || ""); setLocation(existing.location ?? ""); setStep(1);
+      setCollege(existing.college || me.college || ""); setLocation(existing.location ?? ""); setStep(1); setSeen(1);
     } else setCollege(me.college ?? "");
     loaded.current = true;
   }, [existing, loading, me.college]);
@@ -103,7 +104,8 @@ function Editor() {
     storyLen < MIN_STORY ? `Tell your story in at least ${MIN_STORY} characters` : null,
     null, null,
   ][n];
-  const next = () => { const pr = stepProblem(step); if (pr) { showToast(pr); return; } setStep((n) => Math.min(4, n + 1)); window.scrollTo(0, 0); };
+  const done = (i: number) => i === 0 ? seen > 0 : i === 3 ? photos.length > 0 : i === 4 ? accurate && agree && !problems.length : !stepProblem(i);
+  const next = () => { setStep((n) => { const m = Math.min(4, n + 1); setSeen((v) => Math.max(v, m)); return m; }); window.scrollTo(0, 0); };
   const back = () => { setStep((n) => Math.max(0, n - 1)); window.scrollTo(0, 0); };
   const input46 = "h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60";
 
@@ -117,8 +119,9 @@ function Editor() {
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4" role="tablist">
         {STEPS.map((label, i) => (
           <button key={label} role="tab" aria-selected={step === i}
-            onClick={() => { if (i <= step || [...Array(i).keys()].every((k) => !stepProblem(k))) { setStep(i); window.scrollTo(0, 0); } else showToast(stepProblem([...Array(i).keys()].find((k) => stepProblem(k))!)!); }}
-            className={clsx("h-[46px] shrink-0 rounded-full border px-4 text-body", step === i ? "border-forest bg-forest text-cream" : "border-line")}>
+            onClick={() => { setStep(i); setSeen((v) => Math.max(v, i)); window.scrollTo(0, 0); }}
+            className={clsx("h-[46px] shrink-0 rounded-full border px-4 text-body",
+              step === i ? "border-line bg-line text-forest" : done(i) ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
             {i === 0 ? label : `${i}. ${label}`}
           </button>
         ))}
