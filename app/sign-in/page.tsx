@@ -120,9 +120,9 @@ function SignIn() {
         )}
 
         <label className="block">
-          <span className="mb-2 block text-body font-semibold">{mode === "up" && student ? "School email address" : "Email address"}</span>
+          <span className="mb-2 block text-body font-semibold">{mode === "in" ? "Email address" : student === true ? "Enter your school email" : student === false ? "Enter your personal email" : "Enter your email"}</span>
           <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)}
-            placeholder={mode === "in" ? "Enter your email address" : student === true ? "Enter your school email" : student === false ? "Enter your personal email" : "Enter your email address"}
+            placeholder={mode === "in" ? "Enter your email address" : student === true ? "you@school.edu" : "you@example.com"}
             className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
           {mode === "up" && student && email.includes("@") && !isSchool(email) && (
             <span className="mt-1.5 block text-footnote text-charcoal-60">Use your school address ending in .edu. We&apos;ll use it to verify your enrollment.</span>
@@ -130,16 +130,15 @@ function SignIn() {
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-body font-semibold">Password</span>
-          <span className="flex items-center gap-2">
+          <span className="mb-2 block text-body font-semibold">{mode === "up" ? "Create a password" : "Password"}</span>
+          <span className="relative block">
             <input type={show ? "text" : "password"} autoComplete={mode === "up" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "up" ? "Create a password" : "Enter your password"}
-              className="h-[46px] min-w-0 flex-1 rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
-            <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? "Hide password" : "Show password"} className="grid h-[46px] w-[46px] shrink-0 place-items-center text-forest">
+              placeholder={mode === "up" ? "At least 8 characters" : "Enter your password"}
+              className="h-[46px] w-full rounded-full border border-line pl-4 pr-[52px] text-body outline-none placeholder:text-charcoal-60" />
+            <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-1 top-0 grid h-[46px] w-[46px] place-items-center text-charcoal-60">
               {show ? <EyeOff className="h-6 w-6" /> : <Eye className="h-6 w-6" />}
             </button>
           </span>
-          {mode === "up" && <span className="mt-1.5 block text-footnote text-charcoal-60">At least 8 characters.</span>}
         </label>
 
         {mode === "in" && (
