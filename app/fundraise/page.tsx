@@ -83,7 +83,7 @@ function Title() {
 
 function VerifyStudent() {
   const { me, requestSchoolCode, verifySchoolCode } = useApp();
-  const [email, setEmail] = useState(me.pendingCodeEmail ?? "");
+  const [email, setEmail] = useState(me.pendingCodeEmail ?? (/\.edu$/i.test(me.email) ? me.email : ""));
   const [sentTo, setSentTo] = useState<string | null>(me.pendingCodeEmail);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);

@@ -10,7 +10,9 @@ export default function EditProfilePage() {
 }
 
 function EditProfile() {
-  const setup = useSearchParams().get("setup") === "1";
+  const params = useSearchParams();
+  const setup = params.get("setup") === "1";
+  const isStudent = params.get("student") === "1";
   const { me, updateProfile, uploadPhoto, showToast, signedIn, loading } = useApp();
   const router = useRouter();
   useEffect(() => { if (!loading && !signedIn) router.replace("/sign-in"); }, [signedIn, loading, router]);
@@ -34,7 +36,7 @@ function EditProfile() {
     const ok = await updateProfile({ name: name.trim(), username: username || null, bio, college: college || null, avatarUrl: avatar });
     setBusy(false);
     if (!ok) return;
-    if (setup) { showToast("You're all set"); router.replace("/explore"); } else showToast("Profile saved");
+    if (setup) { showToast("You're all set"); router.replace(isStudent ? "/fundraise" : "/explore"); } else showToast("Profile saved");
   };
 
   return (
@@ -67,7 +69,7 @@ function EditProfile() {
       {setup ? (
         <div className="px-4 pt-6">
           <Button className="w-full" onClick={save} disabled={busy}>{busy ? "Saving…" : "Continue"}</Button>
-          <button onClick={() => router.replace("/explore")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
+          <button onClick={() => router.replace(isStudent ? "/fundraise" : "/explore")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
         </div>
       ) : (<>
       <Group header="Messages" footer="When off, people you haven't talked with can't send you new message requests.">

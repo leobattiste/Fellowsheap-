@@ -1,36 +1,43 @@
 "use client";
 import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
+import { Eye, EyeOff } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { getSupabase } from "@/lib/supabase";
 import { Button } from "@/components/ui";
 
-/** One page for both: email and password only. Profile details come next, on the setup screen. */
 export default function SignInPage() {
   return <Suspense><SignIn /></Suspense>;
 }
 
+const isSchool = (e: string) => /^[^@\s]+@([a-z0-9-]+\.)+edu$/i.test(e.trim());
+
 function SignIn() {
   const router = useRouter();
-  const next = useSearchParams().get("next");
+  const params = useSearchParams();
+  const next = params.get("next");
   const { showToast, mode: appMode, finishOnboarding } = useApp();
-  const [mode, setMode] = useState<"up" | "in">("up");
+  const [mode, setMode] = useState<"up" | "in">(params.get("mode") === "up" ? "up" : "in");
+  const [student, setStudent] = useState<null | boolean>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<null | "confirm" | "reset">(null);
 
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
-  const valid = emailOk && password.length >= 8;
+  const schoolOk = student !== true || isSchool(email);
+  const valid = emailOk && password.length >= 8 && (mode === "in" || (student !== null && schoolOk));
 
-  /** New or incomplete profiles go to setup; complete ones go to Explore. */
+  const switchTo = (m: "up" | "in") => { setMode(m); setError(null); setPassword(""); };
+
+  /** New accounts go to profile setup; existing ones to Explore unless their profile is incomplete. */
   const routeAfter = async (userId: string | undefined, isNew: boolean) => {
     finishOnboarding();
-    if (isNew) return router.replace("/profile/account?setup=1");
+    if (isNew) return router.replace(`/profile/account?setup=1${student ? "&student=1" : ""}`);
     if (next && next.startsWith("/") && !next.startsWith("//")) return router.replace(next);
     const sb = getSupabase();
     if (sb && userId) {
@@ -51,7 +58,10 @@ function SignIn() {
     setBusy(true);
     const e = email.trim().toLowerCase();
     if (mode === "up") {
-      const res = await sb.auth.signUp({ email: e, password, options: { emailRedirectTo: `${location.origin}/profile/account?setup=1` } });
+      const res = await sb.auth.signUp({
+        email: e, password,
+        options: { data: { student: Boolean(student) }, emailRedirectTo: `${location.origin}/profile/account?setup=1${student ? "&student=1" : ""}` },
+      });
       setBusy(false);
       if (res.error) return setError(res.error.message);
       if (!res.data.session) return setSent("confirm");
@@ -67,7 +77,8 @@ function SignIn() {
 
   const reset = async () => {
     const sb = getSupabase();
-    if (!sb || !emailOk) return setError("Enter your email first, then tap Forgot password.");
+    if (!sb) return setError("Password reset works on the live site.");
+    if (!emailOk) return setError("Enter your email address first, then tap Forgot password.");
     setBusy(true);
     const { error: e } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/reset-password` });
     setBusy(false);
@@ -79,52 +90,78 @@ function SignIn() {
     <div className="px-4 pt-0.5">
       <h1 className="text-largetitle font-bold">Check your email</h1>
       <p className="mt-2 text-body text-charcoal-60">
-        {sent === "confirm"
-          ? `We sent a confirmation link to ${email}. Open it to finish creating your account.`
-          : `We sent a password reset link to ${email}.`}
+        {sent === "confirm" ? `We sent a confirmation link to ${email}. Open it to finish creating your account.` : `We sent a password reset link to ${email}.`}
       </p>
-      <button onClick={() => setSent(null)} className="mt-4 text-body text-forest underline underline-offset-4">Back</button>
+      <button onClick={() => { setSent(null); switchTo("in"); }} className="mt-4 text-body text-forest underline underline-offset-4">Back to sign in</button>
     </div>
   );
 
   return (
     <div className="px-4">
-      <h1 className="pt-0.5 text-largetitle font-bold">{mode === "up" ? "Sign up" : "Sign in"}</h1>
+      <h1 className="pt-0.5 text-largetitle font-bold">{mode === "in" ? "Welcome back" : "Create an account"}</h1>
+      {mode === "in" && <p className="mt-1 text-body text-charcoal-60">Sign in to your account to continue.</p>}
 
-      <div role="tablist" className="mt-3 flex border-b border-line">
-        {(["up", "in"] as const).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); }}
-            className={clsx("-mb-px h-[46px] flex-1 border-b-2 text-body", mode === m ? "border-forest text-forest" : "border-transparent text-charcoal-60")}>
-            {m === "up" ? "Sign up" : "Sign in"}
-          </button>
-        ))}
-      </div>
+      <form className="mt-6 flex flex-col gap-5" onSubmit={(ev) => { ev.preventDefault(); submit(); }}>
+        {mode === "up" && (
+          <fieldset>
+            <legend className="mb-2 text-body font-semibold">Are you a college student?</legend>
+            <div className="flex gap-6">
+              {([true, false] as const).map((v) => (
+                <label key={String(v)} className="flex h-[46px] cursor-pointer items-center gap-2.5 text-body">
+                  <input type="radio" name="student" checked={student === v} onChange={() => { setStudent(v); setError(null); }} className="sr-only" />
+                  <span className={clsx("grid h-6 w-6 place-items-center rounded-full border", student === v ? "border-forest" : "border-line")} aria-hidden>
+                    {student === v && <span className="h-3 w-3 rounded-full bg-forest" />}
+                  </span>
+                  {v ? "Yes" : "No"}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
-      <form className="mt-5 flex flex-col gap-2.5" onSubmit={(ev) => { ev.preventDefault(); submit(); }}>
-        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" inputMode="email" autoCapitalize="none" placeholder="you@example.com" />
-        <Field label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="8+ characters" />
-        {error && <p className="px-1 text-footnote text-[#D92D20]" role="alert">{error}</p>}
-        <Button type="submit" className="mt-2 w-full" disabled={!valid || busy}>{busy ? "One moment…" : mode === "up" ? "Sign up" : "Sign in"}</Button>
+        <label className="block">
+          <span className="mb-2 block text-body font-semibold">{mode === "up" && student ? "School email address" : "Email address"}</span>
+          <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)}
+            placeholder={mode === "in" ? "Enter your email address" : student === true ? "Enter your school email" : student === false ? "Enter your personal email" : "Enter your email address"}
+            className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
+          {mode === "up" && student && email.includes("@") && !isSchool(email) && (
+            <span className="mt-1.5 block text-footnote text-charcoal-60">Use your school address ending in .edu. We&apos;ll use it to verify your enrollment.</span>
+          )}
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-body font-semibold">Password</span>
+          <span className="flex items-center gap-2">
+            <input type={show ? "text" : "password"} autoComplete={mode === "up" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)}
+              placeholder={mode === "up" ? "Create a password" : "Enter your password"}
+              className="h-[46px] min-w-0 flex-1 rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
+            <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? "Hide password" : "Show password"} className="grid h-[46px] w-[46px] shrink-0 place-items-center text-forest">
+              {show ? <EyeOff className="h-6 w-6" /> : <Eye className="h-6 w-6" />}
+            </button>
+          </span>
+          {mode === "up" && <span className="mt-1.5 block text-footnote text-charcoal-60">At least 8 characters.</span>}
+        </label>
+
+        {mode === "in" && (
+          <button type="button" onClick={reset} className="-mt-2 self-end text-body text-forest">Forgot password?</button>
+        )}
+        {error && <p className="text-footnote text-[#D92D20]" role="alert">{error}</p>}
+
+        <Button type="submit" className="w-full" disabled={!valid || busy}>{busy ? "One moment…" : mode === "up" ? "Sign up" : "Sign in"}</Button>
       </form>
 
-      {mode === "in" && appMode === "live" && <button onClick={reset} className="mt-3 w-full text-body text-forest">Forgot password?</button>}
       {mode === "up" && (
-        <p className="mt-4 text-footnote text-charcoal-60">
-          Any email works. By creating an account you confirm you&apos;re 18 or older and agree to the{" "}
-          <Link href="/legal/terms" className="underline underline-offset-2">Terms</Link> and{" "}
-          <Link href="/legal/privacy" className="underline underline-offset-2">Privacy Policy</Link>. Students verify their school email later, when they start a campaign.
+        <p className="mt-4 text-center text-footnote text-charcoal-60">
+          By signing up, you confirm you&apos;re 18 or older and agree to our{" "}
+          <Link href="/legal/terms" className="underline underline-offset-2">Terms of Service</Link> and{" "}
+          <Link href="/legal/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
         </p>
       )}
-      {appMode === "preview" && <p className="pt-4 text-caption text-charcoal-60">Preview mode: accounts are stored on this device.</p>}
+      <p className="mt-5 text-center text-body text-charcoal-60">
+        {mode === "in" ? "Don't have an account? " : "Already have an account? "}
+        <button onClick={() => switchTo(mode === "in" ? "up" : "in")} className="text-forest underline underline-offset-4">{mode === "in" ? "Sign up" : "Sign in"}</button>
+      </p>
+      {appMode === "preview" && <p className="pt-4 text-center text-caption text-charcoal-60">Preview mode: accounts are stored on this device.</p>}
     </div>
-  );
-}
-
-function Field({ label, value, onChange, ...p }: { label: string; value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
-  return (
-    <label className="flex h-[46px] items-center gap-3 rounded-full border border-line px-4">
-      <span className="w-20 shrink-0 text-body">{label}</span>
-      <input {...p} value={value} onChange={(e) => onChange(e.target.value)} className="min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/40 focus:outline-none" />
-    </label>
   );
 }
