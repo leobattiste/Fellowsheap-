@@ -14,7 +14,7 @@ const countryName = (c: string) => (c === "US" ? "United States" : names?.of(c) 
 /** Parse a stored location: "City, ST" (US) or "City, Region, Country" / "City, Country". */
 function parse(v: string) {
   const parts = v.split(",").map((x) => x.trim()).filter(Boolean);
-  if (!parts.length) return { country: "US", region: "", city: "" };
+  if (!parts.length) return { country: "", region: "", city: "" };
   const last = parts[parts.length - 1];
   const st = US_STATES.find(([c, n]) => c === last.toUpperCase() || n.toLowerCase() === last.toLowerCase());
   if (st && parts.length <= 2) return { country: "US", region: st[0], city: parts.length === 2 ? parts[0] : "" };
@@ -23,6 +23,7 @@ function parse(v: string) {
   return { country: "US", region: "", city: parts[0] };
 }
 function format(country: string, region: string, city: string) {
+  if (!country) return "";
   if (country === "US") return [city.trim(), region].filter(Boolean).join(", ");
   return [city.trim(), region.trim(), countryName(country)].filter(Boolean).join(", ");
 }
@@ -41,17 +42,17 @@ export function LocationPicker({ value, onChange }: { value: string; onChange: (
   const us = loc.country === "US";
   return (
     <div className="flex flex-col gap-2.5">
-      <Select value={loc.country} onChange={(v) => set({ country: v })}>
+      <Select value={loc.country} onChange={(v) => set({ country: v })} placeholder="Select a country">
         {countries.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
       </Select>
-      {us ? (
+      {loc.country && (us ? (
         <Select value={loc.region} onChange={(v) => set({ region: v })} placeholder="Select a state">
           {US_STATES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
         </Select>
       ) : (
         <input value={loc.region} onChange={(e) => set({ region: e.target.value.slice(0, 30) })} placeholder={`${REGION_LABEL[loc.country] ?? "State, province or region"} (optional)`} className={field} />
-      )}
-      <input value={loc.city} onChange={(e) => set({ city: e.target.value.slice(0, 40) })} placeholder="City" className={field} />
+      ))}
+      {loc.country && <input value={loc.city} onChange={(e) => set({ city: e.target.value.slice(0, 40) })} placeholder="City" className={field} />}
     </div>
   );
 }
