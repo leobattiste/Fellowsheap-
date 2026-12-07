@@ -3,7 +3,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Handshake, Coins } from "@/components/hi";
+import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Healthcare, HeartHandshakeAlt } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
@@ -11,11 +11,11 @@ const TABS = [
   { href: "/explore", label: "Explore", Icon: Compass },
   { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
-  { href: "/donations", label: "Donations", Icon: Coins },
   { href: "/saved", label: "Bookmarks", Icon: Heart },
+  { href: "/donations", label: "Donations", Icon: Healthcare },
   { href: "/profile", label: "Settings", Icon: Settings2 },
   { href: "/legal/about", label: "About", Icon: Info },
-  { href: "/legal/partnership", label: "Partnership", Icon: Handshake },
+  { href: "/legal/partnership", label: "Partnership", Icon: HeartHandshakeAlt },
   { href: "/help", label: "FAQs", Icon: LifeBuoy },
 ];
 
@@ -39,7 +39,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
   const PRIVATE = ["/saved", "/messages", "/profile", "/notifications", "/donations"];
   const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
-  const sepAfter = signedIn ? ["/fundraise", "/saved", "/profile", "/help"] : ["/fundraise", "/help"];
+  const sepAfter = signedIn ? ["/fundraise", "/donations", "/profile", "/help"] : ["/fundraise", "/help"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,7 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
       <Toast text={toast} />
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="large">
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto">
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
           {tabs.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");
@@ -94,7 +94,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-forest px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
-              {sepAfter.includes(href) && <div className="mx-4 my-1 h-px bg-line" />}
+              {sepAfter.includes(href) && <div className="mx-4 h-px bg-line" />}
               </div>
             );
           })}

@@ -35,12 +35,15 @@ function Editor() {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const loaded = useRef(false);
+  const idRef = useRef(id);
+  const [autoState, setAutoState] = useState<"idle" | "saving" | "saved">("idle");
 
   useEffect(() => {
     if (loaded.current || loading) return;
     if (existing) {
-      setTitle(existing.title); setCat(existing.category); setGoal(String(existing.goalCents / 100)); setCollege(existing.college);
+      setTitle(existing.title); setCat(existing.category); setGoal(String(existing.goalCents / 100));
       setStory(existing.description); setPhotos([existing.coverUrl, ...existing.photos].filter((u): u is string => Boolean(u)));
+      setCollege(existing.college || me.college || "");
     } else setCollege(me.college ?? "");
     loaded.current = true;
   }, [existing, loading, me.college]);
@@ -54,24 +57,39 @@ function Editor() {
     !cat && "Select a category",
     !(goalCents >= 1000) && "Set a goal of at least $10",
     goalCents > 5000000 && "Goals can be up to $50,000",
-    !college.trim() && "Add your college",
+    !college.trim() && "Add your college in Settings first",
     storyLen < MIN_STORY && `Tell your story in at least ${MIN_STORY} characters`,
     !live && !accurate && "Confirm that the information is accurate",
     !live && !agree && "Agree to the Fundraising Guidelines and Terms",
   ].filter(Boolean) as string[];
 
+  const input = () => ({
+    title, category: (cat || "food") as CategoryId, description: story, goalCents: Math.min(Math.max(goalCents, 1000), 5000000),
+    coverUrl: photos[0] ?? null, photos: photos.slice(1), college,
+  });
+  const canAutosave = !existing || existing.status === "draft";
+
+  // Autosave drafts while typing.
+  useEffect(() => {
+    if (!loaded.current || busy || !canAutosave || title.trim().length < 8) return;
+    const t = setTimeout(async () => {
+      setAutoState("saving");
+      const savedId = await saveCampaign(input(), { id: idRef.current, submit: false });
+      if (savedId && !idRef.current) { idRef.current = savedId; window.history.replaceState(null, "", `/fundraise/edit?id=${savedId}`); }
+      setAutoState(savedId ? "saved" : "idle");
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [title, cat, goal, story, photos]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = async (submit: boolean) => {
     if (submit && problems.length) { showToast(problems[0]); return; }
     if (!submit && title.trim().length < 8) { showToast("Add a title of at least 8 characters to save a draft"); return; }
     setBusy(true);
-    const savedId = await saveCampaign({
-      title, category: (cat || "food") as CategoryId, description: story, goalCents: Math.min(Math.max(goalCents, 1000), 5000000),
-      coverUrl: photos[0] ?? null, photos: photos.slice(1), college,
-    }, { id, submit });
+    const savedId = await saveCampaign(input(), { id: idRef.current, submit });
     setBusy(false);
     if (!savedId) return;
     if (submit) { showToast(live ? "Changes saved" : "Submitted for review"); router.push(`/campaign/${savedId}`); }
-    else { showToast("Draft saved"); if (!id) router.replace(`/fundraise/edit?id=${savedId}`); }
+    else { showToast("Draft saved"); router.push("/fundraise"); }
   };
 
   return (
@@ -103,10 +121,6 @@ function Editor() {
           <input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Enter an amount ($)"
             className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
         </Field>
-        <Field label="College">
-          <input value={college} onChange={(e) => setCollege(e.target.value.slice(0, 120))} placeholder="Enter your college"
-            className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
-        </Field>
       </Step>
 
       <Step n={2} title="Story" bare>
@@ -135,8 +149,9 @@ function Editor() {
           <Button className="w-full" onClick={() => save(true)} disabled={busy || (!live && (!accurate || !agree))}>
             {live ? "Save changes" : existing?.status === "pending" ? "Update submission" : "Submit campaign"}
           </Button>
-          {!live && <Button variant="tinted" className="mt-2 w-full" onClick={() => save(false)} disabled={busy}>Save draft</Button>}
-          <p className="mt-3 text-center text-footnote text-charcoal-60">{live ? "Changes appear on your campaign right away." : "Your campaign will be reviewed before publication."}</p>
+          {!live && <Button variant="tinted" className="mt-2 w-full" onClick={() => save(false)} disabled={busy}>Save draft and exit</Button>}
+          <p className="mt-3 text-center text-footnote text-charcoal-60">{live ? "Changes appear on your campaign right away." : "Your campaign will be reviewed before publication."}
+            {canAutosave && autoState !== "idle" && <><br />{autoState === "saving" ? "Saving draft…" : "Draft saved automatically"}</>}</p>
           {existing && existing.status !== "closed" && (
             <button className="mt-1 h-[46px] w-full text-body text-[#D92D20]" onClick={async () => {
               if (!confirm(live ? "Close this campaign? It stops accepting donations." : "Withdraw this campaign?")) return;

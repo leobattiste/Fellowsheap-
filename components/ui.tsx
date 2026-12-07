@@ -219,7 +219,7 @@ export function Verified({ className }: { className?: string }) {
 }
 
 /* ───────── Bottom sheet ───────── */
-export function Sheet({ open, onClose, children, title, hideTitle, detent = "large" }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" }) {
+export function Sheet({ open, onClose, children, title, hideTitle, detent = "large" }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" | "auto" }) {
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
 
@@ -236,7 +236,7 @@ export function Sheet({ open, onClose, children, title, hideTitle, detent = "lar
       <div className="animate-fade absolute inset-0 bg-black/35" onClick={onClose} />
       <div
         className={clsx("animate-sheet absolute inset-x-0 bottom-0 flex flex-col rounded-t-sheet bg-cream",
-          detent === "large" ? "top-[54px]" : "max-h-[62%]")}
+          detent === "large" ? "top-[54px]" : detent === "auto" ? "max-h-[calc(100%-54px)]" : "max-h-[62%]")}
         style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: start.current === null ? "transform .35s cubic-bezier(.32,.72,0,1)" : "none" }}
       >
         <div

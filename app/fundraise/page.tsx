@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { HandHelping, School, Wallet, PlusSign } from "@/components/hi";
+import { HandHelping, PlusSign } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Avatar, Button, Empty } from "@/components/ui";
 import { dollars } from "@/lib/categories";
@@ -35,42 +35,41 @@ function Fundraise() {
   if (!me.student) return <><Title /><VerifyStudent /></>;
 
   const payoutsReady = Boolean(me.payouts?.enabled);
+  const drafts = myCampaigns.filter((c) => c.status === "draft");
+  const others = myCampaigns.filter((c) => c.status !== "draft");
+  const row = (c: (typeof myCampaigns)[number], href: string) => (
+    <CampaignRow key={c.id} c={c} href={href}
+      right={<span className="shrink-0 rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[c.status]}</span>} />
+  );
   return (
     <>
       <Title />
       <div className="flex flex-col gap-2.5 px-4 pt-3">
-        <div className="rounded-[20px] border border-line p-4">
-          <div className="flex items-center gap-3">
-            <Wallet className="h-6 w-6 shrink-0" />
-            <div className="min-w-0 flex-1">
-              <p className="text-body">{payoutsReady ? "Payouts ready" : me.payouts?.connected ? "Finish payout setup" : "Set up payouts"}</p>
-              <p className="text-subhead text-charcoal-60">
-                {payoutsReady ? "Donations go straight to your bank account through Stripe." : "Connect a bank account through Stripe so you can receive donations. Takes about 5 minutes."}
-              </p>
-            </div>
+        <Link href="/fundraise/edit"><Button className="w-full"><PlusSign className="h-6 w-6" />Start a campaign</Button></Link>
+        {!payoutsReady && (
+          <div className="rounded-[20px] border border-line p-4">
+            <p className="text-body font-semibold">{me.payouts?.connected ? "Finish payout setup" : "Set up payouts"}</p>
+            <p className="mt-1 text-subhead text-charcoal-60">Connect a bank account through Stripe so you can receive donations. Takes about 5 minutes.</p>
+            <Button variant="tinted" className="mt-3 w-full" onClick={connectPayouts}>{me.payouts?.connected ? "Continue setup" : "Set up payouts"}</Button>
           </div>
-          {!payoutsReady && <Button variant="tinted" className="mt-3 w-full" onClick={connectPayouts}>{me.payouts?.connected ? "Continue setup" : "Set up payouts"}</Button>}
-        </div>
+        )}
       </div>
 
-      <div className="mt-6 flex items-center justify-between px-4">
-        <h2 className="text-title3 font-semibold">Your campaigns</h2>
-      </div>
-      <div className="flex flex-col gap-2.5 px-4 pt-3">
-        {myCampaigns.map((c) => (
-          <CampaignRow key={c.id} c={c} href={`/campaign/${c.id}`}
-            right={<span className="shrink-0 rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[c.status]}</span>} />
-        ))}
-        {!myCampaigns.length && <p className="text-subhead text-charcoal-60">You haven&apos;t started a campaign yet.</p>}
-        <Link href="/fundraise/edit" className="mt-1"><Button className="w-full"><PlusSign className="h-6 w-6" />Start a campaign</Button></Link>
-      </div>
+      {drafts.length > 0 && (
+        <section className="mt-7 px-4">
+          <h2 className="mb-2.5 text-title3 font-semibold">Drafts</h2>
+          <div className="flex flex-col gap-2.5">{drafts.map((c) => row(c, `/fundraise/edit?id=${c.id}`))}</div>
+        </section>
+      )}
 
-      {myCampaigns.length > 0 && <SupportersSection />}
+      {others.length > 0 && (
+        <section className="mt-7 px-4">
+          <h2 className="mb-2.5 text-title3 font-semibold">Campaigns</h2>
+          <div className="flex flex-col gap-2.5">{others.map((c) => row(c, `/campaign/${c.id}`))}</div>
+        </section>
+      )}
 
-      <div className="mx-4 mt-6 rounded-[20px] border border-line p-4 text-subhead text-charcoal-60">
-        <p className="font-semibold text-charcoal">How it works</p>
-        <p className="mt-1">Every campaign is reviewed before it goes live, usually within a day. You keep your full donations, minus card processing. Post updates to thank supporters and share your progress.</p>
-      </div>
+      {others.length > 0 && <SupportersSection />}
     </>
   );
 }
@@ -117,8 +116,7 @@ function VerifyStudent() {
   return (
     <div className="px-4 pt-3">
       <div className="rounded-[20px] border border-line p-4">
-        <School className="h-6 w-6" />
-        <h2 className="mt-2 text-title3 font-semibold">Verify you&apos;re a student</h2>
+        <h2 className="text-title3 font-semibold">Verify you&apos;re a student</h2>
         <p className="mt-1 text-subhead text-charcoal-60">All students verify their school email before submitting a campaign. It takes a minute.</p>
         <Button className="mt-4 w-full" onClick={() => setOpen(true)}>{me.pendingCodeEmail ? "Enter your code" : "Verify school email"}</Button>
       </div>

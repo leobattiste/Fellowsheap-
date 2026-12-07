@@ -3,18 +3,18 @@ import { Basket, House, Bulb, Bus, GradCap, Books, Laptop, Medicine, Shampoo, Sh
 import type { CategoryId } from "./types";
 
 export const CATEGORIES: { id: CategoryId; name: string; short: string; Icon: LucideIcon }[] = [
-  { id: "food", name: "Food and groceries", short: "Food", Icon: Basket },
-  { id: "housing", name: "Housing", short: "Housing", Icon: House },
-  { id: "utilities", name: "Utilities", short: "Utilities", Icon: Bulb },
-  { id: "transportation", name: "Transportation", short: "Transportation", Icon: Bus },
-  { id: "tuition", name: "Tuition and fees", short: "Tuition", Icon: GradCap },
-  { id: "books", name: "Books and school supplies", short: "Books", Icon: Books },
-  { id: "technology", name: "Technology", short: "Technology", Icon: Laptop },
-  { id: "health", name: "Health and wellness", short: "Health", Icon: Medicine },
-  { id: "personal_care", name: "Personal care", short: "Personal care", Icon: Shampoo },
-  { id: "clothing", name: "Clothing", short: "Clothing", Icon: Shirt },
   { id: "childcare", name: "Childcare", short: "Childcare", Icon: Baby },
-  { id: "emergency", name: "Emergencies", short: "Emergencies", Icon: Alert },
+  { id: "clothing", name: "Clothing", short: "Clothing", Icon: Shirt },
+  { id: "food", name: "Food", short: "Food", Icon: Basket },
+  { id: "health", name: "Healthcare", short: "Healthcare", Icon: Medicine },
+  { id: "housing", name: "Housing", short: "Housing", Icon: House },
+  { id: "personal_care", name: "Personal Care", short: "Personal Care", Icon: Shampoo },
+  { id: "books", name: "School Supplies", short: "School Supplies", Icon: Books },
+  { id: "technology", name: "Technology", short: "Technology", Icon: Laptop },
+  { id: "transportation", name: "Transportation", short: "Transportation", Icon: Bus },
+  { id: "tuition", name: "Tuition & Fees", short: "Tuition & Fees", Icon: GradCap },
+  { id: "utilities", name: "Utilities", short: "Utilities", Icon: Bulb },
+  { id: "emergency", name: "Other", short: "Other", Icon: Alert },
 ];
 
 export const category = (id: CategoryId) => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
