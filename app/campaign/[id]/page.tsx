@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
@@ -33,6 +33,16 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const [slide, setSlide] = useState(0);
   const [draft, setDraft] = useState("");
   const [expanded, setExpanded] = useState(false);
+  const storyRef = useRef<HTMLDivElement>(null);
+  const [storyClipped, setStoryClipped] = useState(false);
+  useEffect(() => {
+    const el = storyRef.current; if (!el || expanded) return;
+    const check = () => setStoryClipped(el.scrollHeight > el.clientHeight + 2);
+    check();
+    const ro = new ResizeObserver(check); ro.observe(el);
+    el.querySelectorAll("img").forEach((img) => img.addEventListener("load", check));
+    return () => ro.disconnect();
+  });
 
   const load = useCallback(() => loadCampaign(id).then(setC), [id, loadCampaign]);
   useEffect(() => { if (hydrated) load(); }, [hydrated, load, campaigns]);
@@ -146,11 +156,11 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
 
       <section className="mt-7 px-4">
         <h2 className="mb-2.5 text-title3 font-semibold">Story</h2>
-        <div className={clsx("relative", !expanded && "max-h-[260px] overflow-hidden")}>
+        <div ref={storyRef} className={clsx("relative", !expanded && "max-h-[260px] overflow-hidden")}>
           <Story html={c.description} className="text-body leading-[24px]" />
-          {!expanded && storyText(c.description).length > 420 && <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-cream to-transparent" />}
+          {!expanded && storyClipped && <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-cream to-transparent" />}
         </div>
-        {storyText(c.description).length > 420 && (
+        {(storyClipped || expanded) && (
           <button onClick={() => setExpanded((x) => !x)} className="mt-1 text-body text-forest underline underline-offset-4">{expanded ? "Show less" : "Read more"}</button>
         )}
       </section>

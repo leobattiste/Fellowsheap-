@@ -42,25 +42,25 @@ export function LocationPicker({ value, onChange }: { value: string; onChange: (
   const us = loc.country === "US";
   return (
     <div className="flex flex-col gap-2.5">
-      <Select value={loc.country} onChange={(v) => set({ country: v })} placeholder="Select a country">
+      <Select label="Country" value={loc.country} onChange={(v) => set({ country: v })} placeholder="Select a country">
         {countries.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
       </Select>
       {loc.country && (us ? (
-        <Select value={loc.region} onChange={(v) => set({ region: v })} placeholder="Select a state">
+        <Select label="State" value={loc.region} onChange={(v) => set({ region: v })} placeholder="Select a state">
           {US_STATES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
         </Select>
       ) : (
-        <input value={loc.region} onChange={(e) => set({ region: e.target.value.slice(0, 30) })} placeholder={`${REGION_LABEL[loc.country] ?? "State, province or region"} (optional)`} className={field} />
+        <input value={loc.region} aria-label={REGION_LABEL[loc.country] ?? "State, province or region"} onChange={(e) => set({ region: e.target.value.slice(0, 30) })} placeholder={`${REGION_LABEL[loc.country] ?? "State, province or region"} (optional)`} className={field} />
       ))}
-      {loc.country && <input value={loc.city} onChange={(e) => set({ city: e.target.value.slice(0, 40) })} placeholder="City" className={field} />}
+      {loc.country && <input value={loc.city} onChange={(e) => set({ city: e.target.value.slice(0, 40) })} placeholder="City" aria-label="City" className={field} />}
     </div>
   );
 }
 
-function Select({ value, onChange, placeholder, children }: { value: string; onChange: (v: string) => void; placeholder?: string; children: React.ReactNode }) {
+function Select({ label, value, onChange, placeholder, children }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; children: React.ReactNode }) {
   return (
     <span className="relative block">
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={clsx(field, "appearance-none pr-11", !value && "text-charcoal-60")}>
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={clsx(field, "appearance-none pr-11", !value && "text-charcoal-60")}>
         {placeholder && <option value="" disabled>{placeholder}</option>}
         {children}
       </select>

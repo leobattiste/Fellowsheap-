@@ -20,7 +20,8 @@ export function DonateSheet({ campaign, open, onClose }: { campaign: Campaign; o
 
   useEffect(() => { if (open) { setBusy(false); } }, [open]);
 
-  const cents = custom ? Math.round(parseFloat(custom) * 100) || 0 : amount;
+  const customOk = !custom || /^\d{1,5}(\.\d{1,2})?$/.test(custom);
+  const cents = custom ? (customOk ? Math.round(parseFloat(custom) * 100) : 0) : amount;
   const tip = Math.round((cents * tipPct) / 100);
   const valid = cents >= 100 && cents <= 1000000;
   const first = campaign.student.name.split(" ")[0];
@@ -51,7 +52,7 @@ export function DonateSheet({ campaign, open, onClose }: { campaign: Campaign; o
             <input inputMode="decimal" value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Other amount"
               className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-charcoal-60" aria-label="Other amount in dollars" />
           </label>
-          {custom && !valid && <p className="mt-1.5 text-footnote text-[#D92D20]">Enter between $1 and $10,000.</p>}
+          {custom && !valid && <p className="mt-1.5 text-footnote text-[#D92D20]">{customOk ? "Enter between $1 and $10,000." : "Enter an amount like 25 or 25.50."}</p>}
         </section>
 
         <section>

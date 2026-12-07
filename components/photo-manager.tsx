@@ -26,7 +26,7 @@ export function PhotoManager({ photos, onChange, upload }: { photos: string[]; o
 
   return (
     <div>
-      <div className="grid grid-cols-1 gap-[10px] sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-[10px]">
         {photos.map((p, i) => (
           <div key={p.replace(/#.*$/, "")}>
             <Frame url={p} cover={i === 0} editing={editing === p} onMove={(to) => replace(p, to)} />

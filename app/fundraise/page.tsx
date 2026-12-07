@@ -50,7 +50,7 @@ function Fundraise() {
 
       {drafts.length > 0 && (
         <section className="mt-4 px-4">
-          <h2 className="mb-2.5 text-title3 font-semibold">Drafts</h2>
+          <h2 className="mb-2.5 text-title3 font-semibold">In progress</h2>
           <div className="flex flex-col gap-2.5">{drafts.map((c) => row(c, `/fundraise/edit?id=${c.id}`))}</div>
         </section>
       )}
@@ -67,7 +67,7 @@ function Fundraise() {
 
       {others.length > 0 && (
         <section className="mt-7 px-4">
-          <h2 className="mb-2.5 text-title3 font-semibold">Active campaigns</h2>
+          <h2 className="mb-2.5 text-title3 font-semibold">Published</h2>
           <div className="flex flex-col gap-2.5">{others.map((c) => row(c, `/campaign/${c.id}`))}</div>
         </section>
       )}

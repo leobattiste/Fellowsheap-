@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
@@ -8,7 +8,7 @@ import { useApp } from "@/lib/store";
 import { CATEGORIES, dollars } from "@/lib/categories";
 import { Button } from "@/components/ui";
 import { STATUS_LABEL } from "@/components/campaign-card";
-import { RichEditor } from "@/components/rich-editor";
+import { RichEditor, storyText } from "@/components/rich-editor";
 import { PhotoManager } from "@/components/photo-manager";
 import { Story } from "@/components/story";
 import { posStyle } from "@/lib/photo";
@@ -48,7 +48,7 @@ function Editor() {
     if (loaded.current || loading) return;
     if (existing) {
       setTitle(existing.title); setCat(existing.category); setGoal(String(existing.goalCents / 100));
-      setStory(existing.description); setPhotos([existing.coverUrl, ...existing.photos].filter((u): u is string => Boolean(u)));
+      setStory(existing.description); setStoryLen(storyText(existing.description).length); setPhotos([existing.coverUrl, ...existing.photos].filter((u): u is string => Boolean(u)));
       setCollege(existing.college || me.college || ""); setLocation(existing.location ?? ""); setStep(1); setSeen(1);
     } else setCollege(me.college ?? "");
     loaded.current = true;
@@ -157,7 +157,7 @@ function Editor() {
           </Field>
           <Field label="What kind of need is it?">
             <span className="relative block">
-              <select value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}
+              <select aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}
                 className={clsx("h-[46px] w-full appearance-none rounded-full border border-line bg-cream pl-4 pr-11 text-body outline-none", !cat && "text-charcoal-60")}>
                 <option value="" disabled>Select a category</option>
                 {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -236,7 +236,7 @@ function Editor() {
           {existing && existing.status !== "closed" && step === 4 && (
             <button className="mt-1 h-[46px] w-full text-body text-[#D92D20]" onClick={async () => {
               if (!confirm(live ? "Close this campaign? It stops accepting donations." : "Withdraw this campaign?")) return;
-              await setCampaignStatus(existing.id, "closed"); showToast("Campaign closed"); router.push("/fundraise");
+              if (!(await setCampaignStatus(existing.id, "closed"))) return; showToast(live ? "Campaign closed" : "Campaign withdrawn"); router.push("/fundraise");
             }}>{live ? "Close campaign" : "Withdraw campaign"}</button>
           )}
         </div>
@@ -255,13 +255,25 @@ function Step({ n, title, bare, children }: { n: number; title: string; bare?: b
 }
 
 function Field({ label, hint, children }: { label?: string; hint?: string; children: React.ReactNode }) {
+  const id = useId();
+  // Name the first control inside by the visible question.
   return (
-    <div>
-      {label && <p className="mb-2.5 text-title3 font-semibold">{label}</p>}
-      {children}
+    <div role="group" aria-labelledby={label ? id : undefined}>
+      {label && <p id={id} className="mb-2.5 text-title3 font-semibold">{label}</p>}
+      <LabelledBy id={label ? id : undefined}>{children}</LabelledBy>
       {hint && <p className="mt-1.5 text-footnote text-charcoal-60">{hint}</p>}
     </div>
   );
+}
+
+/** Points the first input/select/textarea/editor inside at the field's visible label. */
+function LabelledBy({ id, children }: { id?: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>("input:not([type=file]):not([type=checkbox]), select, textarea, [contenteditable=true]");
+    if (el && id && !el.getAttribute("aria-label")) el.setAttribute("aria-labelledby", id);
+  });
+  return <div ref={ref}>{children}</div>;
 }
 
 function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {

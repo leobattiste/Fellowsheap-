@@ -34,7 +34,7 @@ function Chat({ id }: { id: string }) {
   useEffect(() => { if (thread && (!thread.loaded || thread.unread)) openThread(thread.id); }, [thread?.id, thread?.loaded, thread?.unread, openThread]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [thread?.messages.length]);
   useEffect(() => { if (id === "new" && thread) router.replace(`/messages/${thread.id}`); }, [id, thread, router]);
-  useEffect(() => { if (!signedIn) router.replace("/sign-in"); }, [signedIn, router]);
+  useEffect(() => { if (!loading && !signedIn) router.replace(`/sign-in?next=${encodeURIComponent(`/messages/${id}`)}`); }, [loading, signedIn, router, id]);
 
   if (!peer) return loading ? null : (
     <div className="px-8 pt-24 text-center text-subhead text-charcoal-60">This conversation isn&apos;t available. <Link className="text-forest underline" href="/messages">Back to messages</Link></div>

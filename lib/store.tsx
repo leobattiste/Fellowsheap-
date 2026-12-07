@@ -110,7 +110,7 @@ interface Store extends Data {
   requestSchoolCode: (email: string) => Promise<string | null>;
   verifySchoolCode: (code: string) => Promise<boolean>;
   saveCampaign: (input: CampaignInput, opts: { id?: string; submit: boolean }) => Promise<string | null>;
-  setCampaignStatus: (id: string, status: "pending" | "closed" | "draft") => Promise<void>;
+  setCampaignStatus: (id: string, status: "pending" | "closed" | "draft") => Promise<boolean>;
   postUpdate: (campaignId: string, body: string) => Promise<boolean>;
   deleteUpdate: (updateId: string) => Promise<void>;
   uploadPhoto: (file: File) => Promise<string | null>;
@@ -353,8 +353,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     confirmDonation: async (sessionId, campaignId) => {
       if (!LIVE) return true;
-      const res = await fetch("/api/stripe/confirm", { method: "POST", headers: authHeaders(), body: JSON.stringify({ sessionId, campaignId }) });
-      if (res.ok) { loadExplore(); return true; }
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await fetch("/api/stripe/confirm", { method: "POST", headers: authHeaders(), body: JSON.stringify({ sessionId, campaignId }) });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.ok === true) { loadExplore(); return true; }
+        if (res.status !== 202) return false;
+        await new Promise((r) => setTimeout(r, 2000));
+      }
       return false;
     },
 
@@ -426,11 +431,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCampaignStatus: async (id, status) => {
       if (!LIVE) {
         setDemoDetails((list) => list.map((c) => c.id === id ? { ...c, status: status === "pending" ? "active" : status, closedAt: status === "closed" ? new Date().toISOString() : c.closedAt } : c));
-        return;
+        return true;
       }
       const { error } = await sb!.from("campaigns").update({ status }).eq("id", id);
-      if (error) return fail(error);
+      if (error) { fail(error); return false; }
       await Promise.all([loadAccount(session), loadExplore()]);
+      return true;
     },
 
     postUpdate: async (campaignId, body) => {

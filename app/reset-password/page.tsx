@@ -13,8 +13,10 @@ export default function ResetPassword() {
   const [error, setError] = useState<string | null>(null);
 
   const save = async () => {
+    const sb = getSupabase();
+    if (!sb) return setError("Password reset isn't available in preview.");
     setBusy(true);
-    const { error: e } = await getSupabase()!.auth.updateUser({ password: pw });
+    const { error: e } = await sb.auth.updateUser({ password: pw });
     setBusy(false);
     if (e) return setError(e.message);
     showToast("Password updated");

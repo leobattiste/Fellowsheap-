@@ -21,7 +21,7 @@ body {
   /* Phones: the document itself scrolls, so content runs under Safari's floating bars like a native page */
   @apply relative mx-auto min-h-[100dvh] w-full max-w-[430px] bg-cream;
 }
-.app-scroll { @apply min-h-[100dvh]; }
+.app-scroll { @apply flex-1; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
@@ -38,7 +38,12 @@ body {
 .pressable { transition: transform .18s cubic-bezier(.32,.72,0,1), opacity .18s; }
 .pressable:active { transform: scale(.97); opacity: .85; }
 
-:focus, :focus-visible { outline: none; }
+:focus { outline: none; }
+/* Keyboard focus: the control's own border turns black. Borderless controls get a thin black underline-style edge. */
+:focus-visible { outline: none; border-color: #161616 !important; }
+a:focus-visible:not([class*="border"]), button:focus-visible:not([class*="border"]), [role="tab"]:focus-visible:not([class*="border"]) {
+  outline: 1px solid #161616; outline-offset: 2px; border-radius: 12px;
+}
 * { -webkit-tap-highlight-color: transparent; }
 
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
