@@ -1,4 +1,5 @@
 "use client";
+import { posStyle } from "@/lib/photo";
 import Link from "next/link";
 import clsx from "clsx";
 import { Heart } from "@/components/hi";
@@ -11,7 +12,7 @@ import type { Campaign } from "@/lib/types";
 export function Cover({ campaign, className, iconClass }: { campaign: Pick<Campaign, "id" | "coverUrl" | "category" | "title">; className?: string; iconClass?: string }) {
   if (campaign.coverUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={campaign.coverUrl} alt="" className={clsx("object-cover", className)} />;
+    return <img src={campaign.coverUrl} alt="" style={posStyle(campaign.coverUrl)} className={clsx("object-cover", className)} />;
   }
   const [a, b, ink] = toneOf(campaign.id);
   const { Icon } = category(campaign.category);

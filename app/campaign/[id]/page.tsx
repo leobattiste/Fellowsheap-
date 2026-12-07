@@ -10,6 +10,7 @@ import { Avatar, Button, Empty, Progress, Sheet } from "@/components/ui";
 import { Cover, STATUS_LABEL } from "@/components/campaign-card";
 import { DonateSheet } from "@/components/donate-sheet";
 import { Story } from "@/components/story";
+import { posStyle } from "@/lib/photo";
 import { storyText } from "@/components/rich-editor";
 import { ReportSheet } from "@/components/report-sheet";
 import type { CampaignDetail } from "@/lib/types";
@@ -83,7 +84,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
             onScroll={(e) => { const el = e.currentTarget; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth; setSlide(Math.round(el.scrollLeft / (w + 10))); }}>
             {photos.length ? photos.map((url, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`}
+              <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} style={posStyle(url)}
                 className={clsx("aspect-square shrink-0 snap-start rounded-[20px] object-cover", photos.length > 1 ? "w-[86%]" : "w-full")} />
             )) : <Cover campaign={c} className="aspect-square w-full shrink-0 rounded-[20px]" iconClass="h-20 w-20" />}
           </div>

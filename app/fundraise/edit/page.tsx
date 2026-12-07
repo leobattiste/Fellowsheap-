@@ -11,6 +11,7 @@ import { STATUS_LABEL } from "@/components/campaign-card";
 import { RichEditor } from "@/components/rich-editor";
 import { PhotoManager } from "@/components/photo-manager";
 import { Story } from "@/components/story";
+import { posStyle } from "@/lib/photo";
 import { LocationPicker } from "@/components/location-picker";
 import type { CategoryId } from "@/lib/types";
 
@@ -124,7 +125,7 @@ function Editor() {
             className={clsx("flex h-[46px] shrink-0 items-center rounded-full border px-4 text-body",
               step === i ? "border-line bg-line text-forest" : done(i) ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
             <span className="flex items-center gap-1.5">
-              {done(i) ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-label="Completed"><path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" /></svg> : i > 0 && `${i}.`}
+              {done(i) ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-label="Completed"><path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
               {label}
             </span>
           </button>
@@ -194,7 +195,7 @@ function Editor() {
             {photos.length > 0 && (
               <div className="no-scrollbar -mx-4 mb-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {photos.map((u) => <img key={u} src={u} alt="" className={clsx("aspect-square shrink-0 snap-start rounded-[14px] object-cover", photos.length > 1 ? "w-[80%]" : "w-full")} />)}
+                {photos.map((u) => <img key={u} src={u} alt="" style={posStyle(u)} className={clsx("aspect-square shrink-0 snap-start rounded-[14px] object-cover", photos.length > 1 ? "w-[80%]" : "w-full")} />)}
               </div>
             )}
             <p className="text-subhead text-charcoal-60">{cat ? CATEGORIES.find((c) => c.id === cat)?.name : "No category"}</p>
