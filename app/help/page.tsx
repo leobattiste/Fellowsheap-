@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { Search, X, SlidersHorizontal, ChevronDown } from "@/components/hi";
-import { Button, Sheet } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 type Topic = "Getting started" | "Fundraising" | "Donating" | "Messages" | "Safety" | "Account";
 const TOPICS: Topic[] = ["Getting started", "Fundraising", "Donating", "Messages", "Safety", "Account"];
@@ -56,11 +56,23 @@ export default function Help() {
             className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-charcoal-60" aria-label="Search help" />
           {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-6 w-6 text-charcoal-60" /></button>}
         </label>
-        <button onClick={() => setOpen(true)} aria-label="Filter topics"
+        <button onClick={() => setOpen((o) => !o)} aria-label="Filter topics" aria-expanded={open}
           className={clsx("grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border", topic !== "All" ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
           <SlidersHorizontal className="h-6 w-6" />
         </button>
       </div>
+
+      {open && (
+        <div className="mx-4 mt-2 rounded-[20px] border border-line p-4">
+          <label className="block">
+            <span className="mb-1.5 block text-footnote text-charcoal-60">Topic</span>
+            <select value={topic} onChange={(e) => setTopic(e.target.value as Topic | "All")} className="h-[46px] w-full rounded-full border border-line bg-cream px-4 text-body text-forest outline-none">
+              <option value="All">All topics</option>
+              {TOPICS.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
 
       {searching && <p className="mt-4 px-4 text-subhead text-charcoal-60">{list.length} {list.length === 1 ? "result" : "results"}{topic !== "All" ? ` in ${topic}` : ""}</p>}
 
@@ -91,14 +103,6 @@ export default function Help() {
         <Link href="mailto:support@fellowsheap.com" className="mt-3 block"><Button variant="tinted" className="w-full">Email support</Button></Link>
       </div>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="Topics" detent="medium">
-        <div className="flex flex-wrap gap-2 px-4 pb-[calc(20px+var(--safe-bottom))] pt-2">
-          {(["All", ...TOPICS] as const).map((t) => (
-            <button key={t} onClick={() => { setTopic(t); setOpen(false); }} aria-pressed={topic === t}
-              className={clsx("h-[46px] rounded-full border px-4 text-body", topic === t ? "border-forest bg-forest text-cream" : "border-line text-forest")}>{t}</button>
-          ))}
-        </div>
-      </Sheet>
     </div>
   );
 }

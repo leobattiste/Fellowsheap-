@@ -1,6 +1,7 @@
 import type { ComponentType, CSSProperties } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Delete02Icon,
   ViewOffSlashIcon,
   Agreement01Icon,
   InformationCircleIcon,
@@ -207,3 +208,4 @@ export const ChevronDown = mk(ArrowDown01Icon);
 export const Info = mk(InformationCircleIcon);
 export const Handshake = mk(Agreement01Icon);
 export const EyeOff = mk(ViewOffSlashIcon);
+export const Trash2 = mk(Delete02Icon);

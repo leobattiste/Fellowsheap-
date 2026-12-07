@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Camera } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { NavBar, Group, Row, Switch, Avatar, Button } from "@/components/ui";
+import { VerifySheet } from "@/components/verify-sheet";
 
 export default function EditProfilePage() {
   return <Suspense><EditProfile /></Suspense>;
@@ -22,6 +23,8 @@ function EditProfile() {
   const [college, setCollege] = useState(me.college ?? "");
   const [avatar, setAvatar] = useState(me.avatarUrl);
   const [busy, setBusy] = useState(false);
+  const [verify, setVerify] = useState(false);
+  useEffect(() => { if (setup && isStudent && !loading && signedIn && !me.student && /\.edu$/i.test(me.email)) setVerify(true); }, [setup, isStudent, loading, signedIn, me.email]); // eslint-disable-line react-hooks/exhaustive-deps
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => { setName(me.name); setUsername(me.username ?? ""); setBio(me.bio); setCollege(me.college ?? ""); setAvatar(me.avatarUrl); }, [me.name, me.username, me.bio, me.college, me.avatarUrl]);
 
@@ -43,6 +46,8 @@ function EditProfile() {
     <>
       <NavBar title={setup ? "Set up your profile" : "Edit profile"}
         right={setup ? undefined : <button disabled={!dirty || busy} onClick={save} className="text-body disabled:opacity-30">Save</button>} />
+      <VerifySheet open={verify} onClose={() => setVerify(false)} email={me.email} autoSend />
+      {setup && isStudent && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified.</p>}
       {setup && <p className="px-4 pb-3 text-subhead text-charcoal-60">Add your name and a username so people know who they&apos;re supporting or talking with. You can change these anytime.</p>}
       <div className="flex flex-col items-center pt-2">
         <button onClick={() => file.current?.click()} className="relative" aria-label="Change profile photo">

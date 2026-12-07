@@ -22,10 +22,10 @@ export default function Messages() {
     <>
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Messages</h1></div>
       {signedIn && (
-        <div role="tablist" className="mt-2 flex border-b border-line px-4">
+        <div role="tablist" className="mt-2 flex gap-2 px-4">
           {(["inbox", "requests"] as const).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={clsx("-mb-px h-[46px] flex-1 border-b-2 text-body", tab === t ? "border-forest text-forest" : "border-transparent text-charcoal-60")}>
+              className={clsx("h-[46px] rounded-full border px-5 text-body", tab === t ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
               {t === "inbox" ? "Inbox" : `Requests${requests.length ? ` (${requests.length})` : ""}`}
             </button>
           ))}

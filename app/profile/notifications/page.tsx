@@ -1,22 +1,21 @@
 "use client";
-import { useState } from "react";
+import { useApp } from "@/lib/store";
 import { NavBar, Group, Row, Switch } from "@/components/ui";
+import type { NotificationPrefs } from "@/lib/types";
 
-export default function Notifications() {
-  const [s, set] = useState({ messages: true, requests: true, donations: true, updates: true, email: true, product: false });
-  const t = (k: keyof typeof s, label: string) => <Row label={label} right={<Switch label={label} checked={s[k]} onChange={(v) => set({ ...s, [k]: v })} />} />;
+export default function NotificationSettings() {
+  const { me, updatePrefs } = useApp();
+  const t = (k: keyof NotificationPrefs, label: string, sub: string) => (
+    <Row label={label} sub={sub} right={<Switch label={label} checked={me.prefs[k]} onChange={(v) => updatePrefs({ [k]: v })} />} />
+  );
   return (
     <>
-      <NavBar title="Notifications" />
-      <Group header="Activity">
-        {t("messages", "New messages")}
-        {t("requests", "Message requests")}
-        {t("donations", "Donations to my campaigns")}
-        {t("updates", "Updates from campaigns I support")}
-      </Group>
-      <Group header="Email" footer="Receipts, verification codes and safety notices are always sent. Push and email notifications are coming soon.">
-        {t("email", "Donation receipts and summaries")}
-        {t("product", "News and tips")}
+      <NavBar title="Notification settings" />
+      <Group footer="These control what appears on your Notifications page. Email and push alerts are coming soon.">
+        {t("donations", "Donations", "When someone supports your campaign")}
+        {t("requests", "Message requests", "When someone new messages you")}
+        {t("follows", "New followers", "When someone follows you")}
+        {t("updates", "Campaign updates", "From campaigns you supported and people you follow")}
       </Group>
     </>
   );

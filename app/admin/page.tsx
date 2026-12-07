@@ -67,10 +67,10 @@ export default function Admin() {
   return (
     <>
       <NavBar title="Admin" />
-      <div role="tablist" className="flex border-b border-line px-4">
+      <div role="tablist" className="flex gap-2 px-4">
         {(["campaigns", "reports"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={clsx("-mb-px h-[46px] flex-1 border-b-2 text-body", tab === t ? "border-forest text-forest" : "border-transparent text-charcoal-60")}>
+            className={clsx("h-[46px] rounded-full border px-5 text-body", tab === t ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
             {t === "campaigns" ? `Review${pending.length ? ` (${pending.length})` : ""}` : `Reports${reports.length ? ` (${reports.length})` : ""}`}
           </button>
         ))}

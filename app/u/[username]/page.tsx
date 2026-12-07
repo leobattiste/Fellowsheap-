@@ -12,7 +12,7 @@ import type { PublicProfile } from "@/lib/types";
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
   const router = useRouter();
-  const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn } = useApp();
+  const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn, setFollow, following } = useApp();
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
@@ -23,7 +23,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 
   const mine = p.id === me.id;
   const first = p.name.split(" ")[0];
-  const joined = new Date(p.joined).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const iFollow = following.includes(p.id);
+  const followers = p.followers - (p.iFollow ? 1 : 0) + (iFollow ? 1 : 0);
   const message = () => { if (!requireAccount()) return; router.push(`/messages/new?to=${p.id}&name=${encodeURIComponent(p.name)}`); };
   const share = async () => {
     const url = `${location.origin}/u/${p.username ?? p.id}`;
@@ -34,24 +35,33 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   return (
     <div className="pb-8">
       <div className="px-4 pt-1">
-        <div className="aspect-square w-full overflow-hidden rounded-[20px]">
-          <Portrait person={p} className="h-full w-full" initialsClass="text-[96px]" />
+        <div className="h-[104px] w-[104px] -rotate-[4deg] overflow-hidden rounded-[22%]">
+          <Portrait person={p} className="h-full w-full" initialsClass="text-[36px]" />
         </div>
         <div className="mt-4 flex items-center gap-1.5">
           <h1 className="text-[28px] font-bold leading-tight">{p.name}</h1>
           {p.verified && <Verified className="h-6 w-6 text-forest" />}
         </div>
         <p className="text-subhead text-charcoal-60">
-          {p.username ? `@${p.username}` : ""}{p.username ? " · " : ""}{p.verified ? "Verified student" : "Member"}{p.college ? ` · ${p.college}` : ""}
+          {[p.username ? `@${p.username}` : null, p.verified ? "Verified student" : null, p.college].filter(Boolean).join(" · ")}
         </p>
-        <p className="text-footnote text-charcoal-60">Joined {joined}</p>
         {p.bio && <p className="mt-3 whitespace-pre-line text-body">{p.bio}</p>}
+        <div className="mt-4 flex gap-5 text-subhead">
+          <span><b className="text-charcoal">{followers}</b> <span className="text-charcoal-60">{followers === 1 ? "follower" : "followers"}</span></span>
+          <span><b className="text-charcoal">{p.following}</b> <span className="text-charcoal-60">following</span></span>
+          <span><b className="text-charcoal">{p.supported}</b> <span className="text-charcoal-60">supported</span></span>
+        </div>
       </div>
 
       <div className="mt-4 flex gap-2 px-4">
-        {mine
-          ? <Link href="/profile/account" className="flex-1"><Button variant="tinted" className="w-full"><Edit className="h-6 w-6" />Edit profile</Button></Link>
-          : <Button variant="tinted" className="flex-1" onClick={message} disabled={!p.allowRequests}>{p.allowRequests ? "Message" : "Not accepting messages"}</Button>}
+        {mine ? (
+          <Link href="/profile/account" className="flex-1"><Button variant="tinted" className="w-full"><Edit className="h-6 w-6" />Edit profile</Button></Link>
+        ) : (
+          <>
+            <Button variant={iFollow ? "tinted" : "filled"} className="flex-1" onClick={() => setFollow(p.id, !iFollow)}>{iFollow ? "Following" : "Follow"}</Button>
+            <Button variant="tinted" className="flex-1" onClick={message} disabled={!p.allowRequests}>{p.allowRequests ? "Message" : "No messages"}</Button>
+          </>
+        )}
         <button onClick={() => setSheet("more")} aria-label="More" className="pressable grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line text-forest">
           <MoreHorizontal className="h-6 w-6" />
         </button>

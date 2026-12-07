@@ -3,15 +3,16 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Handshake } from "@/components/hi";
+import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Handshake, Users } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
   { href: "/explore", label: "Explore", Icon: Compass },
   { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
-  { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
+  { href: "/supporters", label: "Supporters", Icon: Users },
+  { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/profile", label: "Settings", Icon: Settings2 },
   { href: "/legal/about", label: "About", Icon: Info },
   { href: "/legal/partnership", label: "Partnership", Icon: Handshake },
@@ -34,11 +35,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const [menu, setMenu] = useState(false);
   useEffect(() => { setMenu(false); }, [path]);
-  const inNotifs = path.startsWith("/profile/notifications");
+  const inNotifs = path === "/notifications";
   const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
-  const PRIVATE = ["/saved", "/messages", "/profile"];
+  const PRIVATE = ["/saved", "/messages", "/profile", "/notifications"];
   const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
-  const sepAfter = signedIn ? ["/fundraise", "/messages", "/profile", "/help"] : ["/fundraise", "/help"];
+  const sepAfter = signedIn ? ["/fundraise", "/saved", "/profile", "/help"] : ["/fundraise", "/supporters", "/help"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -47,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-frame flex flex-col">
       {showTabs && (
-        <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
+        <header className="relative z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
           <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
             <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</span>
           </Link>
@@ -57,8 +58,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn}>
                   <UserCircle className="h-6 w-6" />
                 </Link>
-                <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn}>
+                <Link href="/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn}>
                   <Bell className="h-6 w-6" />
+                  {me.unreadNotifications > 0 && <span className="absolute right-[11px] top-[10px] h-2.5 w-2.5 rounded-full bg-forest" />}
                 </Link>
               </>
             ) : (
@@ -77,7 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
       <Toast text={toast} />
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="medium">
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="large">
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
           {tabs.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");

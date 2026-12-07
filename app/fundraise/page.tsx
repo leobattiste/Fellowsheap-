@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { HandHelping, School, Wallet, PlusSign, CheckmarkCircle } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Button, Empty } from "@/components/ui";
+import { VerifySheet } from "@/components/verify-sheet";
 import { CampaignRow, STATUS_LABEL } from "@/components/campaign-card";
 
 export default function FundraisePage() {
@@ -82,59 +83,18 @@ function Title() {
 }
 
 function VerifyStudent() {
-  const { me, requestSchoolCode, verifySchoolCode } = useApp();
-  const [email, setEmail] = useState(me.pendingCodeEmail ?? (/\.edu$/i.test(me.email) ? me.email : ""));
-  const [sentTo, setSentTo] = useState<string | null>(me.pendingCodeEmail);
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const send = async () => {
-    setBusy(true); setError(null);
-    const err = await requestSchoolCode(email);
-    setBusy(false);
-    if (err) setError(err); else setSentTo(email.trim().toLowerCase());
-  };
-  const check = async () => {
-    setBusy(true);
-    await verifySchoolCode(code);
-    setBusy(false);
-  };
-
+  const { me } = useApp();
+  const [open, setOpen] = useState(false);
   return (
     <div className="px-4 pt-3">
       <div className="rounded-[20px] border border-line p-4">
         <School className="h-6 w-6" />
         <h2 className="mt-2 text-title3 font-semibold">Verify you&apos;re a student</h2>
-        <p className="mt-1 text-subhead text-charcoal-60">
-          Before starting a campaign, confirm your enrollment with your school email. We email a 6-digit code and a link to your address ending in .edu. Use either one. Your school email stays private.
-        </p>
-
-        {!sentTo ? (
-          <>
-            <label className="mt-4 flex h-[46px] items-center rounded-full border border-line px-4">
-              <input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@school.edu"
-                className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-charcoal-60" aria-label="School email" />
-            </label>
-            {error && <p className="mt-2 text-footnote text-[#D92D20]" role="alert">{error}</p>}
-            <Button className="mt-3 w-full" onClick={send} disabled={busy || !email.includes("@")}>{busy ? "Sending…" : "Send code"}</Button>
-          </>
-        ) : (
-          <>
-            <p className="mt-4 text-subhead">We sent a code to <span className="font-semibold">{sentTo}</span>. Enter the code below or tap the link in the email. It expires in 15 minutes.</p>
-            <label className="mt-3 flex h-[46px] items-center rounded-full border border-line px-4">
-              <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="6-digit code"
-                className="min-w-0 flex-1 bg-transparent text-body tracking-[.3em] outline-none placeholder:tracking-normal placeholder:text-charcoal-60" aria-label="Verification code" />
-            </label>
-            <Button className="mt-3 w-full" onClick={check} disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Verify"}</Button>
-            <div className="mt-2 flex justify-between">
-              <button className="text-subhead text-charcoal-60 underline underline-offset-4" onClick={() => { setSentTo(null); setCode(""); }}>Use a different email</button>
-              <button className="text-subhead text-charcoal-60 underline underline-offset-4" onClick={send} disabled={busy}>Resend code</button>
-            </div>
-          </>
-        )}
+        <p className="mt-1 text-subhead text-charcoal-60">Before starting a campaign, confirm your enrollment with your school email. It takes a minute.</p>
+        <Button className="mt-4 w-full" onClick={() => setOpen(true)}>{me.pendingCodeEmail ? "Enter your code" : "Verify school email"}</Button>
       </div>
       <p className="mt-4 px-1 text-footnote text-charcoal-60">Anyone can donate, message and bookmark campaigns without verifying. Verification is only needed to raise money.</p>
+      <VerifySheet open={open} onClose={() => setOpen(false)} email={/\.edu$/i.test(me.email) ? me.email : undefined} />
     </div>
   );
 }

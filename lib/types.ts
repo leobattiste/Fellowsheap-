@@ -71,7 +71,26 @@ export interface Me {
   payouts: { connected: boolean; enabled: boolean } | null;
   pendingCodeEmail: string | null;
   testBilling: boolean;
+  prefs: NotificationPrefs;
+  unreadNotifications: number;
 }
+
+export interface NotificationPrefs { donations: boolean; requests: boolean; follows: boolean; updates: boolean }
+
+export interface AppNotification {
+  id: string;
+  kind: "donation" | "approved" | "rejected" | "request" | "follow" | "update";
+  createdAt: string;
+  read: boolean;
+  amountCents: number | null;
+  body: string | null;
+  threadId: string | null;
+  campaignId: string | null;
+  campaignTitle: string | null;
+  actor: Person | null;
+}
+
+export interface Giver extends Person { campaignsSupported: number; lastGave: string }
 
 export interface Message {
   id: string;
@@ -99,6 +118,10 @@ export interface PublicProfile extends Person {
   college: string | null;
   joined: string;
   allowRequests: boolean;
+  followers: number;
+  following: number;
+  iFollow: boolean;
+  supported: number;
   campaigns: Campaign[];
 }
 

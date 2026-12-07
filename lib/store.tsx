@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { DEMO_CAMPAIGNS, DEMO_THREADS } from "./demo-data";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
-import type { Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, Me, Message, Person, PublicProfile, Thread } from "./types";
+import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, Giver, Me, Message, NotificationPrefs, Person, PublicProfile, Thread } from "./types";
 
 /*
  * One store, two backends.
@@ -18,6 +18,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const GUEST: Me = {
   id: "", email: "", name: "", username: null, bio: "", avatarUrl: null, college: null, schoolEmail: null,
   student: false, allowRequests: true, isAdmin: false, payouts: null, pendingCodeEmail: null, testBilling: true,
+  prefs: { donations: true, requests: true, follows: true, updates: true }, unreadNotifications: 0,
 };
 
 interface Data {
@@ -26,16 +27,23 @@ interface Data {
   blocked: string[];
   myCampaigns: Campaign[];
   threads: Thread[];
+  following: string[];
+  notifications: AppNotification[];
 }
 
 const demoData = (): Data => ({
-  me: { ...GUEST, id: "me", email: "you@example.com", name: "Leo Battiste", username: "leo", bio: "Orlando. Happy to help students where I can." },
+  me: { ...GUEST, id: "me", email: "you@example.com", name: "Leo Battiste", username: "leo", bio: "Orlando. Happy to help students where I can.", unreadNotifications: 2 },
   saved: ["c-laptop"],
   blocked: [],
   myCampaigns: [],
   threads: DEMO_THREADS,
+  following: [],
+  notifications: [
+    { id: "n1", kind: "update", createdAt: new Date(Date.now() - 864e5).toISOString(), read: false, amountCents: null, body: "Thank you all so much. I picked up groceries for the next two weeks today.", threadId: null, campaignId: "c-groceries", campaignTitle: "Help me afford groceries this month", actor: DEMO_CAMPAIGNS[0].student },
+    { id: "n2", kind: "request", createdAt: new Date(Date.now() - 6 * 36e5).toISOString(), read: false, amountCents: null, body: null, threadId: "t-sam", campaignId: null, campaignTitle: null, actor: { id: "u-sam", name: "Sam Reyes", username: "samreyes", avatarUrl: null, verified: false } },
+  ],
 });
-const emptyData = (): Data => ({ me: GUEST, saved: [], blocked: [], myCampaigns: [], threads: [] });
+const emptyData = (): Data => ({ me: GUEST, saved: [], blocked: [], myCampaigns: [], threads: [], following: [], notifications: [] });
 
 /* ───────── Row mappers (live) ───────── */
 type Row = Record<string, unknown>;
@@ -72,6 +80,13 @@ const toMsg = (r: MsgRow, me: string): Message => ({ id: r.id, fromMe: r.sender_
 export interface DonationInput { campaignId: string; amountCents: number; tipCents: number; anonymous: boolean; message: string }
 
 interface Store extends Data {
+  loadNotifications: () => Promise<void>;
+  markNotificationsRead: () => Promise<void>;
+  setFollow: (userId: string, on: boolean) => Promise<boolean>;
+  updatePrefs: (p: Partial<NotificationPrefs>) => Promise<void>;
+  loadBlocked: () => Promise<Person[]>;
+  loadSupporters: () => Promise<Giver[]>;
+  deleteAccount: () => Promise<boolean>;
   mode: "preview" | "live";
   campaigns: Campaign[];
   session: Session | null;
@@ -186,7 +201,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         allowRequests: a.allow_requests !== false, isAdmin: Boolean(a.is_admin),
         payouts: (a.payouts as Me["payouts"]) ?? null, pendingCodeEmail: (a.pending_code_email as string) ?? null,
         testBilling: Boolean(a.test_billing),
+        prefs: { ...GUEST.prefs, ...((a.notification_prefs as Partial<NotificationPrefs>) ?? {}) },
+        unreadNotifications: Number(a.unread_notifications ?? 0),
       },
+      following: (a.following_ids as string[]) ?? [],
+      notifications: prev.notifications,
       saved: (a.saved as string[]) ?? [],
       blocked: (a.blocked as string[]) ?? [],
       myCampaigns: ((a.campaigns as Row[]) ?? []).map(toCampaign),
@@ -238,6 +257,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }).sort((a, b) => +new Date(b.lastAt ?? 0) - +new Date(a.lastAt ?? 0)),
         }));
       })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => {
+        setData((d) => ({ ...d, me: { ...d.me, unreadNotifications: d.me.unreadNotifications + 1 } }));
+      })
       .subscribe();
     return () => { sb.removeChannel(ch); };
   }, [userId, session, loadAccount]);
@@ -274,17 +296,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!LIVE) {
         const me = data.me;
         if (username === me.username || username === me.id) {
-          return { id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, campaigns: data.myCampaigns };
+          return { id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false, supported: 2, campaigns: data.myCampaigns };
         }
         const c = demoDetails.find((x) => x.student.username === username || x.student.id === username);
         const p = c?.student ?? data.threads.find((t) => t.peer.username === username)?.peer;
         if (!p) return null;
-        return { ...p, bio: c?.studentBio ?? "", college: c?.studentCollege ?? null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, campaigns: demoDetails.filter((x) => x.student.id === p.id && x.status === "active") };
+        return { ...p, bio: c?.studentBio ?? "", college: c?.studentCollege ?? null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id), supported: 1, campaigns: demoDetails.filter((x) => x.student.id === p.id && x.status === "active") };
       }
       const { data: row } = await sb!.rpc("public_profile", { p_username: username });
       if (!row) return null;
       const r = row as Row;
-      return { ...toPerson(r), bio: String(r.bio ?? ""), college: (r.college as string) ?? null, joined: String(r.joined), allowRequests: r.allow_requests !== false, campaigns: ((r.campaigns as Row[]) ?? []).map(toCampaign) };
+      return { ...toPerson(r), bio: String(r.bio ?? ""), college: (r.college as string) ?? null, joined: String(r.joined), allowRequests: r.allow_requests !== false,
+        followers: Number(r.followers ?? 0), following: Number(r.following ?? 0), iFollow: Boolean(r.i_follow), supported: Number(r.supported ?? 0),
+        campaigns: ((r.campaigns as Row[]) ?? []).map(toCampaign) };
     },
 
     toggleSave: async (id) => {
@@ -557,6 +581,74 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (error) return fail(error);
       }
       showToast("Report sent. Our team will review it.");
+    },
+
+    loadNotifications: async () => {
+      if (!LIVE || !session) return;
+      const { data: rows } = await sb!.rpc("my_notifications");
+      const list: AppNotification[] = ((rows ?? []) as Row[]).map((r) => ({
+        id: String(r.id), kind: r.kind as AppNotification["kind"], createdAt: String(r.created_at), read: Boolean(r.read),
+        amountCents: (r.amount_cents as number) ?? null, body: (r.body as string) ?? null, threadId: (r.thread_id as string) ?? null,
+        campaignId: (r.campaign_id as string) ?? null, campaignTitle: (r.campaign_title as string) ?? null,
+        actor: r.actor ? toPerson(r.actor as Row) : null,
+      }));
+      set((d) => ({ ...d, notifications: list }));
+    },
+
+    markNotificationsRead: async () => {
+      set((d) => ({ ...d, me: { ...d.me, unreadNotifications: 0 }, notifications: d.notifications.map((n) => ({ ...n, read: true })) }));
+      if (LIVE && session) await sb!.rpc("mark_notifications_read");
+    },
+
+    setFollow: async (userId, on) => {
+      if (!requireAccount()) return false;
+      set((d) => ({ ...d, following: on ? [...d.following, userId] : d.following.filter((x) => x !== userId) }));
+      if (LIVE) {
+        const { error } = await sb!.rpc("set_follow", { p_user: userId, p_on: on });
+        if (error) { fail(error); set((d) => ({ ...d, following: on ? d.following.filter((x) => x !== userId) : [...d.following, userId] })); return false; }
+      }
+      showToast(on ? "Following" : "Unfollowed");
+      return true;
+    },
+
+    updatePrefs: async (p) => {
+      const next = { ...data.me.prefs, ...p };
+      set((d) => ({ ...d, me: { ...d.me, prefs: next } }));
+      if (LIVE) {
+        const { error } = await sb!.from("profiles").update({ notification_prefs: next }).eq("id", data.me.id);
+        if (error) fail(error);
+      }
+    },
+
+    loadBlocked: async () => {
+      if (!LIVE) return demoDetails.map((c) => c.student).filter((p) => data.blocked.includes(p.id));
+      const { data: rows } = await sb!.rpc("my_blocked");
+      return ((rows ?? []) as Row[]).map((r) => toPerson({ ...r, verified: false }));
+    },
+
+    loadSupporters: async () => {
+      if (!LIVE) {
+        const names = new Map<string, Giver>();
+        demoDetails.forEach((c) => c.recent.forEach((d) => {
+          if (!d.name) return;
+          const key = d.username ?? d.name;
+          const prev = names.get(key);
+          names.set(key, { id: d.username ? `u-${d.username}` : key, name: d.name, username: d.username, avatarUrl: null, verified: false, campaignsSupported: (prev?.campaignsSupported ?? 0) + 1, lastGave: d.createdAt });
+        }));
+        return [...names.values()];
+      }
+      const { data: rows } = await sb!.rpc("supporters_directory");
+      return ((rows ?? []) as Row[]).map((r) => ({ ...toPerson(r), campaignsSupported: Number(r.campaigns_supported), lastGave: String(r.last_gave) }));
+    },
+
+    deleteAccount: async () => {
+      if (!LIVE) { showToast("Preview: nothing to delete"); return false; }
+      const { error } = await sb!.rpc("delete_my_account");
+      if (error) { fail(error); return false; }
+      await sb!.auth.signOut();
+      setSession(null); setData(emptyData());
+      showToast("Your account was deleted");
+      return true;
     },
 
     finishOnboarding: () => { try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {} setOnboarded(true); },

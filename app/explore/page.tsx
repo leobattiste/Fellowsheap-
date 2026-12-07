@@ -6,7 +6,7 @@ import { Search, X, Compass, SlidersHorizontal } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { CATEGORIES } from "@/lib/categories";
 import { CampaignCard } from "@/components/campaign-card";
-import { Button, Empty, Sheet } from "@/components/ui";
+import { Button, Empty } from "@/components/ui";
 import type { CategoryId } from "@/lib/types";
 
 type Sort = "newest" | "closest" | "least";
@@ -45,11 +45,34 @@ export default function Explore() {
             className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-charcoal-60" aria-label="Search campaigns" />
           {q && <button aria-label="Clear search" onClick={() => setQ("")}><X className="h-6 w-6 text-charcoal-60" /></button>}
         </label>
-        <button onClick={() => setOpen(true)} aria-label="Sort and filter"
+        <button onClick={() => setOpen((o) => !o)} aria-label="Sort and filter" aria-expanded={open}
           className={clsx("relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border", filtered ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
           <SlidersHorizontal className="h-6 w-6" />
         </button>
       </div>
+
+      {open && (
+        <div className="mx-4 mt-2 rounded-[20px] border border-line p-4">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block">
+              <span className="mb-1.5 block text-footnote text-charcoal-60">Sort by</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-[46px] w-full rounded-full border border-line bg-cream px-4 text-body text-forest outline-none">
+                <option value="newest">Newest</option>
+                <option value="closest">Closest to goal</option>
+                <option value="least">Needs the most help</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="mb-1.5 block text-footnote text-charcoal-60">Category</span>
+              <select value={cat} onChange={(e) => setCat(e.target.value as CategoryId | "all")} className="h-[46px] w-full rounded-full border border-line bg-cream px-4 text-body text-forest outline-none">
+                <option value="all">All categories</option>
+                {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+          </div>
+          {filtered && <button onClick={() => { setSort("newest"); setCat("all"); }} className="mt-3 text-subhead text-charcoal-60 underline underline-offset-4">Reset filters</button>}
+        </div>
+      )}
 
       {searching && !loading && <p className="mt-4 px-4 text-subhead text-charcoal-60">{list.length} {list.length === 1 ? "campaign" : "campaigns"}</p>}
 
@@ -65,32 +88,6 @@ export default function Explore() {
           {list.map((c) => <CampaignCard key={c.id} c={c} />)}
         </div>
       )}
-      <Sheet open={open} onClose={() => setOpen(false)} title="Sort and filter" detent="large">
-        <div className="flex flex-col gap-6 px-4 pb-[calc(20px+var(--safe-bottom))] pt-2">
-          <section>
-            <h3 className="mb-2.5 text-headline font-semibold">Sort by</h3>
-            <div className="flex flex-wrap gap-2">
-              {([["newest", "Newest"], ["closest", "Closest to goal"], ["least", "Needs the most help"]] as const).map(([v, l]) => (
-                <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v}
-                  className={clsx("h-[46px] rounded-full border px-4 text-body", sort === v ? "border-forest bg-forest text-cream" : "border-line text-forest")}>{l}</button>
-              ))}
-            </div>
-          </section>
-          <section>
-            <h3 className="mb-2.5 text-headline font-semibold">Category</h3>
-            <div className="flex flex-wrap gap-2">
-              {[{ id: "all" as const, name: "All" }, ...CATEGORIES].map((c) => (
-                <button key={c.id} onClick={() => setCat(c.id)} aria-pressed={cat === c.id}
-                  className={clsx("h-[46px] rounded-full border px-4 text-body", cat === c.id ? "border-forest bg-forest text-cream" : "border-line text-forest")}>{c.name}</button>
-              ))}
-            </div>
-          </section>
-          <div className="flex gap-2">
-            <Button variant="tinted" className="flex-1" onClick={() => { setSort("newest"); setCat("all"); }}>Reset</Button>
-            <Button className="flex-1" onClick={() => setOpen(false)}>Show {list.length}</Button>
-          </div>
-        </div>
-      </Sheet>
     </div>
   );
 }
