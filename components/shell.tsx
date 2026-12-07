@@ -21,7 +21,7 @@ const TABBED = ["/explore", "/saved", "/fundraise", "/messages", "/profile", "/a
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { toast, unread, onboarded, hydrated, session, signOut, showToast, me, signedIn } = useApp();
+  const { toast, unread, onboarded, hydrated, session, signOut, showToast, me, signedIn, loading } = useApp();
   const showTabs = TABBED.some((t) => path === t || (path.startsWith(t + "/") && !path.startsWith("/messages/") && !path.startsWith("/fundraise/edit")));
 
   const scrollRef = useRef<HTMLElement>(null);
@@ -35,6 +35,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { setMenu(false); }, [path]);
   const inNotifs = path.startsWith("/profile/notifications");
   const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
+  const PRIVATE = ["/saved", "/messages", "/profile"];
+  const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
+  const sepAfter = signedIn ? ["/fundraise", "/messages", "/profile"] : ["/fundraise", "/help"];
+  useEffect(() => {
+    if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
+  }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
   const iconBtn = "relative grid h-[46px] w-[46px] place-items-center rounded-full text-forest";
 
   return (
@@ -45,12 +51,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</span>
           </Link>
           <div className="-mr-[11px] flex items-center">
-            <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn}>
-              <UserCircle className="h-6 w-6" />
-            </Link>
-            <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn}>
-              <Bell className="h-6 w-6" />
-            </Link>
+            {signedIn ? (
+              <>
+                <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn}>
+                  <UserCircle className="h-6 w-6" />
+                </Link>
+                <Link href="/profile/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn}>
+                  <Bell className="h-6 w-6" />
+                </Link>
+              </>
+            ) : (
+              <Link href="/sign-in" className="mr-1 grid h-[46px] place-items-center rounded-full px-3 text-body text-forest">Sign in</Link>
+            )}
             <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn}>
               <Menu className="h-6 w-6" />
               {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-forest" />}
@@ -66,7 +78,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Toast text={toast} />
       <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="medium">
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
-          {TABS.map(({ href, label, Icon }) => {
+          {tabs.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");
             return (
               <div key={href}>
@@ -79,10 +91,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-forest px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
-              {(href === "/fundraise" || href === "/messages" || href === "/profile") && <div className="mx-4 my-1 h-px bg-line" />}
+              {sepAfter.includes(href) && <div className="mx-4 my-1 h-px bg-line" />}
               </div>
             );
           })}
+          {!signedIn && (
+            <Link href="/sign-in" onClick={() => setMenu(false)} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-forest">
+              <UserCircle className="h-6 w-6" />
+              <span className="flex-1 text-body font-normal">Sign in or create account</span>
+            </Link>
+          )}
           {session && (
             <button onClick={() => { setMenu(false); signOut().then(() => showToast("Signed out")); }}
               className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-[#D92D20]">
