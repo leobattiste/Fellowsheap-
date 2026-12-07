@@ -11,6 +11,7 @@ import { STATUS_LABEL } from "@/components/campaign-card";
 import { RichEditor } from "@/components/rich-editor";
 import { PhotoManager } from "@/components/photo-manager";
 import { Story } from "@/components/story";
+import { LocationPicker } from "@/components/location-picker";
 import type { CategoryId } from "@/lib/types";
 
 export default function EditPage() {
@@ -59,7 +60,7 @@ function Editor() {
   const problems = [
     title.trim().length < 8 && "Add a campaign title of at least 8 characters",
     !cat && "Select a category",
-    !location.trim() && "Add your location",
+    !/,/.test(location) && "Add your city and state or country",
     !(goalCents >= 1000) && "Set a goal of at least $10",
     goalCents > 5000000 && "Goals can be up to $50,000",
     !college.trim() && "Add your college in Settings first",
@@ -100,7 +101,7 @@ function Editor() {
   const STEPS = ["Rules", "About", "Story", "Photos", "Preview"] as const;
   const stepProblem = (n: number) => [
     null,
-    title.trim().length < 8 ? "Give your campaign a title of at least 8 characters" : !cat ? "Choose what kind of need it is" : !location.trim() ? "Add where you're based" : !(goalCents >= 1000) ? "Set a goal of at least $10" : goalCents > 5000000 ? "Goals can be up to $50,000" : null,
+    title.trim().length < 8 ? "Give your campaign a title of at least 8 characters" : !cat ? "Choose what kind of need it is" : !/,/.test(location) ? "Add your city and state or country" : !(goalCents >= 1000) ? "Set a goal of at least $10" : goalCents > 5000000 ? "Goals can be up to $50,000" : null,
     storyLen < MIN_STORY ? `Tell your story in at least ${MIN_STORY} characters` : null,
     null, null,
   ][n];
@@ -161,7 +162,7 @@ function Editor() {
             </span>
           </Field>
           <Field label="Where are you based?">
-            <input value={location} onChange={(e) => setLocation(e.target.value.slice(0, 80))} placeholder="City, state" className={input46} />
+            <LocationPicker value={location} onChange={setLocation} />
           </Field>
           <Field label="How much would you like to raise?" hint={goalCents >= 1000 ? `Asking for ${dollars(goalCents)}. Ask for what the need actually costs.` : undefined}>
             <input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Enter an amount ($)" className={input46} />
