@@ -86,7 +86,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             return (
               <div key={href}>
               <Link href={href} onClick={() => setMenu(false)} aria-current={active ? "page" : undefined}
-                className={clsx("flex min-h-[46px] items-center gap-3 px-4 py-3 transition-colors",
+                className={clsx("flex min-h-[52px] items-center gap-3 px-4 py-4 transition-colors",
                   active ? "text-forest" : "text-charcoal/60")}>
                 <Icon className="h-6 w-6" />
                 <span className="flex-1 text-body font-normal">{label}</span>
@@ -99,14 +99,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             );
           })}
           {!signedIn && (
-            <Link href="/sign-in" onClick={() => setMenu(false)} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-forest">
+            <Link href="/sign-in" onClick={() => setMenu(false)} className="flex min-h-[52px] items-center gap-3 px-4 py-4 text-forest">
               <UserCircle className="h-6 w-6" />
               <span className="flex-1 text-body font-normal">Sign in or create account</span>
             </Link>
           )}
           {session && (
             <button onClick={() => { setMenu(false); signOut().then(() => showToast("Signed out")); }}
-              className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-[#D92D20]">
+              className="flex min-h-[52px] items-center gap-3 px-4 py-4 text-left text-[#D92D20]">
               <LogOut className="h-6 w-6" />
               <span className="flex-1 text-body font-normal">Sign out</span>
             </button>
