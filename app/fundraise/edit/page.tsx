@@ -109,8 +109,8 @@ function Editor() {
         </Field>
       </Step>
 
-      <Step n={2} title="Story">
-        <Field label="Tell your story" hint={`${storyLen} characters${storyLen < MIN_STORY ? ` (at least ${MIN_STORY})` : ""}. Explain what you need help with, why you need support now, and how the funds will be used.`}>
+      <Step n={2} title="Story" bare>
+        <Field hint={`${storyLen} characters${storyLen < MIN_STORY ? ` (at least ${MIN_STORY})` : ""}. Explain what you need help with, why you need support now, and how the funds will be used.`}>
           <RichEditor value={story} onChange={setStory} onTextLength={setStoryLen} upload={uploadPhoto}
             placeholder="Explain what you need help with, why you need support, and how the funds will be used." />
         </Field>
@@ -160,19 +160,19 @@ function Editor() {
   );
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Step({ n, title, bare, children }: { n: number; title: string; bare?: boolean; children: React.ReactNode }) {
   return (
     <section className="mt-7 px-4">
       <h2 className="mb-3 text-[22px] font-bold leading-7">{String(n).padStart(2, "0")}. {title}</h2>
-      <div className="flex flex-col gap-5 rounded-[20px] border border-line p-4">{children}</div>
+      <div className={bare ? "flex flex-col gap-5" : "flex flex-col gap-5 rounded-[20px] border border-line p-4"}>{children}</div>
     </section>
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, hint, children }: { label?: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-2 text-body font-semibold">{label}</p>
+      {label && <p className="mb-2 text-body font-semibold">{label}</p>}
       {children}
       {hint && <p className="mt-1.5 text-footnote text-charcoal-60">{hint}</p>}
     </div>
