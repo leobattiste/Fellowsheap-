@@ -10,6 +10,7 @@ import { Button } from "@/components/ui";
 import { STATUS_LABEL } from "@/components/campaign-card";
 import { RichEditor } from "@/components/rich-editor";
 import { PhotoManager } from "@/components/photo-manager";
+import { Story } from "@/components/story";
 import type { CategoryId } from "@/lib/types";
 
 export default function EditPage() {
@@ -35,6 +36,7 @@ function Editor() {
   const [accurate, setAccurate] = useState(false);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
   const loaded = useRef(false);
   const idRef = useRef(id);
   const [autoState, setAutoState] = useState<"idle" | "saving" | "saved">("idle");
@@ -44,7 +46,7 @@ function Editor() {
     if (existing) {
       setTitle(existing.title); setCat(existing.category); setGoal(String(existing.goalCents / 100));
       setStory(existing.description); setPhotos([existing.coverUrl, ...existing.photos].filter((u): u is string => Boolean(u)));
-      setCollege(existing.college || me.college || ""); setLocation(existing.location ?? "");
+      setCollege(existing.college || me.college || ""); setLocation(existing.location ?? ""); setStep(1);
     } else setCollege(me.college ?? "");
     loaded.current = true;
   }, [existing, loading, me.college]);
@@ -94,89 +96,143 @@ function Editor() {
     else { showToast("Draft saved"); router.push("/fundraise"); }
   };
 
+  const STEPS = ["Rules", "About", "Story", "Photos", "Preview"] as const;
+  const stepProblem = (n: number) => [
+    null,
+    title.trim().length < 8 ? "Give your campaign a title of at least 8 characters" : !cat ? "Choose what kind of need it is" : !location.trim() ? "Add where you're based" : !(goalCents >= 1000) ? "Set a goal of at least $10" : goalCents > 5000000 ? "Goals can be up to $50,000" : null,
+    storyLen < MIN_STORY ? `Tell your story in at least ${MIN_STORY} characters` : null,
+    null, null,
+  ][n];
+  const next = () => { const pr = stepProblem(step); if (pr) { showToast(pr); return; } setStep((n) => Math.min(4, n + 1)); window.scrollTo(0, 0); };
+  const back = () => { setStep((n) => Math.max(0, n - 1)); window.scrollTo(0, 0); };
+  const input46 = "h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60";
+
   return (
     <div className="pb-[calc(32px+var(--safe-bottom))]">
       <div className="flex items-center gap-3 px-4 pb-1 pt-0.5">
         <h1 className="flex-1 text-largetitle font-bold">{existing ? "Edit campaign" : "New campaign"}</h1>
         {existing && <span className="rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[existing.status]}</span>}
       </div>
+
+      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4" role="tablist">
+        {STEPS.map((label, i) => (
+          <button key={label} role="tab" aria-selected={step === i}
+            onClick={() => { if (i <= step || [...Array(i).keys()].every((k) => !stepProblem(k))) { setStep(i); window.scrollTo(0, 0); } else showToast(stepProblem([...Array(i).keys()].find((k) => stepProblem(k))!)!); }}
+            className={clsx("h-[46px] shrink-0 rounded-full border px-4 text-body", step === i ? "border-forest bg-forest text-cream" : "border-line")}>
+            {i === 0 ? label : `${i}. ${label}`}
+          </button>
+        ))}
+      </div>
+
       {existing?.status === "rejected" && existing.reviewNote && (
-        <div className="mx-4 mt-3 rounded-[20px] border border-line p-4 text-subhead"><span className="font-semibold">Reviewer note: </span>{existing.reviewNote}</div>
+        <div className="mx-4 mt-4 rounded-[20px] border border-line p-4 text-subhead"><span className="font-semibold">Reviewer note: </span>{existing.reviewNote}</div>
       )}
 
-      <Step n={1} title="About">
-        <Field label="Campaign title">
-          <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 90))} placeholder="Enter a campaign title"
-            className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
-        </Field>
-        <Field label="Category">
-          <span className="relative block">
-            <select value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}
-              className={clsx("h-[46px] w-full appearance-none rounded-full border border-line bg-cream pl-4 pr-11 text-body outline-none", !cat && "text-charcoal-60")}>
-              <option value="" disabled>Select a category</option>
-              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2" />
-          </span>
-        </Field>
-        <Field label="Location">
-          <input value={location} onChange={(e) => setLocation(e.target.value.slice(0, 80))} placeholder="City, state"
-            className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
-        </Field>
-        <Field label="Fundraising goal" hint={goalCents >= 1000 ? `Asking for ${dollars(goalCents)}. Ask for what the need actually costs.` : undefined}>
-          <input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Enter an amount ($)"
-            className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
-        </Field>
-      </Step>
-
-      <Step n={2} title="Story" bare>
-        <Field hint={`${storyLen} characters${storyLen < MIN_STORY ? ` (at least ${MIN_STORY})` : ""}. Explain what you need help with, why you need support now, and how the funds will be used.`}>
-          <RichEditor value={story} onChange={setStory} onTextLength={setStoryLen} upload={uploadPhoto}
-            placeholder="Explain what you need help with, why you need support, and how the funds will be used." />
-        </Field>
-      </Step>
-
-      <Step n={3} title="Photos">
-        <PhotoManager photos={photos} onChange={setPhotos} upload={uploadPhoto} />
-      </Step>
-
-      <Step n={4} title="Review">
-        <h3 className="text-title3 font-semibold">Review your campaign</h3>
-        <p className="-mt-3 text-subhead text-charcoal-60">Preview your campaign and make sure everything is accurate before submitting.</p>
-        {!live && (
-          <div className="-my-2 flex flex-col">
-            <Check checked={accurate} onChange={setAccurate}>I confirm that the information provided is accurate and that the funds will be used for the stated purpose.</Check>
-            <Check checked={agree} onChange={setAgree}>
-              I agree to the <Link href="/legal/guidelines" className="underline underline-offset-2">Fundraising Guidelines</Link> and <Link href="/legal/terms" className="underline underline-offset-2">Terms of Service</Link>.
-            </Check>
+      <div className="mt-6 flex flex-col gap-6 px-4">
+        {step === 0 && (
+          <div>
+            <h2 className="text-title2 font-bold">Before you start</h2>
+            <p className="mt-1 text-subhead text-charcoal-60">Every campaign is reviewed before it goes live. Campaigns that follow these rules get approved faster.</p>
+            <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-body">
+              <li>Raise money only for an essential need you&apos;re facing now, like food, housing, books or transportation.</li>
+              <li>Ask for what the need actually costs, and describe how the money will be used.</li>
+              <li>Use your own photos. Don&apos;t show documents, account numbers, addresses or other people without their permission.</li>
+              <li>Don&apos;t ask for money outside Fellowsheap or share payment app handles.</li>
+              <li>Post updates so supporters see your progress. Campaigns that mislead donors are removed.</li>
+            </ul>
           </div>
         )}
+
+        {step === 1 && (<>
+          <Field label="Give your campaign a title">
+            <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 90))} placeholder="Enter a campaign title" className={input46} />
+          </Field>
+          <Field label="What kind of need is it?">
+            <span className="relative block">
+              <select value={cat} onChange={(e) => setCat(e.target.value as CategoryId)}
+                className={clsx("h-[46px] w-full appearance-none rounded-full border border-line bg-cream pl-4 pr-11 text-body outline-none", !cat && "text-charcoal-60")}>
+                <option value="" disabled>Select a category</option>
+                {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2" />
+            </span>
+          </Field>
+          <Field label="Where are you based?">
+            <input value={location} onChange={(e) => setLocation(e.target.value.slice(0, 80))} placeholder="City, state" className={input46} />
+          </Field>
+          <Field label="How much would you like to raise?" hint={goalCents >= 1000 ? `Asking for ${dollars(goalCents)}. Ask for what the need actually costs.` : undefined}>
+            <input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Enter an amount ($)" className={input46} />
+          </Field>
+        </>)}
+
+        {step === 2 && (
+          <Field label="Tell donors your story" hint={`${storyLen} characters${storyLen < MIN_STORY ? ` (at least ${MIN_STORY})` : ""}. Explain what you need help with, why you need support now, and how the funds will be used.`}>
+            <RichEditor value={story} onChange={setStory} onTextLength={setStoryLen} upload={uploadPhoto}
+              placeholder="Explain what you need help with, why you need support, and how the funds will be used." />
+          </Field>
+        )}
+
+        {step === 3 && (
+          <Field label="Add photos of your need">
+            <PhotoManager photos={photos} onChange={setPhotos} upload={uploadPhoto} />
+          </Field>
+        )}
+
+        {step === 4 && (<>
+          <div>
+            <h2 className="text-title2 font-bold">Preview your campaign</h2>
+            <p className="mt-1 text-subhead text-charcoal-60">Make sure everything is accurate before submitting.</p>
+          </div>
+          <div className="rounded-[20px] border border-line p-4">
+            {photos.length > 0 && (
+              <div className="no-scrollbar -mx-4 mb-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {photos.map((u) => <img key={u} src={u} alt="" className={clsx("aspect-square shrink-0 snap-start rounded-[14px] object-cover", photos.length > 1 ? "w-[80%]" : "w-full")} />)}
+              </div>
+            )}
+            <p className="text-subhead text-charcoal-60">{cat ? CATEGORIES.find((c) => c.id === cat)?.name : "No category"}</p>
+            <h3 className="mt-1 text-title3 font-bold">{title || "Untitled campaign"}</h3>
+            <p className="mt-1 text-subhead text-charcoal-60">{me.name}{location ? ` · ${location}` : ""}</p>
+            <p className="mt-3 text-body"><span className="font-semibold">$0</span> <span className="text-charcoal-60">raised of {dollars(goalCents)}</span></p>
+            <div className="mt-4 border-t border-line pt-4"><Story html={story} className="text-body leading-[24px]" /></div>
+          </div>
+          {!live && (
+            <div className="-my-2 flex flex-col">
+              <Check checked={accurate} onChange={setAccurate}>I confirm that the information provided is accurate and that the funds will be used for the stated purpose.</Check>
+              <Check checked={agree} onChange={setAgree}>
+                I agree to the <Link href="/legal/guidelines" className="underline underline-offset-2">Fundraising Guidelines</Link> and <Link href="/legal/terms" className="underline underline-offset-2">Terms of Service</Link>.
+              </Check>
+            </div>
+          )}
+        </>)}
+
         <div>
-          <Button className="w-full" onClick={() => save(true)} disabled={busy || (!live && (!accurate || !agree))}>
-            {live ? "Save changes" : existing?.status === "pending" ? "Update submission" : "Submit campaign"}
-          </Button>
-          {!live && <Button variant="tinted" className="mt-2 w-full" onClick={() => save(false)} disabled={busy}>Save draft and exit</Button>}
-          <p className="mt-3 text-center text-footnote text-charcoal-60">{live ? "Changes appear on your campaign right away." : "Your campaign will be reviewed before publication."}
-            {canAutosave && autoState !== "idle" && <><br />{autoState === "saving" ? "Saving draft…" : "Draft saved automatically"}</>}</p>
-          {existing && existing.status !== "closed" && (
+          {step < 4 ? (
+            <div className="flex gap-2">
+              {step > 0 && <Button variant="tinted" className="flex-1" onClick={back}>Back</Button>}
+              <Button className="flex-1" onClick={next}>{step === 0 ? "Get started" : "Continue"}</Button>
+            </div>
+          ) : (<>
+            <Button className="w-full" onClick={() => save(true)} disabled={busy || (!live && (!accurate || !agree))}>
+              {live ? "Save changes" : existing?.status === "pending" ? "Update submission" : "Submit campaign"}
+            </Button>
+            <Button variant="tinted" className="mt-2 w-full" onClick={back}>Back</Button>
+            <p className="mt-3 text-center text-footnote text-charcoal-60">{live ? "Changes appear on your campaign right away." : "Your campaign will be reviewed before publication."}</p>
+          </>)}
+          {canAutosave && step > 0 && (
+            <p className="mt-3 text-center text-footnote text-charcoal-60">
+              {autoState === "saving" ? "Saving draft…" : autoState === "saved" ? "Draft saved automatically" : "Your draft saves automatically"}
+              {" · "}<button className="underline underline-offset-2" onClick={() => save(false)} disabled={busy}>Save and exit</button>
+            </p>
+          )}
+          {existing && existing.status !== "closed" && step === 4 && (
             <button className="mt-1 h-[46px] w-full text-body text-[#D92D20]" onClick={async () => {
               if (!confirm(live ? "Close this campaign? It stops accepting donations." : "Withdraw this campaign?")) return;
               await setCampaignStatus(existing.id, "closed"); showToast("Campaign closed"); router.push("/fundraise");
             }}>{live ? "Close campaign" : "Withdraw campaign"}</button>
           )}
         </div>
-      </Step>
-
-      <section className="mt-8 px-4">
-        <h2 className="text-title3 font-semibold">Submission rules</h2>
-        <ul className="mt-2.5 flex list-disc flex-col gap-1.5 pl-5 text-subhead text-charcoal-60">
-          <li>Raise money only for an essential need you&apos;re facing now, like food, housing, books or transportation.</li>
-          <li>Ask for what the need actually costs, and describe how the money will be used.</li>
-          <li>Use your own photos. Don&apos;t show documents, account numbers, addresses or other people without their permission.</li>
-          <li>Don&apos;t ask for money outside Fellowsheap or share payment app handles.</li>
-          <li>Post updates so supporters see your progress. Campaigns that mislead donors are removed.</li>
-        </ul>
-      </section>
+      </div>
     </div>
   );
 }
@@ -193,7 +249,7 @@ function Step({ n, title, bare, children }: { n: number; title: string; bare?: b
 function Field({ label, hint, children }: { label?: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      {label && <p className="mb-2 text-body font-semibold">{label}</p>}
+      {label && <p className="mb-2.5 text-title3 font-semibold">{label}</p>}
       {children}
       {hint && <p className="mt-1.5 text-footnote text-charcoal-60">{hint}</p>}
     </div>

@@ -109,7 +109,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         <p className="text-subhead text-charcoal-60">{category(c.category).name}</p>
         <h1 className="mt-1 text-[28px] font-bold leading-tight">{c.title}</h1>
 
-        <Link href={profileHref} className="mt-4 flex items-center gap-3">
+        <Link href={profileHref} className="mt-4 flex items-center gap-3 rounded-[20px] border border-line p-4">
           <Avatar person={c.student} size={46} />
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1 text-body font-semibold">{c.student.name}</p>
