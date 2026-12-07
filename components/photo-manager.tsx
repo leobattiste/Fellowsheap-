@@ -9,6 +9,7 @@ export function PhotoManager({ photos, onChange, upload }: { photos: string[]; o
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
   const [menu, setMenu] = useState<string | null>(null);
+  const [slide, setSlide] = useState(0);
 
   useEffect(() => {
     if (!menu) return;
@@ -38,11 +39,13 @@ export function PhotoManager({ photos, onChange, upload }: { photos: string[]; o
           <span className="mt-1 text-subhead text-charcoal-60">Upload up to {MAX_PHOTOS} photos.</span>
         </button>
       ) : (
-        <div className="grid grid-cols-2 items-start gap-[10px] sm:grid-cols-3">
+        <>
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4 pb-1"
+          onScroll={(e) => { const el = e.currentTarget; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth; setSlide(Math.round(el.scrollLeft / (w + 10))); }}>
           {photos.map((p, i) => (
-            <div key={p} className="relative">
+            <div key={p} className="relative w-[80%] shrink-0 snap-start">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p} alt={i === 0 ? "Cover photo" : `Photo ${i + 1}`} className="block h-auto w-full rounded-[14px] border border-line" />
+              <img src={p} alt={i === 0 ? "Cover photo" : `Photo ${i + 1}`} className="block aspect-square w-full rounded-[14px] border border-line object-cover" />
               {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full border border-line bg-cream px-2 py-0.5 text-caption">Cover</span>}
               <div data-photo-menu className="absolute right-1.5 top-1.5">
                 <button type="button" aria-label={`Options for photo ${i + 1}`} onClick={() => setMenu(menu === p ? null : p)}
@@ -62,11 +65,17 @@ export function PhotoManager({ photos, onChange, upload }: { photos: string[]; o
           ))}
           {photos.length < MAX_PHOTOS && (
             <button type="button" onClick={() => input.current?.click()} aria-label="Add photos"
-              className="grid aspect-square place-items-center rounded-[14px] border border-dashed border-line text-charcoal-60">
+              className="grid aspect-square w-[80%] shrink-0 snap-start place-items-center rounded-[14px] border border-dashed border-line text-charcoal-60">
               <ImageAdd className="h-7 w-7" />
             </button>
           )}
         </div>
+        {photos.length > 1 && (
+          <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
+            {[...photos, ...(photos.length < MAX_PHOTOS ? ["+"] : [])].map((u, i) => <span key={u + i} className={`h-2 w-2 rounded-full ${i === slide ? "bg-forest" : "bg-line"}`} />)}
+          </div>
+        )}
+        </>
       )}
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <p className="mt-2 text-footnote text-charcoal-60">

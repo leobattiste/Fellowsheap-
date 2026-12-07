@@ -79,16 +79,17 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       {/* Photos */}
       <div className="px-4">
         <div className="relative">
-          <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-[20px]"
-            onScroll={(e) => { const el = e.currentTarget; setSlide(Math.round(el.scrollLeft / el.clientWidth)); }}>
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4"
+            onScroll={(e) => { const el = e.currentTarget; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth; setSlide(Math.round(el.scrollLeft / (w + 10))); }}>
             {photos.length ? photos.map((url, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} className="aspect-square w-full shrink-0 snap-center object-cover" />
-            )) : <Cover campaign={c} className="aspect-square w-full shrink-0" iconClass="h-20 w-20" />}
+              <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`}
+                className={clsx("aspect-square shrink-0 snap-start rounded-[20px] object-cover", photos.length > 1 ? "w-[86%]" : "w-full")} />
+            )) : <Cover campaign={c} className="aspect-square w-full shrink-0 rounded-[20px]" iconClass="h-20 w-20" />}
           </div>
           {photos.length > 1 && (
-            <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>
-              {photos.map((u, i) => <span key={u + i} className={clsx("h-2 w-2 rounded-full border border-white", i === slide ? "bg-white" : "bg-transparent")} />)}
+            <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
+              {photos.map((u, i) => <span key={u + i} className={clsx("h-2 w-2 rounded-full", i === slide ? "bg-forest" : "bg-line")} />)}
             </div>
           )}
         </div>
