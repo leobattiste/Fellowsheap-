@@ -121,9 +121,12 @@ function Editor() {
         {STEPS.map((label, i) => (
           <button key={label} role="tab" aria-selected={step === i}
             onClick={() => { setStep(i); setSeen((v) => Math.max(v, i)); window.scrollTo(0, 0); }}
-            className={clsx("h-[46px] shrink-0 rounded-full border px-4 text-body",
+            className={clsx("flex h-[46px] shrink-0 items-center rounded-full border px-4 text-body",
               step === i ? "border-line bg-line text-forest" : done(i) ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
-            {i === 0 ? label : `${i}. ${label}`}
+            <span className="flex items-center gap-1.5">
+              {done(i) ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-label="Completed"><path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" /></svg> : i > 0 && `${i}.`}
+              {label}
+            </span>
           </button>
         ))}
       </div>
