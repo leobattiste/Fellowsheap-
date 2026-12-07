@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { HandHelping, School, Wallet, PlusSign, CheckmarkCircle } from "@/components/hi";
+import { HandHelping, School, Wallet, PlusSign } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Avatar, Button, Empty } from "@/components/ui";
 import { dollars } from "@/lib/categories";
@@ -39,14 +39,6 @@ function Fundraise() {
     <>
       <Title />
       <div className="flex flex-col gap-2.5 px-4 pt-3">
-        <div className="flex items-center gap-3 rounded-[20px] border border-line p-4">
-          <School className="h-6 w-6 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="text-body">Verified student</p>
-            <p className="truncate text-subhead text-charcoal-60">{me.schoolEmail}</p>
-          </div>
-          <CheckmarkCircle className="h-6 w-6 shrink-0" />
-        </div>
         <div className="rounded-[20px] border border-line p-4">
           <div className="flex items-center gap-3">
             <Wallet className="h-6 w-6 shrink-0" />
@@ -77,7 +69,7 @@ function Fundraise() {
 
       <div className="mx-4 mt-6 rounded-[20px] border border-line p-4 text-subhead text-charcoal-60">
         <p className="font-semibold text-charcoal">How it works</p>
-        <p className="mt-1">Every campaign is reviewed before it goes live, usually within a day. You can attach private documents, like a rent notice or bill, that only our review team sees. You keep your full donations, minus card processing.</p>
+        <p className="mt-1">Every campaign is reviewed before it goes live, usually within a day. You keep your full donations, minus card processing. Post updates to thank supporters and share your progress.</p>
       </div>
     </>
   );
@@ -127,7 +119,7 @@ function VerifyStudent() {
       <div className="rounded-[20px] border border-line p-4">
         <School className="h-6 w-6" />
         <h2 className="mt-2 text-title3 font-semibold">Verify you&apos;re a student</h2>
-        <p className="mt-1 text-subhead text-charcoal-60">Before starting a campaign, confirm your enrollment with your school email. It takes a minute.</p>
+        <p className="mt-1 text-subhead text-charcoal-60">All students verify their school email before submitting a campaign. It takes a minute.</p>
         <Button className="mt-4 w-full" onClick={() => setOpen(true)}>{me.pendingCodeEmail ? "Enter your code" : "Verify school email"}</Button>
       </div>
       <p className="mt-4 px-1 text-footnote text-charcoal-60">Anyone can donate, message and bookmark campaigns without verifying. Verification is only needed to raise money.</p>

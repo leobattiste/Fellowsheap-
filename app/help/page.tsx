@@ -15,7 +15,6 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
   { topic: "Fundraising", q: "Who can start a campaign?", a: "Any college student who verifies their enrollment with a school email address ending in .edu. We send a 6-digit code to that address." },
   { topic: "Fundraising", q: "What can I raise money for?", a: "Everyday essentials: food and groceries, housing, utilities, transportation, tuition and fees, books and school supplies, technology, health and wellness, personal care, clothing, childcare and emergencies." },
   { topic: "Fundraising", q: "How are campaigns reviewed?", a: "Every campaign is reviewed by our team before it goes live, usually within a day. If something needs changing, you'll see a note on your campaign." },
-  { topic: "Fundraising", q: "Who sees my supporting documents?", a: "Only you and the Fellowsheap review team. Documents like a rent notice or bill are never shown on your campaign." },
   { topic: "Fundraising", q: "How do I receive the money?", a: "Set up payouts on the Fundraise page. Donations go to your own Stripe account and then to your bank." },
   { topic: "Fundraising", q: "Are there fees?", a: "Fellowsheap charges students no platform fee. Stripe deducts card processing fees from each donation." },
   { topic: "Fundraising", q: "Could donations affect my financial aid?", a: "It depends on your school. Ask your financial aid office whether gifts need to be reported." },

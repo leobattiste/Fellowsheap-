@@ -8,6 +8,7 @@ import { useApp } from "@/lib/store";
 import { dollars, category } from "@/lib/categories";
 import { NavBar, Button, Empty } from "@/components/ui";
 import { STATUS_LABEL } from "@/components/campaign-card";
+import { storyText } from "@/components/rich-editor";
 
 type Tab = "campaigns" | "reports";
 interface AdminCampaign {
@@ -85,7 +86,7 @@ export default function Admin() {
               <Link href={`/campaign/${c.id}`} className="mt-1 block text-headline font-semibold underline-offset-4 hover:underline">{c.title}</Link>
               <p className="mt-1 text-subhead">{c.student.name}{c.student.username ? ` (@${c.student.username})` : ""} · {c.college}</p>
               <p className="text-footnote text-charcoal-60">School email: {c.school_email ?? "none"}</p>
-              <p className="mt-2 line-clamp-4 text-subhead">{c.description}</p>
+              <p className="mt-2 line-clamp-4 text-subhead">{storyText(c.description)}</p>
               {c.documents.length > 0 && (
                 <div className="mt-2 flex flex-col gap-1">
                   {c.documents.map((d) => (

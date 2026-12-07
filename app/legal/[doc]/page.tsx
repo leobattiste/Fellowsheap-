@@ -18,7 +18,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
       ["Our mission", "Help college students afford the essentials so they can stay focused on their education."],
       ["What it is", "A platform connecting college students in need with people who want to support them. Students raise funds for everyday necessities, while supporters can contribute, connect and offer encouragement throughout their educational journey."],
       ["Who can fundraise", "Anyone can join, donate, message and save campaigns. To start a campaign, you verify your college enrollment with a school email address ending in .edu."],
-      ["Reviewed campaigns", "Every campaign is reviewed by our team before it goes live. Students can attach private documents, like a rent notice or bill, that only reviewers see."],
+      ["Reviewed campaigns", "Every campaign is reviewed by our team before it goes live."],
       ["Where the money goes", "Donations go to the student's own Stripe account and then to their bank. Card processing fees are deducted by Stripe. Optional tips support Fellowsheap."],
       ["Not a charity", "Fellowsheap isn't a charity and campaigns aren't charities. Donations are personal gifts to students and aren't tax-deductible."],
     ],
@@ -52,8 +52,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     body: [
       ["Draft", "This policy is a placeholder pending legal review."],
       ["What's public", "Your name, username, profile photo, bio, college (if you add it), campaigns, updates and the donations you make under your name."],
-      ["What's private", "Your email, school email, birthday, supporting documents, payout and bank details, and anonymous donations."],
-      ["Supporting documents", "Documents you attach to a campaign are visible only to you and the Fellowsheap review team."],
+      ["What's private", "Your email, school email, payout and bank details, and anonymous donations."],
       ["Payments", "Card and bank details are handled by Stripe and never stored by Fellowsheap."],
       ["Messages", "Messages are private between the two people in a conversation. They are stored to keep a record in case of reports, and are screened for safety."],
     ],

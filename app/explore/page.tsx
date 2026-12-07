@@ -6,6 +6,7 @@ import { Search, X, Compass, SlidersHorizontal } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { CATEGORIES } from "@/lib/categories";
 import { CampaignCard } from "@/components/campaign-card";
+import { storyText } from "@/components/rich-editor";
 import { Button, Empty } from "@/components/ui";
 import type { CategoryId } from "@/lib/types";
 
@@ -25,7 +26,7 @@ export default function Explore() {
     const r = campaigns.filter((c) =>
       !blocked.includes(c.student.id)
       && (cat === "all" || c.category === cat)
-      && (!needle || [c.title, c.description, c.college, c.student.name, c.student.username ?? ""].join(" ").toLowerCase().includes(needle)));
+      && (!needle || [c.title, storyText(c.description), c.college, c.student.name, c.student.username ?? ""].join(" ").toLowerCase().includes(needle)));
     const left = (c: typeof r[number]) => c.goalCents - c.raisedCents;
     if (sort === "closest") return [...r].sort((a, b) => b.raisedCents / b.goalCents - a.raisedCents / a.goalCents);
     if (sort === "least") return [...r].sort((a, b) => a.raisedCents / a.goalCents - b.raisedCents / b.goalCents || left(b) - left(a));

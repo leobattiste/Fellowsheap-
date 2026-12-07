@@ -9,6 +9,8 @@ import { category, dollars, progress } from "@/lib/categories";
 import { Avatar, Button, Empty, Progress, Sheet, Verified } from "@/components/ui";
 import { Cover, SaveButton, STATUS_LABEL } from "@/components/campaign-card";
 import { DonateSheet } from "@/components/donate-sheet";
+import { Story } from "@/components/story";
+import { storyText } from "@/components/rich-editor";
 import { ReportSheet } from "@/components/report-sheet";
 import type { CampaignDetail } from "@/lib/types";
 
@@ -144,9 +146,12 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       </div>
 
       <section className="mt-7 px-4">
-        <h2 className="mb-2.5 text-title3 font-semibold">The need</h2>
-        <p className={clsx("whitespace-pre-line text-body leading-[24px]", !expanded && "line-clamp-6")}>{c.description}</p>
-        {c.description.length > 320 && (
+        <h2 className="mb-2.5 text-title3 font-semibold">Story</h2>
+        <div className={clsx("relative", !expanded && "max-h-[260px] overflow-hidden")}>
+          <Story html={c.description} className="text-body leading-[24px]" />
+          {!expanded && storyText(c.description).length > 420 && <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-cream to-transparent" />}
+        </div>
+        {storyText(c.description).length > 420 && (
           <button onClick={() => setExpanded((x) => !x)} className="mt-1 text-body text-forest underline underline-offset-4">{expanded ? "Show less" : "Read more"}</button>
         )}
       </section>

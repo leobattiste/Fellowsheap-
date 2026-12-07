@@ -1,6 +1,12 @@
 import type { ComponentType, CSSProperties } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  DragDropVerticalIcon,
+  QuoteDownIcon,
+  LeftToRightListNumberIcon,
+  LeftToRightListBulletIcon,
+  RedoIcon,
+  UndoIcon,
   Delete02Icon,
   ViewOffSlashIcon,
   Agreement01Icon,
@@ -209,3 +215,9 @@ export const Info = mk(InformationCircleIcon);
 export const Handshake = mk(Agreement01Icon);
 export const EyeOff = mk(ViewOffSlashIcon);
 export const Trash2 = mk(Delete02Icon);
+export const Undo = mk(UndoIcon);
+export const Redo = mk(RedoIcon);
+export const ListBullets = mk(LeftToRightListBulletIcon);
+export const ListNumbers = mk(LeftToRightListNumberIcon);
+export const Quote = mk(QuoteDownIcon);
+export const DragHandle = mk(DragDropVerticalIcon);
