@@ -13,5 +13,4 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   // Source maps upload only when SENTRY_AUTH_TOKEN is set.
   widenClientFileUpload: true,
-  tunnelRoute: "/monitoring",
 });
