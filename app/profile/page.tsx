@@ -11,7 +11,7 @@ export default function Settings() {
     <>
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Settings</h1></div>
       {!signedIn ? (
-        <Group footer="Browse freely. You'll need an account to donate with your name, save campaigns, message or fundraise.">
+        <Group footer="Browse freely. You'll need an account to donate with your name, bookmark campaigns, message or fundraise.">
           <Row icon={<UserRound className="h-6 w-6" />} label="Sign in or create account" sub="Joining is free" href="/sign-in" />
         </Group>
       ) : (
@@ -37,11 +37,11 @@ export default function Settings() {
       )}
 
       <Group header="About">
-        <Row icon={<Users className="h-6 w-6" />} label="About Frensheap" href="/legal/about" />
+        <Row icon={<Users className="h-6 w-6" />} label="About Fellowsheap" href="/legal/about" />
         <Row icon={<Users className="h-6 w-6" />} label="Community guidelines" href="/legal/guidelines" />
         <Row icon={<ScrollText className="h-6 w-6" />} label="Terms of service" href="/legal/terms" />
         <Row icon={<FileText className="h-6 w-6" />} label="Privacy policy" href="/legal/privacy" />
-        <Row icon={<LifeBuoy className="h-6 w-6" />} label="Help and feedback" href="mailto:support@frensheap.com" />
+        <Row icon={<LifeBuoy className="h-6 w-6" />} label="Help and feedback" href="mailto:support@fellowsheap.com" />
       </Group>
 
       {(me.isAdmin || mode === "preview") && (
@@ -58,7 +58,7 @@ export default function Settings() {
         </Group>
       )}
       {mode === "preview" && <p className="px-4 pt-4 text-center text-footnote text-charcoal-60">Preview mode: sample campaigns, nothing is charged, data stays on this device.</p>}
-      <p className="pb-4 pt-6 text-center text-subhead text-charcoal-60">Frensheap · Help college students afford the essentials.</p>
+      <p className="pb-4 pt-6 text-center text-subhead text-charcoal-60">Fellowsheap · Help college students afford the essentials.</p>
     </>
   );
 }

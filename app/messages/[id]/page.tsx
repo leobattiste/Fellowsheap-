@@ -23,7 +23,7 @@ function Chat({ id }: { id: string }) {
   const toName = search.get("name");
   const thread = id === "new" ? threads.find((t) => t.peer.id === toId) : threads.find((t) => t.id === id);
   const fromCampaign = toId ? campaigns.find((c) => c.student.id === toId)?.student : undefined;
-  const peer: Person | undefined = thread?.peer ?? (toId ? fromCampaign ?? { id: toId, name: toName || "Frensheap member", username: null, avatarUrl: null, verified: false } : undefined);
+  const peer: Person | undefined = thread?.peer ?? (toId ? fromCampaign ?? { id: toId, name: toName || "Fellowsheap member", username: null, avatarUrl: null, verified: false } : undefined);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [sheet, setSheet] = useState<null | "menu" | "report">(null);

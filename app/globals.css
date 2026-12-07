@@ -38,7 +38,8 @@ body {
 .pressable { transition: transform .18s cubic-bezier(.32,.72,0,1), opacity .18s; }
 .pressable:active { transform: scale(.97); opacity: .85; }
 
-:focus-visible { outline: 2.5px solid #161616; outline-offset: 2px; border-radius: 20px; }
+:focus, :focus-visible { outline: none; }
+* { -webkit-tap-highlight-color: transparent; }
 
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

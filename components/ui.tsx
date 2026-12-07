@@ -64,7 +64,7 @@ export function NavBar({
 }) {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLElement | HTMLDivElement>(null);
 
   useEffect(() => {
     const scroller = ref.current?.closest(".app-scroll");
@@ -87,36 +87,22 @@ export function NavBar({
     </button>
   );
 
+  // Web page style: no small bar titles. An optional row for back and actions, then the page title.
+  void scrolled; void large; void transparent;
   return (
     <>
-      <header
-        ref={ref}
-        className={clsx(
-          "sticky top-0 z-30 transition-[background,box-shadow] duration-200",
-          scrolled ? "material-bar hairline" : transparent ? "bg-transparent" : "bg-cream",
-        )}
-        style={{ paddingTop: "var(--safe-top)" }}
-      >
-        <div className="relative flex h-11 items-center justify-between px-4">
-          <div className="z-10 flex min-w-[72px] items-center">{backBtn || left}</div>
-          <h1
-            className={clsx(
-              "pointer-events-none absolute inset-x-20 truncate text-center text-headline transition-opacity duration-200",
-              large && !scrolled ? "opacity-0" : "opacity-100",
-            )}
-          >
-            {title}
-          </h1>
-          <div className="z-10 flex min-w-[72px] items-center justify-end gap-4 text-forest">{right}</div>
-        </div>
-        {children && scrolled && <div className="px-4 pb-2">{children}</div>}
-      </header>
-      {large && (
-        <div className="px-4 pb-2 pt-0.5">
-          <h2 className="font-serif text-largetitle">{title}</h2>
+      {(backBtn || left || right) && (
+        <div ref={ref as React.RefObject<HTMLDivElement>} className="flex h-11 items-center justify-between px-4" style={{ marginTop: "var(--safe-top)" }}>
+          <div className="flex items-center">{backBtn || left}</div>
+          <div className="flex items-center justify-end gap-4 text-forest">{right}</div>
         </div>
       )}
-      {children && !scrolled && <div className="px-4 pb-2">{children}</div>}
+      {title && (
+        <div className="px-4 pb-2 pt-0.5">
+          <h1 className="text-largetitle font-bold">{title}</h1>
+        </div>
+      )}
+      {children && <div className="px-4 pb-2">{children}</div>}
     </>
   );
 }
@@ -283,10 +269,9 @@ export function Toast({ text }: { text: string | null }) {
   );
 }
 
-export function Empty({ icon, title, text, action }: { icon: React.ReactNode; title: string; text: string; action?: React.ReactNode }) {
+export function Empty({ title, text, action }: { icon?: React.ReactNode; title: string; text: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-10 pt-20 text-center">
-      <div className="mb-4 grid h-16 w-16 place-items-center rounded-full border border-line text-forest">{icon}</div>
+    <div className="flex flex-col items-start px-4 pt-6 text-left">
       <h3 className="text-title3 font-semibold">{title}</h3>
       <p className="mt-1.5 text-subhead text-charcoal-60">{text}</p>
       {action && <div className="mt-5">{action}</div>}

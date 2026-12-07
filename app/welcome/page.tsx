@@ -12,7 +12,7 @@ export default function Welcome() {
 
   return (
     <div className="flex min-h-[100dvh] flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
-      <div className="text-body">Frensheap</div>
+      <div className="text-body">Fellowsheap</div>
 
       <h1 className="mt-16 text-[40px] font-bold leading-[44px] tracking-tight">Help college students afford the essentials.</h1>
       <p className="mt-4 text-body text-charcoal-60">
@@ -37,7 +37,7 @@ export default function Welcome() {
 
       <div className="flex-1" />
       <p className="mt-8 text-center text-footnote text-charcoal-60">
-        Every campaign is reviewed before it goes live. <Link href="/legal/about" className="text-forest underline underline-offset-2">How Frensheap works</Link>
+        Every campaign is reviewed before it goes live. <Link href="/legal/about" className="text-forest underline underline-offset-2">How Fellowsheap works</Link>
       </p>
       <div className="mt-4 grid gap-2.5">
         <Button onClick={() => go("/explore")}>Explore campaigns</Button>

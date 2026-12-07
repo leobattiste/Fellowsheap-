@@ -205,7 +205,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       </section>
 
       <p className="mx-4 mt-7 text-footnote text-charcoal-60">
-        Frensheap verifies student enrollment by school email and reviews every campaign before it goes live. Donations are gifts to the student and aren&apos;t tax-deductible.
+        Fellowsheap verifies student enrollment by school email and reviews every campaign before it goes live. Donations are gifts to the student and aren&apos;t tax-deductible.
       </p>
 
       <DonateSheet campaign={c} open={sheet === "donate"} onClose={() => { setSheet(null); load(); }} />

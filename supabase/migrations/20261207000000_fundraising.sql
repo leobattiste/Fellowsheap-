@@ -1,4 +1,4 @@
--- Frensheap: fundraising for college students.
+-- Fellowsheap: fundraising for college students.
 -- Adds campaigns, updates, donations, saved campaigns, school-email verification,
 -- 1:1 messaging with requests, and Stripe Connect payout accounts.
 -- The earlier companionship tables are left in place, unused.
@@ -168,7 +168,7 @@ begin
     raise exception 'not allowed';
   end if;
   if new.status <> old.status then
-    if new.status in ('active','rejected') then raise exception 'Campaigns are approved by the Frensheap team'; end if;
+    if new.status in ('active','rejected') then raise exception 'Campaigns are approved by the Fellowsheap team'; end if;
     if old.status = 'closed' then raise exception 'This campaign is closed'; end if;
   end if;
   -- Editing a rejected campaign sends it back for review.
@@ -353,7 +353,7 @@ declare
 begin
   if me is null then raise exception 'Sign in to send messages'; end if;
   if me = p_peer then raise exception 'You can''t message yourself'; end if;
-  if not exists (select 1 from profiles where id = p_peer) then raise exception 'That person isn''t on Frensheap'; end if;
+  if not exists (select 1 from profiles where id = p_peer) then raise exception 'That person isn''t on Fellowsheap'; end if;
   if public.blocked_between(me, p_peer) then raise exception 'You can''t message this person'; end if;
   select * into t from threads where user_a = a and user_b = b;
   if t is null then

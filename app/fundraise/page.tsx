@@ -134,7 +134,7 @@ function VerifyStudent() {
           </>
         )}
       </div>
-      <p className="mt-4 px-1 text-footnote text-charcoal-60">Anyone can donate, message and save campaigns without verifying. Verification is only needed to raise money.</p>
+      <p className="mt-4 px-1 text-footnote text-charcoal-60">Anyone can donate, message and bookmark campaigns without verifying. Verification is only needed to raise money.</p>
     </div>
   );
 }

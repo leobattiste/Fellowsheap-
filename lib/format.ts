@@ -11,7 +11,7 @@ export const relTime = (iso: string) => {
 export function screenMessage(text: string): null | string {
   const t = text.toLowerCase();
   if (/\b(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(t) || /(cash ?app|venmo|zelle|paypal|apple ?pay|whatsapp|telegram)/.test(t))
-    return "Keep donations and contact on Frensheap. Money sent outside the platform isn't protected, and asking for it can get a campaign removed.";
+    return "Keep donations and contact on Fellowsheap. Money sent outside the platform isn't protected, and asking for it can get a campaign removed.";
   if (/(hook ?up|sexy|nudes|sugar|date me|send (me )?(pics|photos))/.test(t))
     return "Messages must stay respectful. Romantic or sexual requests break the community guidelines.";
   return null;

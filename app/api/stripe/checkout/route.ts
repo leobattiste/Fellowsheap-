@@ -4,7 +4,7 @@ interface Body { campaignId?: string; amountCents?: number; tipCents?: number; a
 
 /**
  * Creates a Stripe Checkout session as a direct charge on the student's own Stripe account,
- * so the money goes straight to them. An optional tip is collected as Frensheap's application fee.
+ * so the money goes straight to them. An optional tip is collected as Fellowsheap's application fee.
  */
 export async function POST(req: Request) {
   // Without Stripe keys the app records clearly labelled test donations instead.
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     mode: "payment",
     line_items: [
       { quantity: 1, price_data: { currency: "usd", unit_amount: amount, product_data: { name: `Donation: ${info.title}`.slice(0, 120) } } },
-      ...(tip > 0 ? [{ quantity: 1, price_data: { currency: "usd", unit_amount: tip, product_data: { name: "Tip to Frensheap" } } }] : []),
+      ...(tip > 0 ? [{ quantity: 1, price_data: { currency: "usd", unit_amount: tip, product_data: { name: "Tip to Fellowsheap" } } }] : []),
     ],
     payment_intent_data: tip > 0 ? { application_fee_amount: tip } : undefined,
     customer_email: user?.email ?? undefined,

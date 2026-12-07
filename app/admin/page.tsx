@@ -41,7 +41,7 @@ export default function Admin() {
   }, [mode, sb, showToast, campaigns]);
   useEffect(() => { load(); }, [load]);
 
-  if (mode === "live" && !me.isAdmin) return <><NavBar title="Admin" back large={false} /><Empty icon={<Flag className="h-6 w-6" />} title="Admins only" text="This area is for the Frensheap review team." /></>;
+  if (mode === "live" && !me.isAdmin) return <><NavBar title="Admin" back large={false} /><Empty icon={<Flag className="h-6 w-6" />} title="Admins only" text="This area is for the Fellowsheap review team." /></>;
 
   const setStatus = async (id: string, status: "active" | "rejected" | "closed") => {
     if (mode !== "live") { showToast("Preview only"); return; }

@@ -40,7 +40,7 @@ const emptyData = (): Data => ({ me: GUEST, saved: [], blocked: [], myCampaigns:
 /* ───────── Row mappers (live) ───────── */
 type Row = Record<string, unknown>;
 const toPerson = (r: Row): Person => ({
-  id: String(r.id), name: (r.name as string) || "Frensheap member", username: (r.username as string) ?? null,
+  id: String(r.id), name: (r.name as string) || "Fellowsheap member", username: (r.username as string) ?? null,
   avatarUrl: (r.avatar_url as string) ?? null, verified: Boolean(r.verified),
 });
 const toCampaign = (r: Row): Campaign => ({
@@ -63,7 +63,7 @@ const toDetail = (r: Row): CampaignDetail => ({
 interface ThreadRow { id: string; peer_id: string; peer_name: string; peer_username: string | null; peer_avatar: string | null; peer_student: boolean; status: Thread["status"]; requested_by_me: boolean; unread: number; last_at: string; last_body: string | null; last_from_me: boolean | null }
 interface MsgRow { id: string; thread_id: string; sender_id: string | null; body: string; flagged: boolean; created_at: string }
 const toThread = (r: ThreadRow, prev?: Thread): Thread => ({
-  id: r.id, peer: { id: r.peer_id, name: r.peer_name || "Frensheap member", username: r.peer_username, avatarUrl: r.peer_avatar, verified: r.peer_student },
+  id: r.id, peer: { id: r.peer_id, name: r.peer_name || "Fellowsheap member", username: r.peer_username, avatarUrl: r.peer_avatar, verified: r.peer_student },
   status: r.status, requestedByMe: r.requested_by_me, unread: r.unread, lastAt: r.last_at, lastText: r.last_body ?? undefined,
   lastFromMe: r.last_from_me ?? undefined, messages: prev?.messages ?? [], loaded: prev?.loaded ?? false,
 });
@@ -112,9 +112,9 @@ interface Store extends Data {
 }
 
 const Ctx = createContext<Store | null>(null);
-const DEMO_KEY = "frensheap:fund:v1";
-const DEMO_CAMPAIGNS_KEY = "frensheap:fund:campaigns:v1";
-const ONBOARD_KEY = "frensheap:onboarded";
+const DEMO_KEY = "fellowsheap:fund:v1";
+const DEMO_CAMPAIGNS_KEY = "fellowsheap:fund:campaigns:v1";
+const ONBOARD_KEY = "fellowsheap:onboarded";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -291,7 +291,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!requireAccount()) return;
       const on = !data.saved.includes(id);
       set((d) => ({ ...d, saved: on ? [id, ...d.saved] : d.saved.filter((x) => x !== id) }));
-      showToast(on ? "Saved" : "Removed from Saved");
+      showToast(on ? "Bookmarked" : "Bookmark removed");
       if (!LIVE) return;
       const { error } = on
         ? await sb!.from("saved_campaigns").insert({ user_id: data.me.id, campaign_id: id })
@@ -515,7 +515,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         set((d) => ({ ...d, threads: d.threads.map((t) => t.id === existing.id ? { ...t, status: t.status === "request" && !t.requestedByMe ? "accepted" : t.status, messages: [...t.messages, msg], lastAt: now, lastText: text, lastFromMe: true } : t) }));
         return existing.id;
       }
-      const peer = demoDetails.find((c) => c.student.id === peerId)?.student ?? { id: peerId, name: "Frensheap member", username: null, avatarUrl: null, verified: false };
+      const peer = demoDetails.find((c) => c.student.id === peerId)?.student ?? { id: peerId, name: "Fellowsheap member", username: null, avatarUrl: null, verified: false };
       const id = uid();
       set((d) => ({ ...d, threads: [{ id, peer, status: "request", requestedByMe: true, unread: 0, loaded: true, messages: [msg], lastAt: now, lastText: text, lastFromMe: true }, ...d.threads] }));
       return id;

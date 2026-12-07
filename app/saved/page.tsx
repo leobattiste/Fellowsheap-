@@ -10,14 +10,14 @@ export default function Saved() {
   const list = saved.map(campaign).filter((c): c is NonNullable<typeof c> => Boolean(c));
   return (
     <>
-      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Saved</h1></div>
+      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Bookmarks</h1></div>
       {list.length ? (
         <div className="mt-3 flex flex-col gap-7 px-4 pb-6">
           {list.map((c) => <CampaignCard key={c.id} c={c} />)}
         </div>
       ) : (
-        <Empty icon={<Heart className="h-6 w-6" />} title="Nothing saved yet"
-          text={signedIn ? "Tap the bookmark on any campaign to come back to it later." : "Sign in to save campaigns and come back to them later."}
+        <Empty icon={<Heart className="h-6 w-6" />} title="No bookmarks yet"
+          text={signedIn ? "Tap the bookmark on any campaign to come back to it later." : "Sign in to bookmark campaigns and come back to them later."}
           action={signedIn ? <Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link> : <Link href="/sign-in"><Button variant="tinted">Sign in</Button></Link>} />
       )}
     </>

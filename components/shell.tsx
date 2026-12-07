@@ -3,15 +3,16 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Compass, Heart, HandHelping, MessageCircle, Bell, Menu, Settings2, LogOut } from "@/components/hi";
+import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
   { href: "/explore", label: "Explore", Icon: Compass },
-  { href: "/saved", label: "Saved", Icon: Heart },
-  { href: "/fundraise", label: "Fundraise", Icon: HandHelping },
+  { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
+  { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
+  { href: "/legal/faq", label: "FAQs", Icon: LifeBuoy },
   { href: "/profile", label: "Settings", Icon: Settings2 },
 ];
 
@@ -40,8 +41,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="app-frame flex flex-col">
       {showTabs && (
         <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
-          <Link href="/explore" className="flex items-center" aria-label="Frensheap home">
-            <span className="text-body font-normal">Frensheap</span>
+          <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
+            <span className="text-body font-normal">Fellowsheap</span>
           </Link>
           <div className="-mr-[11px] flex items-center">
             <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn}>
@@ -78,7 +79,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-forest px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
-              {(href === "/explore" || href === "/messages") && <div className="mx-4 my-1 h-px bg-line" />}
+              {(href === "/fundraise" || href === "/messages" || href === "/profile") && <div className="mx-4 my-1 h-px bg-line" />}
               </div>
             );
           })}

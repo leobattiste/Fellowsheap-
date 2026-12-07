@@ -52,7 +52,7 @@ export default function SignIn() {
     setBusy(false);
     if (res.error) return setError(res.error.message === "Invalid login credentials" ? "That email and password don't match. Try again or reset your password." : res.error.message);
     if (mode === "up" && !res.data.session) return setSent("confirm");
-    showToast(mode === "up" ? "Welcome to Frensheap" : "Signed in");
+    showToast(mode === "up" ? "Welcome to Fellowsheap" : "Signed in");
     router.push("/explore");
   };
 
@@ -92,7 +92,7 @@ export default function SignIn() {
         <Input label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "up" ? "new-password" : "current-password"} placeholder="8+ characters" />
       </Group>
       {mode === "up" && (
-        <Group footer={underage ? <span className="text-[#2B2B2B]">You must be 18 or older to use Frensheap.</span> : "Your birthday stays private. It's only used to confirm you're 18 or older."}>
+        <Group footer={underage ? <span className="text-[#2B2B2B]">You must be 18 or older to use Fellowsheap.</span> : "Your birthday stays private. It's only used to confirm you're 18 or older."}>
           <Input label="Birthday" type="date" value={birthdate} onChange={setBirthdate} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} />
         </Group>
       )}

@@ -55,7 +55,7 @@ export function DonateSheet({ campaign, open, onClose }: { campaign: Campaign; o
         </section>
 
         <section>
-          <h3 className="text-headline font-semibold">Tip Frensheap (optional)</h3>
+          <h3 className="text-headline font-semibold">Tip Fellowsheap (optional)</h3>
           <p className="mb-2.5 text-subhead text-charcoal-60">{first} receives your full donation, minus card processing. Tips keep the platform free for students.</p>
           <div className="grid grid-cols-4 gap-2">
             {TIPS.map((t) => (

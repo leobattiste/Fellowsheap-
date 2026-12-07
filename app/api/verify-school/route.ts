@@ -20,10 +20,10 @@ export async function POST(req: Request) {
     body: JSON.stringify({
       from,
       to: [email.trim().toLowerCase()],
-      subject: `Your Frensheap code: ${code}`,
-      text: `Your Frensheap student verification code is ${code}.\n\nIt expires in 15 minutes. If you didn't request this, you can ignore this email.`,
+      subject: `Your Fellowsheap code: ${code}`,
+      text: `Your Fellowsheap student verification code is ${code}.\n\nIt expires in 15 minutes. If you didn't request this, you can ignore this email.`,
       html: `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#161616;max-width:480px">
-        <p style="font-size:16px">Your Frensheap student verification code is</p>
+        <p style="font-size:16px">Your Fellowsheap student verification code is</p>
         <p style="font-size:32px;font-weight:700;letter-spacing:6px;margin:8px 0">${code}</p>
         <p style="font-size:14px;color:#6B6B6B">It expires in 15 minutes. If you didn't request this, you can ignore this email.</p>
       </div>`,

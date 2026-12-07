@@ -161,7 +161,7 @@ function Editor() {
             className="w-full resize-none rounded-[20px] border border-line p-4 text-body outline-none placeholder:text-charcoal-60" />
         </Field>
 
-        <Field label="Supporting documents (private)" hint="Optional: a rent notice, bill or class schedule. Only the Frensheap review team can see these. Never shown on your campaign.">
+        <Field label="Supporting documents (private)" hint="Optional: a rent notice, bill or class schedule. Only the Fellowsheap review team can see these. Never shown on your campaign.">
           {id ? (
             <>
               {docs.map((d) => <p key={d} className="mb-1.5 flex items-center gap-2 text-subhead"><Attachment className="h-5 w-5" />{d}</p>)}

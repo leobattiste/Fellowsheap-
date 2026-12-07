@@ -4,7 +4,7 @@ import { db, json, origin, SECRET, stripe, stripeConfigured, userFrom, type Payo
 export async function POST(req: Request) {
   const user = await userFrom(req);
   if (!user) return json({ error: "Sign in first" }, 401);
-  if (!stripeConfigured || !SECRET) return json({ error: "Payouts aren't set up on Frensheap yet. Your campaign can still be reviewed." }, 503);
+  if (!stripeConfigured || !SECRET) return json({ error: "Payouts aren't set up on Fellowsheap yet. Your campaign can still be reviewed." }, 503);
   const sb = db();
   const { data: student } = await sb.rpc("is_student", { uid: user.id });
   if (!student) return json({ error: "Verify your student email first" }, 403);
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       email: user.email ?? undefined,
       business_type: "individual",
       capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
-      business_profile: { product_description: "Personal fundraising for college expenses on Frensheap", url: origin(req) },
+      business_profile: { product_description: "Personal fundraising for college expenses on Fellowsheap", url: origin(req) },
       metadata: { frensheap_user: user.id },
     });
     account = created.id;
