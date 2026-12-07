@@ -3,7 +3,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Handshake, Users } from "@/components/hi";
+import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Handshake, Coins } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
@@ -11,7 +11,7 @@ const TABS = [
   { href: "/explore", label: "Explore", Icon: Compass },
   { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
-  { href: "/supporters", label: "Supporters", Icon: Users },
+  { href: "/donations", label: "Donations", Icon: Coins },
   { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/profile", label: "Settings", Icon: Settings2 },
   { href: "/legal/about", label: "About", Icon: Info },
@@ -37,9 +37,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { setMenu(false); }, [path]);
   const inNotifs = path === "/notifications";
   const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
-  const PRIVATE = ["/saved", "/messages", "/profile", "/notifications"];
+  const PRIVATE = ["/saved", "/messages", "/profile", "/notifications", "/donations"];
   const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
-  const sepAfter = signedIn ? ["/fundraise", "/saved", "/profile", "/help"] : ["/fundraise", "/supporters", "/help"];
+  const sepAfter = signedIn ? ["/fundraise", "/saved", "/profile", "/help"] : ["/fundraise", "/help"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { HandHelping, School, Wallet, PlusSign, CheckmarkCircle } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { Button, Empty } from "@/components/ui";
+import { Avatar, Button, Empty } from "@/components/ui";
+import { dollars } from "@/lib/categories";
+import { relTime } from "@/lib/format";
+import type { MySupporter } from "@/lib/types";
 import { VerifySheet } from "@/components/verify-sheet";
 import { CampaignRow, STATUS_LABEL } from "@/components/campaign-card";
 
@@ -70,11 +73,45 @@ function Fundraise() {
         <Link href="/fundraise/edit" className="mt-1"><Button className="w-full"><PlusSign className="h-6 w-6" />Start a campaign</Button></Link>
       </div>
 
+      {myCampaigns.length > 0 && <SupportersSection />}
+
       <div className="mx-4 mt-6 rounded-[20px] border border-line p-4 text-subhead text-charcoal-60">
         <p className="font-semibold text-charcoal">How it works</p>
         <p className="mt-1">Every campaign is reviewed before it goes live, usually within a day. You can attach private documents, like a rent notice or bill, that only our review team sees. You keep your full donations, minus card processing.</p>
       </div>
     </>
+  );
+}
+
+function SupportersSection() {
+  const { loadMySupporters, myCampaigns } = useApp();
+  const [list, setList] = useState<MySupporter[] | null>(null);
+  useEffect(() => { loadMySupporters().then(setList); }, [loadMySupporters, myCampaigns.length]);
+  if (!list) return null;
+  return (
+    <section className="mt-7 px-4">
+      <h2 className="mb-2.5 text-title3 font-semibold">Supporters{list.length ? ` (${list.reduce((n, s) => n + (s.person ? 1 : s.count), 0)})` : ""}</h2>
+      {list.length ? (
+        <ul className="flex flex-col gap-2.5">
+          {list.map((s) => (
+            <li key={s.id} className="rounded-[20px] border border-line p-4">
+              <div className="flex items-center gap-3">
+                {s.person ? <Avatar person={s.person} size={44} /> : <span className="h-11 w-11 shrink-0 rounded-[22%] border border-line" aria-hidden />}
+                <div className="min-w-0 flex-1">
+                  {s.person
+                    ? <Link href={`/u/${s.person.username ?? s.person.id}`} className="block truncate text-body font-semibold">{s.person.name}</Link>
+                    : <p className="text-body font-semibold">Anonymous supporters</p>}
+                  <p className="text-footnote text-charcoal-60">{s.count} {s.count === 1 ? "donation" : "donations"} · {relTime(s.lastAt)}</p>
+                </div>
+                <p className="text-body font-semibold">{dollars(s.totalCents)}</p>
+              </div>
+              {s.lastMessage && <p className="mt-2 text-subhead">“{s.lastMessage}”</p>}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="text-subhead text-charcoal-60">No donations yet. Share your campaign to get started.</p>}
+      <p className="mt-2 text-footnote text-charcoal-60">You can thank supporters with a campaign update. You never have to message anyone back.</p>
+    </section>
   );
 }
 

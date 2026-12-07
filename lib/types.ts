@@ -90,7 +90,14 @@ export interface AppNotification {
   actor: Person | null;
 }
 
-export interface Giver extends Person { campaignsSupported: number; lastGave: string }
+export interface MyDonation {
+  id: string; amountCents: number; tipCents: number; anonymous: boolean; message: string | null; test: boolean; createdAt: string;
+  campaign: { id: string; title: string; category: CategoryId; coverUrl: string | null; status: CampaignStatus };
+  student: Person;
+}
+
+/** Someone who supported my campaigns. id "anonymous" groups anonymous gifts. */
+export interface MySupporter { id: string; person: Person | null; totalCents: number; count: number; lastAt: string; lastMessage: string | null }
 
 export interface Message {
   id: string;

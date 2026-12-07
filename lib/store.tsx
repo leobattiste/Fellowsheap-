@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { DEMO_CAMPAIGNS, DEMO_THREADS } from "./demo-data";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
-import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, Giver, Me, Message, NotificationPrefs, Person, PublicProfile, Thread } from "./types";
+import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, Me, MyDonation, MySupporter, Message, NotificationPrefs, Person, PublicProfile, Thread } from "./types";
 
 /*
  * One store, two backends.
@@ -85,7 +85,8 @@ interface Store extends Data {
   setFollow: (userId: string, on: boolean) => Promise<boolean>;
   updatePrefs: (p: Partial<NotificationPrefs>) => Promise<void>;
   loadBlocked: () => Promise<Person[]>;
-  loadSupporters: () => Promise<Giver[]>;
+  loadMyDonations: () => Promise<MyDonation[]>;
+  loadMySupporters: () => Promise<MySupporter[]>;
   deleteAccount: () => Promise<boolean>;
   mode: "preview" | "live";
   campaigns: Campaign[];
@@ -626,19 +627,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return ((rows ?? []) as Row[]).map((r) => toPerson({ ...r, verified: false }));
     },
 
-    loadSupporters: async () => {
+    loadMyDonations: async () => {
       if (!LIVE) {
-        const names = new Map<string, Giver>();
-        demoDetails.forEach((c) => c.recent.forEach((d) => {
-          if (!d.name) return;
-          const key = d.username ?? d.name;
-          const prev = names.get(key);
-          names.set(key, { id: d.username ? `u-${d.username}` : key, name: d.name, username: d.username, avatarUrl: null, verified: false, campaignsSupported: (prev?.campaignsSupported ?? 0) + 1, lastGave: d.createdAt });
-        }));
-        return [...names.values()];
+        const out: MyDonation[] = [];
+        demoDetails.forEach((c) => c.recent.forEach((d) => { if (d.name === data.me.name || (d.name === null && d.id.length === 8)) out.push({
+          id: d.id, amountCents: d.amountCents, tipCents: 0, anonymous: d.name === null, message: d.message, test: true, createdAt: d.createdAt,
+          campaign: { id: c.id, title: c.title, category: c.category, coverUrl: c.coverUrl, status: c.status }, student: c.student,
+        }); }));
+        return out.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
       }
-      const { data: rows } = await sb!.rpc("supporters_directory");
-      return ((rows ?? []) as Row[]).map((r) => ({ ...toPerson(r), campaignsSupported: Number(r.campaigns_supported), lastGave: String(r.last_gave) }));
+      if (!session) return [];
+      const { data: rows } = await sb!.rpc("my_donations");
+      return ((rows ?? []) as Row[]).map((r) => {
+        const c = r.campaign as Row;
+        return {
+          id: String(r.id), amountCents: Number(r.amount_cents), tipCents: Number(r.tip_cents ?? 0), anonymous: Boolean(r.anonymous),
+          message: (r.message as string) ?? null, test: Boolean(r.test), createdAt: String(r.created_at),
+          campaign: { id: String(c.id), title: String(c.title), category: c.category as CategoryId, coverUrl: (c.cover_url as string) ?? null, status: c.status as CampaignStatus },
+          student: toPerson(r.student as Row),
+        };
+      });
+    },
+
+    loadMySupporters: async () => {
+      if (!LIVE) {
+        const map = new Map<string, MySupporter>();
+        demoDetails.filter((c) => c.student.id === data.me.id).forEach((c) => c.recent.forEach((d) => {
+          const id = d.name ? d.username ?? d.name : "anonymous";
+          const p = map.get(id);
+          map.set(id, { id, person: d.name ? { id, name: d.name, username: d.username, avatarUrl: null, verified: false } : null,
+            totalCents: (p?.totalCents ?? 0) + d.amountCents, count: (p?.count ?? 0) + 1, lastAt: p?.lastAt ?? d.createdAt, lastMessage: p?.lastMessage ?? d.message });
+        }));
+        return [...map.values()];
+      }
+      if (!session) return [];
+      const { data: rows } = await sb!.rpc("my_supporters");
+      return ((rows ?? []) as Row[]).map((r) => ({
+        id: String(r.id), person: r.name ? toPerson(r) : null, totalCents: Number(r.total_cents), count: Number(r.count),
+        lastAt: String(r.last_at), lastMessage: (r.last_message as string) ?? null,
+      }));
     },
 
     deleteAccount: async () => {
