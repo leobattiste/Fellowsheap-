@@ -3,7 +3,7 @@ import { Suspense, use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ArrowUp, ChevronLeft, MoreHorizontal, AlertTriangle, Ban, Flag, UserRound } from "@/components/hi";
+import { ArrowUp, MoreHorizontal, AlertTriangle, Ban, Flag, UserRound } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { screenMessage } from "@/lib/format";
 import type { Person } from "@/lib/types";
@@ -57,17 +57,14 @@ function Chat({ id }: { id: string }) {
 
   let lastDay = "";
   return (
-    <div className="flex min-h-[100dvh] flex-col">
-      <header className="sticky top-0 z-30 border-b border-line bg-cream pt-[var(--safe-top)]">
-        <div className="flex h-[62px] items-center justify-between px-2">
-          <button onClick={() => router.push("/messages")} className="grid h-[46px] w-[46px] place-items-center text-forest" aria-label="Back to messages"><ChevronLeft className="h-6 w-6" /></button>
-          <Link href={profileHref} className="flex flex-col items-center">
-            <Avatar person={peer} size={32} />
-            <span className="mt-0.5 text-caption font-medium">{peer.name}</span>
-          </Link>
-          <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-[46px] w-[46px] place-items-center text-forest"><MoreHorizontal className="h-6 w-6" /></button>
-        </div>
-      </header>
+    <div className="flex min-h-[calc(100dvh-110px)] flex-col">
+      <div className="flex items-center gap-3 border-b border-line px-4 pb-3">
+        <Link href={profileHref} className="flex min-w-0 flex-1 items-center gap-3">
+          <Avatar person={peer} size={46} />
+          <span className="truncate text-title3 font-semibold">{peer.name}</span>
+        </Link>
+        <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-[46px] w-[46px] place-items-center rounded-full border border-line text-forest"><MoreHorizontal className="h-6 w-6" /></button>
+      </div>
 
       <div className="flex-1 space-y-1 px-3 pb-4 pt-3">
         {thread && !thread.loaded && <p className="pt-10 text-center text-footnote text-charcoal-60">Loading…</p>}

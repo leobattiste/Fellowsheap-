@@ -18,13 +18,12 @@ const TABS = [
   { href: "/help", label: "FAQs", Icon: LifeBuoy },
 ];
 
-const TABBED = ["/explore", "/saved", "/fundraise", "/messages", "/profile", "/admin", "/u", "/legal", "/help"];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const { toast, unread, onboarded, hydrated, session, signOut, showToast, me, signedIn, loading } = useApp();
-  const showTabs = TABBED.some((t) => path === t || (path.startsWith(t + "/") && !path.startsWith("/messages/") && !path.startsWith("/fundraise/edit")));
+  const showTabs = path !== "/welcome";
 
   const scrollRef = useRef<HTMLElement>(null);
   useEffect(() => { scrollRef.current?.scrollTo(0, 0); window.scrollTo(0, 0); }, [path]);

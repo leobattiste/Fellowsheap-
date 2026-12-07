@@ -107,7 +107,7 @@ function VerifyStudent() {
         <School className="h-6 w-6" />
         <h2 className="mt-2 text-title3 font-semibold">Verify you&apos;re a student</h2>
         <p className="mt-1 text-subhead text-charcoal-60">
-          Before starting a campaign, confirm your enrollment with your school email. We send a 6-digit code to an address ending in .edu. Your school email stays private.
+          Before starting a campaign, confirm your enrollment with your school email. We email a 6-digit code and a link to your address ending in .edu. Use either one. Your school email stays private.
         </p>
 
         {!sentTo ? (
@@ -121,7 +121,7 @@ function VerifyStudent() {
           </>
         ) : (
           <>
-            <p className="mt-4 text-subhead">We sent a code to <span className="font-semibold">{sentTo}</span>. It expires in 15 minutes.</p>
+            <p className="mt-4 text-subhead">We sent a code to <span className="font-semibold">{sentTo}</span>. Enter the code below or tap the link in the email. It expires in 15 minutes.</p>
             <label className="mt-3 flex h-[46px] items-center rounded-full border border-line px-4">
               <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="6-digit code"
                 className="min-w-0 flex-1 bg-transparent text-body tracking-[.3em] outline-none placeholder:tracking-normal placeholder:text-charcoal-60" aria-label="Verification code" />

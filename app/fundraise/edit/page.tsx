@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ChevronLeft, ImageAdd, Attachment, X } from "@/components/hi";
+import { ImageAdd, Attachment, X } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { CATEGORIES, dollars } from "@/lib/categories";
 import { Button } from "@/components/ui";
@@ -90,10 +90,9 @@ function Editor() {
   const live = existing?.status === "active";
   return (
     <div className="pb-[calc(32px+var(--safe-bottom))]">
-      <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-cream px-2 pb-2 pt-[calc(8px+var(--safe-top))]">
-        <Link href="/fundraise" aria-label="Back" className="grid h-[46px] w-[46px] place-items-center text-forest"><ChevronLeft className="h-6 w-6" /></Link>
-        <h1 className="flex-1 text-headline font-semibold">{existing ? "Edit campaign" : "New campaign"}</h1>
-        {existing && <span className="mr-2 rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[existing.status]}</span>}
+      <div className="flex items-center gap-3 px-4 pb-1 pt-0.5">
+        <h1 className="flex-1 text-largetitle font-bold">{existing ? "Edit campaign" : "New campaign"}</h1>
+        {existing && <span className="rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[existing.status]}</span>}
       </div>
 
       {existing?.status === "rejected" && existing.reviewNote && (

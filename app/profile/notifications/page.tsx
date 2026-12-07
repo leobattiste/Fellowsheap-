@@ -7,7 +7,7 @@ export default function Notifications() {
   const t = (k: keyof typeof s, label: string) => <Row label={label} right={<Switch label={label} checked={s[k]} onChange={(v) => set({ ...s, [k]: v })} />} />;
   return (
     <>
-      <NavBar title="Notifications" back large={false} />
+      <NavBar title="Notifications" />
       <Group header="Activity">
         {t("messages", "New messages")}
         {t("requests", "Message requests")}

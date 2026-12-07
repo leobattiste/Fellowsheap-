@@ -23,8 +23,9 @@ export function Cover({ campaign, className, iconClass }: { campaign: Pick<Campa
 }
 
 export function SaveButton({ id, className }: { id: string; className?: string }) {
-  const { saved, toggleSave } = useApp();
+  const { saved, toggleSave, signedIn } = useApp();
   const on = saved.includes(id);
+  if (!signedIn) return null;
   return (
     <button
       aria-label={on ? "Remove bookmark" : "Bookmark campaign"} aria-pressed={on}

@@ -12,7 +12,7 @@ import type { PublicProfile } from "@/lib/types";
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
   const router = useRouter();
-  const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast } = useApp();
+  const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn } = useApp();
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
@@ -72,9 +72,9 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
           <button onClick={share} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Share className="h-6 w-6" />Share profile</button>
-          {!mine && (
+          {!mine && signedIn && (
             <>
-              <button onClick={() => { if (!requireAccount()) { setSheet(null); return; } setSheet("report"); }} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Flag className="h-6 w-6" />Report {first}</button>
+              <button onClick={() => setSheet("report")} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Flag className="h-6 w-6" />Report {first}</button>
               <button onClick={async () => { setSheet(null); if (!requireAccount()) return; await setBlocked(p.id, true); showToast(`${first} blocked`); router.push("/explore"); }}
                 className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-[#D92D20]"><Ban className="h-6 w-6" />Block {first}</button>
             </>

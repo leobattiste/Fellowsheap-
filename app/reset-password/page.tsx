@@ -23,7 +23,7 @@ export default function ResetPassword() {
 
   return (
     <>
-      <NavBar title="New password" large={false} />
+      <NavBar title="New password" />
       <Group className="mt-4" footer="Use at least 8 characters.">
         <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
           <span className="w-24 text-body">Password</span>

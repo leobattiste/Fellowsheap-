@@ -1,11 +1,16 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Camera } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { NavBar, Group, Row, Switch, Avatar } from "@/components/ui";
+import { NavBar, Group, Row, Switch, Avatar, Button } from "@/components/ui";
 
-export default function EditProfile() {
+export default function EditProfilePage() {
+  return <Suspense><EditProfile /></Suspense>;
+}
+
+function EditProfile() {
+  const setup = useSearchParams().get("setup") === "1";
   const { me, updateProfile, uploadPhoto, showToast, signedIn, loading } = useApp();
   const router = useRouter();
   useEffect(() => { if (!loading && !signedIn) router.replace("/sign-in"); }, [signedIn, loading, router]);
@@ -24,16 +29,19 @@ export default function EditProfile() {
   const save = async () => {
     if (!userOk) { showToast("Usernames are 3 to 20 lowercase letters, numbers or _"); return; }
     if (!name.trim()) { showToast("Add your name"); return; }
+    if (setup && !username) { showToast("Choose a username"); return; }
     setBusy(true);
     const ok = await updateProfile({ name: name.trim(), username: username || null, bio, college: college || null, avatarUrl: avatar });
     setBusy(false);
-    if (ok) showToast("Profile saved");
+    if (!ok) return;
+    if (setup) { showToast("You're all set"); router.replace("/explore"); } else showToast("Profile saved");
   };
 
   return (
     <>
-      <NavBar title="Edit profile" back large={false}
-        right={<button disabled={!dirty || busy} onClick={save} className="text-body disabled:opacity-30">Save</button>} />
+      <NavBar title={setup ? "Set up your profile" : "Edit profile"}
+        right={setup ? undefined : <button disabled={!dirty || busy} onClick={save} className="text-body disabled:opacity-30">Save</button>} />
+      {setup && <p className="px-4 pb-3 text-subhead text-charcoal-60">Add your name and a username so people know who they&apos;re supporting or talking with. You can change these anytime.</p>}
       <div className="flex flex-col items-center pt-2">
         <button onClick={() => file.current?.click()} className="relative" aria-label="Change profile photo">
           <Avatar person={{ id: me.id || "me", name: name || "?", avatarUrl: avatar }} size={96} />
@@ -56,6 +64,12 @@ export default function EditProfile() {
         </label>
       </Group>
 
+      {setup ? (
+        <div className="px-4 pt-6">
+          <Button className="w-full" onClick={save} disabled={busy}>{busy ? "Saving…" : "Continue"}</Button>
+          <button onClick={() => router.replace("/explore")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
+        </div>
+      ) : (<>
       <Group header="Messages" footer="When off, people you haven't talked with can't send you new message requests.">
         <Row label="Allow message requests" right={<Switch label="Allow message requests" checked={me.allowRequests}
           onChange={async (v) => { if (await updateProfile({ allowRequests: v })) showToast(v ? "Message requests on" : "Message requests off"); }} />} />
@@ -65,6 +79,7 @@ export default function EditProfile() {
         <Row label="Email" detail={me.email || "Not set"} />
         <Row label="Change password" href="/reset-password" />
       </Group>
+      </>)}
     </>
   );
 }
@@ -73,7 +88,7 @@ function Field({ label, value, onChange, prefix, placeholder }: { label: string;
   return (
     <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
       <span className="w-24 text-body">{label}</span>
-      <span className="flex flex-1 items-center justify-end gap-0.5">
+      <span className="flex min-w-0 flex-1 items-center justify-end gap-0.5">
         {prefix && <span className="text-body text-charcoal-60">{prefix}</span>}
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
           className="min-w-0 flex-1 bg-transparent text-right text-body text-charcoal-60 placeholder:text-charcoal/40 focus:text-charcoal focus:outline-none" />

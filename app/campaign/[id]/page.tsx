@@ -3,7 +3,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ChevronLeft, Share, Flag, Ban, MoreHorizontal, Megaphone, Compass, Edit } from "@/components/hi";
+import { Share, Flag, Ban, MoreHorizontal, Megaphone, Compass, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { category, dollars, progress } from "@/lib/categories";
 import { Avatar, Button, Empty, Progress, Sheet, Verified } from "@/components/ui";
@@ -73,17 +73,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   };
 
   return (
-    <div className="relative pb-[calc(32px+var(--safe-bottom))]">
-      <div className="sticky top-0 z-30 flex items-center justify-between bg-cream px-3 pb-2 pt-[calc(8px+var(--safe-top))]">
-        <button onClick={() => (history.length > 1 ? router.back() : router.push("/explore"))} aria-label="Back" className="grid h-[46px] w-[46px] place-items-center rounded-full text-forest">
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-        <div className="flex gap-2">
-          <button aria-label="Share" onClick={share} className="grid h-[46px] w-[46px] place-items-center rounded-full text-forest"><Share className="h-6 w-6" /></button>
-          {!mine && <SaveButton id={c.id} />}
-        </div>
-      </div>
-
+    <div className="relative pb-[calc(8px+var(--safe-bottom))]">
       {/* Photos */}
       <div className="px-4">
         <div className="relative">
@@ -94,6 +84,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
               <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} className="aspect-[4/3] w-full shrink-0 snap-center object-cover" />
             )) : <Cover campaign={c} className="aspect-[4/3] w-full shrink-0" iconClass="h-20 w-20" />}
           </div>
+          {!mine && signedIn && <SaveButton id={c.id} className="absolute right-3 top-3" />}
           {photos.length > 1 && (
             <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>
               {photos.map((u, i) => <span key={u + i} className={clsx("h-2 w-2 rounded-full border border-white", i === slide ? "bg-white" : "bg-transparent")} />)}
@@ -212,9 +203,9 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title="Campaign" hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
           <button onClick={share} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Share className="h-6 w-6" />Share campaign</button>
-          {!mine && (
+          {!mine && signedIn && (
             <>
-              <button onClick={() => { if (!signedIn) { setSheet(null); requireAccount(); return; } setSheet("report"); }} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Flag className="h-6 w-6" />Report campaign</button>
+              <button onClick={() => setSheet("report")} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Flag className="h-6 w-6" />Report campaign</button>
               <button onClick={async () => { setSheet(null); if (!requireAccount()) return; await setBlocked(c.student.id, true); showToast(`${first} blocked`); router.push("/explore"); }}
                 className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-[#D92D20]"><Ban className="h-6 w-6" />Block {first}</button>
             </>
