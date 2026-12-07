@@ -147,7 +147,7 @@ function Editor() {
         )}
 
         {step === 1 && (<>
-          <Field label="Give your campaign a title">
+          <Field label="Give your campaign a title" hint={title.trim().length < 8 ? `${title.trim().length} of at least 8 characters` : undefined}>
             <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 90))} placeholder="Enter a campaign title" className={input46} />
           </Field>
           <Field label="What kind of need is it?">
