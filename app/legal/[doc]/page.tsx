@@ -2,6 +2,16 @@ import { notFound } from "next/navigation";
 import { NavBar } from "@/components/ui";
 
 const DOCS: Record<string, { title: string; body: [string, string][] }> = {
+  partnership: {
+    title: "Partnership",
+    body: [
+      ["Partner with Fellowsheap", "We work with colleges, student organizations, local businesses and foundations who want to help students afford the essentials."],
+      ["Colleges and student services", "Point students to Fellowsheap alongside your emergency aid, food pantry and basic-needs programs, and help us confirm enrollment."],
+      ["Businesses", "Match donations, sponsor a category like groceries or textbooks, or offer discounts to verified students."],
+      ["Foundations and nonprofits", "Fund campaigns in a category or region, or co-design programs for students facing a specific need."],
+      ["Get in touch", "Email partners@fellowsheap.com with a little about your organization and what you'd like to do."],
+    ],
+  },
   about: {
     title: "About Fellowsheap",
     body: [

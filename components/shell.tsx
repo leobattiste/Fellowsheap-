@@ -3,7 +3,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy } from "@/components/hi";
+import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Handshake } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
@@ -12,8 +12,10 @@ const TABS = [
   { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
   { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
-  { href: "/help", label: "FAQs", Icon: LifeBuoy },
   { href: "/profile", label: "Settings", Icon: Settings2 },
+  { href: "/legal/about", label: "About", Icon: Info },
+  { href: "/legal/partnership", label: "Partnership", Icon: Handshake },
+  { href: "/help", label: "FAQs", Icon: LifeBuoy },
 ];
 
 const TABBED = ["/explore", "/saved", "/fundraise", "/messages", "/profile", "/admin", "/u", "/legal", "/help"];
@@ -37,7 +39,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
   const PRIVATE = ["/saved", "/messages", "/profile"];
   const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
-  const sepAfter = signedIn ? ["/fundraise", "/messages", "/profile"] : ["/fundraise", "/help"];
+  const sepAfter = signedIn ? ["/fundraise", "/messages", "/profile", "/help"] : ["/fundraise", "/help"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
