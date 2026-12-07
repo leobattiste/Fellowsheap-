@@ -35,8 +35,8 @@ function Fundraise() {
   if (!me.student) return <><Title /><VerifyStudent /></>;
 
   const payoutsReady = Boolean(me.payouts?.enabled);
-  const drafts = myCampaigns.filter((c) => c.status === "draft");
-  const others = myCampaigns.filter((c) => c.status !== "draft");
+  const drafts = myCampaigns.filter((c) => c.status === "draft" || c.status === "pending" || c.status === "rejected");
+  const others = myCampaigns.filter((c) => c.status === "active" || c.status === "closed");
   const row = (c: (typeof myCampaigns)[number], href: string) => (
     <CampaignRow key={c.id} c={c} href={href}
       right={<span className="shrink-0 rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[c.status]}</span>} />
@@ -46,25 +46,28 @@ function Fundraise() {
       <Title />
       <div className="flex flex-col gap-2.5 px-4 pt-3">
         <Link href="/fundraise/edit"><Button className="w-full"><PlusSign className="h-6 w-6" />Start a campaign</Button></Link>
-        {!payoutsReady && (
-          <div className="rounded-[20px] border border-line p-4">
-            <p className="text-body font-semibold">{me.payouts?.connected ? "Finish payout setup" : "Set up payouts"}</p>
-            <p className="mt-1 text-subhead text-charcoal-60">Connect a bank account through Stripe so you can receive donations. Takes about 5 minutes.</p>
-            <Button variant="tinted" className="mt-3 w-full" onClick={connectPayouts}>{me.payouts?.connected ? "Continue setup" : "Set up payouts"}</Button>
-          </div>
-        )}
       </div>
 
       {drafts.length > 0 && (
-        <section className="mt-7 px-4">
+        <section className="mt-4 px-4">
           <h2 className="mb-2.5 text-title3 font-semibold">Drafts</h2>
           <div className="flex flex-col gap-2.5">{drafts.map((c) => row(c, `/fundraise/edit?id=${c.id}`))}</div>
         </section>
       )}
 
+      {!payoutsReady && (
+        <div className="px-4 pt-7">
+          <div className="rounded-[20px] border border-line p-4">
+            <p className="text-body font-semibold">{me.payouts?.connected ? "Finish payout setup" : "Set up payouts"}</p>
+            <p className="mt-1 text-subhead text-charcoal-60">Connect a bank account through Stripe so you can receive donations. Takes about 5 minutes.</p>
+            <Button variant="tinted" className="mt-3 w-full" onClick={connectPayouts}>{me.payouts?.connected ? "Continue setup" : "Set up payouts"}</Button>
+          </div>
+        </div>
+      )}
+
       {others.length > 0 && (
         <section className="mt-7 px-4">
-          <h2 className="mb-2.5 text-title3 font-semibold">Campaigns</h2>
+          <h2 className="mb-2.5 text-title3 font-semibold">Active campaigns</h2>
           <div className="flex flex-col gap-2.5">{others.map((c) => row(c, `/campaign/${c.id}`))}</div>
         </section>
       )}
