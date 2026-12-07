@@ -37,19 +37,19 @@ export function SaveButton({ id, className }: { id: string; className?: string }
   );
 }
 
-/** Explore card: square cover, category, title, student and location, amounts. */
+/** Explore card: square cover on the left, details on the right. */
 export function CampaignCard({ c }: { c: Campaign }) {
   return (
-    <Link href={`/campaign/${c.id}`} className="pressable block rounded-[20px] border border-line p-4">
-      <div className="aspect-square overflow-hidden rounded-[14px]">
-        <Cover campaign={c} className="h-full w-full" />
+    <Link href={`/campaign/${c.id}`} className="pressable flex items-center gap-3.5 rounded-[20px] border border-line p-4">
+      <div className="aspect-square w-[108px] shrink-0 overflow-hidden rounded-[14px]">
+        <Cover campaign={c} className="h-full w-full" iconClass="h-8 w-8" />
       </div>
-      <p className="mt-3 text-footnote text-charcoal-60">{category(c.category).name}</p>
-      <h3 className="mt-0.5 text-headline font-semibold leading-snug">{c.title}</h3>
-      <p className="mt-0.5 truncate text-subhead text-charcoal-60">{c.student.name}{c.location ? ` · ${c.location}` : ""}</p>
-      <p className="mt-2 text-subhead text-charcoal-60">
-        <span className="font-semibold text-forest">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)} · {c.supporters} {c.supporters === 1 ? "supporter" : "supporters"}
-      </p>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-footnote text-charcoal-60">{category(c.category).name}</p>
+        <h3 className="mt-0.5 line-clamp-2 text-headline font-semibold leading-snug">{c.title}</h3>
+        <p className="mt-0.5 truncate text-subhead text-charcoal-60">{c.student.name}{c.location ? ` · ${c.location}` : ""}</p>
+        <p className="mt-1.5 text-subhead text-charcoal-60"><span className="font-semibold text-forest">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)}</p>
+      </div>
     </Link>
   );
 }
@@ -63,7 +63,7 @@ export function CampaignRow({ c, href, right }: { c: Campaign; href?: string; ri
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-body font-semibold">{c.title}</p>
-        <p className="truncate text-footnote text-charcoal-60">{dollars(c.raisedCents)} of {dollars(c.goalCents)} · {c.supporters} {c.supporters === 1 ? "supporter" : "supporters"}</p>
+        <p className="truncate text-footnote text-charcoal-60">{dollars(c.raisedCents)} of {dollars(c.goalCents)}</p>
       </div>
       {right}
     </Link>
