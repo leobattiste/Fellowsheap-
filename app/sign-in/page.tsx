@@ -18,7 +18,7 @@ function SignIn() {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next");
-  const { showToast, mode: appMode, finishOnboarding } = useApp();
+  const { showToast, mode: appMode, finishOnboarding, requestSchoolCode, verifySchoolCode } = useApp();
   const [mode, setMode] = useState<"up" | "in">(params.get("mode") === "up" ? "up" : "in");
   const [student, setStudent] = useState<null | boolean>(null);
   const [email, setEmail] = useState("");
@@ -27,8 +27,12 @@ function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<null | "confirm" | "reset">(null);
+  const [confirmSchool, setConfirmSchool] = useState<null | { email: string; token?: string }>(null);
+  const [code, setCode] = useState("");
 
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
+  // A .edu address is treated as a school email even if they picked "No".
+  const schoolEmail = mode === "up" && isSchool(email);
   const schoolOk = student !== true || isSchool(email);
   const valid = emailOk && password.length >= 8 && (mode === "in" || (student !== null && schoolOk));
 
@@ -37,7 +41,7 @@ function SignIn() {
   /** New accounts go to profile setup; existing ones to Explore unless their profile is incomplete. */
   const routeAfter = async (userId: string | undefined, isNew: boolean) => {
     finishOnboarding();
-    if (isNew) return router.replace(`/profile/account?setup=1${student ? "&student=1" : ""}`);
+    if (isNew) return router.replace(`/profile/account?setup=1${student || schoolEmail ? "&student=1" : ""}`);
     if (next && next.startsWith("/") && !next.startsWith("//")) return router.replace(next);
     const sb = getSupabase();
     if (sb && userId) {
@@ -52,6 +56,7 @@ function SignIn() {
     setError(null);
     const sb = getSupabase();
     if (!sb) {
+      if (mode === "up" && schoolEmail) { await requestSchoolCode(email); return setConfirmSchool({ email: email.trim().toLowerCase() }); }
       showToast(mode === "up" ? "Account created" : "Signed in");
       return routeAfter(undefined, mode === "up");
     }
@@ -60,11 +65,18 @@ function SignIn() {
     if (mode === "up") {
       const res = await sb.auth.signUp({
         email: e, password,
-        options: { data: { student: Boolean(student) }, emailRedirectTo: `${location.origin}/profile/account?setup=1${student ? "&student=1" : ""}` },
+        options: { data: { student: Boolean(student || schoolEmail) }, emailRedirectTo: `${location.origin}/profile/account?setup=1${student || schoolEmail ? "&student=1" : ""}` },
       });
       setBusy(false);
       if (res.error) return setError(res.error.message);
       if (!res.data.session) return setSent("confirm");
+      if (schoolEmail) {
+        // Confirm the school email now, as part of sign-up, so they never verify again.
+        const r = await fetch("/api/verify-school", { method: "POST", headers: { Authorization: `Bearer ${res.data.session.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ email: e }) });
+        if (r.ok) return setConfirmSchool({ email: e });
+        const b = await r.json().catch(() => ({}));
+        showToast(b.error ?? "We couldn't send your school code. You can verify later in Settings.");
+      }
       showToast("Welcome to Fellowsheap");
       return routeAfter(res.data.user?.id, true);
     }
@@ -85,6 +97,30 @@ function SignIn() {
     if (e) return setError(e.message);
     setSent("reset");
   };
+
+  const submitCode = async () => {
+    setBusy(true); setError(null);
+    const ok = await verifySchoolCode(code);
+    setBusy(false);
+    if (ok) { finishOnboarding(); router.replace("/profile/account?setup=1&student=1"); }
+  };
+
+  if (confirmSchool) return (
+    <div className="px-4 pt-0.5">
+      <h1 className="text-largetitle font-bold">Confirm your school email</h1>
+      <p className="mt-2 text-body text-charcoal-60">
+        We sent a 6-digit code and a link to <span className="font-semibold text-charcoal">{confirmSchool.email}</span>. Enter the code or tap the link. This confirms your account and verifies you as a student, so you won&apos;t need to do it again.
+      </p>
+      <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="6-digit code"
+        aria-label="Verification code" className="mt-5 h-[46px] w-full rounded-full border border-line px-4 text-body tracking-[.3em] outline-none placeholder:tracking-normal placeholder:text-charcoal-60" />
+      {error && <p className="mt-2 text-footnote text-[#D92D20]" role="alert">{error}</p>}
+      <Button className="mt-3 w-full" onClick={submitCode} disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Confirm"}</Button>
+      <div className="mt-3 flex justify-between">
+        <button className="text-subhead text-charcoal-60 underline underline-offset-4" onClick={() => requestSchoolCode(confirmSchool.email).then((err) => err && setError(err))}>Resend code</button>
+        <button className="text-subhead text-charcoal-60 underline underline-offset-4" onClick={() => { finishOnboarding(); router.replace("/profile/account?setup=1"); }}>Skip for now</button>
+      </div>
+    </div>
+  );
 
   if (sent) return (
     <div className="px-4 pt-0.5">
@@ -120,12 +156,15 @@ function SignIn() {
         )}
 
         <label className="block">
-          <span className="mb-2 block text-body font-semibold">{mode === "in" ? "Email address" : student === true ? "Enter your school email" : student === false ? "Enter your personal email" : "Enter your email"}</span>
+          <span className="mb-2 block text-body font-semibold">{mode === "in" ? "Email address" : student === true || schoolEmail ? "Enter your school email" : student === false ? "Enter your personal email" : "Enter your email"}</span>
           <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)}
             placeholder={mode === "in" ? "Enter your email address" : student === true ? "you@school.edu" : "you@example.com"}
             className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
           {mode === "up" && student && email.includes("@") && !isSchool(email) && (
             <span className="mt-1.5 block text-footnote text-charcoal-60">Use your school address ending in .edu. We&apos;ll use it to verify your enrollment.</span>
+          )}
+          {mode === "up" && student === false && isSchool(email) && (
+            <span className="mt-1.5 block text-footnote text-charcoal-60">That looks like a school email. We&apos;ll confirm it during sign-up and verify you as a student.</span>
           )}
         </label>
 
