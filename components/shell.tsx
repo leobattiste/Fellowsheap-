@@ -12,11 +12,11 @@ const TABS = [
   { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
   { href: "/saved", label: "Bookmarks", Icon: Heart },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
-  { href: "/legal/faq", label: "FAQs", Icon: LifeBuoy },
+  { href: "/help", label: "FAQs", Icon: LifeBuoy },
   { href: "/profile", label: "Settings", Icon: Settings2 },
 ];
 
-const TABBED = ["/explore", "/saved", "/fundraise", "/messages", "/profile", "/admin", "/u"];
+const TABBED = ["/explore", "/saved", "/fundraise", "/messages", "/profile", "/admin", "/u", "/legal", "/help"];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -42,7 +42,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {showTabs && (
         <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
           <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
-            <span className="text-body font-normal">Fellowsheap</span>
+            <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</span>
           </Link>
           <div className="-mr-[11px] flex items-center">
             <Link href={publicProfile} aria-label="My profile" aria-current={path === publicProfile ? "page" : undefined} className={iconBtn}>
@@ -60,7 +60,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       )}
       <main
         ref={scrollRef}
-        className={clsx("app-scroll no-scrollbar", showTabs && "pb-[calc(24px+var(--safe-bottom))]")}
+        className={clsx("app-scroll no-scrollbar", showTabs && "pt-[30px] pb-[calc(24px+var(--safe-bottom))]")}
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
       <Toast text={toast} />

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Bell, FileText, ScrollText, Users, LogOut, Gauge, UserRound, LifeBuoy, HandHelping, School, Edit } from "@/components/hi";
+import { Bell, FileText, ScrollText, Users, LogOut, Gauge, UserRound, LifeBuoy, School, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Group, Row, Avatar, Verified } from "@/components/ui";
 
@@ -31,7 +31,6 @@ export default function Settings() {
         <Group header="Account">
           <Row icon={<Edit className="h-6 w-6" />} label="Edit profile" href="/profile/account" />
           <Row icon={<School className="h-6 w-6" />} label="Student verification" detail={me.student ? "Verified" : "Not verified"} href="/fundraise" />
-          <Row icon={<HandHelping className="h-6 w-6" />} label="Your campaigns" href="/fundraise" />
           <Row icon={<Bell className="h-6 w-6" />} label="Notifications" href="/profile/notifications" />
         </Group>
       )}
@@ -41,7 +40,7 @@ export default function Settings() {
         <Row icon={<Users className="h-6 w-6" />} label="Community guidelines" href="/legal/guidelines" />
         <Row icon={<ScrollText className="h-6 w-6" />} label="Terms of service" href="/legal/terms" />
         <Row icon={<FileText className="h-6 w-6" />} label="Privacy policy" href="/legal/privacy" />
-        <Row icon={<LifeBuoy className="h-6 w-6" />} label="Help and feedback" href="mailto:support@fellowsheap.com" />
+        <Row icon={<LifeBuoy className="h-6 w-6" />} label="FAQs and help" href="/help" />
       </Group>
 
       {(me.isAdmin || mode === "preview") && (

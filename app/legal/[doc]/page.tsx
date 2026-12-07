@@ -2,19 +2,6 @@ import { notFound } from "next/navigation";
 import { NavBar } from "@/components/ui";
 
 const DOCS: Record<string, { title: string; body: [string, string][] }> = {
-  faq: {
-    title: "FAQs",
-    body: [
-      ["Who can start a campaign?", "Any college student who verifies their enrollment with a school email address ending in .edu."],
-      ["What can I raise money for?", "Everyday essentials: food, housing, utilities, transportation, tuition and fees, books and supplies, technology, health, personal care, clothing, childcare and emergencies."],
-      ["How are campaigns checked?", "Every campaign is reviewed by our team before it goes live. Students can attach private documents that only reviewers see."],
-      ["Where does my donation go?", "Straight to the student's own Stripe account, then to their bank. Stripe deducts card processing fees. Tips to Fellowsheap are optional."],
-      ["Are donations tax-deductible?", "No. Donations are personal gifts to students, not to a charity."],
-      ["Do I need to donate to send a message?", "No. Anyone can message a student, and no student ever has to reply. First messages arrive as requests the student can accept, decline or block."],
-      ["Can I donate anonymously?", "Yes. Turn on Donate anonymously and your name won't be shown on the campaign."],
-      ["How do I report something?", "Use the three-dots menu on any campaign, profile or conversation and choose Report. Our team reviews every report."],
-    ],
-  },
   about: {
     title: "About Fellowsheap",
     body: [
@@ -69,8 +56,8 @@ export default async function Legal({ params }: { params: Promise<{ doc: string 
   if (!d) notFound();
   return (
     <>
-      <NavBar title={d.title} back />
-      <article className="space-y-5 px-5 pb-10 pt-2">
+      <NavBar title={d.title} />
+      <article className="space-y-5 px-4 pb-10 pt-2">
         {d.body.map(([h, p]) => (
           <section key={h}>
             <h2 className="text-headline">{h}</h2>

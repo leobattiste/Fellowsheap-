@@ -12,7 +12,7 @@ export default function Welcome() {
 
   return (
     <div className="flex min-h-[100dvh] flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
-      <div className="text-body">Fellowsheap</div>
+      <div className="text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</div>
 
       <h1 className="mt-16 text-[40px] font-bold leading-[44px] tracking-tight">Help college students afford the essentials.</h1>
       <p className="mt-4 text-body text-charcoal-60">
