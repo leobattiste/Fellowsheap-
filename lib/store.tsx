@@ -54,7 +54,7 @@ const toPerson = (r: Row): Person => ({
 const toCampaign = (r: Row): Campaign => ({
   id: String(r.id), title: String(r.title), category: r.category as CategoryId, description: String(r.description ?? ""),
   goalCents: Number(r.goal_cents), raisedCents: Number(r.raised_cents ?? 0), supporters: Number(r.supporters ?? 0),
-  coverUrl: (r.cover_url as string) ?? null, photos: (r.photos as string[]) ?? [], college: String(r.college ?? ""),
+  coverUrl: (r.cover_url as string) ?? null, photos: (r.photos as string[]) ?? [], college: String(r.college ?? ""), location: String(r.location ?? ""),
   status: r.status as CampaignStatus, reviewNote: (r.review_note as string) ?? null, createdAt: String(r.created_at),
   closedAt: (r.closed_at as string) ?? null, student: toPerson((r.student as Row) ?? {}),
 });
@@ -407,7 +407,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       const row = {
         title: input.title.trim(), category: input.category, description: input.description.trim(), goal_cents: input.goalCents,
-        cover_url: input.coverUrl, photos: input.photos, college: input.college.trim(),
+        cover_url: input.coverUrl, photos: input.photos, college: input.college.trim(), location: input.location.trim(),
       };
       if (id) {
         const current = data.myCampaigns.find((c) => c.id === id);

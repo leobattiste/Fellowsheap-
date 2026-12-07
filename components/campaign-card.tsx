@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Heart } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { category, dollars, progress } from "@/lib/categories";
-import { toneOf, Progress, Verified } from "./ui";
+import { toneOf, Progress } from "./ui";
 import type { Campaign } from "@/lib/types";
 
 /** Cover photo, or a monotone panel with the category icon when there is none. */
@@ -37,23 +37,19 @@ export function SaveButton({ id, className }: { id: string; className?: string }
   );
 }
 
-/** Explore list card: cover, title, college, progress. */
+/** Explore list card: cover, category, title, location, progress. */
 export function CampaignCard({ c }: { c: Campaign }) {
   const pct = progress(c.raisedCents, c.goalCents);
   return (
     <Link href={`/campaign/${c.id}`} className="pressable block">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]">
         <Cover campaign={c} className="h-full w-full" />
-        <SaveButton id={c.id} className="absolute right-3 top-3" />
-        <span className="absolute left-3 top-3 inline-flex h-[34px] items-center rounded-full border border-line bg-cream px-3 text-footnote text-forest">
-          {category(c.category).short}
-        </span>
       </div>
       <div className="mt-3">
+        <p className="mb-1 text-footnote text-charcoal-60">{category(c.category).name}</p>
         <h3 className="text-headline font-semibold leading-snug">{c.title}</h3>
         <p className="mt-0.5 flex items-center gap-1 text-subhead text-charcoal-60">
-          <span className="truncate">{c.student.name} · {c.college || "College student"}</span>
-          {c.student.verified && <Verified className="h-[18px] w-[18px] shrink-0 text-forest" />}
+          <span className="truncate">{c.student.name}{c.location ? ` · ${c.location}` : ""}</span>
         </p>
         <Progress value={pct} className="mt-3" />
         <p className="mt-2 text-subhead">

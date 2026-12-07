@@ -28,6 +28,7 @@ function Editor() {
   const [cat, setCat] = useState<CategoryId | "">("");
   const [goal, setGoal] = useState("");
   const [college, setCollege] = useState("");
+  const [location, setLocation] = useState("");
   const [story, setStory] = useState("");
   const [storyLen, setStoryLen] = useState(0);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -43,7 +44,7 @@ function Editor() {
     if (existing) {
       setTitle(existing.title); setCat(existing.category); setGoal(String(existing.goalCents / 100));
       setStory(existing.description); setPhotos([existing.coverUrl, ...existing.photos].filter((u): u is string => Boolean(u)));
-      setCollege(existing.college || me.college || "");
+      setCollege(existing.college || me.college || ""); setLocation(existing.location ?? "");
     } else setCollege(me.college ?? "");
     loaded.current = true;
   }, [existing, loading, me.college]);
@@ -55,6 +56,7 @@ function Editor() {
   const problems = [
     title.trim().length < 8 && "Add a campaign title of at least 8 characters",
     !cat && "Select a category",
+    !location.trim() && "Add your location",
     !(goalCents >= 1000) && "Set a goal of at least $10",
     goalCents > 5000000 && "Goals can be up to $50,000",
     !college.trim() && "Add your college in Settings first",
@@ -65,7 +67,7 @@ function Editor() {
 
   const input = () => ({
     title, category: (cat || "food") as CategoryId, description: story, goalCents: Math.min(Math.max(goalCents, 1000), 5000000),
-    coverUrl: photos[0] ?? null, photos: photos.slice(1), college,
+    coverUrl: photos[0] ?? null, photos: photos.slice(1), college, location,
   });
   const canAutosave = !existing || existing.status === "draft";
 
@@ -79,7 +81,7 @@ function Editor() {
       setAutoState(savedId ? "saved" : "idle");
     }, 1500);
     return () => clearTimeout(t);
-  }, [title, cat, goal, story, photos]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [title, cat, goal, location, story, photos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async (submit: boolean) => {
     if (submit && problems.length) { showToast(problems[0]); return; }
@@ -116,6 +118,10 @@ function Editor() {
             </select>
             <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2" />
           </span>
+        </Field>
+        <Field label="Location">
+          <input value={location} onChange={(e) => setLocation(e.target.value.slice(0, 80))} placeholder="City, state"
+            className="h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
         </Field>
         <Field label="Fundraising goal" hint={goalCents >= 1000 ? `Asking for ${dollars(goalCents)}. Ask for what the need actually costs.` : undefined}>
           <input inputMode="decimal" value={goal} onChange={(e) => setGoal(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Enter an amount ($)"

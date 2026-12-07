@@ -4,7 +4,7 @@ import { useState } from "react";
 import clsx from "clsx";
 import { MessageCircle } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { Empty, Avatar, Button, Verified } from "@/components/ui";
+import { Empty, Avatar, Button } from "@/components/ui";
 import { relTime } from "@/lib/format";
 
 export default function Messages() {
@@ -43,7 +43,7 @@ export default function Messages() {
                 <Avatar person={t.peer} size={52} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="flex min-w-0 items-center gap-1 truncate text-headline font-semibold">{t.peer.name}{t.peer.verified && <Verified className="h-[18px] w-[18px] shrink-0 text-forest" />}</span>
+                    <span className="flex min-w-0 items-center gap-1 truncate text-headline font-semibold">{t.peer.name}</span>
                     <span className="shrink-0 text-footnote text-charcoal-60">{relTime(t.lastAt!)}</span>
                   </div>
                   <p className={clsx("line-clamp-2 text-subhead", t.unread ? "text-charcoal" : "text-charcoal-60")}>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, FileText, ScrollText, Users, LogOut, Gauge, LifeBuoy, School, Edit, Wallet, Ban, Mail, Lock, Trash2, MessageCircle } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { Group, Row, Avatar, Verified, Switch, Sheet, Button } from "@/components/ui";
+import { Group, Row, Avatar, Switch, Sheet, Button } from "@/components/ui";
 import { VerifySheet } from "@/components/verify-sheet";
 
 export default function Settings() {
@@ -22,7 +22,7 @@ export default function Settings() {
         <Link href={`/u/${me.username ?? me.id}`} className="row-card flex items-center gap-3.5 rounded-[20px] border border-line p-4">
           <Avatar person={{ id: me.id || "me", name: me.name || "?", avatarUrl: me.avatarUrl }} size={60} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1 text-title3 font-semibold">{me.name}{me.student && <Verified className="h-5 w-5 text-forest" />}</div>
+            <div className="flex items-center gap-1 text-title3 font-semibold">{me.name}</div>
             <div className="truncate text-subhead text-charcoal-60">{me.username ? `@${me.username}` : "Choose a username"}</div>
             <div className="truncate text-footnote text-charcoal-60">View your profile</div>
           </div>

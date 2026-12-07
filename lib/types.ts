@@ -25,6 +25,7 @@ export interface Campaign {
   coverUrl: string | null;
   photos: string[];
   college: string;
+  location: string;
   status: CampaignStatus;
   reviewNote: string | null;
   createdAt: string;
@@ -140,4 +141,5 @@ export interface CampaignInput {
   coverUrl: string | null;
   photos: string[];
   college: string;
+  location: string;
 }

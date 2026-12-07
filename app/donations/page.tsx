@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useApp } from "@/lib/store";
 import { dollars } from "@/lib/categories";
 import { relTime } from "@/lib/format";
-import { Avatar, Button, Empty, Verified } from "@/components/ui";
+import { Avatar, Button, Empty } from "@/components/ui";
 import { Cover } from "@/components/campaign-card";
 import type { MyDonation } from "@/lib/types";
 
@@ -46,7 +46,7 @@ export default function Donations() {
               {people.map(({ student, total: t }) => (
                 <Link key={student.id} href={`/u/${student.username ?? student.id}`} className="w-[96px] shrink-0">
                   <Avatar person={student} size={96} />
-                  <p className="mt-1.5 flex items-center gap-0.5 truncate text-subhead font-semibold">{student.name.split(" ")[0]}{student.verified && <Verified className="h-4 w-4 shrink-0 text-forest" />}</p>
+                  <p className="mt-1.5 flex items-center gap-0.5 truncate text-subhead font-semibold">{student.name.split(" ")[0]}</p>
                   <p className="text-caption text-charcoal-60">{dollars(t)}</p>
                 </Link>
               ))}

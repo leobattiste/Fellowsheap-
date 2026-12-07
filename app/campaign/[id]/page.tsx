@@ -3,11 +3,11 @@ import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { Share, Flag, Ban, MoreHorizontal, Megaphone, Compass, Edit } from "@/components/hi";
+import { Heart, Share, Flag, Ban, MoreHorizontal, Megaphone, Compass, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { category, dollars, progress } from "@/lib/categories";
-import { Avatar, Button, Empty, Progress, Sheet, Verified } from "@/components/ui";
-import { Cover, SaveButton, STATUS_LABEL } from "@/components/campaign-card";
+import { Avatar, Button, Empty, Progress, Sheet } from "@/components/ui";
+import { Cover, STATUS_LABEL } from "@/components/campaign-card";
 import { DonateSheet } from "@/components/donate-sheet";
 import { Story } from "@/components/story";
 import { storyText } from "@/components/rich-editor";
@@ -26,7 +26,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const { id } = use(params);
   const router = useRouter();
   const search = useSearchParams();
-  const { loadCampaign, me, signedIn, requireAccount, showToast, setBlocked, postUpdate, deleteUpdate, confirmDonation, hydrated, campaigns } = useApp();
+  const { saved, toggleSave, loadCampaign, me, signedIn, requireAccount, showToast, setBlocked, postUpdate, deleteUpdate, confirmDonation, hydrated, campaigns } = useApp();
   const [c, setC] = useState<CampaignDetail | null | undefined>(undefined);
   const [sheet, setSheet] = useState<null | "donate" | "more" | "report">(null);
   const [slide, setSlide] = useState(0);
@@ -86,7 +86,6 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
               <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} className="aspect-[4/3] w-full shrink-0 snap-center object-cover" />
             )) : <Cover campaign={c} className="aspect-[4/3] w-full shrink-0" iconClass="h-20 w-20" />}
           </div>
-          {!mine && signedIn && <SaveButton id={c.id} className="absolute right-3 top-3" />}
           {photos.length > 1 && (
             <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>
               {photos.map((u, i) => <span key={u + i} className={clsx("h-2 w-2 rounded-full border border-white", i === slide ? "bg-white" : "bg-transparent")} />)}
@@ -106,16 +105,14 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       )}
 
       <div className="px-4 pt-5">
-        <span className="inline-flex h-[34px] items-center gap-1.5 rounded-full border border-line px-3 text-footnote text-forest">
-          {(() => { const { Icon, name } = category(c.category); return <><Icon className="h-[18px] w-[18px]" />{name}</>; })()}
-        </span>
-        <h1 className="mt-3 text-[28px] font-bold leading-tight">{c.title}</h1>
+        <p className="text-subhead text-charcoal-60">{category(c.category).name}</p>
+        <h1 className="mt-1 text-[28px] font-bold leading-tight">{c.title}</h1>
 
         <Link href={profileHref} className="mt-4 flex items-center gap-3">
           <Avatar person={c.student} size={46} />
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1 text-body font-semibold">{c.student.name}{c.student.verified && <Verified className="h-5 w-5 text-forest" />}</p>
-            <p className="truncate text-subhead text-charcoal-60">{c.college || c.studentCollege || "College student"}{c.student.verified ? " · Verified student" : ""}</p>
+            <p className="flex items-center gap-1 text-body font-semibold">{c.student.name}</p>
+            {c.location && <p className="truncate text-subhead text-charcoal-60">{c.location}</p>}
           </div>
         </Link>
       </div>
@@ -210,6 +207,9 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           <button onClick={share} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Share className="h-6 w-6" />Share campaign</button>
           {!mine && signedIn && (
             <>
+              <button onClick={() => { toggleSave(c.id); setSheet(null); }} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest">
+                <Heart className={clsx("h-6 w-6", saved.includes(c.id) && "fill-current")} />{saved.includes(c.id) ? "Remove bookmark" : "Bookmark campaign"}
+              </button>
               <button onClick={() => setSheet("report")} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Flag className="h-6 w-6" />Report campaign</button>
               <button onClick={async () => { setSheet(null); if (!requireAccount()) return; await setBlocked(c.student.id, true); showToast(`${first} blocked`); router.push("/explore"); }}
                 className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-[#D92D20]"><Ban className="h-6 w-6" />Block {first}</button>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { Portrait, Button, Empty, Sheet, Verified } from "@/components/ui";
+import { Portrait, Button, Empty, Sheet } from "@/components/ui";
 import { CampaignRow, STATUS_LABEL } from "@/components/campaign-card";
 import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
@@ -40,10 +40,10 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
         </div>
         <div className="mt-4 flex items-center gap-1.5">
           <h1 className="text-[28px] font-bold leading-tight">{p.name}</h1>
-          {p.verified && <Verified className="h-6 w-6 text-forest" />}
+          
         </div>
         <p className="text-subhead text-charcoal-60">
-          {[p.username ? `@${p.username}` : null, p.verified ? "Verified student" : null, p.college].filter(Boolean).join(" · ")}
+          {[p.username ? `@${p.username}` : null, p.college].filter(Boolean).join(" · ")}
         </p>
         {p.bio && <p className="mt-3 whitespace-pre-line text-body">{p.bio}</p>}
         <div className="mt-4 flex gap-5 text-subhead">

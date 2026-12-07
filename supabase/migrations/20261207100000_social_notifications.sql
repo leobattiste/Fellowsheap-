@@ -250,3 +250,6 @@ alter table public.campaigns add constraint campaigns_description_check
   check (char_length(description) <= 20000 and (status = 'draft' or char_length(description) >= 50));
 alter table public.campaigns drop constraint if exists campaigns_photos_check;
 alter table public.campaigns add constraint campaigns_photos_check check (cardinality(photos) <= 9);
+
+-- Campaign location (shown instead of college). campaign_card() also returns 'location'.
+alter table public.campaigns add column if not exists location text not null default '' check (char_length(location) <= 80);
