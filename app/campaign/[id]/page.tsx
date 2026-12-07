@@ -205,11 +205,13 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title="Campaign" hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
           <button onClick={share} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Share className="h-6 w-6" />Share campaign</button>
+          {signedIn && (
+            <button onClick={() => { toggleSave(c.id); setSheet(null); }} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest">
+              <Heart className={clsx("h-6 w-6", saved.includes(c.id) && "fill-current")} />{saved.includes(c.id) ? "Remove bookmark" : "Bookmark campaign"}
+            </button>
+          )}
           {!mine && signedIn && (
             <>
-              <button onClick={() => { toggleSave(c.id); setSheet(null); }} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest">
-                <Heart className={clsx("h-6 w-6", saved.includes(c.id) && "fill-current")} />{saved.includes(c.id) ? "Remove bookmark" : "Bookmark campaign"}
-              </button>
               <button onClick={() => setSheet("report")} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Flag className="h-6 w-6" />Report campaign</button>
               <button onClick={async () => { setSheet(null); if (!requireAccount()) return; await setBlocked(c.student.id, true); showToast(`${first} blocked`); router.push("/explore"); }}
                 className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-[#D92D20]"><Ban className="h-6 w-6" />Block {first}</button>
