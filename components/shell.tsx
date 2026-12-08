@@ -21,6 +21,12 @@ const TABS = [
 
 
 export function Shell({ children }: { children: React.ReactNode }) {
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const on = () => setOffline(!navigator.onLine);
+    on(); window.addEventListener("online", on); window.addEventListener("offline", on);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", on); };
+  }, []);
   const path = usePathname();
   const router = useRouter();
   const { toast, unread, onboarded, hydrated, session, signOut, showToast, me, signedIn, loading } = useApp();
@@ -60,7 +66,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Link>
                 <Link href="/notifications" aria-label="Notifications" aria-current={inNotifs ? "page" : undefined} className={iconBtn}>
                   <Bell className="h-6 w-6" />
-                  {me.unreadNotifications > 0 && <span className="absolute right-[11px] top-[10px] h-2.5 w-2.5 rounded-full bg-forest" />}
+                  {me.unreadNotifications > 0 && <span className="absolute right-[11px] top-[10px] h-2.5 w-2.5 rounded-full bg-alert" />}
                 </Link>
               </>
             ) : (
@@ -68,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
             <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn}>
               <Menu className="h-6 w-6" />
-              {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-forest" />}
+              {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-alert" />}
             </button>
           </div>
         </header>
@@ -78,6 +84,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         className={clsx("app-scroll no-scrollbar", showTabs && "pt-[30px] pb-[calc(24px+var(--safe-bottom))]")}
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
+      {offline && (
+        <div className="fixed inset-x-0 top-0 z-[65] mx-auto w-full max-w-[430px] border-b border-line bg-cream px-4 py-2 text-center text-footnote md:max-w-[760px]" role="status">
+          You&apos;re offline. Some things won&apos;t load until you reconnect.
+        </div>
+      )}
       <Toast text={toast} />
       <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto">
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
@@ -91,7 +102,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Icon className="h-6 w-6" />
                 <span className="flex-1 text-body font-normal">{label}</span>
                 {href === "/messages" && unread > 0 && (
-                  <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-forest px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
+                  <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-alert px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
               {sepAfter.includes(href) && <div className="mx-4 h-px bg-line" />}

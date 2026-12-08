@@ -50,7 +50,7 @@ export function Avatar({ person, size = 44 }: { person: Who; size?: number }) {
 export function Progress({ value, className }: { value: number; className?: string }) {
   return (
     <div className={clsx("h-2 w-full overflow-hidden rounded-full border border-line", className)} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
-      <div className="h-full rounded-full bg-forest" style={{ width: `${Math.max(value, value > 0 ? 3 : 0)}%` }} />
+      <div className="h-full rounded-full bg-money transition-[width] duration-700 ease-ios" style={{ width: `${Math.max(value, value > 0 ? 3 : 0)}%` }} />
     </div>
   );
 }
@@ -278,7 +278,7 @@ export function Toast({ text }: { text: string | null }) {
   if (!text) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(108px+var(--safe-bottom))] z-[60] flex justify-center px-6" role="status" aria-live="polite">
-      <div className="animate-sheet rounded-full bg-forest px-4 py-2.5 text-subhead font-semibold text-white">{text}</div>
+      <div key={text} className="animate-toast rounded-full bg-forest px-4 py-2.5 text-subhead font-semibold text-white">{text}</div>
     </div>
   );
 }
@@ -294,3 +294,8 @@ export function Empty({ title, text, action }: { icon?: React.ReactNode; title: 
 }
 
 export const money = (n: number) => `$${n % 1 === 0 ? n : n.toFixed(2)}`;
+
+/** Gray placeholder block shown while content loads. */
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={clsx("skeleton rounded-[14px]", className)} aria-hidden />;
+}

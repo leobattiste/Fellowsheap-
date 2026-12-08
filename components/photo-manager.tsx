@@ -80,7 +80,7 @@ function Frame({ url, cover, editing, onMove }: { url: string; cover: boolean; e
     <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       className={`relative aspect-square overflow-hidden rounded-[20px] border border-line ${editing ? "cursor-move touch-none" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={img} src={url} alt={cover ? "Cover photo" : "Campaign photo"} draggable={false} style={posStyle(url)} className="h-full w-full select-none object-cover" />
+      <img ref={img} onLoad={(e) => e.currentTarget.setAttribute("data-loaded", "true")} src={url} alt={cover ? "Cover photo" : "Campaign photo"} draggable={false} style={posStyle(url)} className="img-fade h-full w-full select-none object-cover" />
       {cover && <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-line bg-cream px-2.5 py-0.5 text-footnote">Cover</span>}
       {editing && <span className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full border border-line bg-cream px-3 py-1 text-footnote">Drag to reposition</span>}
     </div>

@@ -7,11 +7,12 @@ import { ChevronDown } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { CATEGORIES, dollars } from "@/lib/categories";
 import { Button } from "@/components/ui";
-import { STATUS_LABEL } from "@/components/campaign-card";
+import { StatusPill } from "@/components/campaign-card";
 import { RichEditor, storyText } from "@/components/rich-editor";
 import { PhotoManager } from "@/components/photo-manager";
 import { Story } from "@/components/story";
 import { posStyle } from "@/lib/photo";
+import { CheckDraw } from "@/components/motion";
 import { LocationPicker } from "@/components/location-picker";
 import type { CategoryId } from "@/lib/types";
 
@@ -115,7 +116,7 @@ function Editor() {
     <div className="pb-[calc(32px+var(--safe-bottom))]">
       <div className="flex items-center gap-3 px-4 pb-1 pt-0.5">
         <h1 className="flex-1 text-largetitle font-bold">{existing ? "Edit campaign" : "New campaign"}</h1>
-        {existing && <span className="rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[existing.status]}</span>}
+        {existing && <StatusPill status={existing.status} />}
       </div>
 
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4" role="tablist">
@@ -125,7 +126,7 @@ function Editor() {
             className={clsx("flex h-[46px] shrink-0 items-center rounded-full border px-4 text-body",
               step === i ? "border-line bg-line text-forest" : done(i) ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
             <span className="flex items-center gap-1.5">
-              {done(i) ? <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-label="Completed"><path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
+              {done(i) ? <CheckDraw /> : null}
               {label}
             </span>
           </button>

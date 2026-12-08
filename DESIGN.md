@@ -1,0 +1,217 @@
+# Fellowsheap design guide
+
+The reference for anyone (person or AI) changing the UI. Follow it unless the product owner asks for something different, and update this file when a rule changes.
+
+Fellowsheap is a fundraising site for college students' everyday needs. The look is calm, flat and monochrome, with one accent color reserved for money. It is a website that feels like a native phone app.
+
+---
+
+## 1. Principles
+
+1. **Monochrome first.** White page, near-black text, light gray lines. Color only carries meaning (money, status, unread).
+2. **Flat.** No shadows, no blur, no gradients on UI chrome. Separate things with 1px borders, not fills.
+3. **Borders over fills.** Secondary controls are outlined, never gray-filled. Only primary buttons and selected pills are filled (black).
+4. **Plain words.** Sentence case, active voice, name things the way a student or donor would. Buttons say what happens ("Submit campaign", "Save and exit").
+5. **Calm motion.** Short (150–600ms), ease-out, one moment at a time. Everything respects reduced motion.
+6. **Signed-out people never see private features** (Settings, Notifications, Messages, Bookmarks, Donations, Report/Block, bookmark actions).
+
+---
+
+## 2. Tokens
+
+Defined in `tailwind.config.ts` and `app/globals.css`.
+
+### Color
+
+| Token | Value | Use |
+|---|---|---|
+| `cream` | `#FFFFFF` | Page and surface background (yes, "cream" is white) |
+| `forest` | `#161616` | Primary text, icons, primary buttons, selected pills |
+| `charcoal-60` | `rgba(26,26,26,.7)` | Secondary text, hints, meta lines, placeholders |
+| `line` | `#DCDCDC` | Every border and separator |
+| `money` | `#1F8A4C` | **Money and progress only**: amounts raised, progress fill, "Goal reached", thank-you check, "since your last visit" card |
+| `money-50` | `#E8F5EC` | Reserved light tint for money (not used yet) |
+| `status-live` | `#1F8A4C` | Live status pill |
+| `status-review` | `#B26B00` | In review status pill |
+| `status-changes` | `#D92D20` | Needs changes status pill |
+| `status-closed` | `#8A8A8A` | Closed status pill |
+| `alert` | `#E5484D` | Unread dots and unread counts only |
+| `#D92D20` (inline) | | Destructive text: Delete, Sign out, Close campaign, inline errors |
+
+Rules:
+- The **Donate button stays black**. Do not color primary buttons.
+- Never use `money` for anything that isn't money or progress.
+- Status color always comes with the status in words. Color is never the only signal.
+
+### Type
+
+Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
+
+| Class | Size / line | Use |
+|---|---|---|
+| `text-largetitle` | 34/41 bold | Page titles ("Donate", "Notifications") |
+| `text-title1` | 28/34 | Big moments (Thank you). Campaign title uses 28px bold |
+| `text-title2` | 22/28 bold | Step titles in the campaign form ("Before you start") |
+| `text-title3` | 20/25 semibold | Section headings, form questions |
+| `text-headline` | 17/22 semibold | Emphasized labels |
+| `text-body` | 17/22 | Default text, controls |
+| `text-[16px]` | 16/21 semibold | Campaign card titles |
+| `text-subhead` | 15/20 | Secondary text, descriptions |
+| `text-footnote` | 13/18 | Hints, meta, pills |
+| `text-caption` | 12/16 | Timestamps, tiny labels |
+
+- Controls (buttons, pills, inputs) use **regular** weight. Content (titles, names, amounts) uses **bold or semibold**.
+- Use `tabular-nums` on numbers that animate or change.
+- No all-caps labels, no eyebrows above headings.
+
+### Spacing and shape
+
+| Thing | Value |
+|---|---|
+| Page side padding | 16px (`px-4`) |
+| Space under the header | 30px |
+| Between page sections | 28px (`mt-7`) |
+| Between cards in a list | 10px (`gap-[10px]`) |
+| Card radius / padding | 20px / 16px (`rounded-[20px] p-4`) |
+| Images inside cards | 14px radius |
+| Controls (buttons, inputs, pills, selects) | 46px tall, fully round |
+| Small in-card buttons | 38px tall |
+| Icons | Hugeicons, 24px, stroke 1.7 (`components/hi.tsx`) |
+
+### Layout
+
+- App column: 430px on phones and small screens, **760px from `md` (768px) up** (`.app-frame` in `globals.css`).
+- Sheets and dialogs stay 430px wide and centered on every screen size.
+- Header (logo left; profile, bell, menu right) shows on every page except `/welcome`. It scrolls with the page. No sticky title bars, no back-only bars: every page starts with a large title.
+
+---
+
+## 3. Components
+
+Shared pieces live in `components/`. Use them instead of rebuilding.
+
+### Buttons (`Button` in `components/ui.tsx`)
+- **Primary** (`variant="filled"`, default): black fill, white text. One per view where possible.
+- **Secondary** (`variant="tinted"`): white with `line` border.
+- Destructive actions: plain text button in `#D92D20`, no fill.
+- Side-by-side pairs (Back / Continue) split the width equally.
+
+### Pills and tabs
+- Unselected: `border-line`, black text.
+- Selected: black fill, white text.
+- **Campaign form step tabs** are the exception: selected = light gray fill (`bg-line`), completed = black fill with a drawn checkmark, others = outline. No numbers.
+
+### Inputs and selects
+- 46px, fully round, `border-line`, placeholder in `charcoal-60`.
+- Selects use `appearance-none` with a `ChevronDown` icon on the right.
+- Eye icon sits inside password fields.
+- Every control needs an accessible name: a visible label linked with `aria-labelledby`, or `aria-label`.
+
+### Cards
+- **Campaign card** (`CampaignCard`): bordered card. Phones: square photo (113px) on the left; category, title (2 lines max), name · location, and "**$raised** of $goal" on the right. From `sm` up the photo goes full width with the info underneath. No progress bar, no supporter count, no bookmark button.
+- **Campaign row** (`CampaignRow`): compact version for lists (Bookmarks, profiles, Fundraise), with an optional right-side element like `StatusPill`.
+- **Shelf tile** (Donate page sections): 180px wide, square photo, title, amount.
+- Other cards: `rounded-[20px] border border-line p-4`, white.
+
+### Status pill (`StatusPill`)
+Outlined pill in the status color: Draft, In review, Live, Needs changes, Closed.
+
+### Sheets (`Sheet` in `components/ui.tsx`)
+- Bottom sheet, white, 20px top corners, drag handle. Detents: `large`, `medium`, `auto` (fits content).
+- Moves focus inside, traps Tab, closes on Escape, returns focus to the opener, locks page scroll.
+- Use for menus, Donate, Report, Verify, Thank you. Don't build custom modals.
+
+### Empty states (`Empty`)
+Left-aligned title, one line of text, an optional secondary button. **No icons.**
+
+### Loading (`Skeleton`)
+Gray `#F1F1F1` blocks with a soft pulse, shaped like the content they replace. Never show "Loading…" text on its own.
+
+### Toasts
+Black pill near the bottom. It slides up, then fades out. One short sentence. Never use a toast for something the person must act on.
+
+### Photos
+- Campaign photos are always shown **square**, cropped using the student's chosen position (`#p=x,y` in the URL; read with `posStyle()` from `lib/photo.ts`).
+- Campaign page carousel: one row, the next photo peeks in, 10px gap, the middle photos snap to center, dots below.
+- Campaign form: one column, with "Reposition", "Set as cover" and "Delete" under each photo.
+- Photos fade in on load (`FadeImg` or the `.img-fade` class).
+
+### Rich text story
+Edited with `RichEditor` (Tiptap) and shown with `Story` (sanitized with DOMPurify; only YouTube embeds are allowed). Styles live under `.story` in `globals.css`.
+
+### Separators
+Campaign page sections (Story, Updates, Supporters) are separated by a 1px `line` top border.
+
+---
+
+## 4. Motion
+
+Utilities are in `components/motion.tsx` and the keyframes in `globals.css`.
+
+| Moment | How |
+|---|---|
+| Raised amount on campaign page | `useCountUp` from the value this browser saw last time |
+| Donate total | Counts up when the amount or tip changes (300ms) |
+| Thank-you check | `CheckDraw`, the stroke draws in |
+| Form step completed | `CheckDraw` in the tab |
+| Goal reached (student, first time) | `Confetti`, one 1.4s burst |
+| Bookmark | Heart pops (`animate-pop`) and fills |
+| Follow / Following | Color eases (`transition-colors duration-300 ease-ios`) |
+| Toast | `animate-toast` slides up |
+| Sheets | `animate-sheet` slides up, backdrop fades |
+| Photos | Fade in when loaded |
+| Progress fill | Width eases over 700ms |
+| Pull to refresh | `PullToRefresh` on Donate, Notifications, Messages |
+
+Rules:
+- Easing: `ease-ios` = `cubic-bezier(.32,.72,0,1)`. Durations 150–600ms, confetti excepted.
+- Nothing loops except skeleton pulses.
+- Animate only in response to something (an action, a change, a load). No decorative entrance animations on page sections.
+- `prefers-reduced-motion` turns all animation off (handled globally in `globals.css`; `Confetti` renders nothing).
+
+---
+
+## 5. Pages at a glance
+
+| Page | Notes |
+|---|---|
+| Donate (`/explore`) | Search plus a filter button (a dropdown panel with Sort and Category). With no search or filter and 4+ campaigns, shows "Almost there" and "New this week" shelves, then "All campaigns". The count only shows while searching or filtering. |
+| Campaign (`/campaign/[id]`) | Photo carousel, status note if not live, category, title, student card, funding box (raised in `money`, progress, %, supporters, to go, last 24h, Goal reached), Donate / Message / more menu (Share, Bookmark, Report, Block), Story, Updates, Supporters. Link previews come from `layout.tsx`. |
+| Thank you | Sheet after a confirmed donation: drawn check, amount, Share campaign, Done. |
+| Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, In progress, payout setup, Published, Supporters. |
+| Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
+| Notifications | Grouped Today / This week / Earlier; unread dot in `alert`. |
+| Messages | Inbox / Requests pill tabs. |
+| 404 | Plain title, two buttons. |
+
+---
+
+## 6. Writing
+
+- Sentence case everywhere. No exclamation marks in the UI.
+- Errors say what happened and what to do: "You're offline. Reconnect and try the upload again."
+- Keep an action's name the same through the flow: "Submit campaign" leads to "Submitted for review".
+- Money: `$1,234` with no cents unless the amount has them (`dollars()` in `lib/categories.ts`).
+- Categories (in order): Childcare, Clothing, Food, Healthcare, Housing, Personal Care, School Supplies, Technology, Transportation, Tuition & Fees, Utilities, Other.
+
+---
+
+## 7. Accessibility checklist
+
+- Keyboard focus: the control's own border turns black; borderless controls get a thin black outline (`globals.css`).
+- Every input and select has a name; field questions are linked with `aria-labelledby`.
+- Sheets trap focus and restore it on close.
+- Tap targets are at least 38px, usually 46px.
+- Color is never the only signal (status pills have words, unread dots have `aria-label="Unread"`).
+- Images have `alt` text; decorative ones use `alt=""`.
+
+---
+
+## 8. Before you ship a UI change
+
+1. Uses the tokens above (no new grays, no new accent colors).
+2. Uses shared components (`Button`, `Sheet`, `Empty`, `Skeleton`, `StatusPill`, `CampaignCard`).
+3. Works at 320px, 390px and 1440px wide.
+4. Works signed out (private features hidden).
+5. Works with the keyboard and with reduced motion.
+6. `npx tsc --noEmit` passes.

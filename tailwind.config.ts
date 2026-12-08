@@ -12,6 +12,12 @@ export default {
         charcoal: { DEFAULT: "#1A1A1A", 60: "rgba(26,26,26,.7)", 30: "rgba(26,26,26,.3)" },
         sep: "rgba(0,0,0,.12)",
         line: "#DCDCDC",
+        // Accent: money and progress only (amounts raised, progress, goal reached).
+        money: { DEFAULT: "#1F8A4C", 50: "#E8F5EC" },
+        // Status outlines
+        status: { live: "#1F8A4C", review: "#B26B00", changes: "#D92D20", closed: "#8A8A8A" },
+        // Unread markers
+        alert: "#E5484D",
       },
       fontFamily: {
         sans: ["Switzer", "-apple-system", "BlinkMacSystemFont", "SF Pro Text", "system-ui", "Segoe UI", "Roboto", "sans-serif"],

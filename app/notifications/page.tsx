@@ -7,6 +7,16 @@ import { dollars } from "@/lib/categories";
 import { relTime } from "@/lib/format";
 import { Avatar, Empty, Button } from "@/components/ui";
 import type { AppNotification } from "@/lib/types";
+import { PullToRefresh } from "@/components/motion";
+
+/** Today, This week, Earlier. */
+function groups(list: AppNotification[]): [string, AppNotification[]][] {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const week = +today - 6 * 864e5;
+  const out: [string, AppNotification[]][] = [["Today", []], ["This week", []], ["Earlier", []]];
+  for (const n of list) { const t = +new Date(n.createdAt); out[t >= +today ? 0 : t >= week ? 1 : 2][1].push(n); }
+  return out.filter(([, items]) => items.length);
+}
 
 function describe(n: AppNotification): { text: React.ReactNode; href: string } {
   const who = n.actor?.name ?? "Someone";
@@ -26,14 +36,16 @@ export default function Notifications() {
   useEffect(() => { if (signedIn) loadNotifications().then(() => { if (me.unreadNotifications) markNotificationsRead(); }); }, [signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <>
+    <PullToRefresh onRefresh={loadNotifications}>
       <div className="flex items-center justify-between px-4 pb-1 pt-0.5">
         <h1 className="text-largetitle font-bold">Notifications</h1>
         <Link href="/profile/notifications" className="text-body text-forest underline underline-offset-4">Settings</Link>
       </div>
-      {notifications.length ? (
-        <ul className="flex flex-col gap-2.5 px-4 pt-3">
-          {notifications.map((n) => {
+      {notifications.length ? groups(notifications).map(([label, items]) => (
+        <section key={label} className="pt-5 first:pt-3">
+        <h2 className="mb-2.5 px-4 text-title3 font-semibold">{label}</h2>
+        <ul className="flex flex-col gap-2.5 px-4">
+          {items.map((n) => {
             const { text, href } = describe(n);
             return (
               <li key={n.id}>
@@ -43,16 +55,17 @@ export default function Notifications() {
                     <p className={clsx("text-subhead", !n.read && "text-charcoal")}>{text}</p>
                     <p className="mt-1 text-caption text-charcoal-60">{relTime(n.createdAt)}</p>
                   </div>
-                  {!n.read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-forest" aria-label="Unread" />}
+                  {!n.read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-alert" aria-label="Unread" />}
                 </Link>
               </li>
             );
           })}
         </ul>
-      ) : (
+        </section>
+      )) : (
         <Empty title="No notifications yet" text="Donations, message requests, new followers and campaign updates show up here."
-          action={<Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link>} />
+          action={<Link href="/explore"><Button variant="tinted">Find campaigns</Button></Link>} />
       )}
-    </>
+    </PullToRefresh>
   );
 }

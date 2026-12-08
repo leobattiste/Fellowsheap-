@@ -9,7 +9,7 @@ import { dollars } from "@/lib/categories";
 import { relTime } from "@/lib/format";
 import type { MySupporter } from "@/lib/types";
 import { VerifySheet } from "@/components/verify-sheet";
-import { CampaignRow, STATUS_LABEL } from "@/components/campaign-card";
+import { CampaignRow, StatusPill } from "@/components/campaign-card";
 
 export default function FundraisePage() {
   return <Suspense><Fundraise /></Suspense>;
@@ -20,6 +20,23 @@ function Fundraise() {
   const search = useSearchParams();
 
   useEffect(() => { if (search.get("payouts")) refreshPayouts(); }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // What's new since this browser last opened Fundraise.
+  const [since, setSince] = useState<{ cents: number; supporters: number } | null>(null);
+  useEffect(() => {
+    if (loading || !myCampaigns.length) return;
+    try {
+      const key = "fs:fundraise:seen";
+      const prev = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, [number, number]>;
+      let cents = 0, supporters = 0; const next: Record<string, [number, number]> = {};
+      for (const c of myCampaigns) {
+        next[c.id] = [c.raisedCents, c.supporters];
+        if (prev[c.id]) { cents += Math.max(0, c.raisedCents - prev[c.id][0]); supporters += Math.max(0, c.supporters - prev[c.id][1]); }
+      }
+      localStorage.setItem(key, JSON.stringify(next));
+      if (cents > 0) setSince({ cents, supporters });
+    } catch {}
+  }, [loading, myCampaigns.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!signedIn) {
     return (
@@ -39,13 +56,22 @@ function Fundraise() {
   const others = myCampaigns.filter((c) => c.status === "active" || c.status === "closed");
   const row = (c: (typeof myCampaigns)[number], href: string) => (
     <CampaignRow key={c.id} c={c} href={href}
-      right={<span className="shrink-0 rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[c.status]}</span>} />
+      right={<StatusPill status={c.status} />} />
   );
   return (
     <>
       <Title />
       <div className="flex flex-col gap-2.5 px-4 pt-3">
         <Link href="/fundraise/edit"><Button className="w-full"><PlusSign className="h-6 w-6" />Start a campaign</Button></Link>
+        {since && (
+          <div className="rounded-[20px] border border-money p-4">
+            <p className="text-body"><span className="font-semibold text-money">+{dollars(since.cents)}</span> since your last visit{since.supporters > 0 ? ` from ${since.supporters} ${since.supporters === 1 ? "supporter" : "supporters"}` : ""}.</p>
+            <p className="mt-1 text-subhead text-charcoal-60">Post an update to thank them and share your progress.</p>
+          </div>
+        )}
+        {!since && others.some((c) => c.status === "active") && (
+          <p className="text-subhead text-charcoal-60">Tip: campaigns that post an update every week or so raise more. Open a live campaign to post one.</p>
+        )}
       </div>
 
       {drafts.length > 0 && (

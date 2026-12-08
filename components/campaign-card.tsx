@@ -1,5 +1,6 @@
 "use client";
 import { posStyle } from "@/lib/photo";
+import { FadeImg } from "@/components/motion";
 import Link from "next/link";
 import clsx from "clsx";
 import { Heart } from "@/components/hi";
@@ -12,7 +13,7 @@ import type { Campaign } from "@/lib/types";
 export function Cover({ campaign, className, iconClass }: { campaign: Pick<Campaign, "id" | "coverUrl" | "category" | "title">; className?: string; iconClass?: string }) {
   if (campaign.coverUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={campaign.coverUrl} alt="" style={posStyle(campaign.coverUrl)} className={clsx("object-cover", className)} />;
+    return <FadeImg src={campaign.coverUrl} alt="" style={posStyle(campaign.coverUrl)} className={clsx("object-cover", className)} />;
   }
   const [a, b, ink] = toneOf(campaign.id);
   const { Icon } = category(campaign.category);
@@ -49,7 +50,7 @@ export function CampaignCard({ c }: { c: Campaign }) {
         <p className="truncate text-footnote text-charcoal-60">{category(c.category).name}</p>
         <h3 className="mt-0.5 line-clamp-2 text-[16px] font-semibold leading-[21px]">{c.title}</h3>
         <p className="mt-0.5 truncate text-subhead text-charcoal-60">{c.student.name}{c.location ? ` · ${c.location}` : ""}</p>
-        <p className="mt-1.5 text-subhead text-charcoal-60"><span className="font-semibold text-forest">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)}</p>
+        <p className="mt-1.5 text-subhead text-charcoal-60"><span className="font-semibold text-money">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)}</p>
       </div>
     </Link>
   );
@@ -64,7 +65,7 @@ export function CampaignRow({ c, href, right }: { c: Campaign; href?: string; ri
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-body font-semibold">{c.title}</p>
-        <p className="truncate text-footnote text-charcoal-60">{dollars(c.raisedCents)} of {dollars(c.goalCents)}</p>
+        <p className="truncate text-footnote text-charcoal-60"><span className="font-semibold text-money">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)}</p>
       </div>
       {right}
     </Link>
@@ -74,3 +75,11 @@ export function CampaignRow({ c, href, right }: { c: Campaign; href?: string; ri
 export const STATUS_LABEL: Record<Campaign["status"], string> = {
   draft: "Draft", pending: "In review", active: "Live", rejected: "Needs changes", closed: "Closed",
 };
+const STATUS_CLASS: Record<Campaign["status"], string> = {
+  draft: "border-line text-forest", pending: "border-status-review text-status-review", active: "border-status-live text-status-live",
+  rejected: "border-status-changes text-status-changes", closed: "border-status-closed text-status-closed",
+};
+/** Outlined status pill. Color carries the status; the label always says it in words. */
+export function StatusPill({ status, className }: { status: Campaign["status"]; className?: string }) {
+  return <span className={clsx("shrink-0 rounded-full border px-3 py-1 text-footnote", STATUS_CLASS[status], className)}>{STATUS_LABEL[status]}</span>;
+}

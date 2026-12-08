@@ -331,7 +331,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...c, raisedCents: c.raisedCents + d.amountCents, supporters: c.supporters + 1,
           recent: [{ id: uid(), name: donor, username: d.anonymous ? null : data.me.username, amountCents: d.amountCents, message: d.message.trim() || null, createdAt: new Date().toISOString() }, ...c.recent],
         }));
-        showToast("Thank you for your donation");
         return true;
       }
       // Real payments when Stripe is set up; otherwise the server answers "test" and we record a test donation.
@@ -461,12 +460,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!requireAccount()) return null;
       if (!file.type.startsWith("image/")) { showToast("Choose a photo (JPEG, PNG, WebP or HEIC)"); return null; }
       if (LIVE) {
-        const blob = await downscale(file);
-        const ext = blob.type === "image/jpeg" ? "jpg" : (file.name.split(".").pop() ?? "jpg").toLowerCase();
-        const path = `${data.me.id}/${Date.now()}-${uid()}.${ext}`;
-        const { error } = await sb!.storage.from("campaign-photos").upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
-        if (error) { fail(error); return null; }
-        return sb!.storage.from("campaign-photos").getPublicUrl(path).data.publicUrl;
+        try {
+          const blob = await downscale(file);
+          const ext = blob.type === "image/jpeg" ? "jpg" : (file.name.split(".").pop() ?? "jpg").toLowerCase();
+          const path = `${data.me.id}/${Date.now()}-${uid()}.${ext}`;
+          const { error } = await sb!.storage.from("campaign-photos").upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
+          if (error) throw error;
+          return sb!.storage.from("campaign-photos").getPublicUrl(path).data.publicUrl;
+        } catch {
+          showToast(navigator.onLine ? `Couldn't upload ${file.name}. Try a different photo.` : "You're offline. Reconnect and try the upload again.");
+          return null;
+        }
       }
       const blob = await downscale(file, 720, 0.8);
       return await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(blob); });

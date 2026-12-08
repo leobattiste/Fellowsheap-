@@ -4,11 +4,12 @@ import { useState } from "react";
 import clsx from "clsx";
 import { MessageCircle } from "@/components/hi";
 import { useApp } from "@/lib/store";
+import { PullToRefresh } from "@/components/motion";
 import { Empty, Avatar, Button } from "@/components/ui";
 import { relTime } from "@/lib/format";
 
 export default function Messages() {
-  const { threads, signedIn, loading } = useApp();
+  const { threads, signedIn, loading, refresh } = useApp();
   const [tab, setTab] = useState<"inbox" | "requests">("inbox");
   const withLast = threads.map((t) => {
     const m = t.messages[t.messages.length - 1];
@@ -19,6 +20,7 @@ export default function Messages() {
   const list = (tab === "inbox" ? inbox : requests).filter((t) => t.lastAt);
 
   return (
+    <PullToRefresh onRefresh={refresh}>
     <>
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Messages</h1></div>
       {signedIn && (
@@ -51,7 +53,7 @@ export default function Messages() {
                   </p>
                   {t.status === "request" && t.requestedByMe && <p className="mt-0.5 text-footnote text-charcoal-60">Request sent</p>}
                 </div>
-                {t.unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-forest" aria-label="Unread" />}
+                {t.unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-alert" aria-label="Unread" />}
               </Link>
             </li>
           ))}
@@ -63,5 +65,6 @@ export default function Messages() {
           action={tab === "inbox" ? <Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link> : undefined} />
       )}
     </>
+    </PullToRefresh>
   );
 }

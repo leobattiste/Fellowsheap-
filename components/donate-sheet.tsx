@@ -4,12 +4,13 @@ import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { dollars } from "@/lib/categories";
 import { Button, Sheet, Switch } from "./ui";
+import { useCountUp } from "./motion";
 import type { Campaign } from "@/lib/types";
 
 const PRESETS = [1000, 2500, 5000, 10000];
 const TIPS = [0, 5, 10, 15];
 
-export function DonateSheet({ campaign, open, onClose }: { campaign: Campaign; open: boolean; onClose: () => void }) {
+export function DonateSheet({ campaign, open, onClose, onDonated }: { campaign: Campaign; open: boolean; onClose: () => void; onDonated?: (cents: number) => void }) {
   const { donate, me, mode, signedIn } = useApp();
   const [amount, setAmount] = useState(2500);
   const [custom, setCustom] = useState("");
@@ -25,13 +26,15 @@ export function DonateSheet({ campaign, open, onClose }: { campaign: Campaign; o
   const tip = Math.round((cents * tipPct) / 100);
   const valid = cents >= 100 && cents <= 1000000;
   const first = campaign.student.name.split(" ")[0];
+  const shown = useCountUp(valid ? cents + tip : 0, 0, 300);
 
   const submit = async () => {
     if (!valid) return;
     setBusy(true);
+    try { sessionStorage.setItem("fs:lastDonation", JSON.stringify({ campaignId: campaign.id, cents })); } catch {}
     const ok = await donate({ campaignId: campaign.id, amountCents: cents, tipCents: tip, anonymous: anonymous || !signedIn, message });
     setBusy(false);
-    if (ok) { setMessage(""); setCustom(""); onClose(); }
+    if (ok) { setMessage(""); setCustom(""); onClose(); onDonated?.(cents); }
   };
 
   return (
@@ -88,7 +91,7 @@ export function DonateSheet({ campaign, open, onClose }: { campaign: Campaign; o
         <div className="rounded-[20px] border border-line p-4">
           <div className="flex justify-between text-body"><span>Donation</span><span>{valid ? dollars(cents) : "—"}</span></div>
           {tip > 0 && <div className="mt-1 flex justify-between text-body"><span>Tip</span><span>{dollars(tip)}</span></div>}
-          <div className="mt-2 flex justify-between border-t border-line pt-2 text-headline font-semibold"><span>Total</span><span>{valid ? dollars(cents + tip) : "—"}</span></div>
+          <div className="mt-2 flex justify-between border-t border-line pt-2 text-headline font-semibold"><span>Total</span><span className="tabular-nums">{valid ? dollars(shown) : "—"}</span></div>
         </div>
 
         <Button onClick={submit} disabled={!valid || busy} className="w-full">{busy ? "One moment…" : `Donate ${valid ? dollars(cents + tip) : ""}`}</Button>

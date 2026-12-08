@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Portrait, Button, Empty, Sheet } from "@/components/ui";
-import { CampaignRow, STATUS_LABEL } from "@/components/campaign-card";
+import { CampaignRow, StatusPill } from "@/components/campaign-card";
 import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
 
@@ -58,7 +58,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           <Link href="/profile/account" className="flex-1"><Button variant="tinted" className="w-full"><Edit className="h-6 w-6" />Edit profile</Button></Link>
         ) : (
           <>
-            <Button variant={iFollow ? "tinted" : "filled"} className="flex-1" onClick={() => setFollow(p.id, !iFollow)}>{iFollow ? "Following" : "Follow"}</Button>
+            <Button variant={iFollow ? "tinted" : "filled"} className="flex-1 transition-colors duration-300 ease-ios" onClick={() => setFollow(p.id, !iFollow)}>{iFollow ? "Following" : "Follow"}</Button>
             <Button variant="tinted" className="flex-1" onClick={message} disabled={!p.allowRequests}>{p.allowRequests ? "Message" : "No messages"}</Button>
           </>
         )}
@@ -72,7 +72,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           <h2 className="mb-2.5 text-title3 font-semibold">Campaigns</h2>
           <div className="flex flex-col gap-2.5">
             {p.campaigns.map((c) => (
-              <CampaignRow key={c.id} c={c} right={c.status !== "active" ? <span className="shrink-0 rounded-full border border-line px-3 py-1 text-footnote">{STATUS_LABEL[c.status]}</span> : undefined} />
+              <CampaignRow key={c.id} c={c} right={c.status !== "active" ? <StatusPill status={c.status} /> : undefined} />
             ))}
             {!p.campaigns.length && <p className="text-subhead text-charcoal-60">{me.student ? "You don't have a campaign yet." : "Verify your student status on Fundraise to start a campaign."}</p>}
           </div>

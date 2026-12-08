@@ -6,9 +6,11 @@ import clsx from "clsx";
 import { Heart, Share, Flag, Ban, MoreHorizontal, Megaphone, Compass, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { category, dollars, progress } from "@/lib/categories";
-import { Avatar, Button, Empty, Progress, Sheet } from "@/components/ui";
+import { Avatar, Button, Empty, Progress, Sheet, Skeleton } from "@/components/ui";
 import { Cover, STATUS_LABEL } from "@/components/campaign-card";
 import { DonateSheet } from "@/components/donate-sheet";
+import { ThankYou } from "@/components/thank-you";
+import { Confetti, FadeImg, useCountUp } from "@/components/motion";
 import { Story } from "@/components/story";
 import { posStyle } from "@/lib/photo";
 import { storyText } from "@/components/rich-editor";
@@ -33,6 +35,23 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const [slide, setSlide] = useState(0);
   const [draft, setDraft] = useState("");
   const [expanded, setExpanded] = useState(false);
+  const [thanks, setThanks] = useState<number | null | false>(false);
+  // Raised amount counts up from what this browser saw last time.
+  const [seenFrom, setSeenFrom] = useState<number | null | undefined>(undefined);
+  const [celebrate, setCelebrate] = useState(false);
+  useEffect(() => {
+    if (!c) return;
+    const key = `fs:seen:${c.id}`;
+    try {
+      const prev = localStorage.getItem(key);
+      setSeenFrom(prev === null ? null : Number(prev));
+      localStorage.setItem(key, String(c.raisedCents));
+      // Student sees confetti once when their goal is reached.
+      const gk = `fs:goal:${c.id}`;
+      if (c.student.id === me.id && c.raisedCents >= c.goalCents && !localStorage.getItem(gk)) { localStorage.setItem(gk, "1"); setCelebrate(true); }
+    } catch { setSeenFrom(null); }
+  }, [c?.id, c?.raisedCents]); // eslint-disable-line react-hooks/exhaustive-deps
+  const raisedShown = useCountUp(c && seenFrom !== undefined ? c.raisedCents : null, seenFrom);
   const storyRef = useRef<HTMLDivElement>(null);
   const [storyClipped, setStoryClipped] = useState(false);
   useEffect(() => {
@@ -52,20 +71,24 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   useEffect(() => {
     if (!sessionId) return;
     confirmDonation(sessionId, id).then((ok) => {
-      showToast(ok ? "Thank you for your donation" : "We're confirming your donation. It can take a minute to appear.");
+      let cents: number | null = null;
+      try { const d = JSON.parse(sessionStorage.getItem("fs:lastDonation") ?? "null"); if (d?.campaignId === id) cents = d.cents; } catch {}
+      if (ok) setThanks(cents); else showToast("We're confirming your donation. It can take a minute to appear.");
       router.replace(`/campaign/${id}`);
       load();
     });
   }, [sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (c === undefined) return <div className="grid h-[60vh] place-items-center text-subhead text-charcoal-60">Loading…</div>;
-  if (c === null) return <Empty icon={<Compass className="h-6 w-6" />} title="Campaign not found" text="It may have been removed or isn't public yet." action={<Link href="/explore"><Button variant="tinted">Back to Explore</Button></Link>} />;
+  if (c === undefined) return <CampaignSkeleton />;
+  if (c === null) return <Empty icon={<Compass className="h-6 w-6" />} title="Campaign not found" text="It may have been removed or isn't public yet." action={<Link href="/explore"><Button variant="tinted">Back to Donate</Button></Link>} />;
 
   const mine = c.student.id === me.id;
   const first = c.student.name.split(" ")[0];
   const pct = progress(c.raisedCents, c.goalCents);
   const photos = [c.coverUrl, ...c.photos].filter((u): u is string => Boolean(u));
   const live = c.status === "active";
+  const goalReached = c.raisedCents >= c.goalCents;
+  const recent24 = c.recent.filter((d) => Date.now() - +new Date(d.createdAt) < 864e5).reduce((n, d) => n + d.amountCents, 0);
   const profileHref = `/u/${c.student.username ?? c.student.id}`;
 
   const share = async () => {
@@ -93,9 +116,8 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4"
             onScroll={(e) => { const el = e.currentTarget; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth; setSlide(Math.max(0, Math.min(photos.length - 1, el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? photos.length - 1 : Math.round((el.scrollLeft + el.clientWidth / 2 - 16 - w / 2) / (w + 10))))); }}>
             {photos.length ? photos.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} style={posStyle(url)}
-                className={clsx("aspect-square shrink-0 rounded-[20px] object-cover", photos.length > 1 ? "w-[calc(100%-36px)]" : "w-full", i === 0 ? "snap-start" : i === photos.length - 1 ? "snap-end" : "snap-center")} />
+              <FadeImg key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} style={posStyle(url)}
+                className={clsx("aspect-square shrink-0 rounded-[20px] object-cover", photos.length > 1 ? "w-[calc(100%-36px)] md:w-[440px]" : "w-full md:w-[440px]", i === 0 ? "snap-start" : i === photos.length - 1 ? "snap-end" : "snap-center")} />
             )) : <Cover campaign={c} className="aspect-square w-full shrink-0 rounded-[20px]" iconClass="h-20 w-20" />}
           </div>
           {photos.length > 1 && (
@@ -112,7 +134,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           {c.status === "pending" && "Our team is reviewing this campaign. It goes public once approved."}
           {c.status === "draft" && "Only you can see this draft."}
           {c.status === "rejected" && (c.reviewNote ? `Reviewer note: ${c.reviewNote}` : "Edit the campaign and resubmit it for review.")}
-          {c.status === "closed" && "This campaign is no longer accepting donations."}
+          {c.status === "closed" && `This campaign closed${c.closedAt ? ` on ${new Date(c.closedAt).toLocaleDateString("en-US", { month: "long", day: "numeric" })}` : ""} and no longer accepts donations. It raised ${dollars(c.raisedCents)} from ${c.supporters} ${c.supporters === 1 ? "supporter" : "supporters"}.${mine ? "" : ` You can still follow ${first} or read updates below.`}`}
         </div>
       )}
 
@@ -131,7 +153,9 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
 
       {/* Funding */}
       <div className="mx-4 mt-5 rounded-[20px] border border-line p-4">
-        <p className="text-title3 font-semibold">{dollars(c.raisedCents)} <span className="text-body font-normal text-charcoal-60">raised of {dollars(c.goalCents)}</span></p>
+        {goalReached && <p className="mb-2 inline-flex rounded-full border border-money px-3 py-1 text-footnote text-money">Goal reached</p>}
+        <p className="text-title3 font-semibold"><span className="tabular-nums text-money">{dollars(raisedShown)}</span> <span className="text-body font-normal text-charcoal-60">raised of {dollars(c.goalCents)}</span></p>
+        {recent24 > 0 && <p className="mt-1 text-footnote text-charcoal-60"><span className="font-semibold text-money">{dollars(recent24)}</span> raised in the last 24 hours</p>}
         <Progress value={pct} className="mt-3" />
         <div className="mt-3 flex text-center">
           <div className="flex-1"><div className="text-headline font-semibold">{pct}%</div><div className="text-caption text-charcoal-60">of goal</div></div>
@@ -213,13 +237,15 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         Fellowsheap verifies student enrollment by school email and reviews every campaign before it goes live. Donations are gifts to the student and aren&apos;t tax-deductible.
       </p>
 
-      <DonateSheet campaign={c} open={sheet === "donate"} onClose={() => { setSheet(null); load(); }} />
+      <DonateSheet campaign={c} open={sheet === "donate"} onClose={() => { setSheet(null); load(); }} onDonated={(cents) => setThanks(cents)} />
+      <ThankYou campaign={c} amountCents={thanks || null} open={thanks !== false} onClose={() => setThanks(false)} />
+      <Confetti run={celebrate} />
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title="Campaign" hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
           <button onClick={share} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Share className="h-6 w-6" />Share campaign</button>
           {signedIn && (
-            <button onClick={() => { toggleSave(c.id); setSheet(null); }} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest">
-              <Heart className={clsx("h-6 w-6", saved.includes(c.id) && "fill-current")} />{saved.includes(c.id) ? "Remove bookmark" : "Bookmark campaign"}
+            <button onClick={() => { toggleSave(c.id); setTimeout(() => setSheet(null), 380); }} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest">
+              <Heart key={String(saved.includes(c.id))} className={clsx("h-6 w-6", saved.includes(c.id) && "animate-pop fill-current")} />{saved.includes(c.id) ? "Remove bookmark" : "Bookmark campaign"}
             </button>
           )}
           {!mine && signedIn && (
@@ -232,6 +258,18 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         </div>
       </Sheet>
       <ReportSheet open={sheet === "report"} onClose={() => setSheet(null)} name={first} subjectId={c.student.id} campaignId={c.id} />
+    </div>
+  );
+}
+
+function CampaignSkeleton() {
+  return (
+    <div className="px-4" aria-busy="true" aria-label="Loading campaign">
+      <Skeleton className="aspect-square w-full rounded-[20px]" />
+      <Skeleton className="mt-5 h-3 w-24" />
+      <Skeleton className="mt-2 h-7 w-4/5" />
+      <Skeleton className="mt-4 h-[78px] w-full rounded-[20px]" />
+      <Skeleton className="mt-5 h-[132px] w-full rounded-[20px]" />
     </div>
   );
 }
