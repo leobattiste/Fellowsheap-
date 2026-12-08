@@ -21,7 +21,7 @@ export default function Welcome() {
 
       <ul className="mt-9 space-y-5">
         {[
-          { Icon: Compass, t: "Explore", d: "Find campaigns from verified college students." },
+          { Icon: Compass, t: "Donate", d: "Find campaigns from verified college students." },
           { Icon: HandHelping, t: "Fundraise", d: "Verify your school email and ask for help with an essential need." },
           { Icon: MessageCircle, t: "Connect", d: "Send encouragement and advice privately. No donation needed, and no reply owed." },
         ].map(({ Icon, t, d }) => (

@@ -91,11 +91,11 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       <div className="px-4">
         <div className="relative">
           <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4"
-            onScroll={(e) => { const el = e.currentTarget; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth; setSlide(Math.round(el.scrollLeft / (w + 10))); }}>
+            onScroll={(e) => { const el = e.currentTarget; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth; setSlide(Math.max(0, Math.min(photos.length - 1, el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? photos.length - 1 : Math.round((el.scrollLeft + el.clientWidth / 2 - 16 - w / 2) / (w + 10))))); }}>
             {photos.length ? photos.map((url, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={url + i} src={url} alt={`${c.title}, photo ${i + 1}`} style={posStyle(url)}
-                className={clsx("aspect-square shrink-0 snap-start rounded-[20px] object-cover", photos.length > 1 ? "w-[86%]" : "w-full")} />
+                className={clsx("aspect-square shrink-0 rounded-[20px] object-cover", photos.length > 1 ? "w-[calc(100%-36px)]" : "w-full", i === 0 ? "snap-start" : i === photos.length - 1 ? "snap-end" : "snap-center")} />
             )) : <Cover campaign={c} className="aspect-square w-full shrink-0 rounded-[20px]" iconClass="h-20 w-20" />}
           </div>
           {photos.length > 1 && (
@@ -154,7 +154,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         </button>
       </div>
 
-      <section className="mt-7 px-4">
+      <section className="mx-4 mt-7 border-t border-line pt-7">
         <h2 className="mb-2.5 text-title3 font-semibold">Story</h2>
         <div ref={storyRef} className={clsx("relative", !expanded && "max-h-[260px] overflow-hidden")}>
           <Story html={c.description} className="text-body leading-[24px]" />
@@ -165,7 +165,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         )}
       </section>
 
-      <section className="mt-7 px-4">
+      <section className="mx-4 mt-7 border-t border-line pt-7">
         <h2 className="mb-2.5 text-title3 font-semibold">Updates{c.updates.length ? ` (${c.updates.length})` : ""}</h2>
         {mine && (c.status === "active" || c.status === "closed") && (
           <div className="mb-3 rounded-[20px] border border-line p-4">
@@ -189,7 +189,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         ) : <p className="text-subhead text-charcoal-60">{mine ? "Post an update to thank supporters and share progress." : `No updates from ${first} yet.`}</p>}
       </section>
 
-      <section className="mt-7 px-4">
+      <section className="mx-4 mt-7 border-t border-line pt-7">
         <h2 className="mb-2.5 text-title3 font-semibold">Supporters</h2>
         {c.recent.length ? (
           <div className="flex flex-col gap-2.5">

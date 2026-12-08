@@ -36,7 +36,7 @@ export default function Explore() {
   return (
     <div>
       <div className="px-4 pb-1 pt-0.5">
-        <h1 className="text-largetitle font-bold">Explore</h1>
+        <h1 className="text-largetitle font-bold">Donate</h1>
       </div>
 
       <div className="flex gap-2 px-4 pt-3">
@@ -85,7 +85,7 @@ export default function Explore() {
             ? <Button variant="tinted" onClick={() => { setQ(""); setCat("all"); }}>Clear filters</Button>
             : <Link href="/fundraise"><Button variant="tinted">Start a campaign</Button></Link>} />
       ) : (
-        <div className="mt-4 flex flex-col gap-7 px-4 pb-6">
+        <div className="mt-4 flex flex-col gap-[10px] px-4 pb-6">
           {list.map((c) => <CampaignCard key={c.id} c={c} />)}
         </div>
       )}

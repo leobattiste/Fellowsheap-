@@ -8,7 +8,7 @@ import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
-  { href: "/explore", label: "Explore", Icon: Compass },
+  { href: "/explore", label: "Donate", Icon: Compass },
   { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
   { href: "/saved", label: "Bookmarks", Icon: Heart },

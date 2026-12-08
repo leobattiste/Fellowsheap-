@@ -41,13 +41,13 @@ export function SaveButton({ id, className }: { id: string; className?: string }
 /** Explore card: square cover on the left, details on the right. */
 export function CampaignCard({ c }: { c: Campaign }) {
   return (
-    <Link href={`/campaign/${c.id}`} className="pressable flex items-center gap-3.5 rounded-[20px] border border-line p-4">
-      <div className="aspect-square w-[108px] shrink-0 overflow-hidden rounded-[14px]">
+    <Link href={`/campaign/${c.id}`} className="pressable flex items-center gap-3.5 rounded-[20px] border border-line p-4 sm:block">
+      <div className="aspect-square w-[113px] shrink-0 overflow-hidden rounded-[14px] sm:w-full">
         <Cover campaign={c} className="h-full w-full" iconClass="h-8 w-8" />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 sm:mt-3">
         <p className="truncate text-footnote text-charcoal-60">{category(c.category).name}</p>
-        <h3 className="mt-0.5 line-clamp-2 text-headline font-semibold leading-snug">{c.title}</h3>
+        <h3 className="mt-0.5 line-clamp-2 text-[16px] font-semibold leading-[21px]">{c.title}</h3>
         <p className="mt-0.5 truncate text-subhead text-charcoal-60">{c.student.name}{c.location ? ` · ${c.location}` : ""}</p>
         <p className="mt-1.5 text-subhead text-charcoal-60"><span className="font-semibold text-forest">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)}</p>
       </div>
