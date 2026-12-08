@@ -130,6 +130,9 @@ Gray `#F1F1F1` blocks with a soft pulse, shaped like the content they replace. N
 ### Toasts
 Black pill near the bottom. It slides up, then fades out. One short sentence. Never use a toast for something the person must act on.
 
+### Avatars and photo fallbacks
+When a person, campaign or donation has no photo, `toneOf(id)` in `components/ui.tsx` gives a colorful two-hue gradient that is unique and stable per id. Initials and icons on it are always white. Lightness stays low (and lower still for bright hues like yellow and green) so white stays readable. Anonymous donors get their own gradient, keyed by the donation id. Don't add gray placeholder squares.
+
 ### Photos
 - Campaign photos are always shown **square**, cropped using the student's chosen position (`#p=x,y` in the URL; read with `posStyle()` from `lib/photo.ts`).
 - Campaign page carousel: one row, the next photo peeks in, 10px gap, the middle photos snap to center, dots below.
