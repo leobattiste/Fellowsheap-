@@ -116,7 +116,7 @@ function SupportersSection() {
           {list.map((s) => (
             <li key={s.id} className="rounded-[20px] border border-line p-4">
               <div className="flex items-center gap-3">
-                {s.person ? <Avatar person={s.person} size={44} /> : <span className="h-11 w-11 shrink-0 rounded-[22%] border border-line" aria-hidden />}
+                {s.person ? <Avatar person={s.person} size={44} /> : <Avatar person={{ id: s.id, name: "Anonymous" }} size={44} />}
                 <div className="min-w-0 flex-1">
                   {s.person
                     ? <Link href={`/u/${s.person.username ?? s.person.id}`} className="block truncate text-body font-semibold">{s.person.name}</Link>

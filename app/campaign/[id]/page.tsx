@@ -219,11 +219,12 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           <div className="flex flex-col gap-2.5">
             {c.recent.map((d) => (
               <div key={d.id} className="rounded-[20px] border border-line p-4">
-                <div className="flex items-center justify-between gap-3">
-                  {d.name && d.username
+                <div className="flex items-center gap-3">
+                  <Avatar person={{ id: d.username ?? d.id, name: d.name ?? "Anonymous" }} size={40} />
+                  <div className="min-w-0 flex-1">{d.name && d.username
                     ? <Link href={`/u/${d.username}`} className="text-body font-semibold">{d.name}</Link>
-                    : <span className="text-body font-semibold">{d.name ?? "Anonymous"}</span>}
-                  <span className="text-body">{dollars(d.amountCents)}</span>
+                    : <span className="text-body font-semibold">{d.name ?? "Anonymous"}</span>}</div>
+                  <span className="text-body font-semibold text-money">{dollars(d.amountCents)}</span>
                 </div>
                 {d.message && <p className="mt-1 text-subhead">{d.message}</p>}
                 <p className="mt-1 text-caption text-charcoal-60">{when(d.createdAt)}</p>

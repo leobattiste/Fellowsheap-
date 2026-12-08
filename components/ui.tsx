@@ -4,21 +4,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/components/hi";
-import { hashTone } from "@/lib/supabase";
 
 /* ───────── Avatars ───────── */
-// Fallback tones from the monotone palette when someone has no photo yet.
-const TONES: [string, string, string][] = [
-  ["#161616", "#4A4A4A", "#FFFFFF"],
-  ["#6B6B6B", "#A8A8A8", "#FFFFFF"],
-  ["#BDBDBD", "#E4E4E4", "#161616"],
-  ["#2B2B2B", "#5E5E5E", "#E4E4E4"],
-  ["#D4D4D4", "#EFEFEF", "#161616"],
-  ["#3A3A3A", "#8A8A8A", "#FFFFFF"],
-  ["#555555", "#9A9A9A", "#FFFFFF"],
-  ["#A8A8A8", "#D9D9D9", "#161616"],
-];
-export const toneOf = (id: string) => TONES[hashTone(id) % TONES.length];
+// Fallback when there's no photo: a colorful two-hue gradient, unique per id (person, campaign, donation).
+// Lightness is kept low enough (and lower for bright hues like yellow and green) that white initials and icons
+// always meet contrast.
+export const toneOf = (id: string): [string, string, string] => {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const hue = h % 360;
+  const hue2 = (hue + 35 + (h >> 9) % 50) % 360;
+  const bright = (x: number) => x >= 40 && x <= 200; // yellows, greens, cyans look lighter
+  const l1 = bright(hue) ? 30 : 40, l2 = bright(hue2) ? 34 : 46;
+  return [`hsl(${hue} 62% ${l1}%)`, `hsl(${hue2} 70% ${l2}%)`, "#FFFFFF"];
+};
 
 type Who = { id: string; name: string; avatarUrl?: string | null };
 

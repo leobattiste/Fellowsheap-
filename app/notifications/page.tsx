@@ -50,7 +50,7 @@ export default function Notifications() {
             return (
               <li key={n.id}>
                 <Link href={href} className="flex items-start gap-3 rounded-[20px] border border-line p-4">
-                  {n.actor ? <Avatar person={n.actor} size={44} /> : <span className="h-11 w-11 shrink-0 rounded-[22%] border border-line" aria-hidden />}
+                  {n.actor ? <Avatar person={n.actor} size={44} /> : <Avatar person={{ id: n.id, name: "Anonymous" }} size={44} />}
                   <div className="min-w-0 flex-1">
                     <p className={clsx("text-subhead", !n.read && "text-charcoal")}>{text}</p>
                     <p className="mt-1 text-caption text-charcoal-60">{relTime(n.createdAt)}</p>
