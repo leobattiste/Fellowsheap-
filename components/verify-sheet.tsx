@@ -5,7 +5,7 @@ import { Button, Sheet } from "./ui";
 
 /**
  * School email verification in a sheet. Step 1: email (skipped when a code is already on its way).
- * Step 2: the 6-digit code, or tap the link in the email.
+ * Step 2: the 6-digit code.
  */
 export function VerifySheet({ open, onClose, email: initial, autoSend }: { open: boolean; onClose: () => void; email?: string; autoSend?: boolean }) {
   const { me, requestSchoolCode, verifySchoolCode } = useApp();
@@ -40,15 +40,15 @@ export function VerifySheet({ open, onClose, email: initial, autoSend }: { open:
       <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
         {!sentTo ? (
           <>
-            <p className="text-subhead text-charcoal-60">Enter your school email ending in .edu. We&apos;ll email you a 6-digit code and a link. Use either one. Your school email stays private.</p>
+            <p className="text-subhead text-charcoal-60">Enter your school email ending in .edu. We&apos;ll email you a 6-digit code. Your school email stays private.</p>
             <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@school.edu"
               aria-label="School email" className="mt-4 h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60" />
             {error && <p className="mt-2 text-footnote text-[#D92D20]" role="alert">{error}</p>}
-            <Button className="mt-3 w-full" onClick={() => send()} disabled={busy || !email.includes("@")}>{busy ? "Sending…" : "Send code and link"}</Button>
+            <Button className="mt-3 w-full" onClick={() => send()} disabled={busy || !email.includes("@")}>{busy ? "Sending…" : "Send code"}</Button>
           </>
         ) : (
           <>
-            <p className="text-subhead text-charcoal-60">We sent a code and a link to <span className="font-semibold text-charcoal">{sentTo}</span>. Enter the code, or tap the link in the email. Both expire in 15 minutes.</p>
+            <p className="text-subhead text-charcoal-60">We sent a code to <span className="font-semibold text-charcoal">{sentTo}</span>. Enter the code below. It expires in 15 minutes.</p>
             <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="6-digit code"
               aria-label="Verification code" className="mt-4 h-[46px] w-full rounded-full border border-line px-4 text-body tracking-[.3em] outline-none placeholder:tracking-normal placeholder:text-charcoal-60" />
             {error && <p className="mt-2 text-footnote text-[#D92D20]" role="alert">{error}</p>}
