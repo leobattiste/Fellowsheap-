@@ -83,11 +83,11 @@ export function Landing() {
       <style>{`.fellowsheap-home :focus-visible { outline: 2px solid #161616 !important; outline-offset: 4px; } .fellowsheap-home summary:focus-visible { border-radius: 4px; } .fellowsheap-home input:focus-visible { outline-offset: 2px; }`}</style>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
-        <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3 border-b border-line"}>
+        <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3"}>
           <Link href="/" aria-label="Fellowsheap home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
             <a href="#how-it-works" className="hidden text-[15px] hover:underline sm:inline">How it works</a>
-            <Link href={start} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-[14px] text-forest hover:underline sm:text-[16px]">Start a campaign</Link>
+            <Link href={signedIn ? "/explore" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-[14px] text-forest hover:underline sm:text-[16px]">{signedIn ? "Open app" : "Sign in"}</Link>
           </nav>
         </div>
       </header>
@@ -100,9 +100,7 @@ export function Landing() {
           primaryAlt="College students holding books together on campus"
           secondaryAlt="Students gathered around a table"
           animation="subtle"
-          primaryCTA={{ ctaEnabled: true, text: "Start a campaign", link: start, variant: "default", onClick: enter }}
-          secondaryCTA={{ ctaEnabled: true, text: "Learn more", link: "#why", variant: "link" }}
-          note="Donations aren’t open yet."
+          primaryCTA={{ ctaEnabled: true, text: "Get early access", link: "#launch-signup", variant: "default" }}
         />
 
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
