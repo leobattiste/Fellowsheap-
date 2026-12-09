@@ -227,4 +227,4 @@ Rules:
 
 ## Email code authentication
 
-Email confirmation and email sign-in use six-digit codes, not action links. School verification is code-only. Password changes live at `/profile/password` under Settings and require email reauthentication. Email headers show Fellowsheap as text in Sunshiney with a cursive fallback. Code inputs support numeric keyboards, paste, one-time-code autofill, resend cooldowns and inline errors.
+Email confirmation and email sign-in use six-digit codes, not action links. School verification is code-only. Password changes live at `/profile/password` under Settings and require email reauthentication. Emails have no logo or wordmark header and use system fonts; the subject and body still identify Fellowsheap. Code inputs support numeric keyboards, paste, one-time-code autofill, resend cooldowns and inline errors.
