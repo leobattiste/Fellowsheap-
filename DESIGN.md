@@ -53,9 +53,9 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 
 | Class | Size / line | Use |
 |---|---|---|
-| `text-largetitle` | 34/41 bold | Page titles ("Donate", "Notifications") |
-| `text-title1` | 28/34 | Big moments (Thank you). Campaign title uses 28px bold |
-| `text-title2` | 22/28 bold | Step titles in the campaign form ("Before you start") |
+| `text-largetitle` | 34/41 semibold | Page titles ("Donate", "Notifications") |
+| `text-title1` | 28/34 | Big moments (Thank you). Campaign title uses 28px semibold |
+| `text-title2` | 22/28 semibold | Step titles in the campaign form ("Before you start") |
 | `text-title3` | 20/25 semibold | Section headings, form questions |
 | `text-headline` | 17/22 semibold | Emphasized labels |
 | `text-body` | 17/22 | Default text, controls |
@@ -64,7 +64,8 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 | `text-footnote` | 13/18 | Hints, meta, pills |
 | `text-caption` | 12/16 | Timestamps, tiny labels |
 
-- Controls (buttons, pills, inputs) use **regular** weight. Content (titles, names, amounts) uses **bold or semibold**.
+- Controls (buttons, pills, inputs) use **regular** weight. Content (titles, names, amounts) uses **semibold (600)**.
+- Semibold (600) is the maximum text weight throughout the site. Legacy bold, extrabold and black utility classes resolve to 600. Rich-text bold emphasis remains semantically intact and renders as semibold.
 - Use `tabular-nums` on numbers that animate or change.
 - No all-caps labels, no eyebrows above headings.
 
