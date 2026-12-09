@@ -19,7 +19,7 @@ body {
 /* The app column */
 .app-frame {
   /* Phones: the document itself scrolls, so content runs under Safari's floating bars like a native page */
-  @apply relative mx-auto min-h-[100dvh] w-full max-w-[430px] bg-cream md:max-w-[760px];
+  @apply relative mx-auto min-h-[100dvh] w-full max-w-[430px] bg-cream md:max-w-[760px] lg:max-w-none;
 }
 .app-scroll { @apply flex-1; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

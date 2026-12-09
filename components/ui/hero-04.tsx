@@ -47,7 +47,7 @@ export function Hero04({
   const vs = variantStyles[variant];
   return (
     <section className="relative isolate w-full overflow-hidden bg-cream">
-      <div className={cn("relative z-10 mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center px-5 sm:px-8 lg:grid-cols-2 lg:px-12", vs.section, vs.grid)} data-hero-animation={animation}>
+      <div className={cn("relative z-10 mx-auto grid w-full max-w-[1200px] lg:max-w-none grid-cols-1 items-center px-5 sm:px-8 lg:grid-cols-2 lg:px-12", vs.section, vs.grid)} data-hero-animation={animation}>
         <div className={cn("hero-04-copy flex min-w-0 flex-col items-start", vs.header)}>
           <h1 className={cn("w-full font-sans font-semibold leading-[1.02] tracking-[-0.055em] text-forest", vs.title)}>
             {title}{titleLine2 && <><br />{titleLine2}</>}

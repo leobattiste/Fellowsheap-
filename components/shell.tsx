@@ -87,7 +87,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
       {offline && (
-        <div className="fixed inset-x-0 top-0 z-[65] mx-auto w-full max-w-[430px] border-b border-line bg-cream px-4 py-2 text-center text-footnote md:max-w-[760px]" role="status">
+        <div className="fixed inset-x-0 top-0 z-[65] mx-auto w-full max-w-[430px] border-b border-line bg-cream px-4 py-2 text-center text-footnote md:max-w-[760px] lg:max-w-none" role="status">
           You&apos;re offline. Some things won&apos;t load until you reconnect.
         </div>
       )}
