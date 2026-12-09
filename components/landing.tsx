@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
-import { Plus, BadgeCheck, Compass, MessageCircle, UserCircle } from "@/components/hi";
+import { Plus, BadgeCheck, ChevronRight, Compass, MessageCircle, UserCircle } from "@/components/hi";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
-const wrap = "mx-auto w-full max-w-[1200px] px-4 sm:px-8 lg:px-10";
+const wrap = "mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12";
 const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-body font-normal text-cream disabled:opacity-60";
-const secondary = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-line bg-cream px-6 py-2.5 text-body font-normal text-forest";
-const heading = "text-[clamp(34px,5vw,58px)] font-bold leading-[1.06] tracking-[-0.045em]";
+const heading = "text-[clamp(34px,5vw,58px)] font-semibold leading-[1.06] tracking-[-0.045em]";
 const linkStyle = "underline decoration-line underline-offset-4 hover:decoration-forest";
 const features = [
   { Icon: Compass, name: "Campaigns", description: "Discover campaigns from college students, learn about their stories, contribute toward their everyday needs, save campaigns for later and stay informed through fundraising updates." },
@@ -37,6 +36,7 @@ const faqs = [
   ["When can I donate?", "Donations aren't open yet. Join the launch list and we'll email you when giving opens. We haven't announced a launch date."],
   ["How are campaigns reviewed?", "Students confirm access to their school email before submitting a campaign. Fellowsheap reviews campaigns before publication to check that they meet our fundraising guidelines. School-email verification does not independently confirm current enrollment or guarantee how funds will be used."],
   ["Where does my donation go, and what fees apply?", "When giving opens, payments will be handled by Stripe through the student's connected account. Students must complete Stripe's payout requirements. Fellowsheap does not charge students a platform fee; standard payment processing fees apply. Donors may choose to leave an optional tip to support Fellowsheap."],
+  ["Can I donate anonymously?", "Yes. When giving opens, you can choose to keep your identity private from the public."],
   ["Can I support students without donating?", "Once the platform launches, you can share campaigns, follow students and send encouragement through private messages, subject to their preferences."],
   ["Are contributions tax-deductible?", "No. Contributions are personal gifts to students, not tax-deductible charitable donations."],
 ];
@@ -83,20 +83,17 @@ export function Landing() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
         <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3 border-b border-line"}>
-          <Link href="/" aria-label="Fellowsheap home" className="shrink-0 text-[24px] leading-none sm:text-[30px]" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link>
+          <Link href="/" aria-label="Fellowsheap home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
-            <div className="hidden items-center gap-6 lg:flex">
-              { [["Why Fellowsheap", "#why"], ["Features", "#features"], ["How it works", "#how-it-works"], ["FAQs", "#faqs"]].map(([label, href]) => <a key={href} href={href} className="text-subhead hover:underline">{label}</a>) }
-              <Link href={signedIn ? "/explore" : "/sign-in"} onClick={enter} className="text-subhead hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
-            </div>
-            <Link href={start} onClick={enter} className="pressable inline-flex min-h-[46px] items-center whitespace-nowrap rounded-full border border-line px-3 text-[14px] font-normal text-forest sm:px-5 sm:text-[16px]">Start a campaign</Link>
+            <a href="#how-it-works" className="hidden text-[15px] hover:underline sm:inline">How it works</a>
+            <Link href={start} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-[14px] text-forest hover:underline sm:text-[16px]">Start a campaign</Link>
           </nav>
         </div>
       </header>
       <main id="main-content">
         <section className={wrap + " grid items-center gap-9 pb-12 pt-10 sm:pb-16 sm:pt-16 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-20"}>
           <div className="min-w-0">
-            <h1 className="max-w-[650px] text-[clamp(47px,6.8vw,88px)] font-bold leading-[1.02] tracking-[-0.055em]">Help a student keep going.</h1>
+            <h1 className="max-w-[650px] text-[clamp(47px,6.8vw,88px)] font-semibold leading-[0.98] tracking-[-0.055em]">Help a student keep going.</h1>
             <p className="mt-5 max-w-[480px] text-[18px] leading-[1.55] text-charcoal-60 sm:text-[21px]">Help cover groceries, rent and books, so college students have more room to focus on their education.</p>
             <form id="launch-signup" onSubmit={submit} className="mt-7 max-w-[520px] scroll-mt-6" aria-busy={state === "loading"}>
               <label htmlFor="launch-email" className="mb-2 block text-[15px] font-medium">Email address</label>
@@ -109,52 +106,44 @@ export function Landing() {
               <p id="launch-consent" className="mt-1 text-[13px] leading-5 text-charcoal-60">By signing up, you agree to receive launch updates from Fellowsheap. <Link href="/legal/privacy" onClick={enter} className={linkStyle}>Privacy policy</Link>.</p>
             </form>
           </div>
-          <figure className="min-w-0 overflow-hidden rounded-[14px] bg-sage-100">
+          <figure className="min-w-0 overflow-hidden rounded-card bg-sage-100">
             {/* Licensed stock campus photography, not Fellowsheap beneficiaries. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo} alt="College students holding books together on campus" width={1600} height={1067} fetchPriority="high" className="aspect-[5/4] w-full object-cover object-center sm:aspect-[4/3] lg:aspect-[4/5] lg:max-h-[650px]" />
           </figure>
         </section>
 
-        <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16"}>
-          <div className="grid gap-6 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-            <h2 className={heading}>The essentials add up.</h2>
-            <div className="space-y-4 text-[18px] leading-relaxed text-charcoal-60">
-              <p>Everyday expenses shouldn&apos;t stand in the way of education. Groceries, housing, books and transportation are all part of getting through college.</p>
-              <p>Fellowsheap gives students a dedicated place to ask for help with those costs and connect with people who want to see them succeed.</p>
+        <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
+          <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
+            <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
+            <div className="space-y-4 text-[18px] leading-[1.65] text-charcoal-60">
+              <p>Pursuing a college education comes with expenses that extend far beyond tuition. From groceries and housing to transportation and school supplies, covering everyday necessities can become a challenge for many students.</p>
+              <p>Fellowsheap was created to give students a dedicated place to ask for support and connect with people who want to see them succeed, so they can stay focused on their education.</p>
             </div>
           </div>
         </section>
 
-        <section id="features" className={wrap + " scroll-mt-6 py-12 sm:py-16"}>
-          <div className="border-t border-line pt-12">
-            <h2 className={heading + " max-w-[720px]"}>Different ways to support students.</h2>
-            <p className="mt-4 max-w-[650px] text-[18px] leading-relaxed text-charcoal-60">Discover the people behind each campaign and offer support throughout their educational journey. Here&apos;s what you&apos;ll be able to do when Fellowsheap launches.</p>
-            <div className="mt-8 grid gap-[10px] md:grid-cols-3">
-              {features.map(({ Icon, name, description }) => <article key={name} className="flex flex-col gap-4 rounded-card border border-line p-6 sm:p-7">
-                <div className="grid h-[46px] w-[46px] place-items-center rounded-full border border-line"><Icon aria-hidden="true" className="h-6 w-6" /></div>
-                <div><h3 className="text-title1 font-semibold tracking-tight">{name}</h3><p className="mt-3 text-body leading-relaxed text-charcoal-60">{description}</p></div>
-              </article>)}
-            </div>
+        <section id="features" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
+          <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
+            <div><h2 className={heading}>Different ways to support students.</h2><p className="mt-5 max-w-[470px] text-[18px] leading-[1.65] text-charcoal-60">Here&apos;s what you&apos;ll be able to do when Fellowsheap launches.</p></div>
+            <div className="divide-y divide-line border-y border-line">{features.map(({ Icon, name, description }) => <article key={name} className="flex items-start gap-4 py-6 sm:gap-6">
+              <Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
+              <div className="min-w-0 flex-1"><h3 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{name}</h3><p className="mt-2 text-[16px] leading-6 text-charcoal-60">{description}</p></div>
+            </article>)}</div>
           </div>
         </section>
 
-        <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16"}>
-          <div className="border-t border-line pt-12">
-            <h2 className={heading + " max-w-[780px]"}>Giving and receiving support made simple.</h2>
-            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:gap-16">
-              {journeys.map(({ name, steps }) => <article key={name} className="min-w-0">
-                <h3 className="text-title1 font-semibold">{name}</h3>
-                <ol className="mt-4 divide-y divide-line border-y border-line">{steps.map(([step, description], i) => <li key={step} className="flex items-start gap-4 py-5">
-                  <span aria-hidden="true" className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border border-line text-subhead tabular-nums">0{i+1}</span>
-                  <div className="min-w-0 flex-1"><h4 className="text-title3 font-semibold">{step}</h4><p className="mt-1.5 text-body leading-relaxed text-charcoal-60">{description}</p></div>
-                </li>)}</ol>
-              </article>)}
-            </div>
-            <div className="mt-8 flex items-start gap-3 text-subhead leading-6 text-charcoal-60">
-              <BadgeCheck aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
-              <p>Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
-            </div>
+        <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
+          <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
+            <h2 className={heading}>Giving and receiving support made simple.</h2>
+            <div className="space-y-9">{journeys.map(({ name, steps }) => <article key={name}>
+              <h3 className="mb-4 text-title1 font-semibold">{name}</h3>
+              <ol className="divide-y divide-line border-y border-line">{steps.map(([step, description], index) => <li key={step} className="flex items-start gap-4 py-6 sm:gap-6"><span aria-hidden="true" className="pt-0.5 text-[16px] tabular-nums text-forest">0{index+1}</span><div className="min-w-0 flex-1"><h4 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{step}</h4><p className="mt-2 text-[16px] leading-6 text-charcoal-60">{description}</p></div><ChevronRight aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-forest" /></li>)}</ol>
+            </article>)}</div>
+          </div>
+          <div className="mt-9 flex items-start gap-3 border-t border-line pt-6 text-[15px] leading-6 text-charcoal-60">
+            <BadgeCheck aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
+            <p>Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
           </div>
         </section>
 
@@ -166,12 +155,9 @@ export function Landing() {
         </section>
 
         <section className={wrap + " py-12 sm:py-16"}>
-          <div className="flex flex-col items-start justify-between gap-6 rounded-card border border-line p-6 sm:p-9 lg:flex-row lg:items-center">
-            <div><h2 className="text-[clamp(30px,4vw,46px)] font-semibold leading-tight tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[17px] leading-6 text-charcoal-60">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and tell us what you need support with.</p></div>
-            <div className="flex w-full shrink-0 flex-wrap gap-2 lg:w-auto">
-              <Link href={start} onClick={enter} className={button + " flex-1"}>Start a campaign</Link>
-              <a href="#launch-signup" onClick={() => { if (state !== "success" && state !== "loading") document.getElementById("launch-email")?.focus({ preventScroll: true }); }} className={secondary + " flex-1 whitespace-nowrap"}>Get launch updates</a>
-            </div>
+          <div className="flex flex-col items-start justify-between gap-6 border-y border-line py-10 sm:items-center lg:flex-row">
+            <div><h2 className="text-[clamp(30px,4vw,46px)] font-semibold leading-tight tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[17px] leading-6 text-charcoal-60">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
+            <Link href={start} onClick={enter} className={button + " shrink-0"}>Start a campaign</Link>
           </div>
         </section>
       </main>
