@@ -104,7 +104,7 @@ export function Landing() {
         />
 
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
+          <div className="grid w-full gap-7">
             <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
             <div className="space-y-4 text-[18px] leading-[1.65] text-charcoal-60">
               <p>Pursuing a college education comes with expenses that extend far beyond tuition. From groceries and housing to transportation and school supplies, covering everyday necessities can become a challenge for many students.</p>
@@ -114,9 +114,9 @@ export function Landing() {
         </section>
 
         <section id="features" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
-            <div><h2 className={heading}>Different ways to support students.</h2><p className="mt-5 max-w-[470px] text-[18px] leading-[1.65] text-charcoal-60">Here&apos;s what you&apos;ll be able to do when Fellowsheap launches.</p></div>
-            <div className="divide-y divide-line border-y border-line">{features.map(({ Icon, name, description }) => <article key={name} className="flex items-start gap-4 py-6 sm:gap-6">
+          <div className="grid w-full gap-7">
+            <div><h2 className={heading}>Different ways to support students.</h2><p className="mt-5 w-full text-[18px] leading-[1.65] text-charcoal-60">Here&apos;s what you&apos;ll be able to do when Fellowsheap launches.</p></div>
+            <div className="w-full">{features.map(({ Icon, name, description }) => <article key={name} className="flex items-start gap-4 py-6 sm:gap-6">
               <Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
               <div className="min-w-0 flex-1"><h3 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{name}</h3><p className="mt-2 text-[16px] leading-6 text-charcoal-60">{description}</p></div>
             </article>)}</div>
@@ -124,35 +124,35 @@ export function Landing() {
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
+          <div className="grid w-full gap-7">
             <h2 className={heading}>Giving and receiving support made simple.</h2>
             <div className="space-y-9">{journeys.map(({ name, steps }) => <article key={name}>
               <h3 className="mb-4 text-title1 font-semibold">{name}</h3>
-              <ol className="divide-y divide-line border-y border-line">{steps.map(([step, description], index) => <li key={step} className="flex items-start gap-4 py-6 sm:gap-6"><span aria-hidden="true" className="pt-0.5 text-[16px] tabular-nums text-forest">0{index+1}</span><div className="min-w-0 flex-1"><h4 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{step}</h4><p className="mt-2 text-[16px] leading-6 text-charcoal-60">{description}</p></div><ChevronRight aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-forest" /></li>)}</ol>
+              <ol className="w-full">{steps.map(([step, description], index) => <li key={step} className="flex items-start gap-4 py-6 sm:gap-6"><span aria-hidden="true" className="pt-0.5 text-[16px] tabular-nums text-forest">0{index+1}</span><div className="min-w-0 flex-1"><h4 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{step}</h4><p className="mt-2 text-[16px] leading-6 text-charcoal-60">{description}</p></div><ChevronRight aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-forest" /></li>)}</ol>
             </article>)}</div>
           </div>
-          <div className="mt-9 flex items-start gap-3 border-t border-line pt-6 text-[15px] leading-6 text-charcoal-60">
+          <div className="mt-9 flex items-start gap-3 text-[15px] leading-6 text-charcoal-60">
             <BadgeCheck aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
             <p>Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
           </div>
         </section>
 
         <section id="faqs" className={wrap + " py-12 sm:py-16"}>
-          <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
+          <div className="grid w-full gap-7">
             <h2 className={heading}>Frequently asked questions.</h2>
-            <div className="border-t border-line">{faqs.map(([question, answer]) => <details key={question} className="group border-b border-line"><summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-medium leading-6 [&::-webkit-details-marker]:hidden">{question}<Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-forest transition-transform group-open:rotate-45" /></summary><p className="pb-5 pr-7 text-[16px] leading-7 text-charcoal-60">{answer}</p></details>)}</div>
+            <div className="w-full">{faqs.map(([question, answer]) => <details key={question} className="group"><summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-medium leading-6 [&::-webkit-details-marker]:hidden">{question}<Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-forest transition-transform group-open:rotate-45" /></summary><p className="pb-5 text-[16px] leading-7 text-charcoal-60">{answer}</p></details>)}</div>
           </div>
         </section>
 
         <section className={wrap + " py-12 sm:py-16"}>
-          <div className="flex flex-col items-start justify-between gap-6 border-y border-line py-10 sm:items-center lg:flex-row">
+          <div className="flex w-full flex-col items-start gap-6">
             <div><h2 className="text-[clamp(30px,4vw,46px)] font-semibold leading-tight tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[17px] leading-6 text-charcoal-60">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
             <Link href={start} onClick={enter} className={button + " shrink-0"}>Start a campaign</Link>
           </div>
           <div className="mt-7">
             <h3 className="text-title3 font-semibold">Get launch updates</h3>
             <p className="mt-2 text-subhead text-charcoal-60">Join the supporter launch list to hear when giving opens.</p>
-            <form id="launch-signup" onSubmit={submit} className="mt-4 max-w-[520px] scroll-mt-6" aria-busy={state === "loading"}>
+            <form id="launch-signup" onSubmit={submit} className="mt-4 w-full scroll-mt-6" aria-busy={state === "loading"}>
               <label htmlFor="launch-email" className="mb-2 block text-[15px] font-medium">Email address</label>
               <div className="flex flex-col gap-2 xl:flex-row">
                 <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-consent launch-note launch-feedback" className="min-h-[46px] w-full min-w-0 rounded-full border border-line bg-cream px-4 text-[16px] placeholder:text-charcoal-60 disabled:opacity-70" />
@@ -168,7 +168,7 @@ export function Landing() {
       <footer className={wrap + " pb-[calc(28px+var(--safe-bottom))] pt-2"}>
         <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
           <div><Link href="/" className="inline-block text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link><p className="mt-2 text-[13px] text-charcoal-60">© 2026 Fellowsheap.</p></div>
-          <nav aria-label="Footer" className="flex max-w-[650px] flex-wrap gap-x-5 gap-y-4 text-[14px] text-charcoal-60">{[["Help","/help"],["Start a campaign",start],[signedIn ? "Open app" : "Sign in",signedIn ? "/explore" : "/sign-in"],["Guidelines","/legal/guidelines"],["Terms","/legal/terms"],["Privacy","/legal/privacy"]].map(([label, href]) => <Link key={label} href={href} onClick={enter} className="hover:underline">{label}</Link>)}</nav>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-4 text-[14px] text-charcoal-60">{[["Help","/help"],["Start a campaign",start],[signedIn ? "Open app" : "Sign in",signedIn ? "/explore" : "/sign-in"],["Guidelines","/legal/guidelines"],["Terms","/legal/terms"],["Privacy","/legal/privacy"]].map(([label, href]) => <Link key={label} href={href} onClick={enter} className="hover:underline">{label}</Link>)}</nav>
         </div>
         <p className="mt-6 text-[12px] leading-5 text-charcoal-60">Campus photograph: <a href="https://www.pexels.com/photo/diverse-group-of-students-holding-books-on-campus-32213304/" className={linkStyle}>Yusuf Çelik / Pexels</a> · <a href="https://images.unsplash.com/photo-1523240795612-9a054b0db644" className={linkStyle}>Mikael Kristenson / Unsplash</a>. Illustrative stock photography.</p>
       </footer>
