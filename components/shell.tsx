@@ -74,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             ) : (
               <Link href="/sign-in" className="mr-1 grid h-[46px] place-items-center rounded-full px-3 text-body text-forest">Sign in</Link>
             )}
-            <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn}>
+            <button onClick={() => setMenu(true)} aria-label="Menu" aria-expanded={menu} aria-haspopup="dialog" className={iconBtn}>
               <Menu className="h-6 w-6" />
               {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-alert" />}
             </button>
@@ -92,7 +92,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <Toast text={toast} />
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto">
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto" desktopDrawer>
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
           {tabs.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");

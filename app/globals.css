@@ -88,3 +88,30 @@ a:focus-visible:not([class*="border"]), button:focus-visible:not([class*="border
 .story iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border-radius: 14px; }
 .story p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: rgba(26,26,26,.5); float: left; height: 0; pointer-events: none; }
 .story .ProseMirror-selectednode { outline: 2px solid #161616; border-radius: 14px; }
+
+/* The main navigation becomes a right-side drawer on desktop. */
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@media (min-width: 1024px) {
+  .sheet-desktop-drawer {
+    inset: 0 0 0 auto;
+    width: 380px;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border-left: 1px solid #DCDCDC;
+    animation: drawer-in .35s cubic-bezier(.32,.72,0,1);
+  }
+  .sheet-desktop-drawer .sheet-drag-handle { display: none; }
+  .sheet-desktop-drawer .sheet-heading {
+    height: 76px;
+    flex-shrink: 0;
+    justify-content: flex-start;
+    padding-left: 24px;
+    border-bottom: 1px solid #DCDCDC;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .sheet-desktop-drawer { animation: none; }
+}
