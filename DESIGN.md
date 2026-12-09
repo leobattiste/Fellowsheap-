@@ -6,9 +6,9 @@ Fellowsheap is a fundraising site for college students' everyday needs. The look
 
 ---
 
-## Homepage exception (public route `/` only)
+## Public homepage (route `/` only)
 
-The supporter-first prelaunch homepage uses warm ivory `#F7F5EF`, deep green `#2F5141` for links and primary actions, near-black `#1A1A1A` text, muted `#424940` copy, and restrained `#D8D8CF` separators. Keep Switzer, the Sunshiney wordmark, rounded 48px minimum controls and 20px photo corners. The homepage has its own full-width layout, no hamburger, and one attributed campus photograph. Its only primary conversion is consented launch-update signup; the student link is secondary. No live donation claims, fake campaigns, promotional black panels or duplicate walkthroughs. These are local homepage values, not new global tokens; all app screens retain the monochrome system and existing payment behavior.
+The landing page follows the same monochrome tokens, Switzer type, Sunshiney wordmark, 46px rounded controls, 20px cards, 14px image corners and Hugeicons as the app. The warm ivory/deep green palette is no longer used. Its marketing layout may expand to 1200px on desktop with 16px mobile page padding and larger responsive headings; app pages retain the existing column widths. Sections: header, hero, Why Fellowsheap, Features (Campaigns, Messages, Profiles, written for visitors), How it works (separate student and donor journeys), FAQs, student recruitment CTA, footer. The hero retains the consented supporter launch signup, one attributed campus photograph, and an explicit prelaunch notice. The closing CTA prioritizes student campaign creation and also links to the signup. No fake campaigns, live donation claims, or changes to the app/payment behavior. Keep mobile header minimal without a hamburger.
 
 ## 1. Principles
 
