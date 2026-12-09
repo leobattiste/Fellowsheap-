@@ -76,6 +76,64 @@ if (!report[0].passed) {
       await stripe.checkout.sessions.expire(session.id, {}, { stripeAccount: account });
       return { createdAndExpired: true };
     });
+    if (process.env.STRIPE_SMOKE_PAYMENTS === "true") {
+      // Only the synthetic account created above receives these official Stripe test fixtures.
+      await check("synthetic_identity_setup", async () => {
+        const updated = await stripe.v2.core.accounts.update(account, { identity: {
+          individual: { given_name: "Jenny", surname: "Rosen", email: "fellowsheap-stripe-smoke@example.test",
+            date_of_birth: { day: 1, month: 1, year: 1990 }, phone: "+15555555555",
+            address: { line1: "address_full_match", city: "South San Francisco", state: "CA", postal_code: "94080", country: "US" },
+            id_numbers: [{ type: "us_ssn", value: "000000000" }],
+          },
+          attestations: { terms_of_service: { account: { date: new Date().toISOString(), ip: "203.0.113.1" } } },
+        } });
+        assert.equal(updated.livemode, false);
+        return { syntheticOnly: true };
+      });
+      await check("synthetic_bank_setup", async () => {
+        const bank = await stripe.accounts.createExternalAccount(account, { external_account: "btok_us_verified" },
+          { idempotencyKey: "fellowsheap-launch-smoke-20261209-bank-v1" });
+        assert.equal(bank.object, "bank_account");
+        return { syntheticOnly: true };
+      });
+      await check("connected_account_readiness", async () => {
+        const snapshot = await stripe.v2.core.accounts.retrieve(account, { include: ["configuration.merchant", "requirements"] });
+        const legacy = await stripe.accounts.retrieve(account);
+        assert.equal(snapshot.livemode, false);
+        return { cardStatus: snapshot.configuration?.merchant?.capabilities?.card_payments?.status,
+          payoutsEnabled: legacy.payouts_enabled, chargesEnabled: legacy.charges_enabled,
+          currentlyDue: legacy.requirements?.currently_due ?? [] };
+      });
+      const paid = await check("direct_card_payment_with_tip", async () => {
+        const payment = await stripe.paymentIntents.create({ amount: 1100, currency: "usd", payment_method: "pm_card_visa", confirm: true,
+          application_fee_amount: 100, automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+          metadata: { fellowsheap_test: "launch_smoke_20261209" },
+        }, { stripeAccount: account, idempotencyKey: "fellowsheap-launch-smoke-20261209-payment-v1" });
+        assert.equal(payment.livemode, false);
+        assert.equal(payment.status, "succeeded");
+        return { payment: payment.id };
+      });
+      if (paid) {
+        await check("direct_declined_card", async () => {
+          await assert.rejects(() => stripe.paymentIntents.create({ amount: 1000, currency: "usd", payment_method: "pm_card_chargeDeclined", confirm: true,
+            automatic_payment_methods: { enabled: true, allow_redirects: "never" },
+          }, { stripeAccount: account, idempotencyKey: "fellowsheap-launch-smoke-20261209-decline-v1" }), error => error.code === "card_declined");
+          return { declinedAsExpected: true };
+        });
+        await check("direct_partial_refund", async () => {
+          const refund = await stripe.refunds.create({ payment_intent: paid.payment, amount: 400, refund_application_fee: true },
+            { stripeAccount: account, idempotencyKey: "fellowsheap-launch-smoke-20261209-refund-part-v1" });
+          assert.equal(refund.status, "succeeded");
+          return { refundedCents: refund.amount };
+        });
+        await check("direct_remaining_refund", async () => {
+          const refund = await stripe.refunds.create({ payment_intent: paid.payment, amount: 700, refund_application_fee: true },
+            { stripeAccount: account, idempotencyKey: "fellowsheap-launch-smoke-20261209-refund-rest-v1" });
+          assert.equal(refund.status, "succeeded");
+          return { refundedCents: refund.amount };
+        });
+      }
+    }
   }
   console.log("SANDBOX_CHECKS", JSON.stringify(report));
 } else {
