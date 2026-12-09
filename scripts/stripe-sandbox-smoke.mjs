@@ -73,46 +73,38 @@ if (!report[0].passed) {
       }, { stripeAccount: account, idempotencyKey: "fellowsheap-launch-smoke-20261209-checkout-v1" });
       assert.equal(session.livemode, false);
       assert.ok(session.url);
-      await stripe.checkout.sessions.expire(session.id, {}, { stripeAccount: account });
+      const current = await stripe.checkout.sessions.retrieve(session.id, {}, { stripeAccount: account });
+      if (current.status === "open") await stripe.checkout.sessions.expire(session.id, {}, { stripeAccount: account });
+      else assert.equal(current.status, "expired");
       return { createdAndExpired: true };
     });
     if (process.env.STRIPE_SMOKE_PAYMENTS === "true") {
-      // Only the synthetic account created above receives these official Stripe test fixtures.
-      await check("synthetic_identity_setup", async () => {
-        const updated = await stripe.v2.core.accounts.update(account, { identity: {
-          individual: { given_name: "Jenny", surname: "Rosen", email: "fellowsheap-stripe-smoke@example.test",
-            date_of_birth: { day: 1, month: 1, year: 1990 }, phone: "+15555555555",
-            address: { line1: "address_full_match", city: "South San Francisco", state: "CA", postal_code: "94080", country: "US" },
-            id_numbers: [{ type: "us_ssn", value: "000000000" }],
-          },
-          attestations: { terms_of_service: { account: { date: new Date().toISOString(), ip: "203.0.113.1" } } },
-        } });
-        assert.equal(updated.livemode, false);
-        return { syntheticOnly: true };
-      });
-      await check("synthetic_bank_setup", async () => {
-        const bank = await stripe.accounts.createExternalAccount(account, { external_account: "btok_us_verified" },
-          { idempotencyKey: "fellowsheap-launch-smoke-20261209-bank-v1" });
-        assert.equal(bank.object, "bank_account");
-        return { syntheticOnly: true };
-      });
-      await check("connected_account_readiness", async () => {
+      const readiness = await check("connected_account_readiness", async () => {
         const snapshot = await stripe.v2.core.accounts.retrieve(account, { include: ["configuration.merchant", "requirements"] });
         const legacy = await stripe.accounts.retrieve(account);
         assert.equal(snapshot.livemode, false);
         return { cardStatus: snapshot.configuration?.merchant?.capabilities?.card_payments?.status,
           payoutsEnabled: legacy.payouts_enabled, chargesEnabled: legacy.charges_enabled,
-          currentlyDue: legacy.requirements?.currently_due ?? [] };
+          requirementsOutstanding: Boolean(legacy.requirements?.currently_due?.length) };
       });
-      const paid = await check("direct_card_payment_with_tip", async () => {
-        const payment = await stripe.paymentIntents.create({ amount: 1100, currency: "usd", payment_method: "pm_card_visa", confirm: true,
+      const pay = () => stripe.paymentIntents.create({ amount: 1100, currency: "usd", payment_method: "pm_card_visa", confirm: true,
           application_fee_amount: 100, automatic_payment_methods: { enabled: true, allow_redirects: "never" },
           metadata: { fellowsheap_test: "launch_smoke_20261209" },
         }, { stripeAccount: account, idempotencyKey: "fellowsheap-launch-smoke-20261209-payment-v1" });
+      if (readiness && !readiness.chargesEnabled) {
+        await check("unverified_account_rejects_payment", async () => {
+          await assert.rejects(pay, error => error.type === "StripeInvalidRequestError" && /cannot currently make charges/.test(error.message));
+          return { rejectedAsExpected: true };
+        });
+        report.push({ name: "completed_onboarding_payments_and_bank_payouts", status: "blocked",
+          reason: "Stripe collects identity, acceptance and bank details in its hosted UI. Complete the synthetic account's test onboarding before payment and payout UI testing." });
+      }
+      const paid = readiness?.chargesEnabled ? await check("direct_card_payment_with_tip", async () => {
+        const payment = await pay();
         assert.equal(payment.livemode, false);
         assert.equal(payment.status, "succeeded");
         return { payment: payment.id };
-      });
+      }) : null;
       if (paid) {
         await check("direct_declined_card", async () => {
           await assert.rejects(() => stripe.paymentIntents.create({ amount: 1000, currency: "usd", payment_method: "pm_card_chargeDeclined", confirm: true,
@@ -135,7 +127,6 @@ if (!report[0].passed) {
       }
     }
   }
-  console.log("SANDBOX_CHECKS", JSON.stringify(report));
-} else {
-  console.log("SANDBOX_CHECKS", JSON.stringify(report));
 }
+for (const result of report) console.log("SANDBOX_CHECK", JSON.stringify(result));
+if (report.some(result => result.passed === false)) process.exitCode = 1;
