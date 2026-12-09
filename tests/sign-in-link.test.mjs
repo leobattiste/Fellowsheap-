@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const {sendSignInLink}=createRequire(import.meta.url)('../lib/sign-in-link.ts');
+const fixture=(error=null)=>{const calls=[];return {calls,auth:{signInWithOtp:async p=>{calls.push(p);return {error}}}}};
+test('email-only requests normalize the address, forbid signup and reuse the supported return path',async()=>{const f=fixture();assert.equal((await sendSignInLink(f.auth,' Existing@Example.com ','https://www.fellowsheap.com')).sent,true);assert.deepEqual(f.calls,[{email:'existing@example.com',options:{shouldCreateUser:false,emailRedirectTo:'https://www.fellowsheap.com/profile/account?setup=1'}}]);});
+test('invalid addresses never request a link',async()=>{const f=fixture();assert.equal((await sendSignInLink(f.auth,'invalid','https://www.fellowsheap.com')).sent,false);assert.equal(f.calls.length,0);});
+test('unknown accounts use the same confirmation result as successful sends',async()=>{assert.deepEqual(await sendSignInLink(fixture({code:'user_not_found'}).auth,'unknown@example.com','https://www.fellowsheap.com'),await sendSignInLink(fixture().auth,'known@example.com','https://www.fellowsheap.com'));});
+test('rate limits and provider failures stay actionable without exposing provider details',async()=>{const r=await sendSignInLink(fixture({status:429}).auth,'known@example.com','https://www.fellowsheap.com');assert.equal(r.limited,true);const failed=await sendSignInLink(fixture({status:500,message:'internal details'}).auth,'known@example.com','https://www.fellowsheap.com');assert.equal(failed.sent,false);assert.ok(!failed.message.includes('internal'));});
+test('network failures propagate for UI retry handling',async()=>{await assert.rejects(sendSignInLink({signInWithOtp:async()=>{throw Error('offline')}},'known@example.com','https://www.fellowsheap.com'),/offline/);});

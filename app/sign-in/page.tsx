@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { getSupabase } from "@/lib/supabase";
 import { Button } from "@/components/ui";
+import { sendSignInLink } from "@/lib/sign-in-link";
 
 export default function SignInPage() {
   return <Suspense><SignIn /></Suspense>;
@@ -26,9 +27,28 @@ function SignIn() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<null | "confirm" | "reset">(null);
+  const [sent, setSent] = useState<null | "confirm" | "reset" | "signin">(null);
   const [confirmSchool, setConfirmSchool] = useState<null | { email: string; token?: string }>(null);
   const [code, setCode] = useState("");
+  const [linkCooldown, setLinkCooldown] = useState(0);
+  const sendingLink = useRef(false);
+  useEffect(() => {
+    if (!linkCooldown) return;
+    const timer = setTimeout(() => setLinkCooldown((n) => Math.max(0, n - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [linkCooldown]);
+  const emailLink = async () => {
+    if (busy || sendingLink.current || linkCooldown || !emailOk) return;
+    const sb = getSupabase();
+    if (!sb) return setError("Email sign-in links are available on the live site.");
+    sendingLink.current = true; setBusy(true); setError(null);
+    try {
+      const result = await sendSignInLink(sb.auth, email, location.origin);
+      if (!result.sent) { setError(result.message); if (result.limited) setLinkCooldown(60); return; }
+      finishOnboarding(); setLinkCooldown(60); setSent("signin");
+    } catch { setError("We couldn't send your sign-in link. Check your connection and try again."); }
+    finally { sendingLink.current = false; setBusy(false); }
+  };
 
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
   // A .edu address is treated as a school email even if they picked "No".
@@ -52,7 +72,7 @@ function SignIn() {
   };
 
   const submit = async () => {
-    if (!valid) return;
+    if (!valid || busy) return;
     setError(null);
     const sb = getSupabase();
     if (!sb) {
@@ -126,7 +146,7 @@ function SignIn() {
     <div className="px-4 pt-0.5">
       <h1 className="text-largetitle font-bold">Check your email</h1>
       <p className="mt-2 text-body text-charcoal-60">
-        {sent === "confirm" ? `We sent a confirmation link to ${email}. Open it to finish creating your account.` : `We sent a password reset link to ${email}.`}
+        {sent === "confirm" ? `We sent a confirmation link to ${email}. Open it to finish creating your account.` : sent === "signin" ? `If an account exists for ${email.trim().toLowerCase()}, you’ll receive a sign-in link. Open the latest email in this same browser and on this site.` : `We sent a password reset link to ${email}.`}
       </p>
       <button onClick={() => { setSent(null); switchTo("in"); }} className="mt-4 text-body text-forest underline underline-offset-4">Back to sign in</button>
     </div>
@@ -181,11 +201,12 @@ function SignIn() {
         </label>
 
         {mode === "in" && (
-          <button type="button" onClick={reset} className="-mt-2 self-end text-body text-forest">Forgot password?</button>
+          <button type="button" onClick={reset} disabled={busy} className="-mt-2 self-end text-body text-forest">Forgot password?</button>
         )}
         {error && <p className="text-footnote text-[#D92D20]" role="alert">{error}</p>}
 
         <Button type="submit" className="w-full" disabled={!valid || busy}>{busy ? "One moment…" : mode === "up" ? "Sign up" : "Sign in"}</Button>
+        {mode === "in" && <Button type="button" variant="tinted" className="w-full" disabled={!emailOk || busy || linkCooldown > 0} onClick={emailLink}>{linkCooldown ? `Send another link in ${linkCooldown}s` : "Email me a sign-in link"}</Button>}
       </form>
 
       {mode === "up" && (
