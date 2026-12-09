@@ -7,7 +7,7 @@
 - Forgotten passwords: sign in with an email code, then change the password in Settings. There is no password-reset action link.
 - Settings → Change password: send a code to the server-verified current account email. Recheck the current account, verify the one-time email code and matching account ID, require a real returned session, then update the password. Incorrect/expired/reused codes cannot reach the update step. The browser client retains the new verified session.
 - School verification: uses the existing database code verifier; the email and UI no longer include a link. The API sends the published Resend `fellowsheap-school-code` template with `CODE` supplied only by the server.
-- Six Supabase Auth templates and seven security notification templates use a Fellowsheap text wordmark in Sunshiney. Email clients without web-font support render the declared cursive fallback; exact Sunshiney rendering cannot be forced in every mail client without changing the logo to an image, which was not requested.
+- All email templates omit the logo/wordmark header and external font dependencies. The subject/body identify Fellowsheap using system fonts.
 
 ## Completed external setup
 
@@ -35,7 +35,7 @@ Dashboard alternative: save the six bodies/subjects under Auth → Email Templat
 
 1. Configure Supabase and verify the read-back. Confirm the published Resend school template is available to the existing sending key/domain.
 2. Merge this branch and wait for Vercel production readiness. Do not deploy the code-only UI against link-only emails.
-3. Use explicitly selected test recipients for a real signup and sign-in code test. Confirm Gmail/Outlook/college delivery, actual code-only content and Sunshiney fallback behavior. These tests have not been sent automatically.
+3. Use explicitly selected test recipients for a real signup and sign-in code test. Confirm Gmail/Outlook/college delivery, actual code-only content and logo-free layout. These tests have not been sent automatically.
 4. Test a code requested on one device and entered on another; invalid, expired and replayed codes; signup resend; stale/signed-out sessions; Settings password changes; and school verification. Make sure no password update is made after a failed code or account switch.
 5. Reconcile/close the older link-based auth PR #2 rather than deploying its competing link templates later.
 
