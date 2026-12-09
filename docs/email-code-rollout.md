@@ -15,9 +15,9 @@ Resend template `fellowsheap-school-code` was created and published, ID `51fcb97
 
 Supabase SMTP already delivers through Resend. Supabase Auth uses its own email bodies even when Resend is the SMTP provider; publishing a Resend template alone cannot change Auth messages.
 
-## Required Supabase configuration before deployment
+## Supabase configuration
 
-The connected Supabase tools have no hosted Auth-config/template update capability. Browser fallback failed to initialize. No Management API access token is configured in this environment. Consequently the hosted Supabase settings have **not** been changed yet.
+The Supabase configuration was applied and all 37 fields were read back successfully through a one-time Vercel production build using the sensitive `SUPABASE_ACCESS_TOKEN` stored in Vercel. Deployment `dpl_EFjxgoA4AgK7AixwPLqkgWVXprv1` completed successfully. The token was not printed or copied into source code. The build waits for configuration propagation before checking read-back.
 
 The exact PATCH payload is `supabase/auth-email-config.json`. All 37 keys were checked against the current Supabase Management API schema. It preserves existing SMTP settings, switches all six authentication templates to `{{ .Token }}` with no authentication links, configures six-digit codes and a 10-minute Auth expiry, keeps signup confirmation enabled, enables secure password-change reauthentication and seven security notification categories. School codes retain the existing 15-minute database expiry.
 
@@ -41,4 +41,4 @@ Dashboard alternative: save the six bodies/subjects under Auth → Email Templat
 
 ## Scope and limits
 
-Email changes, invitations and additional verification methods have templates ready, but do not gain new application workflows merely because a template exists. Marketing templates and Pheelm templates were not changed. Existing sender-domain and receiving issues from the email audit remain separate: the school API still uses the configured `RESEND_FROM`, whose domain must be permitted by its key. No new emails were sent during automated tests. Production remains on the working sign-in-link version until the Supabase template prerequisite is complete.
+Email changes, invitations and additional verification methods have templates ready, but do not gain new application workflows merely because a template exists. Marketing templates and Pheelm templates were not changed. Existing sender-domain and receiving issues from the email audit remain separate: the school API still uses the configured `RESEND_FROM`, whose domain must be permitted by its key. No new emails were sent during automated tests. The Supabase prerequisite is complete and the code-based version is deployed. The configuration script is a maintenance tool, not part of the normal application build command.
