@@ -29,7 +29,7 @@ export function billingConfiguration() {
   const mode = process.env.STRIPE_MODE;
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? process.env.STRIPE_PUBLISHABLE_KEY ?? null;
   const livemode = mode === "live" ? true : mode === "sandbox" ? false : null;
-  const keyMode = /^(sk|rk)_live_/.test(key) ? true : /^(sk|rk)_test_/.test(key) ? false : null;
+  const keyMode = /^(sk|rk)_live_/.test(key) ? true : /^(sk|rk|rkcs)_test_/.test(key) ? false : null;
   let error: string | null = null;
   if (livemode === null) error = "Stripe mode must be explicitly configured.";
   else if (keyMode === null) error = "A Stripe server key is required.";
@@ -37,6 +37,13 @@ export function billingConfiguration() {
   else if (!SECRET) error = "Payment recording is not configured.";
   else if (publishableKey && !publishableKey.startsWith(livemode ? "pk_live_" : "pk_test_")) error = "Stripe publishable key and mode do not match.";
   return { configured: error === null, livemode, error, publishableKey };
+}
+
+/** Live donations remain closed until the launch checks are complete. */
+export function donationsEnabled() {
+  const config = billingConfiguration();
+  return config.configured && Boolean(process.env.STRIPE_WEBHOOK_SECRET)
+    && (config.livemode === false || process.env.STRIPE_DONATIONS_ENABLED === "true");
 }
 
 export function paymentMode(): { livemode: boolean; mode: "sandbox" | "live" } {

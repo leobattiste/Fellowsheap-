@@ -73,3 +73,15 @@ test("return URLs use the configured origin and reject insecure deployment URLs"
     else process.env.NEXT_PUBLIC_SITE_URL = original;
   }
 });
+
+test("live donations need an explicit launch switch, while sandbox remains testable", async () => {
+  process.env.STRIPE_WEBHOOK_SECRET = "whsec_fixture";
+  configure("live", "rk_live_fixture", "pk_live_fixture");
+  delete process.env.STRIPE_DONATIONS_ENABLED;
+  assert.equal((await (await GET()).json()).configured,false);
+  process.env.STRIPE_DONATIONS_ENABLED="true";
+  assert.equal((await (await GET()).json()).configured,true);
+  delete process.env.STRIPE_DONATIONS_ENABLED;
+  configure("sandbox", "rkcs_test_fixture", "pk_test_fixture");
+  assert.equal((await (await GET()).json()).configured,true);
+});

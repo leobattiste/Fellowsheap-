@@ -40,6 +40,7 @@ Use a separate Stripe sandbox and matching development database for testing. The
 | Variable | Purpose |
 | --- | --- |
 | `STRIPE_MODE` | Required: `sandbox` or `live`. Must match server and publishable key modes. |
+| `STRIPE_DONATIONS_ENABLED` | Live checkout requires explicit `true` after launch validation; absent or `false` keeps donations closed. |
 | `STRIPE_SECRET_KEY` | Server-only restricted API key preferred. Never add `NEXT_PUBLIC_`. |
 | `STRIPE_PUBLISHABLE_KEY` | Public Stripe key returned only to the secure embedded-component initializer. `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is also supported. |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for the matching environment's connected-account webhook. |
@@ -91,4 +92,15 @@ Before enabling real donations, complete sandbox end-to-end checks with the actu
 
 Deploy the schema, configure the matching sensitive variables and webhook, then deploy the code in a nonproduction environment. Verify the account's crowdfunding eligibility and onboarding requirements with Stripe before enabling the live flow. Production rollout must use the intended live keys and live webhook secret together; a stored production key alone does not make the integration complete.
 
-No live account responsibility, payout schedule, bank destination, money movement, schema or webhook configuration was changed while preparing this implementation.
+No live account responsibility, payout schedule, bank destination or money movement was changed. Schema and webhook setup are recorded below.
+
+## Launch setup update
+
+- The payment ledger migration was applied to Supabase and private ledger reads were checked as denied to anonymous and authenticated clients.
+- Live connected-account webhook `we_1UkqKbGRQoSE5ZlTGctLYdlj` was created at the canonical `/api/stripe/webhook` endpoint; its signing secret is stored as a sensitive production variable.
+- Production mode and canonical site origin are configured. `STRIPE_DONATIONS_ENABLED=false` keeps live donations closed independently of onboarding/webhook configuration. A missing flag also fails closed.
+- The live platform account reports charges/payouts enabled and no currently overdue verification requirements. This is not proof of Stripe approval for the personal-crowdfunding use case.
+- Created a separate temporary sandbox `acct_1UknVGLWnf9qgovP`. Real test-mode successful payment, declined card, partial refund and remaining refund passed. Balance and Accounts v2 requests return permission errors until the sandbox is claimed. Thus no full application-to-Connect-to-bank-payout end-to-end pass is claimed. The sandbox expires December 16, 2026 unless claimed.
+- Claim the sandbox through Stripe's owner onboarding, then authorize CLI/connector access or provide a scoped sandbox key through the environment. Never use live payments or withdrawals as fake test data.
+- Initial rollout is US individuals aged 18+ with USD bank payouts. Existing signup terms attest adulthood; Stripe onboarding handles identity checks. No independent age-verification service was added.
+- Run all application/auth/database tests with `npm test`; run the production build and secret scan before rollout. Keep live donations closed until connected-account onboarding, balances, payout restrictions, refunds/disputes and delivery retries have been exercised with the claimed sandbox, and crowdfunding eligibility is confirmed.

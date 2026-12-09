@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 // Scan repository files, including new files, without displaying matched secrets.
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\0').filter(Boolean);
-const patterns = [/\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{20,}\b/, /\bwhsec_[A-Za-z0-9]{20,}\b/];
+const patterns = [/\b(?:sk|rk|rkcs)_(?:live|test)_[A-Za-z0-9]{20,}\b/, /\bwhsec_[A-Za-z0-9]{20,}\b/];
 let failures = 0;
 for (const file of new Set(files)) {
   let text;
