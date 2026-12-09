@@ -6,6 +6,10 @@ Fellowsheap is a fundraising site for college students' everyday needs. The look
 
 ---
 
+## Homepage exception (public route `/` only)
+
+The supporter-first prelaunch homepage uses warm ivory `#F7F5EF`, deep green `#2F5141` for links and primary actions, near-black `#1A1A1A` text, muted `#424940` copy, and restrained `#D8D8CF` separators. Keep Switzer, the Sunshiney wordmark, rounded 48px minimum controls and 20px photo corners. The homepage has its own full-width layout, no hamburger, and one attributed campus photograph. Its only primary conversion is consented launch-update signup; the student link is secondary. No live donation claims, fake campaigns, promotional black panels or duplicate walkthroughs. These are local homepage values, not new global tokens; all app screens retain the monochrome system and existing payment behavior.
+
 ## 1. Principles
 
 1. **Monochrome first.** White page, near-black text, light gray lines. Color only carries meaning (money, status, unread).

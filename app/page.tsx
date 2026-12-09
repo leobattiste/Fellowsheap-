@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Landing } from "@/components/landing";
 
 export const metadata: Metadata = {
-  title: "Fellowsheap | Help college students afford the essentials",
-  description: "A place for college students to raise money for everyday necessities. Create your campaign ahead of our public launch.",
+  title: "Fellowsheap | Help a student keep going",
+  description: "Help college students cover groceries, rent and books. Join the Fellowsheap launch list to hear when giving opens.",
 };
 
 export default function Home() { return <Landing />; }
