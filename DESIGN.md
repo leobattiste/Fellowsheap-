@@ -119,6 +119,7 @@ Outlined pill in the status color: Draft, In review, Live, Needs changes, Closed
 ### Sheets (`Sheet` in `components/ui.tsx`)
 - Bottom sheet, white, 20px top corners, drag handle. Detents: `large`, `medium`, `auto` (fits content).
 - Moves focus inside, traps Tab, closes on Escape, returns focus to the opener, locks page scroll.
+- Uses a native modal dialog so covered content is inert. Nested sheets keep focus and scroll locked until the last sheet closes; panels stay 430px wide while the page can grow to 760px.
 - Use for menus, Donate, Report, Verify, Thank you. Don't build custom modals.
 
 ### Empty states (`Empty`)
@@ -129,6 +130,7 @@ Gray `#F1F1F1` blocks with a soft pulse, shaped like the content they replace. N
 
 ### Toasts
 Black pill near the bottom. It slides up, then fades out. One short sentence. Never use a toast for something the person must act on.
+While a sheet is open, the toast renders inside the topmost native dialog so feedback stays visible above the backdrop. It moves back to the parent sheet or page when that sheet closes.
 
 ### Avatars and photo fallbacks
 When a person, campaign or donation has no photo, `toneOf(id)` in `components/ui.tsx` gives a colorful two-hue gradient that is unique and stable per id. Initials and icons on it are always white. Lightness stays low (and lower still for bright hues like yellow and green) so white stays readable. Anonymous donors get their own gradient, keyed by the donation id. Don't add gray placeholder squares.
@@ -182,6 +184,7 @@ Rules:
 | Campaign (`/campaign/[id]`) | Photo carousel, status note if not live, category, title, student card, funding box (raised in `money`, progress, %, supporters, to go, last 24h, Goal reached), Donate / Message / more menu (Share, Bookmark, Report, Block), Story, Updates, Supporters. Link previews come from `layout.tsx`. |
 | Thank you | Sheet after a confirmed donation: drawn check, amount, Share campaign, Done. |
 | Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, In progress, payout setup, Published, Supporters. |
+| Payouts (`/fundraise/payouts`) | Persistent link from Fundraise and Settings for verified students. Available balance, pending settlement, recent bank payouts, Stripe's secure withdrawal/account tools and a Stripe dashboard fallback. Loading uses shaped skeletons. Preview balances are explicitly fictional; sandbox balances are labeled as test funds. |
 | Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
 | Notifications | Grouped Today / This week / Earlier; unread dot in `alert`. |
 | Messages | Inbox / Requests pill tabs. |
@@ -195,6 +198,8 @@ Rules:
 - Errors say what happened and what to do: "You're offline. Reconnect and try the upload again."
 - Keep an action's name the same through the flow: "Submit campaign" leads to "Submitted for review".
 - Money: `$1,234` with no cents unless the amount has them (`dollars()` in `lib/categories.ts`).
+- Donation confirmation stays pending until the server confirms payment. Keep a visible retry action and the checkout return context while pending; show Thank you only after confirmation. A fictional preview donation may demonstrate that confirmed state without charging money.
+- Distinguish payment confirmation, funds pending settlement, available balance, and a bank payout on its way. Pending settlement cannot be withdrawn. A payout request does not mean the bank has received the money; arrival dates are estimates. Campaign goals are not a prerequisite for receiving available funds.
 - Categories (in order): Childcare, Clothing, Food, Healthcare, Housing, Personal Care, School Supplies, Technology, Transportation, Tuition & Fees, Utilities, Other.
 
 ---
@@ -202,6 +207,7 @@ Rules:
 ## 7. Accessibility checklist
 
 - Keyboard focus: the control's own border turns black; borderless controls get a thin black outline (`globals.css`).
+- Already-black selected bordered controls also get the thin outline, and custom radio/checkbox visuals show the hidden input's focus, so every control has visible keyboard feedback.
 - Every input and select has a name; field questions are linked with `aria-labelledby`.
 - Sheets trap focus and restore it on close.
 - Tap targets are at least 38px, usually 46px.

@@ -4,6 +4,24 @@ export type CategoryId =
 
 export type CampaignStatus = "draft" | "pending" | "active" | "rejected" | "closed";
 
+export type DonationConfirmation = "confirmed" | "pending" | "failed";
+
+/** Stripe's connected-account balance, separate from gross campaign totals. */
+export interface PayoutSummary {
+  configured: boolean;
+  connected: boolean;
+  livemode: boolean;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  requirementsDue: boolean;
+  status: "not_connected" | "restricted" | "pending" | "ready";
+  currency: "usd";
+  balance: { availableCents: number; pendingCents: number };
+  payoutSchedule: { interval: string };
+  payouts: { id: string; amountCents: number; currency: string; status: string; arrivalDate: number; createdAt: number }[];
+  bank?: { bankName: string; last4: string };
+}
+
 /** Anyone shown on the platform: a student, a supporter, a message partner. */
 export interface Person {
   id: string;

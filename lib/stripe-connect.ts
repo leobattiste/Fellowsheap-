@@ -1,0 +1,252 @@
+import type Stripe from "stripe";
+import { billingConfiguration, db, json, origin, SECRET, stripe, userFrom } from "@/lib/server";
+
+export class ConnectError extends Error {
+  constructor(message: string, public readonly status = 503) { super(message); }
+}
+
+interface Configuration {
+  configured: boolean;
+  livemode: boolean | null;
+  error: string | null;
+  publishableKey: string | null;
+}
+interface Mapping { account: string | null; enabled?: boolean; legacy?: boolean }
+interface Database {
+  rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
+}
+interface Dependencies {
+  configuration: () => Configuration;
+  database: () => Database;
+  client: () => Stripe;
+  user: (req: Request) => Promise<{ id: string; email?: string } | null>;
+  secret: () => string;
+  origin: (req: Request) => string;
+}
+interface Context { user: { id: string; email?: string }; config: Configuration & { livemode: boolean }; database: Database; client: Stripe }
+export interface ChargeReadiness {
+  accountId: string;
+  livemode: boolean;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  requirementsDue: boolean;
+  status: "restricted" | "pending" | "ready";
+}
+interface Snapshot extends ChargeReadiness { account: Stripe.Account; v2: boolean }
+
+const missingResource = (error: unknown) => Boolean(error && typeof error === "object" && "code" in error && error.code === "resource_missing");
+const sumUsd = (items: { amount: number; currency: string }[]) => items.filter((item) => item.currency === "usd").reduce((sum, item) => sum + item.amount, 0);
+const availableBank = (account: Stripe.Account) => account.external_accounts?.data.find((item): item is Stripe.BankAccount =>
+  item.object === "bank_account" && item.currency === "usd" && item.status !== "errored" && item.status !== "verification_failed");
+
+/** Injectable service keeps authentication, ownership, and Stripe account scoping in one place. */
+export function createConnectService(deps: Dependencies) {
+  const configured = () => {
+    const config = deps.configuration();
+    if (!config.configured || config.livemode === null || !deps.secret()) throw new ConnectError("Payouts are not configured yet. Please try again later.");
+    return { ...config, livemode: config.livemode };
+  };
+  const context = async (req: Request): Promise<Context> => {
+    const user = await deps.user(req);
+    if (!user) throw new ConnectError("Sign in first", 401);
+    const config = configured();
+    const database = deps.database();
+    const { data: student, error } = await database.rpc("is_student", { uid: user.id });
+    if (error) throw new ConnectError("We couldn't check your student verification. Try again.");
+    if (!student) throw new ConnectError("Verify your student email first", 403);
+    return { user, config, database, client: deps.client() };
+  };
+  const snapshot = async (accountId: string, client: Stripe, expectedMode: boolean): Promise<Snapshot> => {
+    const account = await client.accounts.retrieve(accountId);
+    if (account.deleted) throw new ConnectError("This payout account is no longer available.", 409);
+    let accountV2: Awaited<ReturnType<Stripe["v2"]["core"]["accounts"]["retrieve"]>> | null = null;
+    try {
+      accountV2 = await client.v2.core.accounts.retrieve(accountId, { include: ["configuration.merchant", "requirements"] });
+    } catch (error) {
+      // Newly created v1 accounts can take a few minutes to appear in Accounts v2.
+      // Preserve the account and onboarding access, but never infer charge readiness from v1.
+      if (!missingResource(error)) throw error;
+    }
+    const livemode = accountV2?.livemode ?? (await client.balance.retrieve({}, { stripeAccount: accountId })).livemode;
+    if (livemode !== expectedMode) throw new ConnectError("This payout account belongs to a different payment environment.", 409);
+    const cardStatus = accountV2?.configuration?.merchant?.capabilities?.card_payments?.status;
+    const chargesEnabled = !accountV2?.closed && cardStatus === "active";
+    const deadline = accountV2?.requirements?.summary?.minimum_deadline?.status;
+    const requirementsDue = deadline === "currently_due" || deadline === "past_due"
+      || Boolean(account.requirements?.currently_due?.length || account.requirements?.past_due?.length);
+    const payoutsEnabled = !accountV2?.closed && account.payouts_enabled && Boolean(availableBank(account));
+    const restricted = cardStatus === "rejected" || cardStatus === "restricted" || Boolean(accountV2?.closed)
+      || Boolean(account.requirements?.disabled_reason && account.requirements.disabled_reason !== "requirements.pending_verification");
+    return {
+      accountId, account, v2: Boolean(accountV2), livemode, chargesEnabled, payoutsEnabled, requirementsDue,
+      status: restricted ? "restricted" : chargesEnabled && payoutsEnabled && !requirementsDue ? "ready" : "pending",
+    };
+  };
+  const mapping = async (ctx: Context): Promise<Mapping | null> => {
+    const { data, error } = await ctx.database.rpc("server_payout_account", {
+      p_secret: deps.secret(), p_user: ctx.user.id, p_livemode: ctx.config.livemode,
+    });
+    if (error) throw new ConnectError("We couldn't load your payout account. Try again.");
+    return data as Mapping | null;
+  };
+  const ownedAccount = async (ctx: Context): Promise<Snapshot | null> => {
+    const row = await mapping(ctx);
+    if (!row?.account) return null;
+    try {
+      const result = await snapshot(row.account, ctx.client, ctx.config.livemode);
+      // Refresh cached readiness after returning from onboarding, even before its webhook.
+      // A verified legacy account is adopted without replacing its immutable account ID.
+      await persist(ctx, result.accountId, result.chargesEnabled);
+      return result;
+    } catch (error) {
+      // Only the unscoped legacy mapping may legitimately belong to another mode.
+      if (row.legacy && (missingResource(error) || (error instanceof ConnectError && error.status === 409))) return null;
+      throw error;
+    }
+  };
+  const persist = async (ctx: Context, accountId: string, enabled: boolean) => {
+    const { error } = await ctx.database.rpc("server_set_payout_account", {
+      p_secret: deps.secret(), p_user: ctx.user.id, p_account: accountId, p_enabled: enabled, p_livemode: ctx.config.livemode,
+    });
+    if (error) throw new ConnectError("We couldn't save your payout account. Try again to continue setup.");
+  };
+  const requireAccount = async (ctx: Context) => {
+    const account = await ownedAccount(ctx);
+    if (!account) throw new ConnectError("Set up your payout account first.", 409);
+    return account;
+  };
+
+  return {
+    async getChargeReadiness(accountId: string): Promise<ChargeReadiness> {
+      const config = configured();
+      const result = await snapshot(accountId, deps.client(), config.livemode);
+      return { accountId: result.accountId, livemode: result.livemode, chargesEnabled: result.chargesEnabled, payoutsEnabled: result.payoutsEnabled, requirementsDue: result.requirementsDue, status: result.status };
+    },
+    /** Refresh only an existing immutable mapping; webhook metadata never establishes ownership. */
+    async syncKnownPayoutAccount(accountId: string): Promise<void> {
+      const config = configured();
+      const database = deps.database();
+      const { data: owner, error: lookupError } = await database.rpc("server_payout_owner", {
+        p_secret: deps.secret(), p_account: accountId, p_livemode: config.livemode,
+      });
+      if (lookupError) throw new ConnectError("We couldn't load the payout account owner. Try again.");
+      if (!owner) return;
+      const readiness = await snapshot(accountId, deps.client(), config.livemode);
+      const { error } = await database.rpc("server_update_account_status", {
+        p_secret: deps.secret(), p_account: accountId, p_livemode: config.livemode, p_enabled: readiness.chargesEnabled,
+      });
+      if (error) throw new ConnectError("We couldn't update payout account readiness. Try again.");
+    },
+    async onboarding(req: Request) {
+      const ctx = await context(req);
+      const existing = await ownedAccount(ctx);
+      let accountId = existing?.accountId;
+      let useV2 = existing?.v2 ?? true;
+      if (!accountId) {
+        const account = await ctx.client.v2.core.accounts.create({
+          contact_email: ctx.user.email,
+          dashboard: "express",
+          identity: { country: "US", entity_type: "individual" },
+          configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+          defaults: {
+            currency: "usd",
+            responsibilities: { fees_collector: "stripe", losses_collector: "stripe" },
+            profile: { product_description: "Personal fundraising for college essentials on Fellowsheap", business_url: deps.origin(req) },
+          },
+          metadata: { fellowsheap_user: ctx.user.id },
+        }, { idempotencyKey: `fellowsheap-connect-v2-direct-${ctx.config.livemode ? "live" : "sandbox"}-${ctx.user.id}` });
+        if (account.livemode !== ctx.config.livemode) throw new ConnectError("Stripe returned an account from a different payment environment.", 409);
+        accountId = account.id;
+        // Do not return an onboarding link until ownership has been saved successfully.
+        await persist(ctx, accountId, false);
+        useV2 = true;
+      } else {
+        await persist(ctx, accountId, Boolean(existing?.chargesEnabled));
+      }
+      const refresh = `${deps.origin(req)}/fundraise/payouts?payouts=refresh`;
+      const back = `${deps.origin(req)}/fundraise/payouts?payouts=done`;
+      const link = useV2
+        ? await ctx.client.v2.core.accountLinks.create({ account: accountId, use_case: { type: "account_onboarding", account_onboarding: { refresh_url: refresh, return_url: back } } })
+        : await ctx.client.accountLinks.create({ account: accountId, type: "account_onboarding", refresh_url: refresh, return_url: back });
+      return { url: link.url };
+    },
+    async refresh(req: Request) {
+      const ctx = await context(req);
+      const account = await ownedAccount(ctx);
+      if (!account) return { enabled: false, payoutsEnabled: false, connected: false, requirementsDue: false, status: "not_connected", livemode: ctx.config.livemode };
+      await persist(ctx, account.accountId, account.chargesEnabled);
+      return { enabled: account.chargesEnabled, payoutsEnabled: account.payoutsEnabled, connected: true, requirementsDue: account.requirementsDue, status: account.status, livemode: account.livemode };
+    },
+    async summary(req: Request) {
+      const ctx = await context(req);
+      const account = await ownedAccount(ctx);
+      if (!account) return {
+        configured: true, connected: false, livemode: ctx.config.livemode, chargesEnabled: false, payoutsEnabled: false,
+        requirementsDue: false, status: "not_connected", currency: "usd", balance: { availableCents: 0, pendingCents: 0 }, payoutSchedule: { interval: "daily" }, payouts: [],
+      };
+      const scope = { stripeAccount: account.accountId };
+      const [balance, payouts, settings] = await Promise.all([
+        ctx.client.balance.retrieve({}, scope),
+        ctx.client.payouts.list({ limit: 20 }, scope),
+        ctx.client.balanceSettings.retrieve({}, scope),
+      ]);
+      if (balance.livemode !== ctx.config.livemode) throw new ConnectError("This balance belongs to a different payment environment.", 409);
+      const bank = availableBank(account.account);
+      return {
+        configured: true, connected: true, livemode: account.livemode, chargesEnabled: account.chargesEnabled,
+        payoutsEnabled: account.payoutsEnabled, requirementsDue: account.requirementsDue, status: account.status, currency: "usd",
+        balance: { availableCents: sumUsd(balance.available), pendingCents: sumUsd(balance.pending) },
+        payoutSchedule: { interval: settings.payments.payouts?.schedule?.interval ?? "daily" },
+        payouts: payouts.data.filter((payout) => payout.currency === "usd" && payout.livemode === ctx.config.livemode).map((payout) => ({
+          id: payout.id, amountCents: payout.amount, currency: payout.currency, status: payout.status, arrivalDate: payout.arrival_date, createdAt: payout.created,
+        })),
+        ...(bank ? { bank: { bankName: bank.bank_name ?? "Bank account", last4: bank.last4 } } : {}),
+      };
+    },
+    async accountSession(req: Request) {
+      const ctx = await context(req);
+      if (!ctx.config.publishableKey) throw new ConnectError("Payout tools are not configured yet.");
+      const account = await requireAccount(ctx);
+      const session = await ctx.client.accountSessions.create({
+        account: account.accountId,
+        components: {
+          notification_banner: { enabled: true },
+          account_onboarding: { enabled: true },
+          account_management: { enabled: true },
+          payouts: { enabled: true, features: { standard_payouts: true, edit_payout_schedule: true, external_account_collection: true } },
+        },
+      });
+      return { clientSecret: session.client_secret, publishableKey: ctx.config.publishableKey };
+    },
+    async dashboard(req: Request) {
+      const ctx = await context(req);
+      const account = await requireAccount(ctx);
+      const link = account.v2
+        ? await ctx.client.v2.core.accountLinks.create({ account: account.accountId, use_case: { type: "account_dashboard", account_dashboard: { refresh_url: `${deps.origin(req)}/fundraise/payouts?dashboard=refresh` } } })
+        : await ctx.client.accounts.createLoginLink(account.accountId);
+      return { url: link.url };
+    },
+  };
+}
+
+const service = createConnectService({
+  configuration: billingConfiguration,
+  database: () => ({ rpc: (name, args) => db().rpc(name, args) }),
+  client: stripe, user: userFrom, secret: () => SECRET, origin,
+});
+export const getChargeReadiness = service.getChargeReadiness;
+export const syncKnownPayoutAccount = service.syncKnownPayoutAccount;
+export const connectService = service;
+
+/** Deliberately omit Stripe/SQL exception details, which may contain sensitive account information. */
+export function connectErrorResponse(error: unknown) {
+  const known = error instanceof ConnectError;
+  const response = json({ error: known ? error.message : "We couldn't load your payout account. Try again." }, known ? error.status : 503);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
+export function connectResponse(body: unknown) {
+  const response = json(body);
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}

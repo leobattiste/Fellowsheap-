@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { loadConnectAndInitialize, type StripeConnectInstance } from "@stripe/connect-js/pure";
+import { ConnectAccountManagement, ConnectComponentsProvider, ConnectNotificationBanner, ConnectPayouts } from "@stripe/react-connect-js";
+import { Button, Skeleton } from "./ui";
+
+/** Account IDs stay on the server; Stripe receives a short-lived account-session secret. */
+export function StripePayouts({ accessToken }: { accessToken: string }) {
+  const [instance, setInstance] = useState<StripeConnectInstance | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [view, setView] = useState<"payouts" | "account">("payouts");
+
+  useEffect(() => {
+    let canceled = false;
+    let current: StripeConnectInstance | null = null;
+    setInstance(null);
+    setError(null);
+    const createSession = async () => {
+      const res = await fetch("/api/stripe/account-session", {
+        method: "POST", headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || typeof body.clientSecret !== "string" || typeof body.publishableKey !== "string") {
+        throw new Error(body.error ?? "We couldn't open the secure payout tools. Please try again.");
+      }
+      return body as { clientSecret: string; publishableKey: string };
+    };
+    createSession().then((first) => {
+      if (canceled) return;
+      let initialSecret: string | null = first.clientSecret;
+      current = loadConnectAndInitialize({
+        publishableKey: first.publishableKey,
+        fetchClientSecret: async () => {
+          if (canceled) throw new Error("Payout session closed");
+          if (initialSecret) { const secret = initialSecret; initialSecret = null; return secret; }
+          try { return (await createSession()).clientSecret; }
+          catch (e) {
+            if (!canceled) setError(e instanceof Error ? e.message : "Your secure payout session needs to be reopened.");
+            throw e;
+          }
+        },
+        appearance: { variables: { colorPrimary: "#161616", colorBackground: "#FFFFFF", borderRadius: "20px", fontFamily: "system-ui, sans-serif" } },
+      });
+      setInstance(current);
+    }).catch((e) => {
+      if (!canceled) setError(e instanceof Error ? e.message : "We couldn't load the secure payout tools.");
+    });
+    return () => { canceled = true; if (current) void current.logout().catch(() => {}); };
+  }, [accessToken, attempt]);
+
+  const loadError = () => setError("The secure payout tools couldn't load. Try again or use the Stripe dashboard below.");
+
+  return (
+    <section className="mt-7">
+      <h2 className="text-title3 font-semibold">Manage your money</h2>
+      <p className="mt-1 text-subhead text-charcoal-60">Withdraw available funds, choose your payout schedule and update your bank details securely with Stripe.</p>
+      {error ? (
+        <div className="mt-3 rounded-[20px] border border-line p-4" role="alert">
+          <p className="text-subhead">{error}</p>
+          <Button variant="tinted" className="mt-3 w-full" onClick={() => setAttempt((n) => n + 1)}>Retry payout tools</Button>
+        </div>
+      ) : !instance ? (
+        <div className="mt-4" aria-busy="true" aria-label="Loading secure payout tools">
+          <div className="mb-4 grid grid-cols-2 gap-2"><Skeleton className="h-[46px] rounded-full" /><Skeleton className="h-[46px] rounded-full" /></div>
+          <Skeleton className="h-[160px] w-full rounded-[20px]" />
+          <Skeleton className="mt-3 h-[88px] w-full rounded-[20px]" />
+        </div>
+      ) : (
+        <ConnectComponentsProvider connectInstance={instance}>
+          <div className="mt-3"><ConnectNotificationBanner onLoadError={loadError} /></div>
+          <div className="mb-4 mt-3 grid grid-cols-2 gap-2">
+            <Button variant={view === "payouts" ? "filled" : "tinted"} aria-pressed={view === "payouts"} onClick={() => setView("payouts")}>Payouts</Button>
+            <Button variant={view === "account" ? "filled" : "tinted"} aria-pressed={view === "account"} onClick={() => setView("account")}>Account details</Button>
+          </div>
+          {view === "payouts" ? <ConnectPayouts onLoadError={loadError} /> : <ConnectAccountManagement onLoadError={loadError} />}
+        </ConnectComponentsProvider>
+      )}
+    </section>
+  );
+}

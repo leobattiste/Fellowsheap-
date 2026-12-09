@@ -1,0 +1,173 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type Stripe from "stripe";
+import { ConnectError, createConnectService } from "../lib/stripe-connect";
+
+const request = () => new Request("https://fellowsheap.example/api/stripe/payouts", { method: "POST", body: JSON.stringify({ account: "acct_someone_else" }) });
+function fixture(options: { user?: boolean; student?: boolean; configured?: boolean; liveAccount?: boolean; cardStatus?: string; payoutsEnabled?: boolean; bank?: boolean; lookupError?: boolean; persistError?: boolean; legacy?: boolean; v2Missing?: boolean; owner?: boolean; syncError?: boolean } = {}) {
+  const calls: { name: string; args: unknown[] }[] = [];
+  const call = (name: string, ...args: unknown[]) => calls.push({ name, args });
+  const account = {
+    id: "acct_owned", object: "account", payouts_enabled: options.payoutsEnabled ?? true,
+    charges_enabled: true, details_submitted: true, requirements: { currently_due: [], past_due: [], pending_verification: [] },
+    external_accounts: { data: options.bank === false ? [] : [{ object: "bank_account", currency: "usd", status: "verified", bank_name: "Example Bank", last4: "6789" }] },
+  };
+  const accountV2 = { id: "acct_owned", livemode: options.liveAccount ?? false, configuration: { merchant: { capabilities: { card_payments: { status: options.cardStatus ?? "active" } } } }, requirements: {} };
+  const client = {
+    accounts: { retrieve: async (...args: unknown[]) => { call("accounts.retrieve", ...args); return account; }, createLoginLink: async (...args: unknown[]) => { call("login", ...args); return { url: "https://connect.stripe.com/login/test" }; } },
+    v2: { core: {
+      accounts: {
+        retrieve: async (...args: unknown[]) => { call("v2.retrieve", ...args); if (options.v2Missing) throw { code: "resource_missing" }; return accountV2; },
+        create: async (...args: unknown[]) => { call("v2.create", ...args); return accountV2; },
+      },
+      accountLinks: { create: async (...args: unknown[]) => { call("v2.link", ...args); return { url: "https://connect.stripe.com/setup/test" }; } },
+    } },
+    balance: { retrieve: async (...args: unknown[]) => { call("balance", ...args); return { livemode: options.liveAccount ?? false, available: [{ currency: "usd", amount: 7800 }, { currency: "eur", amount: 9900 }], pending: [{ currency: "usd", amount: 3200 }] }; } },
+    payouts: { list: async (...args: unknown[]) => { call("payouts", ...args); return { data: [
+      { id: "po_usd", amount: 4000, currency: "usd", livemode: false, status: "in_transit", arrival_date: 123, created: 100 },
+      { id: "po_live", amount: 9999, currency: "usd", livemode: true, status: "paid", arrival_date: 123, created: 100 },
+    ] }; } },
+    balanceSettings: { retrieve: async (...args: unknown[]) => { call("settings", ...args); return { payments: { payouts: { schedule: { interval: "weekly" } } } }; } },
+    accountSessions: { create: async (...args: unknown[]) => { call("session", ...args); return { client_secret: "acct_session_short_lived" }; } },
+  } as unknown as Stripe;
+  const database = { rpc: async (name: string, args: Record<string, unknown>) => {
+    call(name, args);
+    if (name === "is_student") return { data: options.student ?? true, error: null };
+    if (name === "server_payout_account") return { data: options.persistError ? null : { account: "acct_owned", legacy: options.legacy ?? false }, error: options.lookupError ? { message: "private error" } : null };
+    if (name === "server_payout_owner") return { data: options.owner ? { user_id: "student_id" } : null, error: options.lookupError ? { message: "private error" } : null };
+    if (name === "server_update_account_status") return { data: null, error: options.syncError ? { message: "retry this event" } : null };
+    if (name === "server_set_payout_account") return { data: null, error: options.persistError ? { message: "private db error" } : null };
+    throw new Error(`Unexpected RPC ${name}`);
+  } };
+  const service = createConnectService({
+    configuration: () => ({ configured: options.configured ?? true, livemode: false, publishableKey: "pk_test_example", error: "internal configuration detail" }),
+    database: () => database, client: () => client,
+    user: async () => options.user === false ? null : { id: "student_id", email: "student@example.edu" }, secret: () => "test_secret", origin: () => "https://fellowsheap.example",
+  });
+  return { service, calls };
+}
+
+test("authentication rejects before touching account data", async () => {
+  const { service, calls } = fixture({ user: false });
+  await assert.rejects(service.summary(request()), (error) => error instanceof ConnectError && error.status === 401);
+  assert.equal(calls.length, 0);
+});
+
+test("student verification is required for every payout tool", async () => {
+  const { service, calls } = fixture({ student: false });
+  await assert.rejects(service.accountSession(request()), (error) => error instanceof ConnectError && error.status === 403);
+  assert.deepEqual(calls.map((c) => c.name), ["is_student"]);
+});
+
+test("misconfigured billing fails without exposing configuration or requesting Stripe data", async () => {
+  const { service, calls } = fixture({ configured: false });
+  await assert.rejects(service.summary(request()), (error) => error instanceof ConnectError && error.status === 503 && !error.message.includes("internal"));
+  assert.equal(calls.length, 0);
+});
+
+test("client account IDs are ignored; summary, balance and payouts use server-owned account", async () => {
+  const { service, calls } = fixture();
+  const result = await service.summary(request());
+  assert.deepEqual(result.balance, { availableCents: 7800, pendingCents: 3200 });
+  assert.equal(result.payoutSchedule.interval, "weekly");
+  assert.equal(result.payouts.length, 1);
+  assert.equal(result.payouts[0].id, "po_usd");
+  assert("bank" in result);
+  assert.deepEqual(result.bank, { bankName: "Example Bank", last4: "6789" });
+  assert.deepEqual(calls.find((c) => c.name === "server_payout_account")?.args[0], { p_secret: "test_secret", p_user: "student_id", p_livemode: false });
+  for (const name of ["balance", "payouts", "settings"]) {
+    assert.deepEqual(calls.find((c) => c.name === name)?.args[1], { stripeAccount: "acct_owned" });
+  }
+  assert.equal(JSON.stringify(calls).includes("acct_someone_else"), false);
+});
+
+test("charge capability and bank payout readiness are distinct", async () => {
+  const noBank = await fixture({ bank: false }).service.getChargeReadiness("acct_owned");
+  assert.equal(noBank.chargesEnabled, true);
+  assert.equal(noBank.payoutsEnabled, false);
+  assert.equal(noBank.status, "pending");
+  const pendingCard = await fixture({ cardStatus: "pending" }).service.getChargeReadiness("acct_owned");
+  assert.equal(pendingCard.chargesEnabled, false, "v1 charges_enabled=true must not override v2 capability");
+});
+
+test("a scoped account from another environment is rejected", async () => {
+  const { service, calls } = fixture({ liveAccount: true });
+  await assert.rejects(service.accountSession(request()), (error) => error instanceof ConnectError && error.status === 409);
+  assert.equal(calls.some((c) => c.name === "session"), false);
+});
+
+test("persistence lookup failure cannot cause connected-account creation", async () => {
+  const { service, calls } = fixture({ lookupError: true });
+  await assert.rejects(service.onboarding(request()), ConnectError);
+  assert.equal(calls.some((c) => c.name === "v2.create"), false);
+});
+
+test("new account persists ownership before onboarding and is idempotent per user and environment", async () => {
+  const { service, calls } = fixture({ persistError: true });
+  await assert.rejects(service.onboarding(request()), ConnectError);
+  const create = calls.find((c) => c.name === "v2.create");
+  assert.deepEqual(create?.args[1], { idempotencyKey: "fellowsheap-connect-v2-direct-sandbox-student_id" });
+  assert.equal(calls.some((c) => c.name === "v2.link"), false, "never leak link before account ownership is durable");
+});
+
+test("embedded payouts keep Stripe user authentication and exclude instant payouts", async () => {
+  const { service, calls } = fixture();
+  const result = await service.accountSession(request());
+  assert.equal(result.publishableKey, "pk_test_example");
+  const params = calls.find((c) => c.name === "session")?.args[0] as Stripe.AccountSessionCreateParams;
+  assert.equal(params.account, "acct_owned");
+  assert.equal(params.components.notification_banner?.enabled, true);
+  assert.equal(params.components.account_management?.enabled, true);
+  assert.equal(params.components.payouts?.features?.standard_payouts, true);
+  assert.equal(params.components.payouts?.features?.disable_stripe_user_authentication, undefined);
+  assert.equal(params.components.payouts?.features?.instant_payouts, undefined);
+});
+
+test("v1 account waiting for v2 adoption is preserved but not ready to take charges", async () => {
+  const { service, calls } = fixture({ v2Missing: true });
+  const result = await service.getChargeReadiness("acct_owned");
+  assert.equal(result.chargesEnabled, false);
+  assert.equal(result.payoutsEnabled, true);
+  assert.equal(calls.some((c) => c.name === "v2.create"), false);
+});
+
+
+test("webhook sync ignores unknown accounts without consulting metadata or Stripe", async () => {
+  const { service, calls } = fixture();
+  await service.syncKnownPayoutAccount("acct_unknown");
+  assert.deepEqual(calls.map((call) => call.name), ["server_payout_owner"]);
+});
+
+test("webhook sync updates only immutable account-and-mode mapping with fresh v2 readiness", async () => {
+  const { service, calls } = fixture({ owner: true, cardStatus: "pending" });
+  await service.syncKnownPayoutAccount("acct_owned");
+  assert.deepEqual(calls.find((call) => call.name === "server_update_account_status")?.args[0], {
+    p_secret: "test_secret", p_account: "acct_owned", p_livemode: false, p_enabled: false,
+  });
+});
+
+test("webhook persistence failures propagate to the caller for a Stripe retry", async () => {
+  const { service } = fixture({ owner: true, syncError: true });
+  await assert.rejects(service.syncKnownPayoutAccount("acct_owned"), ConnectError);
+});
+
+
+test("legacy account is adopted only after environment validation, preserving its ID", async () => {
+  const { service, calls } = fixture({ legacy: true });
+  await service.summary(request());
+  const persisted = calls.find((call) => call.name === "server_set_payout_account");
+  assert.deepEqual(persisted?.args[0], {
+    p_secret: "test_secret", p_user: "student_id", p_account: "acct_owned", p_enabled: true, p_livemode: false,
+  });
+  assert.equal(calls.some((call) => call.name === "v2.create"), false);
+});
+
+
+test("onboarding return summary refreshes cached card readiness even if webhook is delayed", async () => {
+  const { service, calls } = fixture();
+  await service.summary(request());
+  const persisted = calls.find((call) => call.name === "server_set_payout_account");
+  assert.deepEqual(persisted?.args[0], {
+    p_secret: "test_secret", p_user: "student_id", p_account: "acct_owned", p_enabled: true, p_livemode: false,
+  });
+});

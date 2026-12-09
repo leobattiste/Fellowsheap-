@@ -1,58 +1,44 @@
 # Fellowsheap
 
-**Good company, on your terms.** A platonic social marketplace for booking companionship, conversation and shared activities, in person or online.
+Fellowsheap helps college students raise money for essentials. Supporters donate to a student's campaign; verified students manage settled funds and bank payouts through Stripe Connect.
 
-A mobile-first Next.js web app built to feel like a native iPhone app: large collapsing titles, a floating glass tab bar, bottom sheets with drag-to-dismiss, inset grouped lists, segmented controls and switches. On desktop it renders inside an iPhone frame with a Dynamic Island.
+## Local development
 
-## Run it
-
-```bash
-npm install
-npm run dev        # http://localhost:3000
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
 ```
 
-With no environment variables it runs in **demo mode**: eight sample Fellows, and everything you do (saves, bookings, messages, membership, your listing) persists in the browser.
+Without Supabase credentials, the app runs a fictional preview with local browser data. The Payouts preview cannot charge or withdraw money.
 
-## Screens
+For real integration testing, use separate Stripe sandbox credentials and a development Supabase database. Apply the fundraising migrations and the new payment-ledger migration before testing Checkout. Do not point sandbox testing at production data.
 
-| Area | Routes |
-| --- | --- |
-| Onboarding | `/welcome`, `/sign-in` |
-| Discover | `/discover` (search, In person / Online, activity chips, filters, sort) |
-| Fellow profile + booking | `/fellow/[id]` (booking sheet, membership paywall, report/block) |
-| Saved | `/saved` |
-| Bookings | `/bookings` (upcoming/past, detail sheet, cancel, reviews, share with a trusted contact) |
-| Messages | `/messages`, `/messages/[id]` (booking cards in thread, off-platform/solicitation warnings) |
-| Profile | `/profile`, `/profile/membership`, `/profile/account` (ID verification), `/profile/notifications`, `/profile/safety` |
-| Fellow side | `/dashboard`, `/dashboard/listing` (rates, availability, rules, boundaries) |
-| Admin | `/admin` (overview, listing approval, moderation queue) |
-| Legal | `/legal/guidelines`, `/legal/terms`, `/legal/privacy` |
+## Stripe integration
 
-## Supabase
+See [the integration plan and setup guide](docs/stripe-integration.md) for account onboarding, donation processing, webhook configuration, payout tools, sandbox tests and the production rollout steps.
 
-Connected to the `fellowsheap` project (`rizfgfptsdeihozgwgee`). Copy `.env.example` to `.env.local` with:
+The existing direct-charge model is preserved: each donation is charged on the student's connected Stripe account. Optional tips go to Fellowsheap as application fees; the student receives the donation less processing fees. Students can view pending and available balances, use Stripe's standard-payout tools, and manage their bank details. Funds do not depend on reaching a campaign goal.
 
-```
-NEXT_PUBLIC_SUPABASE_URL=https://rizfgfptsdeihozgwgee.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
+Payments fail clearly when the configured Stripe mode and credentials do not match. Production never falls back to simulated donations.
+
+## Validation
+
+```sh
+npm test
+npx tsc --noEmit
+npm run build
+npm run check:secrets
 ```
 
-With keys set the app runs in **live mode**: Supabase Auth, the Fellow directory, saves, bookings, realtime messaging, reviews, listings and photo uploads all use the database. Without keys it runs in **demo mode** on local sample data.
+The tests use mocked Stripe services and a local PostgreSQL engine to verify payment authorization, recording, retries, refunds, disputes, privacy, environment isolation and ledger retention. They do not move real funds.
 
-- Schema: `supabase/migrations/` (already applied). All writes that matter go through RPCs or RLS, so prices come from the listing, listings need admin approval, users can't verify themselves, and members can't change booking status directly.
-- Sample Fellows: `supabase/seed.sql` (already loaded, flagged `sample`). Remove before launch:
-  `delete from auth.users where id in (select id from public.fellows where sample);`
-- Test billing: memberships and ID verification start without Stripe while `app_settings.test_billing` is true. Before launch: `update app_settings set test_billing = false;`
-- Make yourself admin after signing up: `update profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');`
-- Auth settings: set the Site URL and redirect URLs (your Vercel domain, plus `/discover` and `/reset-password`) under Authentication → URL Configuration.
+To enable the included key-checking commit hook:
 
-## Before taking real money
-
-- **Stripe Billing / Connect** — get explicit approval for the business model first. Membership and payouts are stubbed (“test mode”) in the UI until then.
-- **Identity verification** — the verify flow is a placeholder for Stripe Identity or similar.
-- **Moderation** — messages are pattern-flagged in SQL; add OpenAI Moderation (or similar) in an edge function.
-- Legal review, liability insurance, cancellation/refund policy and dispute procedures.
+```sh
+git config core.hooksPath .githooks
+```
 
 ## Stack
 
-Next.js 15 (App Router) · React 19 · Tailwind CSS · Supabase · lucide icons · deploys on Vercel.
+Next.js 15, React 19, TypeScript, Stripe Checkout and Connect, Supabase Auth/Postgres, Vercel.

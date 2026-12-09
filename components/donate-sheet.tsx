@@ -18,8 +18,29 @@ export function DonateSheet({ campaign, open, onClose, onDonated }: { campaign: 
   const [anonymous, setAnonymous] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [billing, setBilling] = useState<{ configured: boolean; livemode: boolean | null } | null>(null);
+  const [billingLoading, setBillingLoading] = useState(false);
+  const [billingError, setBillingError] = useState(false);
+  const [billingAttempt, setBillingAttempt] = useState(0);
 
   useEffect(() => { if (open) { setBusy(false); } }, [open]);
+  useEffect(() => {
+    if (!open || mode !== "live") return;
+    let canceled = false;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    setBilling(null);
+    setBillingLoading(true);
+    setBillingError(false);
+    fetch("/api/stripe/config", { signal: controller.signal, cache: "no-store" }).then(async (res) => {
+      if (!res.ok) throw new Error("Payment configuration unavailable");
+      const body = await res.json();
+      if (typeof body.configured !== "boolean" || (body.livemode !== null && typeof body.livemode !== "boolean") || (body.configured && body.livemode === null)) throw new Error("Invalid payment configuration");
+      if (!canceled) setBilling({ configured: body.configured, livemode: body.livemode });
+    }).catch(() => { if (!canceled) setBillingError(true); })
+      .finally(() => { clearTimeout(timeout); if (!canceled) setBillingLoading(false); });
+    return () => { canceled = true; clearTimeout(timeout); controller.abort(); };
+  }, [open, mode, billingAttempt]);
 
   const customOk = !custom || /^\d{1,5}(\.\d{1,2})?$/.test(custom);
   const cents = custom ? (customOk ? Math.round(parseFloat(custom) * 100) : 0) : amount;
@@ -34,7 +55,7 @@ export function DonateSheet({ campaign, open, onClose, onDonated }: { campaign: 
     try { sessionStorage.setItem("fs:lastDonation", JSON.stringify({ campaignId: campaign.id, cents })); } catch {}
     const ok = await donate({ campaignId: campaign.id, amountCents: cents, tipCents: tip, anonymous: anonymous || !signedIn, message });
     setBusy(false);
-    if (ok) { setMessage(""); setCustom(""); onClose(); onDonated?.(cents); }
+    if (ok) { setMessage(""); setCustom(""); onClose(); if (mode === "preview") onDonated?.(cents); }
   };
 
   return (
@@ -55,7 +76,7 @@ export function DonateSheet({ campaign, open, onClose, onDonated }: { campaign: 
             <input inputMode="decimal" value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Other amount"
               className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-charcoal-60" aria-label="Other amount in dollars" />
           </label>
-          {custom && !valid && <p className="mt-1.5 text-footnote text-[#D92D20]">{customOk ? "Enter between $1 and $10,000." : "Enter an amount like 25 or 25.50."}</p>}
+          {custom && !valid && <p className="mt-1.5 text-footnote text-[#D92D20]" role="alert">Enter $1 to $10,000 with at most two decimal places.</p>}
         </section>
 
         <section>
@@ -94,11 +115,15 @@ export function DonateSheet({ campaign, open, onClose, onDonated }: { campaign: 
           <div className="mt-2 flex justify-between border-t border-line pt-2 text-headline font-semibold"><span>Total</span><span className="tabular-nums">{valid ? dollars(shown) : "—"}</span></div>
         </div>
 
-        <Button onClick={submit} disabled={!valid || busy} className="w-full">{busy ? "One moment…" : `Donate ${valid ? dollars(cents + tip) : ""}`}</Button>
+        {mode === "live" && billingLoading && <p className="text-subhead text-charcoal-60" role="status">Checking payment availability…</p>}
+        {mode === "live" && billingError && <div><p className="text-subhead text-charcoal-60" role="alert">Couldn't check payment availability. Please try again.</p><Button variant="tinted" className="mt-3 w-full" onClick={() => setBillingAttempt((n) => n + 1)}>Check payment availability</Button></div>}
+        {mode === "live" && billing?.configured === false && <p className="text-subhead text-charcoal-60" role="status">Donations are temporarily unavailable. Please try again later.</p>}
+        {mode === "live" && billing?.configured && billing.livemode === false && <p className="text-subhead text-charcoal-60">Stripe sandbox: test payments only. No money is charged or paid out.</p>}
+        <Button onClick={submit} disabled={!valid || busy || (mode === "live" && (!billing?.configured || billingLoading || billingError))} className="w-full">{busy ? "One moment…" : `Donate ${valid ? dollars(cents + tip) : ""}`}</Button>
 
         <p className="text-center text-footnote text-charcoal-60">
           Donations are gifts to {first}, not to a charity, so they aren&apos;t tax-deductible. Donating never requires {first} to reply or stay in touch.
-          {mode === "live" && me.testBilling ? " Payments are in test mode: no card is charged." : ""}
+          {mode === "preview" ? " This is a fictional preview. No money is charged." : " You'll review your payment securely with Stripe."}
         </p>
       </div>
     </Sheet>

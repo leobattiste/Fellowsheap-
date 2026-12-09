@@ -8,7 +8,7 @@ import { Group, Row, Avatar, Switch, Sheet, Button } from "@/components/ui";
 import { VerifySheet } from "@/components/verify-sheet";
 
 export default function Settings() {
-  const { me, signOut, showToast, mode, updateProfile, connectPayouts, deleteAccount } = useApp();
+  const { me, signOut, showToast, mode, updateProfile, deleteAccount } = useApp();
   const router = useRouter();
   const [verify, setVerify] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -41,8 +41,8 @@ export default function Settings() {
           sub={me.student ? me.schoolEmail ?? undefined : "Needed to start a campaign"}
           onClick={me.student ? undefined : () => setVerify(true)} chevron={!me.student} />
         {me.student && (
-          <Row icon={<Wallet className="h-6 w-6" />} label="Payouts" detail={me.payouts?.enabled ? "Ready" : me.payouts?.connected ? "Finish setup" : "Not set up"}
-            onClick={me.payouts?.enabled ? undefined : connectPayouts} chevron={!me.payouts?.enabled} />
+          <Row icon={<Wallet className="h-6 w-6" />} label="Payouts" detail={me.payouts?.connected ? "Manage" : "Set up"}
+            href="/fundraise/payouts" />
         )}
       </Group>
 

@@ -38,12 +38,17 @@ body {
 .pressable { transition: transform .18s cubic-bezier(.32,.72,0,1), opacity .18s; }
 .pressable:active { transform: scale(.97); opacity: .85; }
 
-:focus { outline: none; }
-/* Keyboard focus: the control's own border turns black. Borderless controls get a thin black underline-style edge. */
-:focus-visible { outline: none; border-color: #161616 !important; }
-a:focus-visible:not([class*="border"]), button:focus-visible:not([class*="border"]), [role="tab"]:focus-visible:not([class*="border"]) {
-  outline: 1px solid #161616; outline-offset: 2px; border-radius: 12px;
+/* Keyboard focus follows the control: black border, or a thin outline when there is no border. */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 1px solid #161616; outline-offset: 2px; }
+:is(.border, .border-2, .border-b, .border-t):focus-visible { outline: none; border-color: #161616 !important; }
+.border:has(> input:focus-visible) { border-color: #161616 !important; }
+.border > input:focus-visible { outline: none; }
+/* Already-black selected controls need an additional visible edge. */
+:is(.border, .border-2):is(.bg-forest, .bg-charcoal, [aria-selected="true"], [aria-pressed="true"]):focus-visible {
+  outline: 1px solid #161616; outline-offset: 2px;
 }
+.sr-only:focus-visible + span { outline: 1px solid #161616; outline-offset: 2px; }
 * { -webkit-tap-highlight-color: transparent; }
 
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
