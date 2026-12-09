@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { Eye, EyeOff } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { getSupabase } from "@/lib/supabase";
+import { authFeedback } from "@/lib/password-recovery";
 import { Button } from "@/components/ui";
 
 export default function SignInPage() {
@@ -82,20 +83,24 @@ function SignIn() {
     }
     const res = await sb.auth.signInWithPassword({ email: e, password });
     setBusy(false);
-    if (res.error) return setError(res.error.message === "Invalid login credentials" ? "That email and password don't match. Try again or reset your password." : res.error.message);
+    if (res.error) return setError(res.error.message === "Invalid login credentials" ? "That email and password don't match. Try again or reset your password." : authFeedback(res.error));
     showToast("Signed in");
     routeAfter(res.data.user?.id, false);
   };
 
   const reset = async () => {
+    if (busy) return;
     const sb = getSupabase();
     if (!sb) return setError("Password reset works on the live site.");
     if (!emailOk) return setError("Enter your email address first, then tap Forgot password.");
     setBusy(true);
-    const { error: e } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/reset-password` });
-    setBusy(false);
-    if (e) return setError(e.message);
-    setSent("reset");
+    setError(null);
+    try {
+      const { error: e } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${location.origin}/reset-password` });
+      if (e) return setError(authFeedback(e));
+      setSent("reset");
+    } catch { setError("We couldn't send your reset link. Check your connection and try again."); }
+    finally { setBusy(false); }
   };
 
   const submitCode = async () => {
@@ -126,7 +131,7 @@ function SignIn() {
     <div className="px-4 pt-0.5">
       <h1 className="text-largetitle font-bold">Check your email</h1>
       <p className="mt-2 text-body text-charcoal-60">
-        {sent === "confirm" ? `We sent a confirmation link to ${email}. Open it to finish creating your account.` : `We sent a password reset link to ${email}.`}
+        {sent === "confirm" ? `We sent a confirmation link to ${email}. Open it to finish creating your account.` : `If an account exists for ${email}, you will receive a reset link. Open the latest email in the same browser and on the same site where you requested it.`}
       </p>
       <button onClick={() => { setSent(null); switchTo("in"); }} className="mt-4 text-body text-forest underline underline-offset-4">Back to sign in</button>
     </div>
@@ -181,7 +186,7 @@ function SignIn() {
         </label>
 
         {mode === "in" && (
-          <button type="button" onClick={reset} className="-mt-2 self-end text-body text-forest">Forgot password?</button>
+          <button type="button" disabled={busy} onClick={reset} className="-mt-2 self-end text-body text-forest">Forgot password?</button>
         )}
         {error && <p className="text-footnote text-[#D92D20]" role="alert">{error}</p>}
 
