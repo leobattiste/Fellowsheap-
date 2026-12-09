@@ -85,7 +85,7 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 ### Layout
 
 - App column: 430px on phones and small screens, 760px from `md` (768px), and full viewport width from `lg` (1024px), without a desktop maximum (`.app-frame` in `globals.css`). Homepage header, hero, sections and footer also span the viewport on desktop, retaining their existing side padding. Offline banners match the app frame.
-- Sheets and dialogs stay 430px wide and centered on every screen size.
+- Sheets and dialogs stay 430px wide and centered on every screen size, except the main navigation menu: from 1024px it is a 380px right-side drawer spanning the viewport height.
 - Header (logo left; profile, bell, menu right) shows on every page except `/welcome`. It scrolls with the page. No sticky title bars, no back-only bars: every page starts with a large title.
 
 ---
@@ -123,7 +123,7 @@ Outlined pill in the status color: Draft, In review, Live, Needs changes, Closed
 ### Sheets (`Sheet` in `components/ui.tsx`)
 - Bottom sheet, white, 20px top corners, drag handle. Detents: `large`, `medium`, `auto` (fits content).
 - Moves focus inside, traps Tab, closes on Escape, returns focus to the opener, locks page scroll.
-- Use for menus, Donate, Report, Verify, Thank you. Don't build custom modals.
+- Use for menus, Donate, Report, Verify, Thank you. Don't build custom modals. The main menu opts into `desktopDrawer`: right-side slide-in from 1024px, visible Menu heading and close button, no drag handle; smaller screens retain the bottom sheet. Both modes share focus trapping, Escape/backdrop dismissal, focus restoration and scroll locking.
 
 ### Empty states (`Empty`)
 Left-aligned title, one line of text, an optional secondary button. **No icons.**
