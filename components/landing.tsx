@@ -10,7 +10,7 @@ const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/f
 const wrap = "mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12";
 const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-[16px] font-normal text-cream disabled:opacity-60";
 const heading = "text-[clamp(34px,5vw,58px)] font-semibold leading-[1.06] tracking-[-0.045em]";
-const linkStyle = "underline decoration-line underline-offset-4 hover:decoration-forest";
+const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
   { Icon: Compass, name: "Campaigns", description: "Discover campaigns from college students, learn about their stories, contribute toward their everyday needs, save campaigns for later and stay informed through fundraising updates." },
   { Icon: MessageCircle, name: "Messages", description: "Connect privately with students, offer words of encouragement, share advice and provide meaningful support beyond financial contributions." },
@@ -79,7 +79,7 @@ export function Landing() {
   }
 
   return (
-    <div className="fellowsheap-home min-h-[100dvh] bg-cream text-charcoal">
+    <div className="fellowsheap-home min-h-[100dvh] bg-cream text-forest">
       <style>{`.fellowsheap-home :focus-visible { outline: 2px solid #161616 !important; outline-offset: 4px; } .fellowsheap-home summary:focus-visible { border-radius: 4px; } .fellowsheap-home input:focus-visible { outline-offset: 2px; }`}</style>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
@@ -106,10 +106,10 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-[12px] font-normal leading-4 text-charcoal-60">Why Fellowsheap?</p>
+              <p className="mb-2 text-[12px] font-normal leading-4 text-forest">Why Fellowsheap?</p>
               <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
             </div>
-            <div className="space-y-4 text-[16px] leading-[1.65] text-charcoal-60">
+            <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
               <p>Pursuing a college education comes with expenses that extend far beyond tuition. From groceries and housing to transportation and school supplies, covering everyday necessities can become a challenge for many students.</p>
               <p>Fellowsheap was created to give students a dedicated place to ask for support and connect with people who want to see them succeed, so they can stay focused on their education.</p>
             </div>
@@ -118,10 +118,10 @@ export function Landing() {
 
         <section id="features" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
-            <div><h2 className={heading}>Different ways to support students.</h2><p className="mt-5 w-full text-[16px] leading-[1.65] text-charcoal-60">Here&apos;s what you&apos;ll be able to do when Fellowsheap launches.</p></div>
+            <div><h2 className={heading}>Different ways to support students.</h2><p className="mt-5 w-full text-[16px] leading-[1.65] text-forest">Here&apos;s what you&apos;ll be able to do when Fellowsheap launches.</p></div>
             <div className="w-full">{features.map(({ Icon, name, description }) => <article key={name} className="flex items-start gap-4 py-6 sm:gap-6">
               <Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
-              <div className="min-w-0 flex-1"><h3 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{name}</h3><p className="mt-2 text-[16px] leading-6 text-charcoal-60">{description}</p></div>
+              <div className="min-w-0 flex-1"><h3 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{name}</h3><p className="mt-2 text-[16px] leading-6 text-forest">{description}</p></div>
             </article>)}</div>
           </div>
         </section>
@@ -131,10 +131,10 @@ export function Landing() {
             <h2 className={heading}>Giving and receiving support made simple.</h2>
             <div className="space-y-9">{journeys.map(({ name, steps }) => <article key={name}>
               <h3 className="mb-4 text-title1 font-semibold">{name}</h3>
-              <ol className="w-full">{steps.map(([step, description], index) => <li key={step} className="flex items-start gap-4 py-6 sm:gap-6"><span aria-hidden="true" className="pt-0.5 text-[16px] tabular-nums text-forest">0{index+1}</span><div className="min-w-0 flex-1"><h4 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{step}</h4><p className="mt-2 text-[16px] leading-6 text-charcoal-60">{description}</p></div><ChevronRight aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-forest" /></li>)}</ol>
+              <ol className="w-full">{steps.map(([step, description], index) => <li key={step} className="flex items-start gap-4 py-6 sm:gap-6"><span aria-hidden="true" className="pt-0.5 text-[16px] tabular-nums text-forest">0{index+1}</span><div className="min-w-0 flex-1"><h4 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{step}</h4><p className="mt-2 text-[16px] leading-6 text-forest">{description}</p></div><ChevronRight aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-forest" /></li>)}</ol>
             </article>)}</div>
           </div>
-          <div className="mt-9 flex items-start gap-3 text-[16px] leading-6 text-charcoal-60">
+          <div className="mt-9 flex items-start gap-3 text-[16px] leading-6 text-forest">
             <BadgeCheck aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
             <p>Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
           </div>
@@ -143,37 +143,37 @@ export function Landing() {
         <section id="faqs" className={wrap + " py-12 sm:py-16"}>
           <div className="grid w-full gap-7">
             <h2 className={heading}>Frequently asked questions.</h2>
-            <div className="w-full">{faqs.map(([question, answer]) => <details key={question} className="group"><summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium leading-6 [&::-webkit-details-marker]:hidden">{question}<Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-forest transition-transform group-open:rotate-45" /></summary><p className="pb-5 text-[16px] leading-7 text-charcoal-60">{answer}</p></details>)}</div>
+            <div className="w-full">{faqs.map(([question, answer]) => <details key={question} className="group"><summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium leading-6 [&::-webkit-details-marker]:hidden">{question}<Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-forest transition-transform group-open:rotate-45" /></summary><p className="pb-5 text-[16px] leading-7 text-forest">{answer}</p></details>)}</div>
           </div>
         </section>
 
         <section className={wrap + " py-12 sm:py-16"}>
           <div className="flex w-full flex-col items-start gap-6">
-            <div><h2 className="text-[clamp(30px,4vw,46px)] font-semibold leading-tight tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[16px] leading-6 text-charcoal-60">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
+            <div><h2 className="text-[clamp(30px,4vw,46px)] font-semibold leading-tight tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[16px] leading-6 text-forest">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
             <Link href={start} onClick={enter} className={button + " shrink-0"}>Start a campaign</Link>
           </div>
           <div className="mt-7">
             <h3 className="text-title3 font-semibold">Get launch updates</h3>
-            <p className="mt-2 text-[16px] text-charcoal-60">Join the supporter launch list to hear when giving opens.</p>
+            <p className="mt-2 text-[16px] text-forest">Join the supporter launch list to hear when giving opens.</p>
             <form id="launch-signup" onSubmit={submit} className="mt-4 w-full scroll-mt-6" aria-busy={state === "loading"}>
               <label htmlFor="launch-email" className="mb-2 block text-[16px] font-medium">Email address</label>
               <div className="flex flex-col gap-2 xl:flex-row">
-                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-consent launch-note launch-feedback" className="min-h-[46px] w-full min-w-0 rounded-full border border-line bg-cream px-4 text-[16px] placeholder:text-charcoal-60 disabled:opacity-70" />
+                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-consent launch-note launch-feedback" className="min-h-[46px] w-full min-w-0 rounded-full border border-line bg-cream px-4 text-[16px] placeholder:text-forest disabled:opacity-70" />
                 <button type="submit" disabled={state === "loading" || state === "success"} className={button + " shrink-0"}>{state === "loading" ? "Joining…" : state === "success" ? "You're on the list" : "Get launch updates"}</button>
               </div>
-              <p id="launch-feedback" role={state === "error" ? "alert" : "status"} aria-live={state === "error" ? "assertive" : "polite"} className={state === "error" ? "mt-3 text-[16px] text-status-changes" : state === "success" ? "mt-3 text-[16px] font-medium text-forest" : "sr-only"}>{feedback}</p>
-              <p id="launch-note" className="mt-3 text-[16px] leading-6 text-charcoal-60">Donations aren’t open yet. We’ll email you when giving opens.</p>
-              <p id="launch-consent" className="mt-1 text-[16px] leading-5 text-charcoal-60">By signing up, you agree to receive launch updates from Fellowsheap. <Link href="/legal/privacy" onClick={enter} className={linkStyle}>Privacy policy</Link>.</p>
+              <p id="launch-feedback" role={state === "error" ? "alert" : "status"} aria-live={state === "error" ? "assertive" : "polite"} className={state === "error" ? "mt-3 text-[16px] text-forest" : state === "success" ? "mt-3 text-[16px] font-medium text-forest" : "sr-only"}>{feedback}</p>
+              <p id="launch-note" className="mt-3 text-[16px] leading-6 text-forest">Donations aren’t open yet. We’ll email you when giving opens.</p>
+              <p id="launch-consent" className="mt-1 text-[16px] leading-5 text-forest">By signing up, you agree to receive launch updates from Fellowsheap. <Link href="/legal/privacy" onClick={enter} className={linkStyle}>Privacy policy</Link>.</p>
             </form>
           </div>
         </section>
       </main>
       <footer className={wrap + " pb-[calc(28px+var(--safe-bottom))] pt-2"}>
         <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-          <div><Link href="/" className="inline-block text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link><p className="mt-2 text-[16px] text-charcoal-60">© 2026 Fellowsheap.</p></div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-4 text-[16px] text-charcoal-60">{[["Help","/help"],["Start a campaign",start],[signedIn ? "Open app" : "Sign in",signedIn ? "/explore" : "/sign-in"],["Guidelines","/legal/guidelines"],["Terms","/legal/terms"],["Privacy","/legal/privacy"]].map(([label, href]) => <Link key={label} href={href} onClick={enter} className="hover:underline">{label}</Link>)}</nav>
+          <div><Link href="/" className="inline-block text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link><p className="mt-2 text-[16px] text-forest">© 2026 Fellowsheap.</p></div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-4 text-[16px] text-forest">{[["Help","/help"],["Start a campaign",start],[signedIn ? "Open app" : "Sign in",signedIn ? "/explore" : "/sign-in"],["Guidelines","/legal/guidelines"],["Terms","/legal/terms"],["Privacy","/legal/privacy"]].map(([label, href]) => <Link key={label} href={href} onClick={enter} className="hover:underline">{label}</Link>)}</nav>
         </div>
-        <p className="mt-6 text-[16px] leading-5 text-charcoal-60">Campus photograph: <a href="https://www.pexels.com/photo/diverse-group-of-students-holding-books-on-campus-32213304/" className={linkStyle}>Yusuf Çelik / Pexels</a> · <a href="https://images.unsplash.com/photo-1523240795612-9a054b0db644" className={linkStyle}>Mikael Kristenson / Unsplash</a>. Illustrative stock photography.</p>
+        <p className="mt-6 text-[16px] leading-5 text-forest">Campus photograph: <a href="https://www.pexels.com/photo/diverse-group-of-students-holding-books-on-campus-32213304/" className={linkStyle}>Yusuf Çelik / Pexels</a> · <a href="https://images.unsplash.com/photo-1523240795612-9a054b0db644" className={linkStyle}>Mikael Kristenson / Unsplash</a>. Illustrative stock photography.</p>
       </footer>
     </div>
   );

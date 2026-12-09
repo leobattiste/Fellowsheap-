@@ -52,14 +52,14 @@ export function Hero04({
           <h1 className={cn("w-full font-sans font-semibold leading-[1.02] tracking-[-0.055em] text-forest", vs.title)}>
             {title}{titleLine2 && <><br />{titleLine2}</>}
           </h1>
-          <p className={cn("leading-[1.55] text-charcoal-60", vs.description)}>{description}</p>
+          <p className={cn("leading-[1.55] text-forest", vs.description)}>{description}</p>
           {(primaryCTA.ctaEnabled || secondaryCTA?.ctaEnabled) && (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
               <Cta cta={primaryCTA} />
               {secondaryCTA && <Cta cta={{ ...secondaryCTA, variant: secondaryCTA.variant ?? "link" }} />}
             </div>
           )}
-          {note && <p className="text-[16px] text-charcoal-60">{note}</p>}
+          {note && <p className="text-[16px] text-forest">{note}</p>}
         </div>
         <div className="hero-04-media min-w-0 w-full">
           <ArtCollage primaryImage={primaryImage} secondaryImage={secondaryImage} primaryAlt={primaryAlt} secondaryAlt={secondaryAlt} />
