@@ -23,9 +23,11 @@ export default {
         sans: ["Switzer", "-apple-system", "BlinkMacSystemFont", "SF Pro Text", "system-ui", "Segoe UI", "Roboto", "sans-serif"],
         serif: ["Switzer", "-apple-system", "BlinkMacSystemFont", "SF Pro Display", "system-ui", "sans-serif"],
       },
+      // Keep existing weight utilities compatible while capping emphasis at semibold.
+      fontWeight: { bold: "600", extrabold: "600", black: "600" },
       fontSize: {
         // iOS Dynamic Type (Large)
-        largetitle: ["34px", { lineHeight: "41px", letterSpacing: "0.01em", fontWeight: "700" }],
+        largetitle: ["34px", { lineHeight: "41px", letterSpacing: "0.01em", fontWeight: "600" }],
         title1: ["28px", { lineHeight: "34px" }],
         title2: ["22px", { lineHeight: "28px" }],
         title3: ["20px", { lineHeight: "25px" }],

@@ -74,7 +74,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             ) : (
               <Link href="/sign-in" className="mr-1 grid h-[46px] place-items-center rounded-full px-3 text-body text-forest">Sign in</Link>
             )}
-            <button onClick={() => setMenu(true)} aria-label="Menu" className={iconBtn}>
+            <button onClick={() => setMenu(true)} aria-label="Menu" aria-expanded={menu} aria-haspopup="dialog" className={iconBtn}>
               <Menu className="h-6 w-6" />
               {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-alert" />}
             </button>
@@ -87,12 +87,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
       >{children}</main>
       {offline && (
-        <div className="fixed inset-x-0 top-0 z-[65] mx-auto w-full max-w-[430px] border-b border-line bg-cream px-4 py-2 text-center text-footnote md:max-w-[760px]" role="status">
+        <div className="fixed inset-x-0 top-0 z-[65] mx-auto w-full max-w-[430px] border-b border-line bg-cream px-4 py-2 text-center text-footnote md:max-w-[760px] lg:max-w-none" role="status">
           You&apos;re offline. Some things won&apos;t load until you reconnect.
         </div>
       )}
       <Toast text={toast} />
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto">
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto" desktopDrawer>
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
           {tabs.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");

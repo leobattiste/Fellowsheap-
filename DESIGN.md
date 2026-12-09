@@ -6,6 +6,10 @@ Fellowsheap is a fundraising site for college students' everyday needs. The look
 
 ---
 
+## Public homepage (route `/` only)
+
+Use the app's monochrome palette, Switzer type, Sunshiney wordmark, 46px rounded controls and Hugeicons. Preserve the approved supporter-first marketing layout: simple header without a hamburger, two-column hero using Hero04, with two attributed campus photos and no email field, full-width editorial sections with headings above content and no separator lines, expandable FAQs, quiet closing CTA and compact footer. Keep text at the full available width within the existing page margins; at desktop widths (1024px and above), containers span the viewport without a maximum width; the hero keeps its two-column photo layout on desktop and uses the full available text column. On mobile, stack content without changing its order. Retain functional control borders. All homepage non-heading text, including descriptions, navigation, step numbers, FAQ questions and answers, CTA labels, inputs, feedback, consent and footer credits, is 16px at all breakpoints. Headings and the wordmark retain their existing sizes. The Why Fellowsheap section has an explicit 12px regular-weight label above its heading. All homepage text uses the same near-black forest token (#161616), including descriptions, labels, placeholders and feedback; filled black buttons retain white text for contrast. The restored content follows eight sections: header, hero, Why Fellowsheap, Features (Campaigns, Messages, Profiles, written for visitors), How it works (separate student and donor journeys), FAQs, student recruitment CTA, footer. No feature cards, promotional panels, fabricated campaigns or live donation claims. The borderless header links to Sign in (Open app for signed-in users). The hero has one Get early access button linking to the launch signup below the closing student CTA, without a secondary link or donation-status note. The supporter launch signup is retained below the closing student CTA. Hero04 lives in components/ui/hero-04.tsx; supporting components in components/ui/hero-04-utils; shared style tokens remain in app/globals.css and tailwind.config.ts. The components/ui directory is the shadcn-compatible location for new reusable primitives; the existing components/ui.tsx remains unchanged. Desktop app layouts also span the viewport from 1024px; payment behavior and global color/type tokens remain unchanged.
+
 ## 1. Principles
 
 1. **Monochrome first.** White page, near-black text, light gray lines. Color only carries meaning (money, status, unread).
@@ -49,9 +53,9 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 
 | Class | Size / line | Use |
 |---|---|---|
-| `text-largetitle` | 34/41 bold | Page titles ("Donate", "Notifications") |
-| `text-title1` | 28/34 | Big moments (Thank you). Campaign title uses 28px bold |
-| `text-title2` | 22/28 bold | Step titles in the campaign form ("Before you start") |
+| `text-largetitle` | 34/41 semibold | Page titles ("Donate", "Notifications") |
+| `text-title1` | 28/34 | Big moments (Thank you). Campaign title uses 28px semibold |
+| `text-title2` | 22/28 semibold | Step titles in the campaign form ("Before you start") |
 | `text-title3` | 20/25 semibold | Section headings, form questions |
 | `text-headline` | 17/22 semibold | Emphasized labels |
 | `text-body` | 17/22 | Default text, controls |
@@ -60,7 +64,8 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 | `text-footnote` | 13/18 | Hints, meta, pills |
 | `text-caption` | 12/16 | Timestamps, tiny labels |
 
-- Controls (buttons, pills, inputs) use **regular** weight. Content (titles, names, amounts) uses **bold or semibold**.
+- Controls (buttons, pills, inputs) use **regular** weight. Content (titles, names, amounts) uses **semibold (600)**.
+- Semibold (600) is the maximum text weight throughout the site. Legacy bold, extrabold and black utility classes resolve to 600. Rich-text bold emphasis remains semantically intact and renders as semibold.
 - Use `tabular-nums` on numbers that animate or change.
 - No all-caps labels, no eyebrows above headings.
 
@@ -80,8 +85,8 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 
 ### Layout
 
-- App column: 430px on phones and small screens, **760px from `md` (768px) up** (`.app-frame` in `globals.css`).
-- Sheets and dialogs stay 430px wide and centered on every screen size.
+- App column: 430px on phones and small screens, 760px from `md` (768px), and full viewport width from `lg` (1024px), without a desktop maximum (`.app-frame` in `globals.css`). Homepage header, hero, sections and footer also span the viewport on desktop, retaining their existing side padding. Offline banners match the app frame.
+- Sheets and dialogs stay 430px wide and centered on every screen size, except the main navigation menu: from 1024px it is a 380px right-side drawer spanning the viewport height.
 - Header (logo left; profile, bell, menu right) shows on every page except `/welcome`. It scrolls with the page. No sticky title bars, no back-only bars: every page starts with a large title.
 
 ---
@@ -110,7 +115,7 @@ Shared pieces live in `components/`. Use them instead of rebuilding.
 ### Cards
 - **Campaign card** (`CampaignCard`): bordered card. Phones: square photo (113px) on the left; category, title (2 lines max), name · location, and "**$raised** of $goal" on the right. From `sm` up the photo goes full width with the info underneath. No progress bar, no supporter count, no bookmark button.
 - **Campaign row** (`CampaignRow`): compact version for lists (Bookmarks, profiles, Fundraise), with an optional right-side element like `StatusPill`.
-- **Shelf tile** (Donate page sections): 180px wide, square photo, title, amount.
+- **Shelf tile** (Donate page sections): 180px wide on mobile/tablet, square photo, title, amount. From 1024px, shelves use four equal-width columns with wrapping rows.
 - Other cards: `rounded-[20px] border border-line p-4`, white.
 
 ### Status pill (`StatusPill`)
@@ -119,8 +124,8 @@ Outlined pill in the status color: Draft, In review, Live, Needs changes, Closed
 ### Sheets (`Sheet` in `components/ui.tsx`)
 - Bottom sheet, white, 20px top corners, drag handle. Detents: `large`, `medium`, `auto` (fits content).
 - Moves focus inside, traps Tab, closes on Escape, returns focus to the opener, locks page scroll.
-- Uses a native modal dialog so covered content is inert. Nested sheets keep focus and scroll locked until the last sheet closes; panels stay 430px wide while the page can grow to 760px.
-- Use for menus, Donate, Report, Verify, Thank you. Don't build custom modals.
+- Uses a native modal dialog so covered content is inert. Nested sheets keep focus and scroll locked until the last sheet closes.
+- Use for menus, Donate, Report, Verify, Thank you. The main menu uses a 380px right-side drawer on desktop and a bottom sheet on mobile; other sheets stay 430px wide.
 
 ### Empty states (`Empty`)
 Left-aligned title, one line of text, an optional secondary button. **No icons.**
@@ -180,7 +185,7 @@ Rules:
 
 | Page | Notes |
 |---|---|
-| Donate (`/explore`) | Search plus a filter button (a dropdown panel with Sort and Category). With no search or filter and 4+ campaigns, shows "Almost there" and "New this week" shelves, then "All campaigns". The count only shows while searching or filtering. |
+| Donate (`/explore`) | Search plus a filter button (a dropdown panel with Sort and Category). With no search or filter and 4+ campaigns, shows "Almost there" and "New this week" shelves, then "All campaigns". The count only shows while searching or filtering. Campaign results and loading placeholders use one column on phones, two from 768px, and four from 1024px; browse shelves also show four per row on desktop. |
 | Campaign (`/campaign/[id]`) | Photo carousel, status note if not live, category, title, student card, funding box (raised in `money`, progress, %, supporters, to go, last 24h, Goal reached), Donate / Message / more menu (Share, Bookmark, Report, Block), Story, Updates, Supporters. Link previews come from `layout.tsx`. |
 | Thank you | Sheet after a confirmed donation: drawn check, amount, Share campaign, Done. |
 | Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, In progress, payout setup, Published, Supporters. |
@@ -188,6 +193,7 @@ Rules:
 | Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
 | Notifications | Grouped Today / This week / Earlier; unread dot in `alert`. |
 | Messages | Inbox / Requests pill tabs. |
+| Sign in | Password sign-in plus an outlined Email me a sign-in code option using only the email field. Show an email code entry form and a 60-second resend cooldown. Signup confirms email with a code; password changes require a new email code in Settings. |
 | 404 | Plain title, two buttons. |
 
 ---
@@ -224,3 +230,7 @@ Rules:
 4. Works signed out (private features hidden).
 5. Works with the keyboard and with reduced motion.
 6. `npx tsc --noEmit` passes.
+
+## Email code authentication
+
+Email confirmation and email sign-in use six-digit codes, not action links. School verification is code-only. Password changes live at `/profile/password` under Settings and require email reauthentication. Emails have no logo or wordmark header and use system fonts; the subject and body still identify Fellowsheap. Code inputs support numeric keyboards, paste, one-time-code autofill, resend cooldowns and inline errors.

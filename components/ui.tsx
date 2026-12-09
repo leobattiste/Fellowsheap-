@@ -231,7 +231,8 @@ const topSheet = () => [...sheetStack].reverse().find((element) => element.isCon
 const notifySheets = () => { sheetListeners.forEach((listener) => listener()); };
 const serverSheet = () => null;
 
-export function Sheet({ open, onClose, children, title, hideTitle, detent = "large" }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" | "auto" }) {
+export function Sheet({ open, onClose, children, title, hideTitle, detent = "large", desktopDrawer = false }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" | "auto"; desktopDrawer?: boolean }) {
+
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -288,11 +289,12 @@ export function Sheet({ open, onClose, children, title, hideTitle, detent = "lar
       <div className="animate-fade absolute inset-0 bg-black/35" onClick={onClose} aria-hidden="true" />
       <div
         className={clsx("animate-sheet absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[430px] flex-col rounded-t-sheet bg-cream",
+          desktopDrawer && "sheet-desktop-drawer",
           detent === "large" ? "top-[54px]" : detent === "auto" ? "max-h-[calc(100%-54px)]" : "max-h-[62%]")}
         style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: start.current === null ? "transform .35s cubic-bezier(.32,.72,0,1)" : "none" }}
       >
         <div
-          className="flex cursor-grab touch-none justify-center pb-1 pt-[6px]"
+          className="sheet-drag-handle flex cursor-grab touch-none justify-center pb-1 pt-[6px]"
           onPointerDown={(e) => { start.current = e.clientY; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
           onPointerMove={(e) => { if (start.current !== null) setDrag(Math.max(0, e.clientY - start.current)); }}
           onPointerUp={() => { const d = drag; start.current = null; setDrag(0); if (d > 110) onClose(); }}
@@ -300,8 +302,8 @@ export function Sheet({ open, onClose, children, title, hideTitle, detent = "lar
           <span className="h-[5px] w-9 rounded-full bg-charcoal/20" />
         </div>
         {title && (
-          <div className="relative flex h-11 items-center justify-center px-4">
-            {!hideTitle && <span className="text-headline">{title}</span>}
+          <div className="sheet-heading relative flex h-11 items-center justify-center px-4">
+            <span className={clsx("text-headline", hideTitle && "hidden", desktopDrawer && "lg:inline")}>{title}</span>
             <button onClick={onClose} aria-label="Close" className="absolute right-1.5 grid h-[46px] w-[46px] place-items-center text-forest"><CloseX className="h-6 w-6" /></button>
           </div>
         )}

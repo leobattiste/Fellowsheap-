@@ -84,7 +84,7 @@ function EditProfile() {
 
       <Group header="Sign-in">
         <Row label="Email" detail={me.email || "Not set"} />
-        <Row label="Change password" href="/reset-password" />
+        <Row label="Change password" href="/profile/password" />
       </Group>
       </>)}
     </>

@@ -58,12 +58,13 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   privacy: {
     title: "Privacy policy",
     body: [
-      ["Last updated", "December 7, 2026. This policy explains what Fellowsheap collects, why, and the choices you have."],
+      ["Last updated", "December 8, 2026. This policy explains what Fellowsheap collects, why, and the choices you have."],
       ["What we collect", "Your account email and password (stored securely by our sign-in provider), your name, username, photo, bio and college, your school email if you verify one, campaigns, updates and messages you create, and the donations you make or receive."],
       ["What's public", "Your name, username, profile photo, bio, college, campaigns, campaign location, updates, followers, and donations you make under your name."],
       ["What's private", "Your email address, school email, payout and bank details, messages, and donations you make anonymously."],
       ["Payments", "Card and bank details go directly to Stripe and are never stored by Fellowsheap. Stripe shares with us what's needed to record a donation, like the amount and the campaign."],
       ["How we use it", "To run your account, show campaigns, process donations and payouts, verify students, send codes and notifications you've turned on, keep people safe, investigate reports and fraud, and fix problems."],
+      ["Launch updates", "If you join our launch list, we collect your email address and the time and version of your consent. We use this information only to send Fellowsheap launch updates, including when giving opens. We keep it until you unsubscribe, request deletion, or the launch update purpose ends. To withdraw consent or request deletion before emails are sent, contact privacy@fellowsheap.com. We also keep temporary keyed hashes of network addresses and request counts to prevent signup abuse; expired rate-limit records are cleared on subsequent signup requests."],
       ["Messages and safety", "Messages are private between the people in a conversation. They're checked automatically for unsafe content and can be reviewed by our team when someone reports them."],
       ["Service providers", "We use Supabase (database and sign-in), Stripe (payments), Resend (email), Vercel (hosting) and Sentry (error reports). They process data only to provide their service to us. Error reports hide on-screen text and images."],
       ["We don't sell your data", "We don't sell or rent personal information, and we don't use it for third-party advertising."],
