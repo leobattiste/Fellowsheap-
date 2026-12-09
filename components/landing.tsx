@@ -105,7 +105,10 @@ export function Landing() {
 
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
-            <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
+            <div>
+              <p className="mb-2 text-[12px] font-normal leading-4 text-charcoal-60">Why Fellowsheap?</p>
+              <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
+            </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-charcoal-60">
               <p>Pursuing a college education comes with expenses that extend far beyond tuition. From groceries and housing to transportation and school supplies, covering everyday necessities can become a challenge for many students.</p>
               <p>Fellowsheap was created to give students a dedicated place to ask for support and connect with people who want to see them succeed, so they can stay focused on their education.</p>
