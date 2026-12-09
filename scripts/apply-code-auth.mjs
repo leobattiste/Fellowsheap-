@@ -10,6 +10,15 @@ const previous=await call('GET');
 const backup=Object.fromEntries(Object.keys(payload).filter(k=>Object.hasOwn(previous,k)).map(k=>[k,previous[k]]));
 await writeFile(new URL('../supabase/auth-email-backup.local.json',import.meta.url),JSON.stringify(backup,null,2),{mode:0o600});
 await call('PATCH',payload);
-const current=await call('GET');
-for(const [key,value] of Object.entries(payload))if(current[key]!==value)throw Error(`Read-back verification failed for ${key}. Do not deploy the code-only UI yet.`);
+let differences=[];
+for(let attempt=0;attempt<6;attempt++) {
+  const current=await call('GET');
+  differences=Object.entries(payload).filter(([key,value])=>current[key]!==value).map(([key,value])=>({key,expectedType:typeof value,actualType:typeof current[key],...(['mailer_otp_exp','mailer_otp_length'].includes(key)?{expected:value,actual:current[key]}:{})}));
+  if(!differences.length)break;
+  if(attempt<5)await new Promise(resolve=>setTimeout(resolve,2000));
+}
+if(differences.length) {
+  console.error('Auth configuration did not match after read-back:',JSON.stringify(differences));
+  throw Error('Supabase read-back verification failed. Do not deploy the code-only UI yet.');
+}
 console.log('Supabase code templates, six-digit OTPs, expiry and security notifications configured and verified. Existing SMTP configuration was preserved.');
