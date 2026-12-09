@@ -5,6 +5,12 @@ const { withSentryConfig } = sentryConfig;
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: { remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }] },
+  async headers() {
+    return [{ source: "/auth/confirm", headers: [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] }];
+  },
 };
 
 export default withSentryConfig(nextConfig, {

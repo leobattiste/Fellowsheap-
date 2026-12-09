@@ -36,7 +36,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { scrollRef.current?.scrollTo(0, 0); window.scrollTo(0, 0); }, [path]);
 
   useEffect(() => {
-    if (hydrated && !onboarded && path !== "/" && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal") && !path.startsWith("/campaign/") && !path.startsWith("/u/")) router.replace("/welcome");
+    if (hydrated && !onboarded && path !== "/" && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && path !== "/auth/confirm" && !path.startsWith("/legal") && !path.startsWith("/campaign/") && !path.startsWith("/u/")) router.replace("/welcome");
   }, [hydrated, onboarded, path, router]);
 
   const [menu, setMenu] = useState(false);

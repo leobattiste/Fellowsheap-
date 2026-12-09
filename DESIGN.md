@@ -189,6 +189,7 @@ Rules:
 | Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
 | Notifications | Grouped Today / This week / Earlier; unread dot in `alert`. |
 | Messages | Inbox / Requests pill tabs. |
+| Email confirmation (`/auth/confirm`) | Public page in the app frame. Plain explanation and one explicit confirmation button; visiting alone never consumes the link. Clear recovery instructions for invalid links. Match existing app type and controls. |
 | 404 | Plain title, two buttons. |
 
 ---
