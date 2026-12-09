@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
+import { Hero04 } from "@/components/ui/hero-04";
 import { Plus, BadgeCheck, ChevronRight, Compass, MessageCircle, UserCircle } from "@/components/hi";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
@@ -91,27 +92,18 @@ export function Landing() {
         </div>
       </header>
       <main id="main-content">
-        <section className={wrap + " grid items-center gap-9 pb-12 pt-10 sm:pb-16 sm:pt-16 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-20"}>
-          <div className="min-w-0">
-            <h1 className="max-w-[650px] text-[clamp(47px,6.8vw,88px)] font-semibold leading-[0.98] tracking-[-0.055em]">Help a student keep going.</h1>
-            <p className="mt-5 max-w-[480px] text-[18px] leading-[1.55] text-charcoal-60 sm:text-[21px]">Help cover groceries, rent and books, so college students have more room to focus on their education.</p>
-            <form id="launch-signup" onSubmit={submit} className="mt-7 max-w-[520px] scroll-mt-6" aria-busy={state === "loading"}>
-              <label htmlFor="launch-email" className="mb-2 block text-[15px] font-medium">Email address</label>
-              <div className="flex flex-col gap-2 xl:flex-row">
-                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-consent launch-note launch-feedback" className="min-h-[46px] w-full min-w-0 rounded-full border border-line bg-cream px-4 text-[16px] placeholder:text-charcoal-60 disabled:opacity-70" />
-                <button type="submit" disabled={state === "loading" || state === "success"} className={button + " shrink-0"}>{state === "loading" ? "Joining…" : state === "success" ? "You're on the list" : "Get launch updates"}</button>
-              </div>
-              <p id="launch-feedback" role={state === "error" ? "alert" : "status"} aria-live={state === "error" ? "assertive" : "polite"} className={state === "error" ? "mt-3 text-[15px] text-status-changes" : state === "success" ? "mt-3 text-[15px] font-medium text-forest" : "sr-only"}>{feedback}</p>
-              <p id="launch-note" className="mt-3 text-[14px] leading-6 text-charcoal-60">Donations aren’t open yet. We’ll email you when giving opens.</p>
-              <p id="launch-consent" className="mt-1 text-[13px] leading-5 text-charcoal-60">By signing up, you agree to receive launch updates from Fellowsheap. <Link href="/legal/privacy" onClick={enter} className={linkStyle}>Privacy policy</Link>.</p>
-            </form>
-          </div>
-          <figure className="min-w-0 overflow-hidden rounded-card bg-sage-100">
-            {/* Licensed stock campus photography, not Fellowsheap beneficiaries. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="College students holding books together on campus" width={1600} height={1067} fetchPriority="high" className="aspect-[5/4] w-full object-cover object-center sm:aspect-[4/3] lg:aspect-[4/5] lg:max-h-[650px]" />
-          </figure>
-        </section>
+        <Hero04
+          title="Help a student keep going."
+          description="Help cover groceries, rent and books, so college students have more room to focus on their education."
+          primaryImage={photo}
+          secondaryImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=85"
+          primaryAlt="College students holding books together on campus"
+          secondaryAlt="Students gathered around a table"
+          animation="subtle"
+          primaryCTA={{ ctaEnabled: true, text: "Start a campaign", link: start, variant: "default", onClick: enter }}
+          secondaryCTA={{ ctaEnabled: true, text: "Learn more", link: "#why", variant: "link" }}
+          note="Donations aren’t open yet."
+        />
 
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid gap-7 border-t border-line pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20 lg:pt-16">
@@ -159,6 +151,20 @@ export function Landing() {
             <div><h2 className="text-[clamp(30px,4vw,46px)] font-semibold leading-tight tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[17px] leading-6 text-charcoal-60">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
             <Link href={start} onClick={enter} className={button + " shrink-0"}>Start a campaign</Link>
           </div>
+          <div className="mt-7">
+            <h3 className="text-title3 font-semibold">Get launch updates</h3>
+            <p className="mt-2 text-subhead text-charcoal-60">Join the supporter launch list to hear when giving opens.</p>
+            <form id="launch-signup" onSubmit={submit} className="mt-4 max-w-[520px] scroll-mt-6" aria-busy={state === "loading"}>
+              <label htmlFor="launch-email" className="mb-2 block text-[15px] font-medium">Email address</label>
+              <div className="flex flex-col gap-2 xl:flex-row">
+                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-consent launch-note launch-feedback" className="min-h-[46px] w-full min-w-0 rounded-full border border-line bg-cream px-4 text-[16px] placeholder:text-charcoal-60 disabled:opacity-70" />
+                <button type="submit" disabled={state === "loading" || state === "success"} className={button + " shrink-0"}>{state === "loading" ? "Joining…" : state === "success" ? "You're on the list" : "Get launch updates"}</button>
+              </div>
+              <p id="launch-feedback" role={state === "error" ? "alert" : "status"} aria-live={state === "error" ? "assertive" : "polite"} className={state === "error" ? "mt-3 text-[15px] text-status-changes" : state === "success" ? "mt-3 text-[15px] font-medium text-forest" : "sr-only"}>{feedback}</p>
+              <p id="launch-note" className="mt-3 text-[14px] leading-6 text-charcoal-60">Donations aren’t open yet. We’ll email you when giving opens.</p>
+              <p id="launch-consent" className="mt-1 text-[13px] leading-5 text-charcoal-60">By signing up, you agree to receive launch updates from Fellowsheap. <Link href="/legal/privacy" onClick={enter} className={linkStyle}>Privacy policy</Link>.</p>
+            </form>
+          </div>
         </section>
       </main>
       <footer className={wrap + " pb-[calc(28px+var(--safe-bottom))] pt-2"}>
@@ -166,7 +172,7 @@ export function Landing() {
           <div><Link href="/" className="inline-block text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link><p className="mt-2 text-[13px] text-charcoal-60">© 2026 Fellowsheap.</p></div>
           <nav aria-label="Footer" className="flex max-w-[650px] flex-wrap gap-x-5 gap-y-4 text-[14px] text-charcoal-60">{[["Help","/help"],["Start a campaign",start],[signedIn ? "Open app" : "Sign in",signedIn ? "/explore" : "/sign-in"],["Guidelines","/legal/guidelines"],["Terms","/legal/terms"],["Privacy","/legal/privacy"]].map(([label, href]) => <Link key={label} href={href} onClick={enter} className="hover:underline">{label}</Link>)}</nav>
         </div>
-        <p className="mt-6 text-[12px] leading-5 text-charcoal-60">Campus photograph: <a href="https://www.pexels.com/photo/diverse-group-of-students-holding-books-on-campus-32213304/" className={linkStyle}>Yusuf Çelik / Pexels</a>. Illustrative stock photography.</p>
+        <p className="mt-6 text-[12px] leading-5 text-charcoal-60">Campus photograph: <a href="https://www.pexels.com/photo/diverse-group-of-students-holding-books-on-campus-32213304/" className={linkStyle}>Yusuf Çelik / Pexels</a> · <a href="https://images.unsplash.com/photo-1523240795612-9a054b0db644" className={linkStyle}>Mikael Kristenson / Unsplash</a>. Illustrative stock photography.</p>
       </footer>
     </div>
   );
