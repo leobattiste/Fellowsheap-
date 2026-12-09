@@ -49,7 +49,7 @@ Use a separate Stripe sandbox and matching development database for testing. The
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase project credentials. |
 | `STRIPE_INTEGRATION_IDENTIFIER` | Optional stable Checkout reporting label. Default labels are stable across retries of the same random checkout UUID. |
 
-Store server keys and webhook secrets as sensitive Vercel environment variables, with distinct production and preview values. Do not copy production secrets into preview deployments or source files. The existing production Stripe key entries were found by metadata only; their values and modes were not read. Missing or inconsistent configuration returns an unavailable error instead of recording simulated donations.
+Store server keys and webhook secrets as sensitive Vercel environment variables, with distinct production and preview values. Do not copy production secrets into preview deployments or source files. Server key values were never printed or added to source; subsequent production diagnostics checked only their key categories. Missing or inconsistent configuration returns an unavailable error instead of recording simulated donations.
 
 A restricted server key needs the permissions used by this app: Accounts v2 read/create, Account Links create, Account Sessions create, Checkout Sessions read/create, Payment Intents read, Charges read, Disputes read, Balance read, Payouts read and Balance Settings read. Verify these permissions in the sandbox and expand only for a documented 403 failure. Connected-account access must be allowed. The backend does not require arbitrary payout-write permissions because Stripe's authenticated embedded UI performs standard-payout actions.
 
@@ -105,7 +105,7 @@ No live account responsibility, payout schedule, bank destination or money movem
 - Full application Checkout, authenticated bank management and successful/failed bank payout testing still require completed sandbox onboarding and matching sandbox publishable credentials. The temporary CLI sandbox need not be claimed to use the separately verified existing sandbox key. Never use live payments or withdrawals as fake test data.
 - Production diagnostics found `sk_test_` server keys in both `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY`. Their values were not printed. Production's explicit live mode rejects them and the webhook returns 503 until corrected. The owner must replace them with a matching live server key and `pk_live_` publishable key in Vercel, then redeploy. Do not change production to sandbox mode or reuse a live webhook secret for sandbox delivery.
 - Initial rollout is US individuals aged 18+ with USD bank payouts. Existing signup terms attest adulthood; Stripe onboarding handles identity checks. No independent age-verification service was added.
-- Run all application/auth/database tests with `npm test`; run the production build and secret scan before rollout. Keep live donations closed until connected-account onboarding, balances, payout restrictions, refunds/disputes and delivery retries have been exercised with the claimed sandbox, and crowdfunding eligibility is confirmed.
+- Run all application/auth/database tests with `npm test`; run the production build and secret scan before rollout. Keep live donations closed until connected-account onboarding, balances, payout restrictions, refunds/disputes and delivery retries have been exercised with the verified sandbox, and crowdfunding eligibility is confirmed.
 
 ### Repeatable external API checks
 
