@@ -114,7 +114,7 @@ Shared pieces live in `components/`. Use them instead of rebuilding.
 ### Cards
 - **Campaign card** (`CampaignCard`): bordered card. Phones: square photo (113px) on the left; category, title (2 lines max), name · location, and "**$raised** of $goal" on the right. From `sm` up the photo goes full width with the info underneath. No progress bar, no supporter count, no bookmark button.
 - **Campaign row** (`CampaignRow`): compact version for lists (Bookmarks, profiles, Fundraise), with an optional right-side element like `StatusPill`.
-- **Shelf tile** (Donate page sections): 180px wide, square photo, title, amount.
+- **Shelf tile** (Donate page sections): 180px wide on mobile/tablet, square photo, title, amount. From 1024px, shelves use four equal-width columns with wrapping rows.
 - Other cards: `rounded-[20px] border border-line p-4`, white.
 
 ### Status pill (`StatusPill`)
@@ -182,7 +182,7 @@ Rules:
 
 | Page | Notes |
 |---|---|
-| Donate (`/explore`) | Search plus a filter button (a dropdown panel with Sort and Category). With no search or filter and 4+ campaigns, shows "Almost there" and "New this week" shelves, then "All campaigns". The count only shows while searching or filtering. |
+| Donate (`/explore`) | Search plus a filter button (a dropdown panel with Sort and Category). With no search or filter and 4+ campaigns, shows "Almost there" and "New this week" shelves, then "All campaigns". The count only shows while searching or filtering. Campaign results and loading placeholders use one column on phones, two from 768px, and four from 1024px; browse shelves also show four per row on desktop. |
 | Campaign (`/campaign/[id]`) | Photo carousel, status note if not live, category, title, student card, funding box (raised in `money`, progress, %, supporters, to go, last 24h, Goal reached), Donate / Message / more menu (Share, Bookmark, Report, Block), Story, Updates, Supporters. Link previews come from `layout.tsx`. |
 | Thank you | Sheet after a confirmed donation: drawn check, amount, Share campaign, Done. |
 | Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, In progress, payout setup, Published, Supporters. |
