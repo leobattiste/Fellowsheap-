@@ -110,8 +110,7 @@ export function Landing() {
               <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
-              <p>Pursuing a college education comes with expenses that extend far beyond tuition. From groceries and housing to transportation and school supplies, covering everyday necessities can become a challenge for many students.</p>
-              <p>Fellowsheap was created to give students a dedicated place to ask for support and connect with people who want to see them succeed, so they can stay focused on their education.</p>
+              <p>Pursuing a college education comes with expenses that extend far beyond tuition. Fellowsheap gives students a place to seek support for everyday necessities and connect with people who want to help them succeed, so they can focus on their education.</p>
             </div>
           </div>
         </section>
