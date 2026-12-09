@@ -7,7 +7,7 @@ import { Hero04 } from "@/components/ui/hero-04";
 import { Plus, BadgeCheck, ChevronRight, Compass, MessageCircle, UserCircle } from "@/components/hi";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
-const wrap = "mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12";
+const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
 const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-[16px] font-normal text-cream disabled:opacity-60";
 const heading = "text-[clamp(34px,5vw,58px)] font-semibold leading-[1.06] tracking-[-0.045em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
