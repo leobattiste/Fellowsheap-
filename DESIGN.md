@@ -189,6 +189,7 @@ Rules:
 | Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
 | Notifications | Grouped Today / This week / Earlier; unread dot in `alert`. |
 | Messages | Inbox / Requests pill tabs. |
+| Sign in | Password sign-in plus an outlined Email me a sign-in link option using only the email field. Show a generic email confirmation and a 60-second resend cooldown; sign-up retains its password flow. Links return to account setup through the existing confirmation return URL. |
 | 404 | Plain title, two buttons. |
 
 ---
