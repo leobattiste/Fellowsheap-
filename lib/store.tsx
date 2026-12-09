@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { DEMO_CAMPAIGNS, DEMO_THREADS } from "./demo-data";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
-import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, Me, MyDonation, MySupporter, Message, NotificationPrefs, Person, PublicProfile, Thread } from "./types";
+import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, DonationConfirmation, Me, MyDonation, MySupporter, Message, NotificationPrefs, Person, PublicProfile, Thread } from "./types";
 
 /*
  * One store, two backends.
@@ -106,7 +106,7 @@ interface Store extends Data {
   loadProfile: (username: string) => Promise<PublicProfile | null>;
   toggleSave: (id: string) => Promise<void>;
   donate: (d: DonationInput) => Promise<boolean>;
-  confirmDonation: (sessionId: string, campaignId: string) => Promise<boolean>;
+  confirmDonation: (sessionId: string, campaignId: string) => Promise<{ status: DonationConfirmation; amountCents?: number }>;
   requestSchoolCode: (email: string) => Promise<string | null>;
   verifySchoolCode: (code: string) => Promise<boolean>;
   saveCampaign: (input: CampaignInput, opts: { id?: string; submit: boolean }) => Promise<string | null>;
@@ -143,6 +143,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const donationAttempt = useRef<{ payload: string; key: string } | null>(null);
   const dataRef = useRef(data);
   dataRef.current = data;
 
@@ -333,33 +334,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }));
         return true;
       }
-      // Real payments when Stripe is set up; otherwise the server answers "test" and we record a test donation.
-      const res = await fetch("/api/stripe/checkout", { method: "POST", headers: authHeaders(), body: JSON.stringify(d) });
-      const body = await res.json().catch(() => ({}));
-      if (res.ok && body.url) { window.location.href = body.url; return true; }
-      if (body.mode === "test") {
-        const { error } = await sb!.rpc("test_donate", {
-          p_campaign: d.campaignId, p_amount_cents: d.amountCents, p_tip_cents: d.tipCents, p_anonymous: d.anonymous, p_message: d.message,
-        });
-        if (error) { fail(error); return false; }
-        showToast("Test donation recorded. No money was charged.");
-        loadExplore();
-        return true;
+      const payload = JSON.stringify(d);
+      const attemptIdentity = JSON.stringify({ donation: d, donor: session?.user.id ?? null });
+      if (donationAttempt.current?.payload !== attemptIdentity) donationAttempt.current = { payload: attemptIdentity, key: crypto.randomUUID() };
+      try {
+        const res = await fetch("/api/stripe/checkout", { method: "POST", headers: { ...authHeaders(), "Idempotency-Key": donationAttempt.current.key }, body: payload });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && typeof body.url === "string") { donationAttempt.current = null; window.location.href = body.url; return true; }
+        if (res.status === 409 && (body.code === "checkout_closed" || body.code === "already_paid")) donationAttempt.current = null;
+        showToast(body.error ?? "Couldn't start the donation. Try again.");
+      } catch {
+        showToast("Couldn't connect to checkout. Try again.");
       }
-      showToast(body.error ?? "Couldn't start the donation. Try again.");
       return false;
     },
 
     confirmDonation: async (sessionId, campaignId) => {
-      if (!LIVE) return true;
-      for (let attempt = 0; attempt < 3; attempt++) {
+      if (!LIVE) return { status: "failed" };
+      try {
         const res = await fetch("/api/stripe/confirm", { method: "POST", headers: authHeaders(), body: JSON.stringify({ sessionId, campaignId }) });
         const body = await res.json().catch(() => ({}));
-        if (res.ok && body.ok === true) { loadExplore(); return true; }
-        if (res.status !== 202) return false;
-        await new Promise((r) => setTimeout(r, 2000));
-      }
-      return false;
+        if (res.ok && body.status === "confirmed") { loadExplore(); return { status: "confirmed", amountCents: body.amountCents }; }
+        if (res.ok && body.status === "pending") return { status: "pending" };
+      } catch {}
+      return { status: "failed" };
     },
 
     requestSchoolCode: async (email) => {
@@ -491,10 +489,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     connectPayouts: async () => {
       if (!LIVE) { set((d) => ({ ...d, me: { ...d.me, payouts: { connected: true, enabled: true } } })); showToast("Payouts connected (preview)"); return; }
-      const res = await fetch("/api/stripe/connect", { method: "POST", headers: authHeaders() });
-      const body = await res.json().catch(() => ({}));
-      if (res.ok && body.url) { window.location.href = body.url; return; }
-      showToast(body.error ?? "Couldn't open payout setup. Try again.");
+      try {
+        const res = await fetch("/api/stripe/connect", { method: "POST", headers: authHeaders() });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && typeof body.url === "string") { window.location.href = body.url; return; }
+        showToast(body.error ?? "Couldn't open payout setup. Try again.");
+      } catch { showToast("Couldn't connect to payout setup. Try again."); }
     },
 
     refreshPayouts: async () => {

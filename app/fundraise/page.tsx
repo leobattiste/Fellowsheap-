@@ -16,7 +16,7 @@ export default function FundraisePage() {
 }
 
 function Fundraise() {
-  const { signedIn, me, myCampaigns, connectPayouts, refreshPayouts, loading } = useApp();
+  const { signedIn, me, myCampaigns, refreshPayouts, loading } = useApp();
   const search = useSearchParams();
 
   useEffect(() => { if (search.get("payouts")) refreshPayouts(); }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -81,15 +81,15 @@ function Fundraise() {
         </section>
       )}
 
-      {!payoutsReady && (
-        <div className="px-4 pt-7">
-          <div className="rounded-[20px] border border-line p-4">
-            <p className="text-body font-semibold">{me.payouts?.connected ? "Finish payout setup" : "Set up payouts"}</p>
-            <p className="mt-1 text-subhead text-charcoal-60">Connect a bank account through Stripe so you can receive donations. Takes about 5 minutes.</p>
-            <Button variant="tinted" className="mt-3 w-full" onClick={connectPayouts}>{me.payouts?.connected ? "Continue setup" : "Set up payouts"}</Button>
-          </div>
+      <div className="px-4 pt-7">
+        <div className="rounded-[20px] border border-line p-4">
+          <h2 className="text-title3 font-semibold">Your money</h2>
+          <p className="mt-1 text-subhead text-charcoal-60">{payoutsReady
+            ? "View your balance, withdraw available funds and manage your bank account."
+            : "Set up your Stripe account to accept donations and receive money in your bank account."}</p>
+          <Link href="/fundraise/payouts" className="mt-3 flex h-[46px] items-center justify-center rounded-full border border-line px-5 text-body text-forest">{me.payouts?.connected ? "Manage payouts" : "Set up payouts"}</Link>
         </div>
-      )}
+      </div>
 
       {others.length > 0 && (
         <section className="mt-7 px-4">

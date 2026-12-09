@@ -2,7 +2,8 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/components/hi";
 
 /* ───────── Avatars ───────── */
@@ -218,36 +219,75 @@ export function Verified({ className }: { className?: string }) {
 }
 
 /* ───────── Bottom sheet ───────── */
+// Shared locks preserve the original page styles while nested dialogs are open.
+let openSheets = 0;
+let previousBodyOverflow = "";
+let previousPageOverflow = "";
+let previousBodyPadding = "";
+const sheetStack: HTMLDialogElement[] = [];
+const sheetListeners = new Set<() => void>();
+const subscribeSheets = (listener: () => void) => { sheetListeners.add(listener); return () => { sheetListeners.delete(listener); }; };
+const topSheet = () => [...sheetStack].reverse().find((element) => element.isConnected && element.open) ?? null;
+const notifySheets = () => { sheetListeners.forEach((listener) => listener()); };
+const serverSheet = () => null;
+
 export function Sheet({ open, onClose, children, title, hideTitle, detent = "large", desktopDrawer = false }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" | "auto"; desktopDrawer?: boolean }) {
+
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-    const before = document.activeElement as HTMLElement | null;
-    const focusables = () => Array.from(panel.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])') ?? []);
-    requestAnimationFrame(() => (focusables()[0] ?? panel.current)?.focus());
-    const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { onClose(); return; }
-      if (e.key !== "Tab") return;
-      const f = focusables(); if (!f.length) { e.preventDefault(); return; }
-      const first = f[0], last = f[f.length - 1];
-      if (!panel.current?.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    const element = dialog.current;
+    if (!open || !element) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    start.current = null;
+    setDrag(0);
+    if (openSheets++ === 0) {
+      previousBodyOverflow = document.body.style.overflow;
+      previousPageOverflow = document.documentElement.style.overflow;
+      previousBodyPadding = document.body.style.paddingRight;
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      if (scrollbarWidth > 0) document.body.style.paddingRight = `${parseFloat(getComputedStyle(document.body).paddingRight) + scrollbarWidth}px`;
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+    }
+    // Native modal dialogs make covered content inert, contain keyboard focus and
+    // route Escape only to the topmost dialog, including when sheets are nested.
+    element.showModal();
+    sheetStack.push(element);
+    notifySheets();
+    return () => {
+      const index = sheetStack.indexOf(element);
+      if (index !== -1) sheetStack.splice(index, 1);
+      if (element.open) element.close();
+      notifySheets();
+      if (--openSheets === 0) {
+        document.body.style.overflow = previousBodyOverflow;
+        document.documentElement.style.overflow = previousPageOverflow;
+        document.body.style.paddingRight = previousBodyPadding;
+      }
+      const top = sheetStack[sheetStack.length - 1];
+      if (previousFocus?.isConnected && (!top || top.contains(previousFocus))) previousFocus.focus({ preventScroll: true });
     };
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", k);
-    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = overflow; before?.focus?.(); };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="animate-fade absolute inset-0 bg-black/35" onClick={onClose} />
-      <div ref={panel} tabIndex={-1}
+    <dialog ref={dialog} className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-visible border-0 bg-transparent p-0 text-charcoal backdrop:bg-transparent" aria-modal="true" aria-label={title ?? "Dialog"}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
+      onKeyDown={(e) => {
+        const element = e.currentTarget;
+        if (e.key !== "Tab" || topSheet() !== element) return;
+        const controls = Array.from(element.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          .filter((control) => control.getClientRects().length > 0 && getComputedStyle(control).visibility !== "hidden");
+        const first = controls[0], last = controls[controls.length - 1];
+        if (!first) { e.preventDefault(); element.focus(); return; }
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === element)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || document.activeElement === element)) { e.preventDefault(); first.focus(); }
+      }}>
+      <div className="animate-fade absolute inset-0 bg-black/35" onClick={onClose} aria-hidden="true" />
+      <div
         className={clsx("animate-sheet absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[430px] flex-col rounded-t-sheet bg-cream",
           desktopDrawer && "sheet-desktop-drawer",
           detent === "large" ? "top-[54px]" : detent === "auto" ? "max-h-[calc(100%-54px)]" : "max-h-[62%]")}
@@ -269,18 +309,22 @@ export function Sheet({ open, onClose, children, title, hideTitle, detent = "lar
         )}
         <div className="no-scrollbar flex-1 overflow-y-auto pb-[calc(16px+var(--safe-bottom))]">{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
 /* ───────── Toast (HUD) ───────── */
 export function Toast({ text }: { text: string | null }) {
+  const modal = useSyncExternalStore(subscribeSheets, topSheet, serverSheet);
   if (!text) return null;
-  return (
+  const content = (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(108px+var(--safe-bottom))] z-[60] flex justify-center px-6" role="status" aria-live="polite">
       <div key={text} className="animate-toast rounded-full bg-forest px-4 py-2.5 text-subhead font-semibold text-white">{text}</div>
     </div>
   );
+  // Native dialogs occupy the browser's top layer. Keep feedback in the current
+  // modal, then move it back to the page (or parent modal) as that modal closes.
+  return modal ? createPortal(content, modal) : content;
 }
 
 export function Empty({ title, text, action }: { icon?: React.ReactNode; title: string; text: string; action?: React.ReactNode }) {

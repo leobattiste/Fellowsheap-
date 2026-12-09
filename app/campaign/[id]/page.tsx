@@ -15,7 +15,7 @@ import { Story } from "@/components/story";
 import { posStyle } from "@/lib/photo";
 import { storyText } from "@/components/rich-editor";
 import { ReportSheet } from "@/components/report-sheet";
-import type { CampaignDetail } from "@/lib/types";
+import type { CampaignDetail, DonationConfirmation } from "@/lib/types";
 
 const when = (iso: string) => {
   const d = (Date.now() - +new Date(iso)) / 864e5;
@@ -29,7 +29,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const { id } = use(params);
   const router = useRouter();
   const search = useSearchParams();
-  const { saved, toggleSave, loadCampaign, me, signedIn, requireAccount, showToast, setBlocked, postUpdate, deleteUpdate, confirmDonation, hydrated, campaigns } = useApp();
+  const { saved, toggleSave, loadCampaign, me, signedIn, requireAccount, showToast, mode, setBlocked, postUpdate, deleteUpdate, confirmDonation, hydrated, campaigns } = useApp();
   const [c, setC] = useState<CampaignDetail | null | undefined>(undefined);
   const [sheet, setSheet] = useState<null | "donate" | "more" | "report">(null);
   const [slide, setSlide] = useState(0);
@@ -62,6 +62,8 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
     el.querySelectorAll("img").forEach((img) => img.addEventListener("load", check));
     return () => ro.disconnect();
   });
+  const [confirmation, setConfirmation] = useState<DonationConfirmation | "checking" | null>(null);
+  const [confirmationAttempt, setConfirmationAttempt] = useState(0);
 
   const load = useCallback(() => loadCampaign(id).then(setC), [id, loadCampaign]);
   useEffect(() => { if (hydrated) load(); }, [hydrated, load, campaigns]);
@@ -69,15 +71,24 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   // Back from Stripe Checkout
   const sessionId = search.get("donated");
   useEffect(() => {
-    if (!sessionId) return;
-    confirmDonation(sessionId, id).then((ok) => {
-      let cents: number | null = null;
-      try { const d = JSON.parse(sessionStorage.getItem("fs:lastDonation") ?? "null"); if (d?.campaignId === id) cents = d.cents; } catch {}
-      if (ok) setThanks(cents); else showToast("We're confirming your donation. It can take a minute to appear.");
-      router.replace(`/campaign/${id}`);
-      load();
+    if (!sessionId || !hydrated) return;
+    let canceled = false;
+    setConfirmation("checking");
+    confirmDonation(sessionId, id).then(({ status, amountCents }) => {
+      if (canceled) return;
+      setConfirmation(status);
+      if (status === "confirmed") {
+        const cents = typeof amountCents === "number" && Number.isSafeInteger(amountCents) && amountCents >= 100 && amountCents <= 1000000 ? amountCents : null;
+        try {
+          sessionStorage.removeItem("fs:lastDonation");
+        } catch {}
+        setThanks(cents);
+        router.replace(`/campaign/${id}`, { scroll: false });
+        load();
+      }
     });
-  }, [sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { canceled = true; };
+  }, [sessionId, id, hydrated, confirmationAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (c === undefined) return <CampaignSkeleton />;
   if (c === null) return <Empty icon={<Compass className="h-6 w-6" />} title="Campaign not found" text="It may have been removed or isn't public yet." action={<Link href="/explore"><Button variant="tinted">Back to Donate</Button></Link>} />;
@@ -110,6 +121,16 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
 
   return (
     <div className="relative pb-[calc(8px+var(--safe-bottom))]">
+      {sessionId && confirmation !== "confirmed" && (
+        <section className="mx-4 mb-5 rounded-[20px] border border-line p-4" aria-live="polite">
+          <h2 className="text-headline font-semibold">{confirmation === "failed" ? "We couldn't confirm your donation" : "Confirming your donation"}</h2>
+          <p className="mt-1 text-subhead text-charcoal-60">{confirmation === "failed"
+            ? "Check the status again before making another donation. If you completed checkout, your payment may still be processing."
+            : "Your payment may take a moment to confirm. You can check again or return to this page later."}</p>
+          <Button className="mt-3 w-full" variant="tinted" disabled={confirmation === "checking"} onClick={() => setConfirmationAttempt((n) => n + 1)}>{confirmation === "checking" ? "Checking…" : "Check status again"}</Button>
+          {confirmation === "failed" && <Button className="mt-2 w-full" variant="plain" onClick={() => router.replace(`/campaign/${id}`, { scroll: false })}>Return to campaign</Button>}
+        </section>
+      )}
       {/* Photos */}
       <div className="px-4">
         <div className="relative">
@@ -169,7 +190,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           <Link href={`/fundraise/edit?id=${c.id}`} className="flex-1"><Button className="w-full"><Edit className="h-6 w-6" />Edit campaign</Button></Link>
         ) : (
           <>
-            <Button onClick={() => setSheet("donate")} disabled={!live} className="flex-1">Donate</Button>
+            <Button onClick={() => setSheet("donate")} disabled={!live || Boolean(sessionId && confirmation !== "confirmed")} className="flex-1">Donate</Button>
             <Button variant="tinted" onClick={message} className="flex-1">Message</Button>
           </>
         )}
@@ -238,7 +259,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         Fellowsheap verifies student enrollment by school email and reviews every campaign before it goes live. Donations are gifts to the student and aren&apos;t tax-deductible.
       </p>
 
-      <DonateSheet campaign={c} open={sheet === "donate"} onClose={() => { setSheet(null); load(); }} onDonated={(cents) => setThanks(cents)} />
+      <DonateSheet campaign={c} open={sheet === "donate"} onClose={() => { setSheet(null); load(); }} onDonated={(cents) => { if (mode === "preview") { setConfirmation("confirmed"); setThanks(cents); } }} />
       <ThankYou campaign={c} amountCents={thanks || null} open={thanks !== false} onClose={() => setThanks(false)} />
       <Confetti run={celebrate} />
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title="Campaign" hideTitle detent="medium">
