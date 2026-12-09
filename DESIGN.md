@@ -190,7 +190,7 @@ Rules:
 | Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
 | Notifications | Grouped Today / This week / Earlier; unread dot in `alert`. |
 | Messages | Inbox / Requests pill tabs. |
-| Sign in | Password sign-in plus an outlined Email me a sign-in link option using only the email field. Show a generic email confirmation and a 60-second resend cooldown; sign-up retains its password flow. Links return to account setup through the existing confirmation return URL. |
+| Sign in | Password sign-in plus an outlined Email me a sign-in code option using only the email field. Show an email code entry form and a 60-second resend cooldown. Signup confirms email with a code; password changes require a new email code in Settings. |
 | 404 | Plain title, two buttons. |
 
 ---
@@ -224,3 +224,7 @@ Rules:
 4. Works signed out (private features hidden).
 5. Works with the keyboard and with reduced motion.
 6. `npx tsc --noEmit` passes.
+
+## Email code authentication
+
+Email confirmation and email sign-in use six-digit codes, not action links. School verification is code-only. Password changes live at `/profile/password` under Settings and require email reauthentication. Email headers show Fellowsheap as text in Sunshiney with a cursive fallback. Code inputs support numeric keyboards, paste, one-time-code autofill, resend cooldowns and inline errors.
