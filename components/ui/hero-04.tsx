@@ -25,14 +25,14 @@ export interface Hero04Props {
 const variantStyles = {
   standard: {
     section: "py-14 sm:py-20 lg:py-24",
-    title: "text-[clamp(42px,6.8vw,80px)]",
+    title: "text-[35px] md:text-[45px]",
     description: "w-full text-[18px]",
     header: "gap-5",
     grid: "gap-10 lg:gap-16",
   },
   compact: {
     section: "py-10 sm:py-14",
-    title: "text-[clamp(36px,5vw,58px)]",
+    title: "text-[35px] md:text-[45px]",
     description: "w-full text-[18px]",
     header: "gap-4",
     grid: "gap-8 lg:gap-12",
@@ -49,7 +49,7 @@ export function Hero04({
     <section className="relative isolate w-full overflow-hidden bg-cream">
       <div className={cn("relative z-10 mx-auto grid w-full max-w-[1200px] lg:max-w-none grid-cols-1 items-center px-5 sm:px-8 lg:grid-cols-2 lg:px-12", vs.section, vs.grid)} data-hero-animation={animation}>
         <div className={cn("hero-04-copy flex min-w-0 flex-col items-start", vs.header)}>
-          <h1 className={cn("w-full font-sans font-semibold leading-[1.02] tracking-[-0.055em] text-forest", vs.title)}>
+          <h1 className={cn("w-full font-sans font-semibold leading-[1.1] tracking-[-0.04em] text-forest", vs.title)}>
             {title}{titleLine2 && <><br />{titleLine2}</>}
           </h1>
           <p className={cn("leading-[1.55] text-forest", vs.description)}>{description}</p>

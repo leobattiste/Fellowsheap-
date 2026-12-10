@@ -9,7 +9,7 @@ import { Plus, BadgeCheck, ChevronRight, Compass, MessageCircle, UserCircle } fr
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
 const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-[18px] font-normal text-cream disabled:opacity-60";
-const heading = "text-[clamp(34px,5vw,58px)] font-semibold leading-[1.06] tracking-[-0.045em]";
+const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
   { Icon: Compass, name: "Campaigns", description: "Discover campaigns from college students, learn about their stories, contribute toward their everyday needs, save campaigns for later and stay informed through fundraising updates." },
@@ -148,7 +148,7 @@ export function Landing() {
 
         <section className={wrap + " py-12 sm:py-16"}>
           <div className="flex w-full flex-col items-start gap-6">
-            <div><h2 className="text-[clamp(30px,4vw,46px)] font-semibold leading-tight tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[18px] leading-6 text-forest">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
+            <div><h2 className="text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[18px] leading-6 text-forest">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
             <Link href={start} onClick={enter} className={button + " shrink-0"}>Start a campaign</Link>
           </div>
           <div className="mt-7">
