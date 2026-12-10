@@ -30,16 +30,14 @@ const useCases = [
 ];
 const journeys = [
   { name: "For students", steps: [
-    ["Create an account", "Sign up for free and verify your school email."],
-    ["Create a campaign", "Share your story, explain what you need and set a fundraising goal."],
-    ["Submit for review", "Submit your campaign for review and complete your payout setup."],
-    ["Receive support", "Once giving opens and your campaign is published, share it, receive donations and keep supporters updated."],
+    ["Create an account", "Sign up for free and verify your school email address."],
+    ["Start a campaign", "Tell your story, explain your needs and set a fundraising goal."],
+    ["Receive funds", "Receive financial support directly with no platform fees."],
   ] },
-  { name: "For donors", steps: [
-    ["Explore campaigns", "Discover students raising money for everyday necessities once Fellowsheap launches."],
-    ["Choose a campaign", "Read their stories and learn what they need help with."],
-    ["Make a donation", "When giving opens, contribute publicly or anonymously."],
-    ["Stay connected", "Follow students, receive updates and offer encouragement."],
+  { name: "For supporters", steps: [
+    ["Explore campaigns", "Discover students, read their stories and learn about their needs."],
+    ["Give support", "Contribute toward the everyday necessities of a student of your choice."],
+    ["Stay updated", "Follow students and keep up with their progress throughout their educational journeys."],
   ] },
 ];
 const faqs = [
@@ -155,7 +153,7 @@ export function Landing() {
                 <VisualPanel className="mt-5">{i === 0 ? <StudentJourneyVisual /> : <DonorJourneyVisual />}</VisualPanel>
                 <ol className="mt-6 flex max-w-[460px] flex-col gap-4">{steps.map(([step, description], n) => (
                   <li key={step} className="flex gap-3">
-                    <span className="w-5 shrink-0 text-[16px] leading-[1.6] tabular-nums text-charcoal-60">{n + 1}</span>
+                    <span className="w-7 shrink-0 text-[16px] leading-[1.6] tabular-nums text-charcoal-60">{String(n + 1).padStart(2, "0")}</span>
                     <div><p className="text-[16px] font-semibold leading-[1.6]">{step}</p><p className="text-[16px] leading-[1.6] text-charcoal-60">{description}</p></div>
                   </li>))}</ol>
               </div>

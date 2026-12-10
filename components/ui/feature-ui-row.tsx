@@ -162,13 +162,13 @@ function Tick({ on, delay }: { on: boolean; delay: number }) {
 
 export function StudentJourneyVisual() {
   const { ref, on, reduce } = useShow();
-  const step = useSteps(on, reduce, [2600]);
-  const rows = [["Account", "School email verified"], ["Campaign", "Story and goal added"], ["Review", "Approved"], ["Payouts", "Bank connected"]];
+  const step = useSteps(on, reduce, [2200]);
+  const rows = [["Account", "School email verified"], ["Campaign", "Story and goal added"], ["Funds", "Sent to your bank"]];
   return (
     <div ref={ref} className="relative mt-14 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-12 z-10 flex h-[46px] items-center gap-2 rounded-full border border-line bg-cream px-4 text-[16px] md:-right-10">
         <span className={clsx("h-2.5 w-2.5 rounded-full transition-colors duration-500", step ? "bg-money" : "bg-clay")} />
-        {step ? "Live" : "In review"}
+        {step ? "Live" : "Draft"}
       </motion.div>
       <motion.div {...rise(on)} className="rounded-[20px] border border-line bg-cream p-5">
         <p className="text-[18px] font-semibold">Finals week essentials</p>
