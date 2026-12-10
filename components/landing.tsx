@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
 import { Hero04 } from "@/components/ui/hero-04";
-import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual } from "@/components/ui/feature-ui-row";
-import { Plus, BadgeCheck, ChevronRight } from "@/components/hi";
+import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual, StudentJourneyVisual, DonorJourneyVisual } from "@/components/ui/feature-ui-row";
+import { Plus, ChevronRight } from "@/components/hi";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
@@ -126,17 +126,19 @@ export function Landing() {
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div className="grid w-full gap-7">
-            <h2 className={heading}>Giving and receiving support made simple.</h2>
-            <div className="space-y-9">{journeys.map(({ name, steps }) => <article key={name}>
-              <h3 className="mb-4 text-title1 font-semibold">{name}</h3>
-              <ol className="w-full">{steps.map(([step, description], index) => <li key={step} className="flex items-start gap-4 py-6 sm:gap-6"><span aria-hidden="true" className="pt-0.5 text-[18px] tabular-nums text-forest">0{index+1}</span><div className="min-w-0 flex-1"><h4 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{step}</h4><p className="mt-2 text-[18px] leading-6 text-forest">{description}</p></div><ChevronRight aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-forest" /></li>)}</ol>
-            </article>)}</div>
+          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>Giving and receiving support made simple.</h2></div>
+          <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
+            {journeys.map(({ name, steps }, i) => (
+              <FeatureUIRow key={name} title={name} reverse={i % 2 === 1}
+                visual={i === 0 ? <StudentJourneyVisual /> : <DonorJourneyVisual />}
+                body={<ol className="flex flex-col gap-4">{steps.map(([step, description], n) => (
+                  <li key={step} className="flex gap-3">
+                    <span className="w-5 shrink-0 text-[18px] leading-[1.6] tabular-nums text-charcoal-60">{n + 1}</span>
+                    <div><p className="text-[18px] font-semibold leading-[1.6]">{step}</p><p className="text-[18px] leading-[1.6] text-charcoal-60">{description}</p></div>
+                  </li>))}</ol>} />
+            ))}
           </div>
-          <div className="mt-9 flex items-start gap-3 text-[18px] leading-6 text-forest">
-            <BadgeCheck aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
-            <p>Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
-          </div>
+          <p className="mt-12 max-w-[640px] text-[18px] leading-[1.6] text-charcoal-60">Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
         </section>
 
         <section id="faqs" className={wrap + " py-12 sm:py-16"}>

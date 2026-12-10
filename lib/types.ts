@@ -75,7 +75,23 @@ export interface CampaignDetail extends Campaign {
   studentBio: string;
 }
 
-export interface Me {
+export type Degree = "associate" | "bachelor" | "master" | "doctorate";
+export type AcademicYear = "freshman" | "sophomore" | "junior" | "senior" | "graduate";
+export interface SocialLinks { linkedin?: string; website?: string; portfolio?: string }
+/** Profile details a person fills in on Edit profile (all optional). */
+export interface ProfileDetails {
+  major: string | null;
+  degree: Degree | null;
+  academicYear: AcademicYear | null;
+  gradYear: number | null;
+  city: string | null;
+  state: string | null;
+  career: string | null;
+  interests: string[];
+  links: SocialLinks;
+}
+
+export interface Me extends ProfileDetails {
   id: string;
   email: string;
   name: string;
@@ -144,7 +160,7 @@ export interface Thread {
   loaded: boolean;
 }
 
-export interface PublicProfile extends Person {
+export interface PublicProfile extends Person, ProfileDetails {
   bio: string;
   college: string | null;
   joined: string;

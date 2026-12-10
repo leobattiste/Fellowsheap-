@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { DEMO_CAMPAIGNS, DEMO_THREADS } from "./demo-data";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
-import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, DonationConfirmation, Me, MyDonation, MySupporter, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread } from "./types";
+import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, DonationConfirmation, Me, MyDonation, MySupporter, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread, ProfileDetails, Degree, AcademicYear, SocialLinks } from "./types";
 
 /*
  * One store, two backends.
@@ -15,7 +15,25 @@ export const LIVE = supabaseConfigured;
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+const NO_DETAILS: ProfileDetails = { major: null, degree: null, academicYear: null, gradYear: null, city: null, state: null, career: null, interests: [], links: {} };
+const toDetails = (r: Row): ProfileDetails => ({
+  major: (r.major as string) ?? null, degree: (r.degree as Degree) ?? null, academicYear: (r.academic_year as AcademicYear) ?? null,
+  gradYear: (r.grad_year as number) ?? null, city: (r.city as string) ?? null, state: (r.state as string) ?? null,
+  career: (r.career as string) ?? null, interests: (r.interests as string[]) ?? [], links: (r.links as SocialLinks) ?? {},
+});
+/** Keeps only http(s) links, adding https:// when missing. */
+export function cleanLinks(l: SocialLinks): SocialLinks {
+  const out: SocialLinks = {};
+  for (const k of ["linkedin", "website", "portfolio"] as const) {
+    let v = (l[k] ?? "").trim();
+    if (!v) continue;
+    if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+    try { const u = new URL(v); if (u.protocol === "http:" || u.protocol === "https:") out[k] = u.toString().slice(0, 200); } catch { /* skip */ }
+  }
+  return out;
+}
 const GUEST: Me = {
+  ...NO_DETAILS,
   id: "", email: "", name: "", username: null, bio: "", avatarUrl: null, college: null, schoolEmail: null,
   student: false, allowRequests: true, isAdmin: false, payouts: null, pendingCodeEmail: null, testBilling: true,
   prefs: { donations: true, requests: true, follows: true, updates: true }, unreadNotifications: 0,
@@ -127,7 +145,7 @@ interface Store extends Data {
   uploadDocument: (campaignId: string, file: File) => Promise<boolean>;
   connectPayouts: () => Promise<void>;
   refreshPayouts: () => Promise<void>;
-  updateProfile: (patch: Partial<Pick<Me, "name" | "username" | "bio" | "avatarUrl" | "college" | "allowRequests">>) => Promise<boolean>;
+  updateProfile: (patch: Partial<Pick<Me, "name" | "username" | "bio" | "avatarUrl" | "college" | "allowRequests"> & ProfileDetails>) => Promise<boolean>;
   sendMessage: (peerId: string, text: string) => Promise<string | null>;
   openThread: (id: string) => Promise<void>;
   reactMessage: (threadId: string, msgId: string, emoji: string | null) => Promise<void>;
@@ -209,6 +227,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!a) { setData({ ...emptyData(), me: { ...GUEST, id: s.user.id, email: s.user.email ?? "" } }); return; }
     setData((prev) => ({
       me: {
+        ...toDetails(a),
         id: String(a.id), email: s.user.email ?? "", name: (a.name as string) || (s.user.email ?? "").split("@")[0],
         username: (a.username as string) ?? null, bio: String(a.bio ?? ""), avatarUrl: (a.avatar_url as string) ?? null,
         college: (a.college as string) ?? null, schoolEmail: (a.school_email as string) ?? null, student: Boolean(a.student),
@@ -326,17 +345,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!LIVE) {
         const me = data.me;
         if (username === me.username || username === me.id) {
-          return { id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false, supported: 2, campaigns: data.myCampaigns };
+          return { major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false, supported: 2, campaigns: data.myCampaigns };
         }
         const c = demoDetails.find((x) => x.student.username === username || x.student.id === username);
         const p = c?.student ?? data.threads.find((t) => t.peer.username === username)?.peer;
         if (!p) return null;
-        return { ...p, bio: c?.studentBio ?? "", college: c?.studentCollege ?? null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id), supported: 1, campaigns: demoDetails.filter((x) => x.student.id === p.id && x.status === "active") };
+        return { ...p, ...NO_DETAILS, bio: c?.studentBio ?? "", college: c?.studentCollege ?? null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id), supported: 1, campaigns: demoDetails.filter((x) => x.student.id === p.id && x.status === "active") };
       }
       const { data: row } = await sb!.rpc("public_profile", { p_username: username });
       if (!row) return null;
       const r = row as Row;
-      return { ...toPerson(r), bio: String(r.bio ?? ""), college: (r.college as string) ?? null, joined: String(r.joined), allowRequests: r.allow_requests !== false,
+      return { ...toPerson(r), ...toDetails(r), bio: String(r.bio ?? ""), college: (r.college as string) ?? null, joined: String(r.joined), allowRequests: r.allow_requests !== false,
         followers: Number(r.followers ?? 0), following: Number(r.following ?? 0), iFollow: Boolean(r.i_follow), supported: Number(r.supported ?? 0),
         campaigns: ((r.campaigns as Row[]) ?? []).map(toCampaign) };
     },
@@ -545,6 +564,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (patch.avatarUrl !== undefined) upd.avatar_url = patch.avatarUrl;
         if (patch.college !== undefined) upd.college = patch.college?.trim() || null;
         if (patch.allowRequests !== undefined) upd.allow_requests = patch.allowRequests;
+        const txt = (v: string | null | undefined, n: number) => (v ?? "").trim().slice(0, n) || null;
+        if (patch.major !== undefined) upd.major = txt(patch.major, 80);
+        if (patch.degree !== undefined) upd.degree = patch.degree;
+        if (patch.academicYear !== undefined) upd.academic_year = patch.academicYear;
+        if (patch.gradYear !== undefined) upd.grad_year = patch.gradYear;
+        if (patch.city !== undefined) upd.city = txt(patch.city, 60);
+        if (patch.state !== undefined) upd.state = txt(patch.state, 40);
+        if (patch.career !== undefined) upd.career = txt(patch.career, 200);
+        if (patch.interests !== undefined) upd.interests = patch.interests.map((x) => x.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
+        if (patch.links !== undefined) upd.links = cleanLinks(patch.links);
         const { error } = await sb!.from("profiles").update(upd).eq("id", data.me.id);
         if (error) {
           showToast(error.message.includes("profiles_username_key") ? "That username is taken" : error.message.includes("username_format") ? "Usernames are 3 to 20 letters, numbers or _" : errText(error));
@@ -553,7 +582,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         await loadAccount(session);
         return true;
       }
-      set((d) => ({ ...d, me: { ...d.me, ...patch } }));
+      set((d) => ({ ...d, me: { ...d.me, ...patch, ...(patch.links ? { links: cleanLinks(patch.links) } : {}) } }));
       return true;
     },
 

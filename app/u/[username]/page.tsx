@@ -8,6 +8,7 @@ import { Portrait, Button, Empty, Sheet } from "@/components/ui";
 import { CampaignCard, CampaignRow, StatusPill } from "@/components/campaign-card";
 import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
+import { degreeLabel, yearLabel, locationLabel, linkText, safeHref } from "@/lib/profile-fields";
 
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -16,7 +17,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
-  useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl]);
+  useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
 
   if (p === undefined) return <div className="grid h-[50vh] place-items-center text-subhead text-charcoal-60">Loading…</div>;
   if (p === null) return <Empty icon={<UserRound className="h-6 w-6" />} title="Profile not found" text="This person may have changed their username or isn't available." action={<Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link>} />;
@@ -69,6 +70,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
       </div>
 
+      <About p={p} mine={mine} />
+
       {(p.campaigns.length > 0 || mine) && (
         <section className="mt-7 px-4 lg:mt-8">
           <h2 className="mb-2.5 text-title3 font-semibold">Campaigns</h2>
@@ -105,5 +108,62 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </Sheet>
       <ReportSheet open={sheet === "report"} onClose={() => setSheet(null)} name={first} subjectId={p.id} />
     </div>
+  );
+}
+
+function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
+  const rows: [string, string | null][] = [
+    ["College or university", p.college],
+    ["Major", p.major],
+    ["Degree", degreeLabel(p.degree)],
+    ["Academic year", yearLabel(p.academicYear)],
+    ["Expected graduation", p.gradYear ? String(p.gradYear) : null],
+    ["Location", locationLabel(p)],
+    ["Career aspirations", p.career],
+  ];
+  const filled = rows.filter((r): r is [string, string] => !!r[1]);
+  const links: [string, string][] = [];
+  for (const [l, u] of [["LinkedIn", p.links.linkedin], ["Website", p.links.website], ["Portfolio", p.links.portfolio]] as const) {
+    const h = safeHref(u); if (h) links.push([l, h]);
+  }
+  if (!filled.length && !p.interests.length && !links.length) {
+    return mine ? <p className="mt-6 px-4 text-subhead text-charcoal-60"><Link href="/profile/account" className="underline underline-offset-4">Add your school, interests and links</Link> so supporters can get to know you.</p> : null;
+  }
+  return (
+    <section className="mt-7 px-4 lg:mt-8">
+      <h2 className="mb-2.5 text-title3 font-semibold">About</h2>
+      <div className="grid gap-2.5 lg:grid-cols-2">
+        {filled.length > 0 && (
+          <dl className="rounded-[20px] border border-line px-4">
+            {filled.map(([k, v], i) => (
+              <div key={k} className={"py-3" + (i ? " border-t border-line" : "")}>
+                <dt className="text-subhead text-charcoal-60">{k}</dt>
+                <dd className="whitespace-pre-line text-body">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {(p.interests.length > 0 || links.length > 0) && (
+          <div className="flex flex-col gap-2.5">
+            {p.interests.length > 0 && (
+              <div className="rounded-[20px] border border-line p-4">
+                <h3 className="text-subhead text-charcoal-60">Interests</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">{p.interests.map((t) => <li key={t} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{t}</li>)}</ul>
+              </div>
+            )}
+            {links.length > 0 && (
+              <div className="rounded-[20px] border border-line px-4">
+                {links.map(([l, u], i) => (
+                  <a key={l} href={u} target="_blank" rel="noopener noreferrer nofollow" className={"flex min-h-[46px] items-center justify-between gap-3 py-3" + (i ? " border-t border-line" : "")}>
+                    <span className="text-body">{l}</span>
+                    <span className="min-w-0 truncate text-subhead text-charcoal-60 underline underline-offset-4">{linkText(u)}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
