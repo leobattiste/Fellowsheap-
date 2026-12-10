@@ -28,6 +28,40 @@ body {
   @apply relative mx-auto min-h-[100dvh] w-full max-w-[430px] bg-cream md:max-w-[760px] lg:max-w-none;
 }
 .app-scroll { @apply flex-1; }
+
+/* Desktop page widths (lg+). Phones and tablets keep the app column. */
+.page { width: 100%; }
+@media (min-width: 1024px) {
+  .page { margin-left: auto; margin-right: auto; padding-left: 16px; padding-right: 16px; }
+  /* Wide, split and pane pages line up with the header (32px gutter = 16 + the pages own px-4) */
+  .page-wide { max-width: 1232px; }
+  .page-split { max-width: 1232px; }
+  .page-form { max-width: 992px; }
+  .page-narrow { max-width: 712px; }
+  .page-pane { max-width: 1232px; }
+  .header-inner { max-width: 1232px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; }
+
+  /* Sheets become centered dialogs on desktop */
+  .sheet-panel {
+    inset: 50% auto auto 50% !important; bottom: auto !important; top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 480px; max-width: calc(100vw - 48px); max-height: min(720px, calc(100dvh - 48px)) !important;
+    border-radius: 20px; border: 1px solid #DCDCDC;
+    animation: dialog-in .25s cubic-bezier(.32,.72,0,1);
+  }
+  .sheet-panel .sheet-drag-handle { display: none; }
+  .sheet-panel .sheet-heading { height: 56px; }
+
+  /* Menu becomes a dropdown under the header's menu button */
+  .sheet-desktop-menu {
+    inset: 68px max(24px, calc((100vw - 1232px) / 2 + 32px)) auto auto !important;
+    width: 300px; max-height: calc(100dvh - 92px) !important;
+    border-radius: 20px; border: 1px solid #DCDCDC;
+    animation: dialog-in .2s cubic-bezier(.32,.72,0,1);
+  }
+  .sheet-desktop-menu .sheet-drag-handle, .sheet-desktop-menu .sheet-heading { display: none; }
+}
+@keyframes dialog-in { from { opacity: 0; } to { opacity: 1; } }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 

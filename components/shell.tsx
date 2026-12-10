@@ -20,6 +20,15 @@ const TABS = [
 ];
 
 
+/** Desktop width for each page. See DESIGN.md › Layout. */
+function pageWidth(path: string) {
+  if (path === "/explore" || path === "/saved" || path === "/donations" || path.startsWith("/u/") || path === "/discover") return "page-wide";
+  if (path.startsWith("/campaign/") || path === "/fundraise") return "page-split";
+  if (path.startsWith("/fundraise/edit")) return "page-form";
+  if (path.startsWith("/messages") || path.startsWith("/profile") || path.startsWith("/admin")) return "page-pane";
+  return "page-narrow";
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const [offline, setOffline] = useState(false);
   useEffect(() => {
@@ -56,10 +65,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-frame flex flex-col">
       {showTabs && (
-        <header className="relative z-40 flex shrink-0 items-center justify-between bg-cream px-4 pb-3 pt-[calc(var(--safe-top)+12px)]">
-          <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
-            <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</span>
-          </Link>
+        <header className="relative z-40 shrink-0 bg-cream pb-3 pt-[calc(var(--safe-top)+12px)]">
+          <div className="header-inner flex items-center justify-between px-4">
+          <div className="flex items-center gap-8">
+            <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
+              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</span>
+            </Link>
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+              {[{ href: "/explore", label: "Donate" }, { href: "/fundraise", label: "Fundraise" }, ...(signedIn ? [{ href: "/messages", label: "Messages" }] : [])].map((l) => {
+                const on = path === l.href || path.startsWith(l.href + "/");
+                return (
+                  <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}
+                    className={clsx("relative grid h-[40px] place-items-center rounded-full px-4 text-body", on ? "text-forest" : "text-charcoal/60 hover:text-forest")}>
+                    {l.label}
+                    {l.href === "/messages" && unread > 0 && <span className="absolute right-1.5 top-2 h-2 w-2 rounded-full bg-alert" />}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
           <div className="-mr-[11px] flex items-center">
             {signedIn ? (
               <>
@@ -79,20 +103,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {unread > 0 && <span className="absolute right-[9px] top-[9px] h-2.5 w-2.5 rounded-full bg-alert" />}
             </button>
           </div>
+          </div>
         </header>
       )}
       <main
         ref={scrollRef}
         className={clsx("app-scroll no-scrollbar", showTabs && "pt-[30px] pb-[calc(24px+var(--safe-bottom))]")}
         style={showTabs ? ({ "--safe-top": "0px" } as React.CSSProperties) : undefined}
-      >{children}</main>
+      ><div className={clsx("page", pageWidth(path))}>{children}</div></main>
       {offline && (
         <div className="fixed inset-x-0 top-0 z-[65] mx-auto w-full max-w-[430px] border-b border-line bg-cream px-4 py-2 text-center text-footnote md:max-w-[760px] lg:max-w-none" role="status">
           You&apos;re offline. Some things won&apos;t load until you reconnect.
         </div>
       )}
       <Toast text={toast} />
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto" desktopDrawer>
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Menu" hideTitle detent="auto" desktopMenu>
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2" aria-label="Main">
           {tabs.map(({ href, label, Icon }) => {
             const active = path === href || path.startsWith(href + "/");

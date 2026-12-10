@@ -57,7 +57,7 @@ function Chat({ id }: { id: string }) {
 
   let lastDay = "";
   return (
-    <div className="flex min-h-[calc(100dvh-110px)] flex-col">
+    <div className="flex min-h-[calc(100dvh-110px)] flex-col lg:min-h-[calc(100dvh-170px)]">
       <div className="flex items-center gap-3 border-b border-line px-4 pb-3">
         <Link href={profileHref} className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar person={peer} size={46} />

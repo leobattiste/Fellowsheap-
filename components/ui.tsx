@@ -231,7 +231,7 @@ const topSheet = () => [...sheetStack].reverse().find((element) => element.isCon
 const notifySheets = () => { sheetListeners.forEach((listener) => listener()); };
 const serverSheet = () => null;
 
-export function Sheet({ open, onClose, children, title, hideTitle, detent = "large", desktopDrawer = false }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" | "auto"; desktopDrawer?: boolean }) {
+export function Sheet({ open, onClose, children, title, hideTitle, detent = "large", desktopDrawer = false, desktopMenu = false }: { open: boolean; onClose: () => void; children: React.ReactNode; title?: string; hideTitle?: boolean; detent?: "medium" | "large" | "auto"; desktopDrawer?: boolean; desktopMenu?: boolean }) {
 
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
@@ -286,10 +286,10 @@ export function Sheet({ open, onClose, children, title, hideTitle, detent = "lar
         if (e.shiftKey && (document.activeElement === first || document.activeElement === element)) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && (document.activeElement === last || document.activeElement === element)) { e.preventDefault(); first.focus(); }
       }}>
-      <div className="animate-fade absolute inset-0 bg-black/35" onClick={onClose} aria-hidden="true" />
+      <div className={clsx("animate-fade absolute inset-0 bg-black/35", desktopMenu && "lg:bg-transparent")} onClick={onClose} aria-hidden="true" />
       <div
         className={clsx("animate-sheet absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[430px] flex-col rounded-t-sheet bg-cream",
-          desktopDrawer && "sheet-desktop-drawer",
+          desktopDrawer ? "sheet-desktop-drawer" : desktopMenu ? "sheet-desktop-menu" : "sheet-panel",
           detent === "large" ? "top-[54px]" : detent === "auto" ? "max-h-[calc(100%-54px)]" : "max-h-[62%]")}
         style={{ transform: drag ? `translateY(${drag}px)` : undefined, transition: start.current === null ? "transform .35s cubic-bezier(.32,.72,0,1)" : "none" }}
       >

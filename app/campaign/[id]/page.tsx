@@ -119,10 +119,52 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
     if (await postUpdate(c.id, draft)) { setDraft(""); load(); }
   };
 
+  const panel = (
+    <>
+      <div className="px-4 pt-4 lg:pt-0">
+        <Link href={profileHref} className="flex items-center gap-3 rounded-[20px] border border-line p-4">
+          <Avatar person={c.student} size={46} />
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1 text-body font-semibold">{c.student.name}</p>
+            {c.location && <p className="truncate text-subhead text-charcoal-60">{c.location}</p>}
+          </div>
+        </Link>
+      </div>
+      {/* Funding */}
+      <div className="mx-4 mt-5 rounded-[20px] border border-line p-4 lg:mt-[10px]">
+        {goalReached && <p className="mb-2 inline-flex rounded-full border border-money px-3 py-1 text-footnote text-money">Goal reached</p>}
+        <p className="text-title3 font-semibold"><span className="tabular-nums text-money">{dollars(raisedShown)}</span> <span className="text-body font-normal text-charcoal-60">raised of {dollars(c.goalCents)}</span></p>
+        {recent24 > 0 && <p className="mt-1 text-footnote text-charcoal-60"><span className="font-semibold text-money">{dollars(recent24)}</span> raised in the last 24 hours</p>}
+        <Progress value={pct} className="mt-3" />
+        <div className="mt-3 flex text-center">
+          <div className="flex-1"><div className="text-headline font-semibold">{pct}%</div><div className="text-caption text-charcoal-60">of goal</div></div>
+          <div className="flex-1 border-x border-line"><div className="text-headline font-semibold">{c.supporters}</div><div className="text-caption text-charcoal-60">{c.supporters === 1 ? "supporter" : "supporters"}</div></div>
+          <div className="flex-1"><div className="text-headline font-semibold">{dollars(Math.max(0, c.goalCents - c.raisedCents))}</div><div className="text-caption text-charcoal-60">to go</div></div>
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-2 px-4">
+        {mine ? (
+          <Link href={`/fundraise/edit?id=${c.id}`} className="flex-1"><Button className="w-full"><Edit className="h-6 w-6" />Edit campaign</Button></Link>
+        ) : (
+          <>
+            <Button onClick={() => setSheet("donate")} disabled={!live || Boolean(sessionId && confirmation !== "confirmed")} className="flex-1">Donate</Button>
+            <Button variant="tinted" onClick={message} className="flex-1">Message</Button>
+          </>
+        )}
+        <button onClick={() => setSheet("more")} aria-label="More" className="pressable grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line text-forest">
+          <MoreHorizontal className="h-6 w-6" />
+        </button>
+      </div>
+
+    </>
+  );
+
   return (
-    <div className="relative pb-[calc(8px+var(--safe-bottom))]">
+    <div className="relative pb-[calc(8px+var(--safe-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-10">
+      <div className="min-w-0">
       {sessionId && confirmation !== "confirmed" && (
-        <section className="mx-4 mb-5 rounded-[20px] border border-line p-4" aria-live="polite">
+        <section className="mx-4 mb-5 rounded-[20px] border border-line p-4 lg:col-span-2" aria-live="polite">
           <h2 className="text-headline font-semibold">{confirmation === "failed" ? "We couldn't confirm your donation" : "Confirming your donation"}</h2>
           <p className="mt-1 text-subhead text-charcoal-60">{confirmation === "failed"
             ? "Check the status again before making another donation. If you completed checkout, your payment may still be processing."
@@ -131,8 +173,28 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           {confirmation === "failed" && <Button className="mt-2 w-full" variant="plain" onClick={() => router.replace(`/campaign/${id}`, { scroll: false })}>Return to campaign</Button>}
         </section>
       )}
-      {/* Photos */}
-      <div className="px-4">
+      {/* Photos: desktop gallery */}
+      <div className="hidden px-4 lg:block">
+        {photos.length ? (
+          <>
+            <FadeImg src={photos[Math.min(slide, photos.length - 1)]} alt={`${c.title}, photo ${Math.min(slide, photos.length - 1) + 1}`} style={posStyle(photos[Math.min(slide, photos.length - 1)])}
+              className="aspect-[4/3] w-full rounded-[20px] object-cover" />
+            {photos.length > 1 && (
+              <div className="mt-[10px] grid grid-cols-6 gap-[10px]">
+                {photos.map((u, i) => (
+                  <button key={u + i} onClick={() => setSlide(i)} aria-label={`Show photo ${i + 1}`} aria-pressed={i === slide}
+                    className={clsx("overflow-hidden rounded-[14px] border", i === slide ? "border-forest" : "border-transparent")}>
+                    <FadeImg src={u} alt="" style={posStyle(u)} className="aspect-square w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        ) : <Cover campaign={c} className="aspect-[4/3] w-full rounded-[20px]" iconClass="h-20 w-20" />}
+      </div>
+
+      {/* Photos: phone carousel */}
+      <div className="px-4 lg:hidden">
         <div className="relative">
           <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4"
             onScroll={(e) => { const el = e.currentTarget; const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? el.clientWidth; setSlide(Math.max(0, Math.min(photos.length - 1, el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? photos.length - 1 : Math.round((el.scrollLeft + el.clientWidth / 2 - 16 - w / 2) / (w + 10))))); }}>
@@ -163,41 +225,9 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         <p className="text-subhead text-charcoal-60">{category(c.category).name}</p>
         <h1 className="mt-1 text-[28px] font-bold leading-tight">{c.title}</h1>
 
-        <Link href={profileHref} className="mt-4 flex items-center gap-3 rounded-[20px] border border-line p-4">
-          <Avatar person={c.student} size={46} />
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1 text-body font-semibold">{c.student.name}</p>
-            {c.location && <p className="truncate text-subhead text-charcoal-60">{c.location}</p>}
-          </div>
-        </Link>
       </div>
 
-      {/* Funding */}
-      <div className="mx-4 mt-5 rounded-[20px] border border-line p-4">
-        {goalReached && <p className="mb-2 inline-flex rounded-full border border-money px-3 py-1 text-footnote text-money">Goal reached</p>}
-        <p className="text-title3 font-semibold"><span className="tabular-nums text-money">{dollars(raisedShown)}</span> <span className="text-body font-normal text-charcoal-60">raised of {dollars(c.goalCents)}</span></p>
-        {recent24 > 0 && <p className="mt-1 text-footnote text-charcoal-60"><span className="font-semibold text-money">{dollars(recent24)}</span> raised in the last 24 hours</p>}
-        <Progress value={pct} className="mt-3" />
-        <div className="mt-3 flex text-center">
-          <div className="flex-1"><div className="text-headline font-semibold">{pct}%</div><div className="text-caption text-charcoal-60">of goal</div></div>
-          <div className="flex-1 border-x border-line"><div className="text-headline font-semibold">{c.supporters}</div><div className="text-caption text-charcoal-60">{c.supporters === 1 ? "supporter" : "supporters"}</div></div>
-          <div className="flex-1"><div className="text-headline font-semibold">{dollars(Math.max(0, c.goalCents - c.raisedCents))}</div><div className="text-caption text-charcoal-60">to go</div></div>
-        </div>
-      </div>
-
-      <div className="mt-4 flex gap-2 px-4">
-        {mine ? (
-          <Link href={`/fundraise/edit?id=${c.id}`} className="flex-1"><Button className="w-full"><Edit className="h-6 w-6" />Edit campaign</Button></Link>
-        ) : (
-          <>
-            <Button onClick={() => setSheet("donate")} disabled={!live || Boolean(sessionId && confirmation !== "confirmed")} className="flex-1">Donate</Button>
-            <Button variant="tinted" onClick={message} className="flex-1">Message</Button>
-          </>
-        )}
-        <button onClick={() => setSheet("more")} aria-label="More" className="pressable grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line text-forest">
-          <MoreHorizontal className="h-6 w-6" />
-        </button>
-      </div>
+      <div className="lg:hidden">{panel}</div>
 
       <section className="mx-4 mt-7 border-t border-line pt-7">
         <h2 className="mb-2.5 text-title3 font-semibold">Story</h2>
@@ -258,6 +288,10 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       <p className="mx-4 mt-7 text-footnote text-charcoal-60">
         Fellowsheap verifies student enrollment by school email and reviews every campaign before it goes live. Donations are gifts to the student and aren&apos;t tax-deductible.
       </p>
+      </div>
+
+      {/* Desktop: the funding panel stays in view while the story scrolls */}
+      <aside className="hidden lg:sticky lg:top-6 lg:block" aria-label="Support this campaign">{panel}</aside>
 
       <DonateSheet campaign={c} open={sheet === "donate"} onClose={() => { setSheet(null); load(); }} onDonated={(cents) => { if (mode === "preview") { setConfirmation("confirmed"); setThanks(cents); } }} />
       <ThankYou campaign={c} amountCents={thanks || null} open={thanks !== false} onClose={() => setThanks(false)} />

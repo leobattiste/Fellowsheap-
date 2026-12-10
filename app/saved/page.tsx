@@ -12,7 +12,7 @@ export default function Saved() {
     <>
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Bookmarks</h1></div>
       {list.length ? (
-        <div className="mt-3 flex flex-col gap-7 px-4 pb-6">
+        <div className="mt-3 grid gap-[10px] px-4 pb-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {list.map((c) => <CampaignCard key={c.id} c={c} />)}
         </div>
       ) : (

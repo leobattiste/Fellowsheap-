@@ -55,7 +55,7 @@ export default function Donations() {
 
           <section className="mt-7 px-4">
             <h2 className="mb-2.5 text-title3 font-semibold">All donations</h2>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="grid gap-2.5 lg:grid-cols-2">
               {list.map((d) => (
                 <li key={d.id}>
                   <Link href={`/campaign/${d.campaign.id}`} className="flex gap-3 rounded-[20px] border border-line p-4">

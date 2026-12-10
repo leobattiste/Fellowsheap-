@@ -85,9 +85,24 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 
 ### Layout
 
-- App column: 430px on phones and small screens, 760px from `md` (768px), and full viewport width from `lg` (1024px), without a desktop maximum (`.app-frame` in `globals.css`). Homepage header, hero, sections and footer also span the viewport on desktop, retaining their existing side padding. Offline banners match the app frame.
-- Sheets and dialogs stay 430px wide and centered on every screen size, except the main navigation menu: from 1024px it is a 380px right-side drawer spanning the viewport height.
-- Header (logo left; profile, bell, menu right) shows on every page except `/welcome`. It scrolls with the page. No sticky title bars, no back-only bars: every page starts with a large title.
+**Phones and tablets (under 1024px):** the app column, 430px wide (760px from 768px). Phone layouts must not change when desktop work is done.
+
+**Desktop (1024px+):** a full-width header, then content in one of these widths. Shell picks the width from the route (`pageWidth()` in `components/shell.tsx`; the classes are in `globals.css`).
+
+| Class | Max width | Pages | Layout |
+|---|---|---|---|
+| `page-wide` | 1200px content | Donate, Bookmarks, Donations, public profiles | Grids: 3 columns at 1024px, 4 at 1280px+. Cards show the photo on top with the info below |
+| `page-split` | 1200px | Campaign page, Fundraise | Main column plus a 360px right column that stays in view (`lg:sticky lg:top-6`) |
+| `page-pane` | 1200px | Messages, Settings, Admin | Two panes: list on the left (380–400px), detail on the right. A placeholder fills the right pane when nothing is chosen |
+| `page-form` | 960px | Campaign form | Step list on the left (220px), the current step's fields in a 640px column |
+| `page-narrow` | 680px | Notifications, FAQs, legal, sign-in and the rest | Centered single column for reading |
+
+- The header content lines up with the wide, split and pane edges. Header links on desktop: Donate, Fundraise, Messages. The menu icon opens a dropdown under it.
+- Campaign page on desktop: a big 4:3 photo with a row of square thumbnails underneath (the swipe carousel stays on phones). The student card, funding box and Donate / Message / ⋯ buttons sit in the right column.
+- Public profile on desktop: photo, bio and buttons in a sticky left column, campaigns as a card grid on the right.
+- Never stretch a control or text block to the full window. If something looks too wide, it belongs in a grid or a narrower width.
+- When one block of content has to sit in a different place on phones and desktop, render it twice: once with `lg:hidden` where it goes on phones, once with `hidden lg:block` where it goes on desktop. Both copies come from one shared JSX variable (see the campaign and Fundraise pages).
+- Sheets: bottom sheets on phones, centered 480px dialogs on desktop (`.sheet-panel`). The menu uses `desktopMenu` and becomes a dropdown.
 
 ---
 

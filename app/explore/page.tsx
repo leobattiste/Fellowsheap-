@@ -51,11 +51,12 @@ export default function Explore() {
   return (
     <PullToRefresh onRefresh={refresh}>
     <div>
+      <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
       <div className="px-4 pb-1 pt-0.5">
         <h1 className="text-largetitle font-bold">Donate</h1>
       </div>
 
-      <div className="flex gap-2 px-4 pt-3">
+      <div className="flex gap-2 px-4 pt-3 lg:w-[520px] lg:pt-0">
         <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line px-4">
           <Search className="h-6 w-6 shrink-0 text-charcoal-60" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search campaigns, colleges, names"
@@ -67,9 +68,10 @@ export default function Explore() {
           <SlidersHorizontal className="h-6 w-6" />
         </button>
       </div>
+      </div>
 
       {open && (
-        <div className="mx-4 mt-2 rounded-[20px] border border-line p-4">
+        <div className="mx-4 mt-2 rounded-[20px] border border-line p-4 lg:ml-auto lg:w-[520px]">
           <div className="grid grid-cols-2 gap-2">
             <label className="block">
               <span className="mb-1.5 block text-footnote text-charcoal-60">Sort by</span>
@@ -94,7 +96,7 @@ export default function Explore() {
       {searching && !loading && <p className="mt-4 px-4 text-subhead text-charcoal-60">{list.length} {list.length === 1 ? "campaign" : "campaigns"}</p>}
 
       {loading ? (
-        <div className="mt-4 grid gap-[10px] px-4 pb-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-[10px] px-4 pb-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-3.5 rounded-[20px] border border-line p-4 sm:block">
               <Skeleton className="aspect-square w-[113px] shrink-0 sm:w-full" />
@@ -113,7 +115,7 @@ export default function Explore() {
         <>
           {sections.map((s) => <Shelf key={s.title} title={s.title} hint={s.hint} items={s.items} />)}
           {sections.length > 0 && <h2 className="mt-7 px-4 text-title3 font-semibold">All campaigns</h2>}
-          <div className={clsx("grid gap-[10px] px-4 pb-6 md:grid-cols-2 lg:grid-cols-4", sections.length ? "mt-3" : "mt-4")}>
+          <div className={clsx("grid gap-[10px] px-4 pb-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", sections.length ? "mt-3" : "mt-4")}>
             {list.map((c) => <CampaignCard key={c.id} c={c} />)}
           </div>
         </>
@@ -131,7 +133,7 @@ function Shelf({ title, hint, items }: { title: string; hint: string; items: Cam
         <h2 className="text-title3 font-semibold">{title}</h2>
         <p className="text-footnote text-charcoal-60">{hint}</p>
       </div>
-      <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4 lg:grid lg:grid-cols-4 lg:overflow-visible">
+      <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4 lg:grid lg:grid-cols-4 lg:overflow-visible xl:grid-cols-5">
         {items.map((c) => (
           <Link key={c.id} href={`/campaign/${c.id}`} className="pressable w-[180px] shrink-0 snap-start rounded-[20px] border border-line p-3 lg:w-auto lg:min-w-0">
             <div className="aspect-square overflow-hidden rounded-[14px]"><Cover campaign={c} className="h-full w-full" iconClass="h-8 w-8" /></div>

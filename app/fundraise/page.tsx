@@ -58,62 +58,74 @@ function Fundraise() {
     <CampaignRow key={c.id} c={c} href={href}
       right={<StatusPill status={c.status} />} />
   );
+  const sinceCard = since ? (
+    <div className="rounded-[20px] border border-money p-4">
+      <p className="text-body"><span className="font-semibold text-money">+{dollars(since.cents)}</span> since your last visit{since.supporters > 0 ? ` from ${since.supporters} ${since.supporters === 1 ? "supporter" : "supporters"}` : ""}.</p>
+      <p className="mt-1 text-subhead text-charcoal-60">Post an update to thank them and share your progress.</p>
+    </div>
+  ) : others.some((c) => c.status === "active") ? (
+    <p className="text-subhead text-charcoal-60">Tip: campaigns that post an update every week or so raise more. Open a live campaign to post one.</p>
+  ) : null;
+  const money = (
+    <div className="rounded-[20px] border border-line p-4">
+      <h2 className="text-title3 font-semibold">Your money</h2>
+      <p className="mt-1 text-subhead text-charcoal-60">{payoutsReady
+        ? "View your balance, withdraw available funds and manage your bank account."
+        : "Set up your Stripe account to accept donations and receive money in your bank account."}</p>
+      <Link href="/fundraise/payouts" className="mt-3 flex h-[46px] items-center justify-center rounded-full border border-line px-5 text-body text-forest">{me.payouts?.connected ? "Manage payouts" : "Set up payouts"}</Link>
+    </div>
+  );
   return (
     <>
       <Title />
-      <div className="flex flex-col gap-2.5 px-4 pt-3">
-        <Link href="/fundraise/edit"><Button className="w-full"><PlusSign className="h-6 w-6" />Start a campaign</Button></Link>
-        {since && (
-          <div className="rounded-[20px] border border-money p-4">
-            <p className="text-body"><span className="font-semibold text-money">+{dollars(since.cents)}</span> since your last visit{since.supporters > 0 ? ` from ${since.supporters} ${since.supporters === 1 ? "supporter" : "supporters"}` : ""}.</p>
-            <p className="mt-1 text-subhead text-charcoal-60">Post an update to thank them and share your progress.</p>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-10">
+        <div className="min-w-0">
+          <div className="flex flex-col gap-2.5 px-4 pt-3">
+            <Link href="/fundraise/edit" className="lg:w-fit"><Button className="w-full lg:px-8"><PlusSign className="h-6 w-6" />Start a campaign</Button></Link>
+            {sinceCard && <div className="lg:hidden">{sinceCard}</div>}
           </div>
-        )}
-        {!since && others.some((c) => c.status === "active") && (
-          <p className="text-subhead text-charcoal-60">Tip: campaigns that post an update every week or so raise more. Open a live campaign to post one.</p>
-        )}
-      </div>
 
-      {drafts.length > 0 && (
-        <section className="mt-4 px-4">
-          <h2 className="mb-2.5 text-title3 font-semibold">In progress</h2>
-          <div className="flex flex-col gap-2.5">{drafts.map((c) => row(c, `/fundraise/edit?id=${c.id}`))}</div>
-        </section>
-      )}
+          {drafts.length > 0 && (
+            <section className="mt-4 px-4 lg:mt-7">
+              <h2 className="mb-2.5 text-title3 font-semibold">In progress</h2>
+              <div className="flex flex-col gap-2.5">{drafts.map((c) => row(c, `/fundraise/edit?id=${c.id}`))}</div>
+            </section>
+          )}
 
-      <div className="px-4 pt-7">
-        <div className="rounded-[20px] border border-line p-4">
-          <h2 className="text-title3 font-semibold">Your money</h2>
-          <p className="mt-1 text-subhead text-charcoal-60">{payoutsReady
-            ? "View your balance, withdraw available funds and manage your bank account."
-            : "Set up your Stripe account to accept donations and receive money in your bank account."}</p>
-          <Link href="/fundraise/payouts" className="mt-3 flex h-[46px] items-center justify-center rounded-full border border-line px-5 text-body text-forest">{me.payouts?.connected ? "Manage payouts" : "Set up payouts"}</Link>
+          <div className="px-4 pt-7 lg:hidden">{money}</div>
+
+          {others.length > 0 && (
+            <section className="mt-7 px-4">
+              <h2 className="mb-2.5 text-title3 font-semibold">Published</h2>
+              <div className="flex flex-col gap-2.5">{others.map((c) => row(c, `/campaign/${c.id}`))}</div>
+            </section>
+          )}
+
+          {others.length > 0 && <div className="lg:hidden"><SupportersSection /></div>}
         </div>
+
+        {/* Desktop summary column */}
+        <aside className="hidden flex-col gap-2.5 px-4 pt-3 lg:sticky lg:top-6 lg:flex" aria-label="Summary">
+          {sinceCard}
+          {money}
+          {others.length > 0 && <div className="-mx-4"><SupportersSection compact /></div>}
+        </aside>
       </div>
-
-      {others.length > 0 && (
-        <section className="mt-7 px-4">
-          <h2 className="mb-2.5 text-title3 font-semibold">Published</h2>
-          <div className="flex flex-col gap-2.5">{others.map((c) => row(c, `/campaign/${c.id}`))}</div>
-        </section>
-      )}
-
-      {others.length > 0 && <SupportersSection />}
     </>
   );
 }
 
-function SupportersSection() {
+function SupportersSection({ compact = false }: { compact?: boolean }) {
   const { loadMySupporters, myCampaigns } = useApp();
   const [list, setList] = useState<MySupporter[] | null>(null);
   useEffect(() => { loadMySupporters().then(setList); }, [loadMySupporters, myCampaigns.length]);
   if (!list) return null;
   return (
-    <section className="mt-7 px-4">
+    <section className={compact ? "mt-5 px-4" : "mt-7 px-4"}>
       <h2 className="mb-2.5 text-title3 font-semibold">Supporters{list.length ? ` (${list.reduce((n, s) => n + (s.person ? 1 : s.count), 0)})` : ""}</h2>
       {list.length ? (
         <ul className="flex flex-col gap-2.5">
-          {list.map((s) => (
+          {(compact ? list.slice(0, 5) : list).map((s) => (
             <li key={s.id} className="rounded-[20px] border border-line p-4">
               <div className="flex items-center gap-3">
                 {s.person ? <Avatar person={s.person} size={44} /> : <Avatar person={{ id: s.id, name: "Anonymous" }} size={44} />}

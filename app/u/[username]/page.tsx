@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Portrait, Button, Empty, Sheet } from "@/components/ui";
-import { CampaignRow, StatusPill } from "@/components/campaign-card";
+import { CampaignCard, CampaignRow, StatusPill } from "@/components/campaign-card";
 import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
 
@@ -33,7 +33,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   };
 
   return (
-    <div className="pb-8">
+    <div className="pb-8 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+      <div className="lg:sticky lg:top-6">
       <div className="px-4 pt-1">
         <div className="h-[104px] w-[104px] -rotate-[4deg] overflow-hidden rounded-[22%]">
           <Portrait person={p} className="h-full w-full" initialsClass="text-[36px]" />
@@ -66,14 +67,25 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           <MoreHorizontal className="h-6 w-6" />
         </button>
       </div>
+      </div>
 
       {(p.campaigns.length > 0 || mine) && (
-        <section className="mt-7 px-4">
+        <section className="mt-7 px-4 lg:mt-0">
           <h2 className="mb-2.5 text-title3 font-semibold">Campaigns</h2>
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2.5 lg:hidden">
             {p.campaigns.map((c) => (
               <CampaignRow key={c.id} c={c} right={c.status !== "active" ? <StatusPill status={c.status} /> : undefined} />
             ))}
+          </div>
+          <div className="hidden gap-[10px] lg:grid lg:grid-cols-2 xl:grid-cols-3">
+            {p.campaigns.map((c) => (
+              <div key={c.id} className="relative">
+                <CampaignCard c={c} />
+                {c.status !== "active" && <StatusPill status={c.status} className="absolute left-7 top-7 bg-cream" />}
+              </div>
+            ))}
+          </div>
+          <div>
             {!p.campaigns.length && <p className="text-subhead text-charcoal-60">{me.student ? "You don't have a campaign yet." : "Verify your student status on Fundraise to start a campaign."}</p>}
           </div>
         </section>
