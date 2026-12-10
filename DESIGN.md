@@ -277,4 +277,4 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 
 - Homepage descriptions (hero text, section descriptions, feature and use-case text, step text, FAQ answers, footer line) are 16px. Buttons, nav links, FAQ questions and form fields stay 18px.
 
-- "Why Fellowsheap?" label is 13px gray.
+- "Why Fellowsheap?" label is 12px gray.

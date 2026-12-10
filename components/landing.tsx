@@ -117,7 +117,7 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-[13px] font-normal leading-4 text-charcoal-60">Why Fellowsheap?</p>
+              <p className="mb-2 text-[12px] font-normal leading-4 text-charcoal-60">Why Fellowsheap?</p>
               <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
