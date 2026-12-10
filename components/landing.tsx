@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
 import { Hero04 } from "@/components/ui/hero-04";
-import { Plus, BadgeCheck, ChevronRight, Compass, MessageCircle, UserCircle } from "@/components/hi";
+import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual } from "@/components/ui/feature-ui-row";
+import { Plus, BadgeCheck, ChevronRight } from "@/components/hi";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
@@ -12,9 +13,9 @@ const button = "pressable inline-flex min-h-[46px] items-center justify-center r
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
-  { Icon: Compass, name: "Campaigns", description: "Discover campaigns from college students, learn about their stories, contribute toward their everyday needs, save campaigns for later and stay informed through fundraising updates." },
-  { Icon: MessageCircle, name: "Messages", description: "Connect privately with students, offer words of encouragement, share advice and provide meaningful support beyond financial contributions." },
-  { Icon: UserCircle, name: "Profiles", description: "Explore student profiles, learn about their educational journeys, follow their progress and stay connected with the people you support." },
+  { name: "Campaigns", title: "Give toward real, everyday needs", visual: <CampaignVisual />, description: "Discover campaigns from college students, learn about their stories, contribute toward their everyday needs, save campaigns for later and stay informed through fundraising updates." },
+  { name: "Messages", title: "Support that goes beyond money", visual: <MessagesVisual />, description: "Connect privately with students, offer words of encouragement, share advice and provide meaningful support beyond financial contributions." },
+  { name: "Profiles", title: "Follow the people you support", visual: <ProfileVisual />, description: "Explore student profiles, learn about their educational journeys, follow their progress and stay connected with the people you support." },
 ];
 const journeys = [
   { name: "For students", steps: [
@@ -116,12 +117,11 @@ export function Landing() {
         </section>
 
         <section id="features" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div className="grid w-full gap-7">
-            <div><h2 className={heading}>Different ways to support students.</h2><p className="mt-5 w-full text-[18px] leading-[1.65] text-forest">Here&apos;s what you&apos;ll be able to do when Fellowsheap launches.</p></div>
-            <div className="w-full">{features.map(({ Icon, name, description }) => <article key={name} className="flex items-start gap-4 py-6 sm:gap-6">
-              <Icon aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
-              <div className="min-w-0 flex-1"><h3 className="text-[23px] font-semibold leading-tight tracking-[-0.025em]">{name}</h3><p className="mt-2 text-[18px] leading-6 text-forest">{description}</p></div>
-            </article>)}</div>
+          <div><p className="text-[14px] text-charcoal-60">What you&apos;ll be able to do when Fellowsheap launches</p><h2 className={heading + " mt-2"}>A better way to connect with and support students.</h2></div>
+          <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
+            {features.map(({ name, title, description, visual }, i) => (
+              <FeatureUIRow key={name} eyebrow={name} title={title} body={description} visual={visual} reverse={i % 2 === 1} />
+            ))}
           </div>
         </section>
 
