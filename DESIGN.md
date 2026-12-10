@@ -274,3 +274,5 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 - Use cases (landing, after Features): 14px "Use cases", heading "The many ways you can help.", then eight bordered 20px cards (title 20px semibold, 18px gray text) in 1/2/4 columns. The verify/review/Stripe note under How it works was removed.
 
 - Features, How it works and Use cases each have an 18px gray description (max 640px) under the heading.
+
+- Homepage descriptions (hero text, section descriptions, feature and use-case text, step text, FAQ answers, footer line) are 16px. Buttons, nav links, FAQ questions and form fields stay 18px.

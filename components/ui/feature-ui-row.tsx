@@ -233,7 +233,7 @@ export function FeatureUIRow({ title, body, visual, reverse, className }: Featur
     <div className={clsx("grid w-full items-center gap-8 md:gap-14", reverse ? "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]", className)}>
       <div className={clsx("max-w-[460px]", reverse && "md:order-2")}>
         <h3 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em]">{title}</h3>
-        {typeof body === "string" ? <p className="mt-3 text-[18px] leading-[1.6] text-charcoal-60">{body}</p> : <div className="mt-3">{body}</div>}
+        {typeof body === "string" ? <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">{body}</p> : <div className="mt-3">{body}</div>}
       </div>
       <div aria-hidden className={clsx("relative flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-line bg-cream-200 px-5 py-14 md:aspect-[7/5] md:py-0", reverse && "md:order-1")}>
         {visual}
