@@ -30,7 +30,7 @@ const useCases = [
 ];
 const journeys = [
   { name: "For students", steps: [
-    ["Create an account", "Sign up for free and verify your school email address."],
+    ["Create your profile", "Sign up for free and verify your school email address."],
     ["Start a campaign", "Tell your story, explain your needs and set a fundraising goal."],
     ["Receive funds", "Receive financial support directly with no platform fees."],
   ] },
