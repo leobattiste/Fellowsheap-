@@ -30,7 +30,7 @@ export default function Settings() {
       </Group>
 
       <Group header="Account">
-        <Row icon={<Edit className="h-6 w-6" />} label="Edit profile" sub="Photo, name, username, bio, college" href="/profile/account" />
+        <Row icon={<Edit className="h-6 w-6" />} label="Edit profile" sub="Photo, name, username and bio" href="/profile/account" />
         <Row icon={<Mail className="h-6 w-6" />} label="Email" detail={me.email || "Not set"} />
         <Row icon={<Lock className="h-6 w-6" />} label="Change password" href="/profile/password" />
       </Group>

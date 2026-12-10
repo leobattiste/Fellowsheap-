@@ -44,7 +44,7 @@ function EditProfile() {
   return (
     <>
       <NavBar title={setup ? "Set up your profile" : "Edit profile"}
-        right={setup ? undefined : <button disabled={!dirty || busy} onClick={save} className="text-body disabled:opacity-30">Save</button>} />
+        right={setup ? undefined : <Button disabled={!dirty || busy} onClick={save} className="px-6">{busy ? "Saving…" : "Save"}</Button>} />
       <VerifySheet open={verify} onClose={() => setVerify(false)} email={/\.edu$/i.test(me.email) ? me.email : undefined} />
       {setup && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified. You can start a campaign anytime.</p>}
       {setup && isStudent && !me.student && <button onClick={() => setVerify(true)} className="px-4 pb-2 text-left text-subhead text-forest underline underline-offset-4">Verify your school email now</button>}
@@ -58,11 +58,10 @@ function EditProfile() {
         {avatar && <button onClick={() => setAvatar(null)} className="mt-2 text-subhead text-charcoal-60 underline underline-offset-4">Remove photo</button>}
       </div>
 
-      <Group header="Profile" footer="Your name, username, bio and college are public. Your school email is never shown.">
+      <Group header="Profile" footer="Your name, username, photo and bio are public. Your school email is never shown.">
         <Field label="Name" value={name} onChange={(v) => setName(v.slice(0, 60))} />
         <Field label="Username" value={username} onChange={(v) => setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))} prefix="@" />
         {!userOk && <p className="px-4 text-footnote text-[#D92D20]">At least 3 characters: letters, numbers or _</p>}
-        <Field label="College" value={college} onChange={(v) => setCollege(v.slice(0, 120))} placeholder={me.student ? "Required for campaigns" : "Optional"} />
         <label className="block rounded-[20px] border border-line p-4">
           <span className="text-body">Bio</span>
           <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 500))} rows={4} placeholder="A little about you"

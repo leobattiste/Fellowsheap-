@@ -22,6 +22,7 @@ function Verify() {
     if (!signedIn) { router.replace(`/sign-in?next=${encodeURIComponent(`/fundraise/verify?code=${code}`)}`); return; }
     ran.current = true;
     if (me.student) { setState("done"); return; }
+    if (!/^\d{6}$/.test(code.trim())) { setState("failed"); return; } // no toast for a missing or broken link
     verifySchoolCode(code).then((ok) => setState(ok ? "done" : "failed"));
   }, [hydrated, loading, signedIn, code, verifySchoolCode, router, me.student]);
 
@@ -34,8 +35,8 @@ function Verify() {
         {state === "working" && "Confirming your school email."}
       </p>
       {state !== "working" && (
-        <Link href={state === "done" ? "/fundraise/edit" : "/fundraise"} className="mt-5 block">
-          <Button className="w-full">{state === "done" ? "Start a campaign" : "Go to Fundraise"}</Button>
+        <Link href={state === "done" ? "/fundraise/edit" : "/fundraise"} className="mt-5 block lg:w-fit">
+          <Button className="w-full lg:px-8">{state === "done" ? "Start a campaign" : "Go to Fundraise"}</Button>
         </Link>
       )}
     </div>

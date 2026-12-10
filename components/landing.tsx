@@ -103,6 +103,22 @@ export function Landing() {
           primaryCTA={{ ctaEnabled: true, text: "Get early access", link: "#launch-signup", variant: "default" }}
         />
 
+        {/* Trust strip: the three things that make a campaign safe to give to */}
+        <section aria-label="How we keep giving safe" className={wrap + " pt-4"}>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {[
+              ["Verified students", "Every fundraiser confirms a school email they control."],
+              ["Reviewed by a person", "Our team checks each campaign before it goes live."],
+              ["Paid through Stripe", "Card details never touch Fellowsheap. Money goes to the student's bank."],
+            ].map(([t, d]) => (
+              <li key={t} className="rounded-[20px] border border-line p-5">
+                <p className="text-[17px] font-semibold">{t}</p>
+                <p className="mt-1 text-[15px] leading-6 text-charcoal-60">{d}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>

@@ -133,9 +133,13 @@ function Shelf({ title, hint, items }: { title: string; hint: string; items: Cam
         <h2 className="text-title3 font-semibold">{title}</h2>
         <p className="text-footnote text-charcoal-60">{hint}</p>
       </div>
-      <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4 lg:grid lg:grid-cols-4 lg:overflow-visible xl:grid-cols-5">
+      {/* Desktop: the same cards and columns as All campaigns, one row */}
+      <div className="mt-3 hidden gap-[10px] px-4 lg:grid lg:grid-cols-3 xl:grid-cols-4">
+        {items.slice(0, 4).map((c, i) => <div key={c.id} className={clsx("min-w-0", i === 3 && "lg:hidden xl:block")}><CampaignCard c={c} /></div>)}
+      </div>
+      <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4 lg:hidden">
         {items.map((c) => (
-          <Link key={c.id} href={`/campaign/${c.id}`} className="pressable w-[180px] shrink-0 snap-start rounded-[20px] border border-line p-3 lg:w-auto lg:min-w-0">
+          <Link key={c.id} href={`/campaign/${c.id}`} className="pressable w-[180px] shrink-0 snap-start rounded-[20px] border border-line p-3">
             <div className="aspect-square overflow-hidden rounded-[14px]"><Cover campaign={c} className="h-full w-full" iconClass="h-8 w-8" /></div>
             <p className="mt-2 line-clamp-2 text-subhead font-semibold">{c.title}</p>
             <p className="mt-1 text-footnote text-charcoal-60"><span className="font-semibold text-money">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)}</p>

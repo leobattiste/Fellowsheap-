@@ -3,7 +3,7 @@ import { Suspense, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ChevronDown } from "@/components/hi";
+import { ChevronDown, Check as Tick } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { CATEGORIES, dollars } from "@/lib/categories";
 import { Button } from "@/components/ui";
@@ -144,12 +144,19 @@ function Editor() {
           <div>
             <h2 className="text-title2 font-bold">Before you start</h2>
             <p className="mt-1 text-subhead text-charcoal-60">Every campaign is reviewed before it goes live. Campaigns that follow these rules get approved faster.</p>
-            <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-body">
-              <li>Raise money only for an essential need you&apos;re facing now, like food, housing, books or transportation.</li>
-              <li>Ask for what the need actually costs, and describe how the money will be used.</li>
-              <li>Use your own photos. Don&apos;t show documents, account numbers, addresses or other people without their permission.</li>
-              <li>Don&apos;t ask for money outside Fellowsheap or share payment app handles.</li>
-              <li>Post updates so supporters see your progress. Campaigns that mislead donors are removed.</li>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {[
+                ["One essential need", "Food, housing, books, transportation and other needs you're facing now."],
+                ["The real cost", "Ask for what it costs and say how you'll use the money."],
+                ["Your own photos", "No documents, account numbers, addresses or other people without permission."],
+                ["Only on Fellowsheap", "Don't ask for money elsewhere or share payment app handles."],
+                ["Keep donors posted", "Post updates on your progress. Misleading campaigns are removed."],
+              ].map(([t, d]) => (
+                <li key={t} className="flex gap-3 rounded-[20px] border border-line p-4">
+                  <Tick className="mt-0.5 h-5 w-5 shrink-0 text-money" />
+                  <div><p className="text-body font-semibold">{t}</p><p className="mt-0.5 text-subhead text-charcoal-60">{d}</p></div>
+                </li>
+              ))}
             </ul>
           </div>
         )}

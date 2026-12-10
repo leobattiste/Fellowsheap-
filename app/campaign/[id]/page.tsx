@@ -54,6 +54,15 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const raisedShown = useCountUp(c && seenFrom !== undefined ? c.raisedCents : null, seenFrom);
   const storyRef = useRef<HTMLDivElement>(null);
   const [storyClipped, setStoryClipped] = useState(false);
+  // Phones: a slim Donate bar appears once the funding panel scrolls off screen
+  const [barOn, setBarOn] = useState(false);
+  const panelObs = useRef<IntersectionObserver | null>(null);
+  const phonePanelRef = useCallback((el: HTMLDivElement | null) => {
+    panelObs.current?.disconnect();
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    panelObs.current = new IntersectionObserver(([e]) => setBarOn(!e.isIntersecting && e.boundingClientRect.top < 0));
+    panelObs.current.observe(el);
+  }, []);
   useEffect(() => {
     const el = storyRef.current; if (!el || expanded) return;
     const check = () => setStoryClipped(el.scrollHeight > el.clientHeight + 2);
@@ -161,7 +170,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   );
 
   return (
-    <div className="relative pb-[calc(8px+var(--safe-bottom))] lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-10">
+    <div className={clsx("relative lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-10", !mine && live ? "pb-[calc(84px+var(--safe-bottom))] lg:pb-2" : "pb-[calc(8px+var(--safe-bottom))]")}>
       <div className="min-w-0">
       {sessionId && confirmation !== "confirmed" && (
         <section className="mx-4 mb-5 rounded-[20px] border border-line p-4 lg:col-span-2" aria-live="polite">
@@ -173,6 +182,11 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           {confirmation === "failed" && <Button className="mt-2 w-full" variant="plain" onClick={() => router.replace(`/campaign/${id}`, { scroll: false })}>Return to campaign</Button>}
         </section>
       )}
+      {/* Desktop: category and title lead, above the photos */}
+      <div className="hidden px-4 pb-5 lg:block">
+        <p className="text-subhead text-charcoal-60">{category(c.category).name}</p>
+        <h1 className="mt-1 text-[32px] font-bold leading-tight">{c.title}</h1>
+      </div>
       {/* Photos: desktop gallery */}
       <div className="hidden px-4 lg:block">
         {photos.length ? (
@@ -190,7 +204,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
               </div>
             )}
           </>
-        ) : <Cover campaign={c} className="aspect-[4/3] w-full rounded-[20px]" iconClass="h-20 w-20" />}
+        ) : <Cover campaign={c} className="aspect-[2/1] w-full rounded-[20px]" iconClass="h-16 w-16" />}
       </div>
 
       {/* Photos: phone carousel */}
@@ -221,13 +235,12 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         </div>
       )}
 
-      <div className="px-4 pt-5">
+      <div className="px-4 pt-5 lg:hidden">
         <p className="text-subhead text-charcoal-60">{category(c.category).name}</p>
-        <h1 className="mt-1 text-[28px] font-bold leading-tight">{c.title}</h1>
-
+        <h2 className="mt-1 text-[28px] font-bold leading-tight">{c.title}</h2>
       </div>
 
-      <div className="lg:hidden">{panel}</div>
+      <div className="lg:hidden" ref={phonePanelRef}>{panel}</div>
 
       <section className="mx-4 mt-7 border-t border-line pt-7">
         <h2 className="mb-2.5 text-title3 font-semibold">Story</h2>
@@ -285,13 +298,33 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         ) : <p className="text-subhead text-charcoal-60">Be the first to support {first}.</p>}
       </section>
 
-      <p className="mx-4 mt-7 text-footnote text-charcoal-60">
+      <p className="mx-4 mt-7 text-footnote text-charcoal-60 lg:hidden">
         Fellowsheap verifies student enrollment by school email and reviews every campaign before it goes live. Donations are gifts to the student and aren&apos;t tax-deductible.
       </p>
       </div>
 
       {/* Desktop: the funding panel stays in view while the story scrolls */}
-      <aside className="hidden lg:sticky lg:top-6 lg:block" aria-label="Support this campaign">{panel}</aside>
+      <aside className="hidden lg:sticky lg:top-6 lg:block" aria-label="Support this campaign">
+        {panel}
+        <div className="mx-4 mt-6 border-t border-line pt-5">
+          <p className="text-footnote text-charcoal-60">Fellowsheap verifies student enrollment by school email and reviews every campaign before it goes live. Donations are gifts to the student and aren&apos;t tax-deductible.</p>
+          <button onClick={share} className="mt-3 inline-flex items-center gap-2 text-subhead text-forest underline underline-offset-4"><Share className="h-5 w-5" />Share campaign</button>
+        </div>
+      </aside>
+
+      {/* Phones: Donate stays one tap away after the panel scrolls off */}
+      {!mine && live && (
+        <div aria-hidden={!barOn} className={clsx("fixed bottom-0 left-1/2 z-30 w-full max-w-[430px] -translate-x-1/2 border-t border-line bg-cream px-4 pb-[calc(10px+var(--safe-bottom))] pt-[10px] transition-transform duration-300 ease-ios md:max-w-[760px] lg:hidden",
+          barOn ? "translate-y-0" : "pointer-events-none translate-y-full")}>
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-headline font-semibold"><span className="tabular-nums text-money">{dollars(c.raisedCents)}</span> <span className="text-subhead font-normal text-charcoal-60">of {dollars(c.goalCents)}</span></p>
+              <p className="truncate text-footnote text-charcoal-60">{c.supporters} {c.supporters === 1 ? "supporter" : "supporters"}</p>
+            </div>
+            <Button tabIndex={barOn ? 0 : -1} onClick={() => setSheet("donate")} disabled={Boolean(sessionId && confirmation !== "confirmed")} className="px-8">Donate</Button>
+          </div>
+        </div>
+      )}
 
       <DonateSheet campaign={c} open={sheet === "donate"} onClose={() => { setSheet(null); load(); }} onDonated={(cents) => { if (mode === "preview") { setConfirmation("confirmed"); setThanks(cents); } }} />
       <ThankYou campaign={c} amountCents={thanks || null} open={thanks !== false} onClose={() => setThanks(false)} />

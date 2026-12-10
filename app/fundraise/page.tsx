@@ -85,6 +85,24 @@ function Fundraise() {
             {sinceCard && <div className="lg:hidden">{sinceCard}</div>}
           </div>
 
+          {myCampaigns.length === 0 && (
+            <section className="mt-7 px-4" aria-label="What happens next">
+              <h2 className="mb-2.5 text-title3 font-semibold">What happens next</h2>
+              <ol className="grid gap-2.5 md:grid-cols-3">
+                {[
+                  ["Write it", "Say what you need, what it costs and add a photo. Your draft saves as you go."],
+                  ["We review it", "Our team checks every campaign, usually within a day."],
+                  ["It goes live", "Share the link. Donations go to your bank through Stripe."],
+                ].map(([t, d], i) => (
+                  <li key={t} className="flex gap-3 rounded-[20px] border border-line p-4">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-forest text-footnote font-semibold">{i + 1}</span>
+                    <div><p className="text-body font-semibold">{t}</p><p className="mt-0.5 text-subhead text-charcoal-60">{d}</p></div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
           {drafts.length > 0 && (
             <section className="mt-4 px-4 lg:mt-7">
               <h2 className="mb-2.5 text-title3 font-semibold">In progress</h2>

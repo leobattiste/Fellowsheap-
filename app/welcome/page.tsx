@@ -19,13 +19,13 @@ export default function Welcome() {
         Students raise money for groceries, rent, books and other everyday needs, so they can stay focused on their education. Anyone can give, connect and cheer them on.
       </p>
 
-      <ul className="mt-9 space-y-5">
+      <ul className="mt-9 flex flex-col gap-2.5">
         {[
           { Icon: Compass, t: "Donate", d: "Find campaigns from verified college students." },
           { Icon: HandHelping, t: "Fundraise", d: "Verify your school email and ask for help with an essential need." },
           { Icon: MessageCircle, t: "Connect", d: "Send encouragement and advice privately. No donation needed, and no reply owed." },
         ].map(({ Icon, t, d }) => (
-          <li key={t} className="flex gap-4">
+          <li key={t} className="flex gap-4 rounded-[20px] border border-line p-4">
             <Icon className="mt-0.5 h-6 w-6 shrink-0 text-forest" />
             <div>
               <div className="text-headline font-semibold">{t}</div>
@@ -35,11 +35,11 @@ export default function Welcome() {
         ))}
       </ul>
 
-      <div className="flex-1" />
-      <p className="mt-8 text-center text-footnote text-charcoal-60">
+      <div className="flex-1 lg:hidden" />
+      <p className="mt-8 text-center lg:mt-10 lg:text-left text-footnote text-charcoal-60">
         Every campaign is reviewed before it goes live. <Link href="/legal/about" className="text-forest underline underline-offset-2">How Fellowsheap works</Link>
       </p>
-      <div className="mt-4 grid gap-2.5">
+      <div className="mt-4 grid gap-2.5 lg:max-w-[380px]">
         <Button onClick={() => go("/explore")}>Explore campaigns</Button>
         <Button variant="tinted" onClick={() => go("/fundraise")}>Start a campaign</Button>
         <button onClick={() => go("/sign-in")} className="h-[46px] text-body font-normal text-forest">I already have an account</button>

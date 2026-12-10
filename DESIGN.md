@@ -94,12 +94,17 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 | `page-wide` | 1200px content | Donate, Bookmarks, Donations, public profiles | Grids: 3 columns at 1024px, 4 at 1280px+. Cards show the photo on top with the info below |
 | `page-split` | 1200px | Campaign page, Fundraise | Main column plus a 360px right column that stays in view (`lg:sticky lg:top-6`) |
 | `page-pane` | 1200px | Messages, Settings, Admin | Two panes: list on the left (380–400px), detail on the right. A placeholder fills the right pane when nothing is chosen |
-| `page-form` | 960px | Campaign form | Step list on the left (220px), the current step's fields in a 640px column |
-| `page-narrow` | 680px | Notifications, FAQs, legal, sign-in and the rest | Centered single column for reading |
+| `page-form` | 960px column | Campaign form | Step list on the left (220px), the current step's fields in a 640px column |
+| `page-narrow` | 680px column | Notifications, FAQs, legal, sign-in and the rest | Single reading column |
+
+- Every page starts at the header's left edge. `page-form` and `page-narrow` keep the 1200px container and only cap each direct child (`.page-narrow > *`), so their content is left-aligned, never centered. To let one block run wider (like the legal contents list), give it `lg:!max-w-none`.
 
 - The header content lines up with the wide, split and pane edges. Header links on desktop: Donate, Fundraise, Messages. The menu icon opens a dropdown under it.
 - Campaign page on desktop: a big 4:3 photo with a row of square thumbnails underneath (the swipe carousel stays on phones). The student card, funding box and Donate / Message / ⋯ buttons sit in the right column.
-- Public profile on desktop: photo, bio and buttons in a sticky left column, campaigns as a card grid on the right.
+- Campaign page on desktop: category and title come first, above the photos. A campaign with no photo gets a 2:1 gradient, not 4:3. Under the buttons, the right column holds the trust note and Share.
+- Campaign page on phones: once the funding box scrolls off, a slim bar slides up from the bottom with the amount raised and Donate. Not shown on your own or closed campaigns.
+- Public profile on desktop: a header band (photo, name, bio, counts, buttons) with a border under it, then campaigns as a 3–4 column card grid.
+- Legal pages on desktop: a Contents list in a 240px column on the right that stays in view.
 - Never stretch a control or text block to the full window. If something looks too wide, it belongs in a grid or a narrower width.
 - When one block of content has to sit in a different place on phones and desktop, render it twice: once with `lg:hidden` where it goes on phones, once with `hidden lg:block` where it goes on desktop. Both copies come from one shared JSX variable (see the campaign and Fundraise pages).
 - Sheets: bottom sheets on phones, centered 480px dialogs on desktop (`.sheet-panel`). The menu uses `desktopMenu` and becomes a dropdown.
@@ -113,6 +118,9 @@ Shared pieces live in `components/`. Use them instead of rebuilding.
 ### Buttons (`Button` in `components/ui.tsx`)
 - **Primary** (`variant="filled"`, default): black fill, white text. One per view where possible.
 - **Secondary** (`variant="tinted"`): white with `line` border.
+- Settings section labels (`Group header`) are 15px semibold black, not small gray.
+- **Disabled** never fades the whole button. Filled becomes a light gray fill (`cream-200`) with muted text; outlined keeps its border with muted text. Don't add `opacity` to disabled buttons.
+- A page action like Save sits in the title row, right of the title (`NavBar right`), as a filled pill. No floating text buttons above the title.
 - Destructive actions: plain text button in `#D92D20`, no fill.
 - Side-by-side pairs (Back / Continue) split the width equally.
 
@@ -153,7 +161,7 @@ Black pill near the bottom. It slides up, then fades out. One short sentence. Ne
 While a sheet is open, the toast renders inside the topmost native dialog so feedback stays visible above the backdrop. It moves back to the parent sheet or page when that sheet closes.
 
 ### Avatars and photo fallbacks
-When a person, campaign or donation has no photo, `toneOf(id)` in `components/ui.tsx` gives a colorful two-hue gradient that is unique and stable per id. Initials and icons on it are always white. Lightness stays low (and lower still for bright hues like yellow and green) so white stays readable. Anonymous donors get their own gradient, keyed by the donation id. Don't add gray placeholder squares.
+When a person, campaign or donation has no photo, `toneOf(id)` in `components/ui.tsx` picks one of 14 hand-picked color pairs (ember, cherry, berry, violet, indigo, ocean, lagoon, mint, olive, caramel, sunset, slate, fern, orchid), stable per id. The pairs span warm and cool so a grid doesn't look all purple. Initials and icons on it are always white, so every pair stays dark enough for white text; check that before adding a new pair. Anonymous donors get their own gradient, keyed by the donation id. Don't add gray placeholder squares.
 
 ### Photos
 - Campaign photos are always shown **square**, cropped using the student's chosen position (`#p=x,y` in the URL; read with `posStyle()` from `lib/photo.ts`).
@@ -203,10 +211,12 @@ Rules:
 | Donate (`/explore`) | Search plus a filter button (a dropdown panel with Sort and Category). With no search or filter and 4+ campaigns, shows "Almost there" and "New this week" shelves, then "All campaigns". The count only shows while searching or filtering. Campaign results and loading placeholders use one column on phones, two from 768px, and four from 1024px; browse shelves also show four per row on desktop. |
 | Campaign (`/campaign/[id]`) | Photo carousel, status note if not live, category, title, student card, funding box (raised in `money`, progress, %, supporters, to go, last 24h, Goal reached), Donate / Message / more menu (Share, Bookmark, Report, Block), Story, Updates, Supporters. Link previews come from `layout.tsx`. |
 | Thank you | Sheet after a confirmed donation: drawn check, amount, Share campaign, Done. |
-| Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, In progress, payout setup, Published, Supporters. |
-| Payouts (`/fundraise/payouts`) | Persistent link from Fundraise and Settings for verified students. Available balance, pending settlement, recent bank payouts, Stripe's secure withdrawal/account tools and a Stripe dashboard fallback. Loading uses shaped skeletons. Preview balances are explicitly fictional; sandbox balances are labeled as test funds. |
-| Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
-| Notifications | Grouped Today / This week / Earlier; unread dot in `alert`. |
+| Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, In progress, payout setup, Published, Supporters. A student with no campaigns sees "What happens next": three numbered cards (Write it, We review it, It goes live). |
+| Payouts (`/fundraise/payouts`) | Persistent link from Fundraise and Settings for verified students. Available and pending balances, recent bank payouts, Stripe's secure withdrawal/account tools and a Stripe dashboard fallback. Loading uses shaped skeletons. Preview balances are explicitly fictional; sandbox balances are labeled as test funds. |
+| Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Rules are five bordered cards, each with a green check, a short bold rule and one line of detail. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
+| Notifications | Grouped Today / This week / Earlier. New items get a black border and an `alert` dot that stay for the whole visit, even though they're marked read when the page opens. |
+| Bookmarks, Donations | Title plus one line saying what the page holds. Empty states point to Find campaigns. |
+| Payouts | Preview and sandbox notes are one quiet footnote line, not a card. Balance card: Available and Pending side by side, then Bank and Payout schedule rows. |
 | Messages | Inbox / Requests pill tabs. |
 | Sign in | Password sign-in plus an outlined Email me a sign-in code option using only the email field. Show an email code entry form and a 60-second resend cooldown. Signup confirms email with a code; password changes require a new email code in Settings. |
 | 404 | Plain title, two buttons. |

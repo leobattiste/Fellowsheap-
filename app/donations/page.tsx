@@ -28,10 +28,10 @@ export default function Donations() {
 
   return (
     <div className="pb-8">
-      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Donations</h1></div>
+      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Donations</h1><p className="mt-1 text-body text-charcoal-60">Every donation you&apos;ve made and the students you&apos;ve helped.</p></div>
       {!list.length ? (
         <Empty title="No donations yet" text="When you support a student, your donations and the people you've helped appear here."
-          action={<Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link>} />
+          action={<Link href="/explore"><Button variant="tinted">Find campaigns</Button></Link>} />
       ) : (
         <>
           <div className="mx-4 mt-3 flex rounded-[20px] border border-line p-4 text-center">

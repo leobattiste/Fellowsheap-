@@ -36,8 +36,10 @@ body {
   /* Wide, split and pane pages line up with the header (32px gutter = 16 + the pages own px-4) */
   .page-wide { max-width: 1232px; }
   .page-split { max-width: 1232px; }
-  .page-form { max-width: 992px; }
-  .page-narrow { max-width: 712px; }
+  /* Form and reading pages share the header's left edge; only their content column is narrower */
+  .page-form, .page-narrow { max-width: 1232px; }
+  .page-form > * { max-width: 992px; }
+  .page-narrow > * { max-width: 712px; }
   .page-pane { max-width: 1232px; }
   .header-inner { max-width: 1232px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; }
 

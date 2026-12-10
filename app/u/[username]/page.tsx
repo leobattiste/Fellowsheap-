@@ -33,28 +33,28 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   };
 
   return (
-    <div className="pb-8 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-x-12">
-      <div className="lg:sticky lg:top-6">
-      <div className="px-4 pt-1">
-        <div className="h-[104px] w-[104px] -rotate-[4deg] overflow-hidden rounded-[22%]">
+    <div className="pb-8">
+      {/* Desktop: the profile is a header band across the page, campaigns fill the grid below */}
+      <div className="lg:mx-4 lg:flex lg:items-center lg:gap-10 lg:border-b lg:border-line lg:pb-8">
+      <div className="px-4 pt-1 lg:flex lg:flex-1 lg:items-center lg:gap-7 lg:px-0">
+        <div className="h-[104px] w-[104px] shrink-0 -rotate-[4deg] overflow-hidden rounded-[22%] lg:h-[128px] lg:w-[128px]">
           <Portrait person={p} className="h-full w-full" initialsClass="text-[36px]" />
         </div>
-        <div className="mt-4 flex items-center gap-1.5">
-          <h1 className="text-[28px] font-bold leading-tight">{p.name}</h1>
-          
+        <div className="min-w-0 lg:max-w-[560px]">
+        <div className="mt-4 flex items-center gap-1.5 lg:mt-0">
+          <h1 className="text-[28px] font-bold leading-tight lg:text-[32px]">{p.name}</h1>
         </div>
-        <p className="text-subhead text-charcoal-60">
-          {[p.username ? `@${p.username}` : null, p.college].filter(Boolean).join(" · ")}
-        </p>
+        {p.username && <p className="text-subhead text-charcoal-60">@{p.username}</p>}
         {p.bio && <p className="mt-3 whitespace-pre-line text-body">{p.bio}</p>}
         <div className="mt-4 flex gap-5 text-subhead">
           <span><b className="text-charcoal">{followers}</b> <span className="text-charcoal-60">{followers === 1 ? "follower" : "followers"}</span></span>
           <span><b className="text-charcoal">{p.following}</b> <span className="text-charcoal-60">following</span></span>
           <span><b className="text-charcoal">{p.supported}</b> <span className="text-charcoal-60">supported</span></span>
         </div>
+        </div>
       </div>
 
-      <div className="mt-4 flex gap-2 px-4">
+      <div className="mt-4 flex gap-2 px-4 lg:mt-0 lg:w-[380px] lg:shrink-0 lg:px-0">
         {mine ? (
           <Link href="/profile/account" className="flex-1"><Button variant="tinted" className="w-full"><Edit className="h-6 w-6" />Edit profile</Button></Link>
         ) : (
@@ -70,14 +70,14 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
 
       {(p.campaigns.length > 0 || mine) && (
-        <section className="mt-7 px-4 lg:mt-0">
+        <section className="mt-7 px-4 lg:mt-8">
           <h2 className="mb-2.5 text-title3 font-semibold">Campaigns</h2>
           <div className="flex flex-col gap-2.5 lg:hidden">
             {p.campaigns.map((c) => (
               <CampaignRow key={c.id} c={c} right={c.status !== "active" ? <StatusPill status={c.status} /> : undefined} />
             ))}
           </div>
-          <div className="hidden gap-[10px] lg:grid lg:grid-cols-2 xl:grid-cols-3">
+          <div className="hidden gap-[10px] lg:grid lg:grid-cols-3 xl:grid-cols-4">
             {p.campaigns.map((c) => (
               <div key={c.id} className="relative">
                 <CampaignCard c={c} />

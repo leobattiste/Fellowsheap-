@@ -83,14 +83,14 @@ export default function PayoutsPage() {
     finally { setSettingUp(false); }
   };
 
-  if (!hydrated || loading || !signedIn) return <><NavBar title="Payouts" back="/fundraise" /><div className="px-4 pt-3"><PayoutSkeleton /></div></>;
-  if (!preview && !me.student) return <><NavBar title="Payouts" back="/fundraise" /><div className="px-4"><p className="text-body text-charcoal-60">Verify your school email before setting up payouts.</p><Link href="/fundraise" className="mt-4 inline-block text-body underline underline-offset-4">Go to student verification</Link></div></>;
+  if (!hydrated || loading || !signedIn) return <><NavBar title="Payouts" /><div className="px-4 pt-3"><PayoutSkeleton /></div></>;
+  if (!preview && !me.student) return <><NavBar title="Payouts" /><div className="px-4"><p className="text-body text-charcoal-60">Verify your school email before setting up payouts.</p><Link href="/fundraise" className="mt-4 inline-block text-body underline underline-offset-4">Go to student verification</Link></div></>;
 
   return (
     <>
-      <NavBar title="Payouts" back="/fundraise" />
+      <NavBar title="Payouts" />
       <div className="px-4 pb-8 pt-3">
-        {preview && <p className="mb-4 rounded-[20px] border border-line p-4 text-subhead"><strong>Fictional preview.</strong> These balances and bank details are examples. No money can be withdrawn.</p>}
+        {preview && <p className="mb-3 text-footnote text-charcoal-60">Preview: these balances and bank details are examples. No money can be withdrawn.</p>}
         {expiredLink && <section className="mb-4 rounded-[20px] border border-line p-4"><h2 className="text-headline font-semibold">Your Stripe link expired</h2><p className="mt-1 text-subhead text-charcoal-60">Open a new secure link to continue where you left off.</p>{expiredLink === "dashboard"
           ? <Button className="mt-3 w-full" disabled={opening} onClick={() => void dashboard()}>{opening ? "Opening…" : "Open Stripe dashboard"}</Button>
           : <Button className="mt-3 w-full" disabled={settingUp} onClick={() => void setup()}>{settingUp ? "Opening Stripe…" : "Continue setup with Stripe"}</Button>}{dashboardError && expiredLink === "dashboard" && <p className="mt-2 text-subhead" role="alert">{dashboardError}</p>}</section>}
@@ -98,7 +98,7 @@ export default function PayoutsPage() {
         {!summary && !error && <PayoutSkeleton />}
         {summary && (
           <>
-            {!preview && summary.configured && summary.livemode === false && <p className="mb-4 rounded-[20px] border border-line p-4 text-subhead"><strong>Stripe sandbox.</strong> These are test funds. No real money is charged or paid out.</p>}
+            {!preview && summary.configured && summary.livemode === false && <p className="mb-3 text-footnote text-charcoal-60">Stripe sandbox: these are test funds. No real money is charged or paid out.</p>}
             {!preview && !summary.configured ? (
               <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Payouts aren't available yet</h2><p className="mt-2 text-subhead text-charcoal-60">Please check back later. Your campaign can still be reviewed.</p></div>
             ) : !summary.connected && !preview ? (
@@ -108,14 +108,16 @@ export default function PayoutsPage() {
                 <section className="rounded-[20px] border border-line p-4">
                   <h2 className="text-title3 font-semibold">{preview ? "Example balance" : accountStatus[summary.status]}</h2>
                   {!preview && !summary.payoutsEnabled && <p className="mt-2 text-subhead text-charcoal-60">{summary.requirementsDue ? "Stripe needs more information before you can receive bank payouts. Complete the steps below." : "Stripe is reviewing your account. Bank payouts will be available when verification is complete."}</p>}
-                  <dl className="mt-4 flex flex-col gap-4">
-                    <div><dt className="text-subhead text-charcoal-60">Available balance</dt><dd className="mt-1 text-title1 font-bold tabular-nums text-money">{formatMoney(summary.balance.availableCents, summary.currency)}</dd></div>
-                    <div><dt className="text-subhead text-charcoal-60">Pending settlement</dt><dd className="mt-1 text-title3 font-semibold tabular-nums">{formatMoney(summary.balance.pendingCents, summary.currency)}</dd></div>
+                  <dl className="mt-4 grid grid-cols-2 gap-4">
+                    <div><dt className="text-subhead text-charcoal-60">Available</dt><dd className="mt-1 text-title1 font-bold tabular-nums text-money">{formatMoney(summary.balance.availableCents, summary.currency)}</dd></div>
+                    <div><dt className="text-subhead text-charcoal-60">Pending</dt><dd className="mt-1 text-title1 font-semibold tabular-nums">{formatMoney(summary.balance.pendingCents, summary.currency)}</dd></div>
                   </dl>
-                  <p className="mt-4 text-footnote text-charcoal-60">Pending funds are still settling and can't be withdrawn yet. Your Stripe balance reflects processing fees and adjustments; it can differ from campaign totals. You don't need to reach your campaign goal to receive funds.</p>
-                  {summary.bank && <p className="mt-3 text-subhead">Bank: {summary.bank.bankName || "Bank account"} ···· {summary.bank.last4}</p>}
-                  <p className="mt-2 text-subhead text-charcoal-60">{summary.payoutSchedule.interval === "manual" ? "Payout schedule: manual. Withdraw available funds using the tools below." : `Payout schedule: ${summary.payoutSchedule.interval}. Available funds are paid out on your Stripe schedule.`}</p>
+                  <dl className="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-subhead">
+                    {summary.bank && <div className="flex justify-between gap-3"><dt className="text-charcoal-60">Bank</dt><dd>{summary.bank.bankName || "Bank account"} ···· {summary.bank.last4}</dd></div>}
+                    <div className="flex justify-between gap-3"><dt className="text-charcoal-60">Payout schedule</dt><dd className="capitalize">{summary.payoutSchedule.interval}</dd></div>
+                  </dl>
                 </section>
+                <p className="mt-2 px-1 text-footnote text-charcoal-60">Pending funds are still settling. Stripe balances include fees, so they can differ from campaign totals. You don&apos;t need to reach your goal to receive funds.</p>
 
                 {preview ? <p className="mt-4 text-subhead text-charcoal-60">In the live app, Stripe's secure tools let you withdraw available funds, choose a payout schedule and manage your bank account.</p> : accessToken && <StripePayouts accessToken={accessToken} />}
 

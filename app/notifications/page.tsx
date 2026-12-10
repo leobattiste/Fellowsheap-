@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
@@ -33,7 +33,11 @@ function describe(n: AppNotification): { text: React.ReactNode; href: string } {
 
 export default function Notifications() {
   const { notifications, loadNotifications, markNotificationsRead, signedIn, me } = useApp();
-  useEffect(() => { if (signedIn) loadNotifications().then(() => { if (me.unreadNotifications) markNotificationsRead(); }); }, [signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Remember what was new when the page opened, so the dots stay for this visit even after we mark them read
+  const [fresh, setFresh] = useState<Set<string> | null>(null);
+  useEffect(() => { if (fresh === null && notifications.length) setFresh(new Set(notifications.filter((n) => !n.read).map((n) => n.id))); }, [notifications, fresh]);
+  useEffect(() => { if (signedIn) loadNotifications().then(() => { if (me.unreadNotifications) setTimeout(markNotificationsRead, 400); }); }, [signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const isNew = (n: { id: string; read: boolean }) => !n.read || Boolean(fresh?.has(n.id));
 
   return (
     <PullToRefresh onRefresh={loadNotifications}>
@@ -49,13 +53,13 @@ export default function Notifications() {
             const { text, href } = describe(n);
             return (
               <li key={n.id}>
-                <Link href={href} className="flex items-start gap-3 rounded-[20px] border border-line p-4">
+                <Link href={href} className={clsx("flex items-start gap-3 rounded-[20px] border p-4", isNew(n) ? "border-forest" : "border-line")}>
                   {n.actor ? <Avatar person={n.actor} size={44} /> : <Avatar person={{ id: n.id, name: "Anonymous" }} size={44} />}
                   <div className="min-w-0 flex-1">
-                    <p className={clsx("text-subhead", !n.read && "text-charcoal")}>{text}</p>
+                    <p className={clsx("text-subhead", isNew(n) && "text-charcoal")}>{text}</p>
                     <p className="mt-1 text-caption text-charcoal-60">{relTime(n.createdAt)}</p>
                   </div>
-                  {!n.read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-alert" aria-label="Unread" />}
+                  {isNew(n) && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-alert" aria-label="Unread" />}
                 </Link>
               </li>
             );

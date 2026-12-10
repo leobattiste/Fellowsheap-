@@ -10,14 +10,30 @@ import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/component
 // Fallback when there's no photo: a colorful two-hue gradient, unique per id (person, campaign, donation).
 // Lightness is kept low enough (and lower for bright hues like yellow and green) that white initials and icons
 // always meet contrast.
+// Hand-picked pairs across the whole wheel (warm, cool, earthy), all dark enough for white text.
+const TONES: [string, string][] = [
+  ["#C2410C", "#EA580C"], // ember
+  ["#B91C1C", "#E11D48"], // cherry
+  ["#BE185D", "#DB2777"], // berry
+  ["#7E22CE", "#9333EA"], // violet
+  ["#4338CA", "#6366F1"], // indigo
+  ["#1D4ED8", "#0284C7"], // ocean
+  ["#0E7490", "#0D9488"], // lagoon
+  ["#047857", "#059669"], // mint
+  ["#3F6212", "#65A30D"], // olive
+  ["#92400E", "#D97706"], // caramel
+  ["#9F1239", "#EA580C"], // sunset
+  ["#334155", "#64748B"], // slate
+  ["#0F766E", "#4D7C0F"], // fern
+  ["#6D28D9", "#DB2777"], // orchid
+];
+
 export const toneOf = (id: string): [string, string, string] => {
   let h = 2166136261;
   for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
-  const hue = h % 360;
-  const hue2 = (hue + 35 + (h >> 9) % 50) % 360;
-  const bright = (x: number) => x >= 40 && x <= 200; // yellows, greens, cyans look lighter
-  const l1 = bright(hue) ? 30 : 40, l2 = bright(hue2) ? 34 : 46;
-  return [`hsl(${hue} 62% ${l1}%)`, `hsl(${hue2} 70% ${l2}%)`, "#FFFFFF"];
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h = (h ^ (h >>> 15)) >>> 0;
+  const [a, b] = TONES[h % TONES.length];
+  return [a, b, "#FFFFFF"];
 };
 
 type Who = { id: string; name: string; avatarUrl?: string | null };
@@ -91,15 +107,17 @@ export function NavBar({
   void scrolled; void large; void transparent;
   return (
     <>
-      {(backBtn || left || right) && (
+      {(backBtn || left) && (
         <div ref={ref as React.RefObject<HTMLDivElement>} className="flex h-11 items-center justify-between px-4" style={{ marginTop: "var(--safe-top)" }}>
           <div className="flex items-center">{backBtn || left}</div>
           <div className="flex items-center justify-end gap-4 text-forest">{right}</div>
         </div>
       )}
+      {!(backBtn || left) && right && !title && <div ref={ref as React.RefObject<HTMLDivElement>} className="flex justify-end px-4">{right}</div>}
       {title && (
-        <div className="px-4 pb-2 pt-0.5">
+        <div className="flex items-center justify-between gap-4 px-4 pb-2 pt-0.5">
           <h1 className="text-largetitle font-bold">{title}</h1>
+          {!(backBtn || left) && right && <div className="flex shrink-0 items-center gap-4 text-forest">{right}</div>}
         </div>
       )}
       {children && <div className="px-4 pb-2">{children}</div>}
@@ -111,7 +129,7 @@ export function NavBar({
 export function Group({ header, footer, children, className }: { header?: string; footer?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={clsx("px-4", className)}>
-      {header && <h3 className="px-4 pb-1.5 pt-6 text-footnote text-charcoal-60">{header}</h3>}
+      {header && <h3 className="px-4 pb-2 pt-7 text-subhead font-semibold text-charcoal">{header}</h3>}
       <div className="group-list flex flex-col gap-2.5 [&:not(:has(.row-card))]:overflow-hidden [&:not(:has(.row-card))]:rounded-group [&:not(:has(.row-card))]:border [&:not(:has(.row-card))]:border-line [&:not(:has(.row-card))]:py-4">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
     </section>
@@ -182,11 +200,12 @@ export function Button({ children, variant = "filled", className, ...p }: React.
     <button
       {...p}
       className={clsx(
-        "pressable inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-5 text-body font-normal disabled:opacity-40",
-        variant === "filled" && "bg-forest text-cream",
-        variant === "tinted" && "border border-line text-forest",
-        variant === "dark" && "bg-charcoal text-cream",
-        variant === "plain" && "text-forest",
+        "pressable inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-5 text-body font-normal disabled:cursor-not-allowed",
+        // Disabled stays readable: a light fill or a kept outline with muted text, never a faded block
+        variant === "filled" && "bg-forest text-cream disabled:bg-cream-200 disabled:text-charcoal-60",
+        variant === "tinted" && "border border-line text-forest disabled:text-charcoal-60",
+        variant === "dark" && "bg-charcoal text-cream disabled:bg-cream-200 disabled:text-charcoal-60",
+        variant === "plain" && "text-forest disabled:text-charcoal-60",
         className,
       )}
     >

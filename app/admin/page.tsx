@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { getSupabase, errText } from "@/lib/supabase";
-import { Attachment, Flag, HandHelping } from "@/components/hi";
+import { Attachment, Flag } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { dollars, category } from "@/lib/categories";
 import { NavBar, Button, Empty } from "@/components/ui";
@@ -84,7 +84,7 @@ export default function Admin() {
             <article key={c.id} className="rounded-[20px] border border-line p-4">
               <p className="text-footnote text-charcoal-60">{category(c.category as never).name} · {dollars(c.goal_cents)} goal · {new Date(c.created_at).toLocaleDateString()}</p>
               <Link href={`/campaign/${c.id}`} className="mt-1 block text-headline font-semibold underline-offset-4 hover:underline">{c.title}</Link>
-              <p className="mt-1 text-subhead">{c.student.name}{c.student.username ? ` (@${c.student.username})` : ""} · {c.college}</p>
+              <p className="mt-1 text-subhead">{c.student.name}{c.student.username ? ` (@${c.student.username})` : ""}{c.college ? ` · ${c.college}` : ""}</p>
               <p className="text-footnote text-charcoal-60">School email: {c.school_email ?? "none"}</p>
               <p className="mt-2 line-clamp-4 text-subhead">{storyText(c.description)}</p>
               {c.documents.length > 0 && (
@@ -106,12 +106,12 @@ export default function Admin() {
           <h2 className="mt-4 text-title3 font-semibold">Live campaigns</h2>
           {live.map((c) => (
             <div key={c.id} className="flex items-center gap-3 rounded-[20px] border border-line p-4">
-              <HandHelping className="h-6 w-6 shrink-0" />
               <div className="min-w-0 flex-1">
-                <Link href={`/campaign/${c.id}`} className="block truncate text-body">{c.title}</Link>
+                <Link href={`/campaign/${c.id}`} className="line-clamp-2 text-body font-semibold">{c.title}</Link>
+                <p className="mt-0.5 text-subhead">{c.student.name}{c.student.username ? ` (@${c.student.username})` : ""}</p>
                 <p className="text-footnote text-charcoal-60">{dollars(c.raised_cents)} of {dollars(c.goal_cents)}{c.reports ? ` · ${c.reports} open reports` : ""} · {STATUS_LABEL[c.status as "active"]}</p>
               </div>
-              <Button variant="tinted" onClick={() => { if (confirm("Close this campaign?")) setStatus(c.id, "closed"); }}>Close</Button>
+              <Button variant="tinted" onClick={() => { if (confirm(`Close “${c.title}” by ${c.student.name}? It stops taking donations right away.`)) setStatus(c.id, "closed"); }}>Close</Button>
             </div>
           ))}
         </div>

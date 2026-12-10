@@ -9,7 +9,7 @@ export default {
         sage: { DEFAULT: "#D9D9D9", 200: "#E8E8E8", 100: "#F1F1F1" },
         cream: { DEFAULT: "#FFFFFF", 200: "#F0F0F0" },
         clay: { DEFAULT: "#A8A8A8", 600: "#6B6B6B" },
-        charcoal: { DEFAULT: "#1A1A1A", 60: "rgba(26,26,26,.7)", 30: "rgba(26,26,26,.3)" },
+        charcoal: { DEFAULT: "#1A1A1A", 60: "rgba(26,26,26,.74)", 30: "rgba(26,26,26,.3)" },
         sep: "rgba(0,0,0,.12)",
         line: "#DCDCDC",
         // Accent: money and progress only (amounts raised, progress, goal reached).
@@ -37,7 +37,7 @@ export default {
         subhead: ["15px", { lineHeight: "20px" }],
         footnote: ["13px", { lineHeight: "18px" }],
         caption: ["12px", { lineHeight: "16px" }],
-        caption2: ["11px", { lineHeight: "13px" }],
+        caption2: ["12px", { lineHeight: "15px" }],
       },
       borderRadius: { card: "20px", sheet: "20px", group: "20px" },
       transitionTimingFunction: { ios: "cubic-bezier(.32,.72,0,1)" },
