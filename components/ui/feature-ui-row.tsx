@@ -143,7 +143,6 @@ export function ProfileVisual() {
 /* ---------- row ---------- */
 
 export interface FeatureUIRowProps {
-  eyebrow: string;
   title: string;
   body: string;
   visual: React.ReactNode;
@@ -152,12 +151,11 @@ export interface FeatureUIRowProps {
   className?: string;
 }
 
-export function FeatureUIRow({ eyebrow, title, body, visual, reverse, className }: FeatureUIRowProps) {
+export function FeatureUIRow({ title, body, visual, reverse, className }: FeatureUIRowProps) {
   return (
     <div className={clsx("grid w-full items-center gap-8 md:gap-14", reverse ? "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]", className)}>
       <div className={clsx("max-w-[460px]", reverse && "md:order-2")}>
-        <p className="text-[14px] text-charcoal-60">{eyebrow}</p>
-        <h3 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.03em]">{title}</h3>
+        <h3 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em]">{title}</h3>
         <p className="mt-3 text-[18px] leading-[1.6] text-charcoal-60">{body}</p>
       </div>
       <div aria-hidden className={clsx("relative flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-line bg-cream-200 px-5 py-14 md:aspect-[7/5] md:py-0", reverse && "md:order-1")}>
