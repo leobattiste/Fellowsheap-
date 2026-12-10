@@ -3,7 +3,7 @@ import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ArrowUp, MoreHorizontal, AlertTriangle, Ban, Flag, UserRound, ChevronRight, Smile, Copy, Trash2 as Trash } from "@/components/hi";
+import { ArrowUp, MoreHorizontal, AlertTriangle, Ban, Flag, UserRound, ChevronRight, Smile, Copy, MoreVertical, Trash2 as Trash } from "@/components/hi";
 import { getSupabase } from "@/lib/supabase";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Cover } from "@/components/campaign-card";
@@ -48,7 +48,6 @@ function Chat({ id }: { id: string }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const chRef = useRef<RealtimeChannel | null>(null);
   const typingSent = useRef(0);
-  const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const endRef = useRef<HTMLDivElement>(null);
   const warning = useMemo(() => screenMessage(text), [text]);
   const isBlocked = peer ? blocked.includes(peer.id) : false;
@@ -142,7 +141,7 @@ function Chat({ id }: { id: string }) {
         </Link>
       )}
 
-      <div className="flex-1 space-y-1 px-4 pb-4 pt-3">
+      <div className="mx-4 mb-2 mt-3 flex-1 space-y-1 rounded-[20px] border border-line px-3 pb-4 pt-3">
         {thread && !thread.loaded && <p className="pt-10 text-center text-footnote text-charcoal-60">Loading…</p>}
         {(!thread || (thread.loaded && !thread.messages.length)) && (
           <div className="pt-6">
@@ -176,20 +175,17 @@ function Chat({ id }: { id: string }) {
                 <div className={clsx("flex max-w-[82%] items-center gap-1.5 lg:max-w-[520px]", m.fromMe && "flex-row-reverse")}>
                   <button type="button" disabled={pending}
                     onDoubleClick={() => !pending && reactMessage(thread.id, m.id, mine === "❤️" ? null : "❤️")}
-                    onContextMenu={(e) => { e.preventDefault(); if (!pending) setPicked(m); }}
-                    onPointerDown={(e) => { if (e.pointerType !== "mouse" && !pending) press.current = setTimeout(() => setPicked(m), 450); }}
-                    onPointerUp={() => clearTimeout(press.current)} onPointerLeave={() => clearTimeout(press.current)} onPointerCancel={() => clearTimeout(press.current)}
-                    aria-label={`${m.fromMe ? "You" : first}: ${m.text}. Press and hold for reactions.`}
+                    aria-label={`${m.fromMe ? "You" : first}: ${m.text}`}
                     className={clsx("min-w-0 select-text whitespace-pre-wrap break-words px-3.5 py-2 text-left text-body [-webkit-touch-callout:none]",
                       m.fromMe ? "border border-forest bg-forest text-cream" : "border border-line text-charcoal",
                       pending && "opacity-60",
-                      "rounded-[20px]", tail && (m.fromMe ? "rounded-br-[6px]" : "rounded-bl-[6px]"))}>
+                      "rounded-[20px]")}>
                     {m.text}
                   </button>
                   {!pending && (
-                    <button type="button" onClick={() => setPicked(m)} aria-label="React or more"
-                      className="hidden h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-charcoal-60 opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100 lg:grid">
-                      <Smile className="h-[18px] w-[18px]" />
+                    <button type="button" onClick={() => setPicked(m)} aria-label="Message options"
+                      className="pressable grid h-8 w-6 shrink-0 place-items-center text-charcoal-60">
+                      <MoreVertical className="h-5 w-5" />
                     </button>
                   )}
                 </div>
@@ -214,7 +210,7 @@ function Chat({ id }: { id: string }) {
         })}
         {peerTyping && (
           <div className="mt-2 flex items-start animate-fade" aria-label={`${first} is typing`}>
-            <div className="flex h-[38px] items-center gap-1 rounded-[20px] rounded-bl-[6px] border border-line px-4">
+            <div className="flex h-[38px] items-center gap-1 rounded-[20px] border border-line px-4">
               <span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" /><span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" /><span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" />
             </div>
           </div>

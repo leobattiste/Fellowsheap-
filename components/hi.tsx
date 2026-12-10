@@ -87,6 +87,7 @@ import {
   Menu01Icon,
   Message02Icon,
   MoreHorizontalIcon,
+  MoreVerticalIcon,
   Notification01Icon,
   PaintBoardIcon,
   PlantIcon,
@@ -125,6 +126,7 @@ export const ArrowUp = mk(ArrowUp02Icon);
 export const ChevronLeft = mk(ArrowLeft01Icon);
 export const ChevronRight = mk(ArrowRight01Icon);
 export const MoreHorizontal = mk(MoreHorizontalIcon);
+export const MoreVertical = mk(MoreVerticalIcon);
 export const CalendarDays = mk(Calendar03Icon);
 export const AlertTriangle = mk(Alert02Icon);
 export const Video = mk(Video01Icon);
