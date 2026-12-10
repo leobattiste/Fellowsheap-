@@ -65,7 +65,6 @@ function Editor() {
     !/,/.test(location) && "Add your city and state or country",
     !(goalCents >= 1000) && "Set a goal of at least $10",
     goalCents > 5000000 && "Goals can be up to $50,000",
-    !college.trim() && "Add your college in Settings first",
     storyLen < MIN_STORY && `Tell your story in at least ${MIN_STORY} characters`,
     !live && !accurate && "Confirm that the information is accurate",
     !live && !agree && "Agree to the Fundraising Guidelines and Terms",
@@ -201,6 +200,16 @@ function Editor() {
             <h2 className="text-title2 font-bold">Preview your campaign</h2>
             <p className="mt-1 text-subhead text-charcoal-60">Make sure everything is accurate before submitting.</p>
           </div>
+          {[1, 2].some((n) => stepProblem(n)) && (
+            <div className="rounded-[20px] border border-forest p-4">
+              <p className="text-headline font-semibold">Still needed</p>
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {[1, 2].map((n) => stepProblem(n) && (
+                  <li key={n}><button type="button" onClick={() => { setStep(n); window.scrollTo(0, 0); }} className="text-left text-subhead underline underline-offset-4">{stepProblem(n)}</button></li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="rounded-[20px] border border-line p-4">
             {photos.length > 0 && (
               <div className="no-scrollbar -mx-4 mb-4 flex snap-x snap-mandatory gap-[10px] overflow-x-auto scroll-px-4 px-4">

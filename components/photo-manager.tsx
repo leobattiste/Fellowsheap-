@@ -1,4 +1,5 @@
 "use client";
+import clsx from "clsx";
 import { useRef, useState } from "react";
 import { ImageAdd } from "@/components/hi";
 import { photoPos, posStyle, withPos } from "@/lib/photo";
@@ -39,7 +40,7 @@ export function PhotoManager({ photos, onChange, upload }: { photos: string[]; o
         ))}
         {photos.length < MAX_PHOTOS && (
           <button type="button" onClick={() => input.current?.click()}
-            className="flex aspect-square w-full flex-col items-center justify-center rounded-[20px] border border-dashed border-line px-4 text-center">
+            className={clsx("flex aspect-square w-full flex-col items-center justify-center rounded-[20px] border border-dashed border-line px-4 text-center", !photos.length && "lg:col-span-2 lg:aspect-[2/1]")}>
             <ImageAdd className="h-10 w-10" />
             <span className="mt-3 text-headline font-semibold">Upload photos</span>
             <span className="mt-1 text-subhead text-charcoal-60">{photos.length ? `${MAX_PHOTOS - photos.length} more allowed.` : `Upload up to ${MAX_PHOTOS} photos.`}</span>

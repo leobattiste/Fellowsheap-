@@ -218,6 +218,8 @@ Rules:
 | Bookmarks, Donations | Title plus one line saying what the page holds. Empty states point to Find campaigns. |
 | Payouts | Preview and sandbox notes are one quiet footnote line, not a card. Balance card: Available and Pending side by side, then Bank and Payout schedule rows. |
 | Messages | Inbox / Requests pill tabs. |
+| Conversation (`/messages/[id]`) | Header: avatar, name, @username, ⋯. If the person has a live campaign, a small campaign card sits under the header. Your messages are black bubbles with white text; theirs are white with a `line` border (max 78% wide, 480px on desktop). Day separators read Today, Yesterday, a weekday within a week, then a date. The time shows under the last bubble of each run. The send button is outlined until there's text, then black. A new conversation shows a left-aligned intro and three starter messages that fill the box. |
+| Campaign form, Photos and Preview | With no photos, the upload tile is full width (2:1 on desktop). Preview lists anything still missing as links back to the step that fixes it. |
 | Sign in | Password sign-in plus an outlined Email me a sign-in code option using only the email field. Show an email code entry form and a 60-second resend cooldown. Signup confirms email with a code; password changes require a new email code in Settings. |
 | 404 | Plain title, two buttons. |
 
