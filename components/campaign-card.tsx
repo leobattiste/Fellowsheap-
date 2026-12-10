@@ -10,7 +10,7 @@ import { toneOf } from "./ui";
 import type { Campaign } from "@/lib/types";
 
 /** Cover photo, or a monotone panel with the category icon when there is none. */
-export function Cover({ campaign, className, iconClass }: { campaign: Pick<Campaign, "id" | "coverUrl" | "category" | "title">; className?: string; iconClass?: string }) {
+export function Cover({ campaign, className, iconClass }: { campaign: Pick<Campaign, "id" | "coverUrl" | "category" | "title"> & { status?: Campaign["status"] }; className?: string; iconClass?: string }) {
   if (campaign.coverUrl) {
     // eslint-disable-next-line @next/next/no-img-element
     return <FadeImg src={campaign.coverUrl} alt="" style={posStyle(campaign.coverUrl)} className={clsx("object-cover", className)} />;
