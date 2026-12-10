@@ -17,6 +17,16 @@ const features = [
   { name: "Messages", visual: <MessagesVisual />, description: "Connect privately with students, offer words of encouragement, share advice and provide meaningful support beyond financial contributions." },
   { name: "Profiles", visual: <ProfileVisual />, description: "Explore student profiles, learn about their educational journeys, follow their progress and stay connected with the people you support." },
 ];
+const useCases = [
+  ["Food and groceries", "Help students afford everyday meals and groceries while attending college."],
+  ["Housing and utilities", "Help students cover rent, electricity and other essential living expenses."],
+  ["Books and school supplies", "Support the purchase of textbooks, course materials and classroom essentials."],
+  ["Transportation", "Help students afford gas, public transportation and commuting expenses."],
+  ["Technology", "Help students access laptops, software and equipment needed for their education."],
+  ["Health and personal care", "Support students with healthcare expenses, hygiene products and personal necessities."],
+  ["Tuition and fees", "Help students cover outstanding educational expenses and enrollment costs."],
+  ["Mentorship and encouragement", "Share advice, professional guidance and words of encouragement with students."],
+];
 const journeys = [
   { name: "For students", steps: [
     ["Create an account", "Sign up for free and verify your school email."],
@@ -125,6 +135,19 @@ export function Landing() {
           </div>
         </section>
 
+        <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
+          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2>
+            <p className="mt-4 text-[18px] leading-[1.6] text-charcoal-60">What support can look like</p></div>
+          <ul className="mt-10 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 md:mt-14">
+            {useCases.map(([name, text]) => (
+              <li key={name} className="rounded-[20px] border border-line p-5">
+                <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.02em]">{name}</h3>
+                <p className="mt-2 text-[18px] leading-[1.6] text-charcoal-60">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>Giving and receiving support made simple.</h2></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
@@ -142,7 +165,6 @@ export function Landing() {
             ))}
             </div>
           </div>
-          <p className="mt-12 max-w-[640px] text-[18px] leading-[1.6] text-charcoal-60">Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
         </section>
 
         <section id="faqs" className={wrap + " py-12 sm:py-16"}>
