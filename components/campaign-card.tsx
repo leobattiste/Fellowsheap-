@@ -19,7 +19,7 @@ export function Cover({ campaign, className, iconClass }: { campaign: Pick<Campa
   const { Icon } = category(campaign.category);
   return (
     <div className={clsx("relative grid place-items-center overflow-hidden", className)} style={{ background: `radial-gradient(120% 90% at 20% 10%, ${b} 0%, ${a} 70%)`, color: ink }} aria-hidden>
-      <Icon className={iconClass ?? "h-14 w-14"} />
+      {campaign.status !== "draft" && <Icon className={iconClass ?? "h-14 w-14"} />}
     </div>
   );
 }
