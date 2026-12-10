@@ -136,8 +136,7 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2>
-            <p className="mt-4 text-[18px] leading-[1.6] text-charcoal-60">What support can look like</p></div>
+          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2></div>
           <ul className="mt-10 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 md:mt-14">
             {useCases.map(([name, text]) => (
               <li key={name} className="rounded-[20px] border border-line p-5">

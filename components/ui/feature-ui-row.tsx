@@ -88,7 +88,7 @@ export function MessagesVisual() {
     <motion.div ref={ref} {...rise(on)} className="w-[min(400px,78vw)] rounded-[20px] border border-line bg-cream p-4">
       <div className="flex items-center gap-3 rounded-[16px] border border-line p-2.5">
         <span className="h-9 w-9 rounded-full" style={{ background: "linear-gradient(135deg,#3B5BDB,#7048E8)" }} />
-        <div><p className="text-[16px] font-semibold leading-5">Jaylen</p><p className="text-[14px] text-charcoal-60">{step === 2 ? "typing…" : "In this chat now"}</p></div>
+        <div><p className="text-[16px] font-semibold leading-5">Leo</p><p className="text-[14px] text-charcoal-60">{step === 2 ? "typing…" : "In this chat now"}</p></div>
       </div>
       <div className="mt-3 flex min-h-[176px] flex-col gap-2">
         {step >= 1 && <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "self-end bg-forest text-cream")}>Good luck on your exams this week!</motion.p>}
