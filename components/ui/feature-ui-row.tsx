@@ -223,6 +223,11 @@ export interface FeatureUIRowProps {
   className?: string;
 }
 
+/** Light gray bordered panel that holds an animated mock. */
+export function VisualPanel({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div aria-hidden className={clsx("relative flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-line bg-cream-200 px-5 py-14 md:aspect-[7/5] md:py-0", className)}>{children}</div>;
+}
+
 export function FeatureUIRow({ title, body, visual, reverse, className }: FeatureUIRowProps) {
   return (
     <div className={clsx("grid w-full items-center gap-8 md:gap-14", reverse ? "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]", className)}>

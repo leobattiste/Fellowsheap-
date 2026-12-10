@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
 import { Hero04 } from "@/components/ui/hero-04";
-import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual, StudentJourneyVisual, DonorJourneyVisual } from "@/components/ui/feature-ui-row";
+import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual, VisualPanel, StudentJourneyVisual, DonorJourneyVisual } from "@/components/ui/feature-ui-row";
 import { Plus, ChevronRight } from "@/components/hi";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
@@ -128,15 +128,19 @@ export function Landing() {
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>Giving and receiving support made simple.</h2></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
+            <div className="grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-14">
             {journeys.map(({ name, steps }, i) => (
-              <FeatureUIRow key={name} title={name} reverse={i % 2 === 1}
-                visual={i === 0 ? <StudentJourneyVisual /> : <DonorJourneyVisual />}
-                body={<ol className="flex flex-col gap-4">{steps.map(([step, description], n) => (
+              <div key={name}>
+                <h3 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em]">{name}</h3>
+                <VisualPanel className="mt-5">{i === 0 ? <StudentJourneyVisual /> : <DonorJourneyVisual />}</VisualPanel>
+                <ol className="mt-6 flex max-w-[460px] flex-col gap-4">{steps.map(([step, description], n) => (
                   <li key={step} className="flex gap-3">
                     <span className="w-5 shrink-0 text-[18px] leading-[1.6] tabular-nums text-charcoal-60">{n + 1}</span>
                     <div><p className="text-[18px] font-semibold leading-[1.6]">{step}</p><p className="text-[18px] leading-[1.6] text-charcoal-60">{description}</p></div>
-                  </li>))}</ol>} />
+                  </li>))}</ol>
+              </div>
             ))}
+            </div>
           </div>
           <p className="mt-12 max-w-[640px] text-[18px] leading-[1.6] text-charcoal-60">Students verify their school email. Campaigns are reviewed before publication. Stripe will handle payments when giving opens.</p>
         </section>
