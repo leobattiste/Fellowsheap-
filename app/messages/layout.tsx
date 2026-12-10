@@ -11,7 +11,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
   return (
     <div className="lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-x-8">
       <div className="hidden lg:sticky lg:top-6 lg:block lg:max-h-[calc(100dvh-140px)] lg:overflow-y-auto lg:no-scrollbar"><Messages /></div>
-      <div className={clsx("min-w-0 lg:rounded-[20px] lg:border lg:border-line lg:pt-4", root && "lg:hidden")}>{children}</div>
+      <div className={clsx("min-w-0", root && "lg:hidden")}>{children}</div>
       {root && (
         <div className="hidden min-h-[420px] place-items-center rounded-[20px] border border-line p-8 text-center lg:grid">
           <div>

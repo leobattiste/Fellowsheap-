@@ -118,12 +118,17 @@ export interface MyDonation {
 /** Someone who supported my campaigns. id "anonymous" groups anonymous gifts. */
 export interface MySupporter { id: string; person: Person | null; totalCents: number; count: number; lastAt: string; lastMessage: string | null }
 
+export interface Reaction { userId: string; emoji: string }
+
 export interface Message {
   id: string;
   fromMe: boolean;
   text: string;
   at: string;
   flagged: boolean;
+  /** When the other person read it (only meaningful for messages I sent). */
+  readAt?: string | null;
+  reactions?: Reaction[];
 }
 
 export interface Thread {

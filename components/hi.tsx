@@ -1,6 +1,8 @@
 import type { ComponentType, CSSProperties } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  SmileIcon,
+  Copy01Icon,
   HealtcareIcon,
   HeartHandshakeIcon,
   DragDropVerticalIcon,
@@ -226,3 +228,5 @@ export const DragHandle = mk(DragDropVerticalIcon);
 
 export const Healthcare = mk(HealtcareIcon);
 export const HeartHandshakeAlt = mk(HeartHandshakeIcon);
+export const Smile = mk(SmileIcon);
+export const Copy = mk(Copy01Icon);

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { DEMO_CAMPAIGNS, DEMO_THREADS } from "./demo-data";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
-import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, DonationConfirmation, Me, MyDonation, MySupporter, Message, NotificationPrefs, Person, PublicProfile, Thread } from "./types";
+import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, DonationConfirmation, Me, MyDonation, MySupporter, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread } from "./types";
 
 /*
  * One store, two backends.
@@ -69,13 +69,23 @@ const toDetail = (r: Row): CampaignDetail => ({
   studentBio: String(r.student_bio ?? ""),
 });
 interface ThreadRow { id: string; peer_id: string; peer_name: string; peer_username: string | null; peer_avatar: string | null; peer_student: boolean; status: Thread["status"]; requested_by_me: boolean; unread: number; last_at: string; last_body: string | null; last_from_me: boolean | null }
-interface MsgRow { id: string; thread_id: string; sender_id: string | null; body: string; flagged: boolean; created_at: string }
+interface MsgRow { id: string; thread_id: string; sender_id: string | null; body: string; flagged: boolean; created_at: string; read_at?: string | null }
+interface ReactionRow { message_id: string; user_id: string; thread_id: string; emoji: string }
+export const REACTIONS = ["❤️", "👍", "😂", "🙏", "😮", "😢", "🎉", "🔥"] as const;
 const toThread = (r: ThreadRow, prev?: Thread): Thread => ({
   id: r.id, peer: { id: r.peer_id, name: r.peer_name || "Fellowsheap member", username: r.peer_username, avatarUrl: r.peer_avatar, verified: r.peer_student },
   status: r.status, requestedByMe: r.requested_by_me, unread: r.unread, lastAt: r.last_at, lastText: r.last_body ?? undefined,
   lastFromMe: r.last_from_me ?? undefined, messages: prev?.messages ?? [], loaded: prev?.loaded ?? false,
 });
-const toMsg = (r: MsgRow, me: string): Message => ({ id: r.id, fromMe: r.sender_id === me, text: r.body, at: r.created_at, flagged: r.flagged });
+const toMsg = (r: MsgRow, me: string, reactions: Reaction[] = []): Message => ({ id: r.id, fromMe: r.sender_id === me, text: r.body, at: r.created_at, flagged: r.flagged, readAt: r.read_at ?? null, reactions });
+/** Apply a change to one message wherever it lives. */
+const patchMsg = (threads: Thread[], threadId: string | null, msgId: string, f: (m: Message) => Message | null): Thread[] =>
+  threads.map((t) => (threadId && t.id !== threadId) || !t.messages.some((m) => m.id === msgId) ? t : {
+    ...t, messages: t.messages.flatMap((m) => { if (m.id !== msgId) return [m]; const n = f(m); return n ? [n] : []; }),
+  });
+const withReaction = (m: Message, userId: string, emoji: string | null): Message => ({
+  ...m, reactions: [...(m.reactions ?? []).filter((r) => r.userId !== userId), ...(emoji ? [{ userId, emoji }] : [])],
+});
 
 export interface DonationInput { campaignId: string; amountCents: number; tipCents: number; anonymous: boolean; message: string }
 
@@ -120,6 +130,8 @@ interface Store extends Data {
   updateProfile: (patch: Partial<Pick<Me, "name" | "username" | "bio" | "avatarUrl" | "college" | "allowRequests">>) => Promise<boolean>;
   sendMessage: (peerId: string, text: string) => Promise<string | null>;
   openThread: (id: string) => Promise<void>;
+  reactMessage: (threadId: string, msgId: string, emoji: string | null) => Promise<void>;
+  unsendMessage: (threadId: string, msgId: string) => Promise<void>;
   respondThread: (id: string, accept: boolean) => Promise<void>;
   setBlocked: (peerId: string, blocked: boolean) => Promise<void>;
   report: (r: { subjectId: string; campaignId?: string; reason: string; details?: string }) => Promise<void>;
@@ -259,6 +271,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }).sort((a, b) => +new Date(b.lastAt ?? 0) - +new Date(a.lastAt ?? 0)),
         }));
       })
+      // Read receipts: my sent messages get read_at when the other person opens the thread
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "thread_messages" }, (payload) => {
+        const r = payload.new as MsgRow;
+        setData((d) => ({ ...d, threads: patchMsg(d.threads, r.thread_id, r.id, (m) => ({ ...m, readAt: r.read_at ?? null })) }));
+      })
+      // Unsent messages disappear for both people
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "thread_messages" }, (payload) => {
+        const id = (payload.old as { id?: string }).id;
+        if (id) setData((d) => ({ ...d, threads: patchMsg(d.threads, null, id, () => null) }));
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "thread_message_reactions" }, (payload) => {
+        const r = (payload.eventType === "DELETE" ? payload.old : payload.new) as Partial<ReactionRow>;
+        if (!r.message_id || !r.user_id) return;
+        const emoji = payload.eventType === "DELETE" ? null : r.emoji ?? null;
+        setData((d) => ({ ...d, threads: patchMsg(d.threads, null, r.message_id!, (m) => withReaction(m, r.user_id!, emoji)) }));
+      })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => {
         setData((d) => ({ ...d, me: { ...d.me, unreadNotifications: d.me.unreadNotifications + 1 } }));
       })
@@ -280,7 +308,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     session ? { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" }
   ), [session]);
   const campaign = useCallback((id: string) => campaigns.find((c) => c.id === id) ?? data.myCampaigns.find((c) => c.id === id), [campaigns, data.myCampaigns]);
-  const unread = data.threads.reduce((n, t) => n + (t.status === "declined" ? 0 : t.unread), 0);
+  const unread = data.threads.reduce((n, t) => n + (t.status === "declined" || t.lastFromMe ? 0 : t.unread), 0);
 
   /* ───────── Actions ───────── */
   const store: Store = useMemo(() => ({
@@ -548,6 +576,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const msg: Message = { id: uid(), fromMe: true, text, at: now, flagged: /venmo|cash ?app|zelle|paypal|\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/i.test(text) };
       if (existing) {
         set((d) => ({ ...d, threads: d.threads.map((t) => t.id === existing.id ? { ...t, status: t.status === "request" && !t.requestedByMe ? "accepted" : t.status, messages: [...t.messages, msg], lastAt: now, lastText: text, lastFromMe: true } : t) }));
+        // Preview: pretend the other person reads it a moment later
+        setTimeout(() => set((d) => ({ ...d, threads: patchMsg(d.threads, existing.id, msg.id, (m) => ({ ...m, readAt: new Date().toISOString() })) })), 2500);
         return existing.id;
       }
       const peer = demoDetails.find((c) => c.student.id === peerId)?.student ?? { id: peerId, name: "Fellowsheap member", username: null, avatarUrl: null, verified: false };
@@ -560,11 +590,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const t = data.threads.find((x) => x.id === id);
       if (!t) return;
       if (!LIVE) { if (t.unread) set((d) => ({ ...d, threads: d.threads.map((x) => x.id === id ? { ...x, unread: 0 } : x) })); return; }
-      const { data: rows, error } = await sb!.from("thread_messages").select("id, thread_id, sender_id, body, flagged, created_at")
-        .eq("thread_id", id).order("created_at").limit(500);
+      // Already loaded (a new message arrived while the thread is open): just mark it read
+      if (t.loaded) {
+        set((d) => ({ ...d, threads: d.threads.map((x) => x.id === id ? { ...x, unread: 0 } : x) }));
+        if (t.unread) await sb!.rpc("mark_thread_read", { p_thread: id });
+        return;
+      }
+      const [{ data: rows, error }, { data: rx }] = await Promise.all([
+        sb!.from("thread_messages").select("id, thread_id, sender_id, body, flagged, created_at, read_at").eq("thread_id", id).order("created_at").limit(500),
+        sb!.from("thread_message_reactions").select("message_id, user_id, thread_id, emoji").eq("thread_id", id),
+      ]);
       if (error) return fail(error);
-      set((d) => ({ ...d, threads: d.threads.map((x) => x.id === id ? { ...x, loaded: true, unread: 0, messages: (rows as MsgRow[]).map((r) => toMsg(r, d.me.id)) } : x) }));
-      if (t.unread) sb!.rpc("mark_thread_read", { p_thread: id });
+      const byMsg = new Map<string, Reaction[]>();
+      for (const r of (rx ?? []) as ReactionRow[]) byMsg.set(r.message_id, [...(byMsg.get(r.message_id) ?? []), { userId: r.user_id, emoji: r.emoji }]);
+      set((d) => ({ ...d, threads: d.threads.map((x) => x.id === id ? { ...x, loaded: true, unread: 0, messages: (rows as MsgRow[]).map((r) => toMsg(r, d.me.id, byMsg.get(r.id))) } : x) }));
+      // Builders are lazy: without await the update never runs
+      if (t.unread) await sb!.rpc("mark_thread_read", { p_thread: id });
+    },
+
+    reactMessage: async (threadId, msgId, emoji) => {
+      const me = data.me.id;
+      const before = data.threads.find((t) => t.id === threadId)?.messages.find((m) => m.id === msgId)?.reactions?.find((r) => r.userId === me)?.emoji ?? null;
+      set((d) => ({ ...d, threads: patchMsg(d.threads, threadId, msgId, (m) => withReaction(m, me, emoji)) }));
+      if (!LIVE) return;
+      const { error } = await sb!.rpc("react_message", { p_message: msgId, p_emoji: emoji });
+      if (error) { fail(error); set((d) => ({ ...d, threads: patchMsg(d.threads, threadId, msgId, (m) => withReaction(m, me, before)) })); }
+    },
+
+    unsendMessage: async (threadId, msgId) => {
+      const t = data.threads.find((x) => x.id === threadId);
+      const msg = t?.messages.find((m) => m.id === msgId);
+      if (!t || !msg) return;
+      set((d) => ({ ...d, threads: patchMsg(d.threads, threadId, msgId, () => null) }));
+      if (!LIVE) return;
+      const { error } = await sb!.rpc("unsend_message", { p_message: msgId });
+      if (error) { fail(error); set((d) => ({ ...d, threads: d.threads.map((x) => x.id === threadId ? { ...x, messages: [...x.messages, msg].sort((a, b) => +new Date(a.at) - +new Date(b.at)) } : x) })); }
     },
 
     respondThread: async (id, accept) => {

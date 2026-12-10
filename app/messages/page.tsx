@@ -48,12 +48,12 @@ export default function Messages() {
                     <span className="flex min-w-0 items-center gap-1 truncate text-headline font-semibold">{t.peer.name}</span>
                     <span className="shrink-0 text-footnote text-charcoal-60">{relTime(t.lastAt!)}</span>
                   </div>
-                  <p className={clsx("line-clamp-2 text-subhead", t.unread ? "text-charcoal" : "text-charcoal-60")}>
+                  <p className={clsx("line-clamp-2 text-subhead", t.unread && !t.lastFromMe ? "text-charcoal" : "text-charcoal-60")}>
                     {t.lastFromMe ? `You: ${t.lastText}` : t.lastText}
                   </p>
                   {t.status === "request" && t.requestedByMe && <p className="mt-0.5 text-footnote text-charcoal-60">Request sent</p>}
                 </div>
-                {t.unread > 0 && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-alert" aria-label="Unread" />}
+                {t.unread > 0 && !t.lastFromMe && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-alert" aria-label="Unread" />}
               </Link>
             </li>
           ))}
