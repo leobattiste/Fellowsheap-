@@ -239,9 +239,7 @@ Rules:
 
 ## 7. Accessibility checklist
 
-- Keyboard focus: the control's own border turns black; borderless controls get a thin black outline (`globals.css`).
-- Already-black selected bordered controls also get the thin outline, and custom radio/checkbox visuals show the hidden input's focus, so every control has visible keyboard feedback.
-- Every input and select has a name; field questions are linked with `aria-labelledby`.
+- No focus rectangles or outlines anywhere (buttons, rows, sheets, close buttons). Only a text field's own border turns black while you type in it (`globals.css`).
 - Sheets trap focus and restore it on close.
 - Tap targets are at least 38px, usually 46px.
 - Color is never the only signal (status pills have words, unread dots have `aria-label="Unread"`).

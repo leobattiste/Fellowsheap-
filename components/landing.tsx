@@ -80,7 +80,7 @@ export function Landing() {
 
   return (
     <div className="fellowsheap-home min-h-[100dvh] bg-cream text-forest">
-      <style>{`.fellowsheap-home :focus-visible { outline: 2px solid #161616 !important; outline-offset: 4px; } .fellowsheap-home summary:focus-visible { border-radius: 4px; } .fellowsheap-home input:focus-visible { outline-offset: 2px; }`}</style>
+      
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
         <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3"}>

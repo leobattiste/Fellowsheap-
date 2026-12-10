@@ -80,17 +80,10 @@ body {
 .pressable { transition: transform .18s cubic-bezier(.32,.72,0,1), opacity .18s; }
 .pressable:active { transform: scale(.97); opacity: .85; }
 
-/* Keyboard focus follows the control: black border, or a thin outline when there is no border. */
-:focus:not(:focus-visible) { outline: none; }
-:focus-visible { outline: 1px solid #161616; outline-offset: 2px; }
-:is(.border, .border-2, .border-b, .border-t):focus-visible { outline: none; border-color: #161616 !important; }
-.border:has(> input:focus-visible) { border-color: #161616 !important; }
-.border > input:focus-visible { outline: none; }
-/* Already-black selected controls need an additional visible edge. */
-:is(.border, .border-2):is(.bg-forest, .bg-charcoal, [aria-selected="true"], [aria-pressed="true"]):focus-visible {
-  outline: 1px solid #161616; outline-offset: 2px;
-}
-.sr-only:focus-visible + span { outline: 1px solid #161616; outline-offset: 2px; }
+/* No focus rectangles on buttons, sheets or rows. Only text fields change their border while typing. */
+:focus, :focus-visible { outline: none; }
+.border:has(> input:focus), .border:has(> textarea:focus) { border-color: #161616 !important; }
+input:focus, textarea:focus, select:focus { outline: none; }
 * { -webkit-tap-highlight-color: transparent; }
 
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
