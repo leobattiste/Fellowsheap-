@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
 import { Hero04 } from "@/components/ui/hero-04";
+import { ScrollCarousel } from "@/components/ui/scroll-carousel";
 import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual, VisualPanel, StudentJourneyVisual, DonorJourneyVisual } from "@/components/ui/feature-ui-row";
 import { Plus, ChevronRight } from "@/components/hi";
 
@@ -136,15 +137,7 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Support can help students meet their everyday needs, overcome financial challenges and continue their education.</p></div>
-          <ul className="mt-10 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 md:mt-14">
-            {useCases.map(([name, text]) => (
-              <li key={name} className="rounded-[20px] border border-line p-5">
-                <h3 className="text-[20px] font-semibold leading-[1.25] tracking-[-0.02em]">{name}</h3>
-                <p className="mt-2 text-[16px] leading-[1.6] text-charcoal-60">{text}</p>
-              </li>
-            ))}
-          </ul>
+          <ScrollCarousel items={useCases as [string, string][]} header={<div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Support can help students meet their everyday needs, overcome financial challenges and continue their education.</p></div>} />
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
