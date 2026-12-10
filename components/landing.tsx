@@ -127,7 +127,7 @@ export function Landing() {
         </section>
 
         <section id="features" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">Features</p><h2 className={heading + " mt-2"}>A better way to connect with and support students.</h2></div>
+          <div><p className="text-[14px] text-charcoal-60">Features</p><h2 className={heading + " mt-2"}>A better way to connect with and support students.</h2><p className="mt-4 max-w-[640px] text-[18px] leading-[1.6] text-charcoal-60">Tools for supporting students, building connections and following their educational journeys.</p></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
             {features.map(({ name, description, visual }, i) => (
               <FeatureUIRow key={name} title={name} body={description} visual={visual} reverse={i % 2 === 1} />
@@ -136,7 +136,7 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2></div>
+          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[18px] leading-[1.6] text-charcoal-60">Different ways Fellowsheap helps students cover everyday necessities and manage college expenses.</p></div>
           <ul className="mt-10 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 md:mt-14">
             {useCases.map(([name, text]) => (
               <li key={name} className="rounded-[20px] border border-line p-5">
@@ -148,7 +148,7 @@ export function Landing() {
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>Giving and receiving support made simple.</h2></div>
+          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>Giving and receiving support made simple.</h2><p className="mt-4 max-w-[640px] text-[18px] leading-[1.6] text-charcoal-60">A simple process for students to receive support and for others to provide it.</p></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
             <div className="grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-14">
             {journeys.map(({ name, steps }, i) => (

@@ -272,3 +272,5 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 - Profile details: Edit profile has School (College, Major, Degree, Year, Graduating), About you (City, State, Career aspirations, Interests as removable pills, up to 10) and Links (LinkedIn, Website, Portfolio; only http(s) links are saved or shown, opened in a new tab). The public profile shows an "About" section (bordered label/value card, Interests pills card, Links card) under the header; empty fields are hidden, and your own empty profile shows a link to add them. Stored on `profiles` (`major, degree, academic_year, grad_year, city, state, career, interests, links`) and returned by `my_account` and `public_profile`.
 
 - Use cases (landing, after Features): 14px "Use cases", heading "The many ways you can help.", then eight bordered 20px cards (title 20px semibold, 18px gray text) in 1/2/4 columns. The verify/review/Stripe note under How it works was removed.
+
+- Features, How it works and Use cases each have an 18px gray description (max 640px) under the heading.
