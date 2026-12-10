@@ -261,3 +261,5 @@ Rules:
 Email confirmation and email sign-in use six-digit codes, not action links. School verification is code-only. Password changes live at `/profile/password` under Settings and require email reauthentication. Emails have no logo or wordmark header and use system fonts; the subject and body still identify Fellowsheap. Code inputs support numeric keyboards, paste, one-time-code autofill, resend cooldowns and inline errors.
 
 - Conversation: messages sit inside a rounded bordered card (20px) between the header card and the composer card; bubbles are fully rounded (no tail corner). No press-and-hold menu: each message has a vertical three-dot button.
+
+- Landing page: no trust-card strip, no "Donations aren't open yet" / consent lines under the signup form, and no photo credit line in the footer.
