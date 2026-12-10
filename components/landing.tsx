@@ -117,11 +117,11 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-[16px] font-normal leading-6 text-forest">Why Fellowsheap?</p>
+              <p className="mb-2 text-[13px] font-normal leading-4 text-charcoal-60">Why Fellowsheap?</p>
               <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
-              <p>Pursuing a college education comes with expenses that extend far beyond tuition. Fellowsheap gives students a place to seek support for everyday necessities and connect with people who want to help them succeed, so they can focus on their education.</p>
+              <p>From groceries and housing to books and transportation, everyday expenses can make pursuing an education difficult. Fellowsheap gives students a place to seek support, easing financial pressures so they can focus on their studies.</p>
             </div>
           </div>
         </section>
@@ -136,7 +136,7 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Different ways Fellowsheap helps students cover everyday necessities and manage college expenses.</p></div>
+          <div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Support can help students meet their everyday needs, overcome financial challenges and continue their education.</p></div>
           <ul className="mt-10 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 md:mt-14">
             {useCases.map(([name, text]) => (
               <li key={name} className="rounded-[20px] border border-line p-5">
@@ -148,7 +148,7 @@ export function Landing() {
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>Giving and receiving support made simple.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">A simple process for students to receive support and for others to provide it.</p></div>
+          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simpler way to give and receive support.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Fellowsheap connects students seeking financial assistance with people who want to support their education.</p></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
             <div className="grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-14">
             {journeys.map(({ name, steps }, i) => (
