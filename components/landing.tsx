@@ -90,6 +90,11 @@ export function Landing() {
     }
   }
 
+  const footerLinks: { title: string; links: [string, string][] }[] = [
+    { title: "Fellowsheap", links: [["How it works", "/#how-it-works"], ["Explore campaigns", "/explore"], ["Start a campaign", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/explore" : "/sign-in"]] },
+    { title: "Support", links: [["Help", "/help"], ["Guidelines", "/legal/guidelines"]] },
+    { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"]] },
+  ];
   return (
     <div className="fellowsheap-home min-h-[100dvh] bg-cream text-forest">
       
@@ -166,29 +171,43 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={wrap + " py-12 sm:py-16"}>
-          <div className="flex w-full flex-col items-start gap-6">
-            <div><h2 className="text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]">Be among the first students on Fellowsheap.</h2><p className="mt-3 text-[16px] leading-6 text-forest">We&apos;re inviting college students to create and submit their campaigns ahead of our public launch. Sign up for free and share what you need support with.</p></div>
-            <Link href={start} onClick={enter} className={button + " shrink-0"}>Start a campaign</Link>
-          </div>
-          <div className="mt-7">
-            <h3 className="text-title3 font-semibold">Get launch updates</h3>
-            <p className="mt-2 text-[16px] text-forest">Join the supporter launch list to hear when giving opens.</p>
-            <form id="launch-signup" onSubmit={submit} className="mt-4 w-full scroll-mt-6" aria-busy={state === "loading"}>
-              <label htmlFor="launch-email" className="mb-2 block text-[18px] font-medium">Email address</label>
-              <div className="flex flex-col gap-2 xl:flex-row">
-                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-feedback" className="min-h-[46px] w-full min-w-0 rounded-full border border-line bg-cream px-4 text-[18px] placeholder:text-forest disabled:opacity-70" />
+      </main>
+      <footer className="mt-12 border-t border-line sm:mt-16">
+        <div className={wrap + " grid gap-12 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16"}>
+          <div className="max-w-[480px]">
+            <Link href="/" className="inline-block text-[34px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link>
+            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Fundraising for college students&apos; everyday needs.</p>
+            <h2 className="mt-8 text-[20px] font-semibold tracking-[-0.02em]">Get launch updates</h2>
+            <p className="mt-1 text-[16px] leading-[1.6] text-charcoal-60">Hear when giving opens. No spam.</p>
+            <div className="mt-4">
+                        <form id="launch-signup" onSubmit={submit} className="mt-4 w-full scroll-mt-6" aria-busy={state === "loading"}>
+              <label htmlFor="launch-email" className="sr-only">Email address</label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-feedback" className="min-h-[46px] w-full min-w-0 flex-1 rounded-full border border-line bg-cream px-4 text-[18px] placeholder:text-charcoal/40 disabled:opacity-70" />
                 <button type="submit" disabled={state === "loading" || state === "success"} className={button + " shrink-0"}>{state === "loading" ? "Joining…" : state === "success" ? "You're on the list" : "Get launch updates"}</button>
               </div>
-              <p id="launch-feedback" role={state === "error" ? "alert" : "status"} aria-live={state === "error" ? "assertive" : "polite"} className={state === "error" ? "mt-3 text-[18px] text-forest" : state === "success" ? "mt-3 text-[18px] font-medium text-forest" : "sr-only"}>{feedback}</p>
+              <p id="launch-feedback" role={state === "error" ? "alert" : "status"} aria-live={state === "error" ? "assertive" : "polite"} className={state === "error" ? "mt-3 text-[16px] text-forest" : state === "success" ? "mt-3 text-[16px] font-medium text-forest" : "sr-only"}>{feedback}</p>
             </form>
+            </div>
           </div>
-        </section>
-      </main>
-      <footer className={wrap + " pb-[calc(28px+var(--safe-bottom))] pt-2"}>
-        <div className="flex flex-col gap-6 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-          <div><Link href="/" className="inline-block text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link><p className="mt-2 text-[16px] text-forest">© 2026 Fellowsheap.</p></div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-4 text-[18px] text-forest">{[["Help","/help"],["Start a campaign",start],[signedIn ? "Open app" : "Sign in",signedIn ? "/explore" : "/sign-in"],["Guidelines","/legal/guidelines"],["Terms","/legal/terms"],["Privacy","/legal/privacy"]].map(([label, href]) => <Link key={label} href={href} onClick={enter} className="hover:underline">{label}</Link>)}</nav>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            {footerLinks.map(({ title, links }) => (
+              <div key={title}>
+                <h2 className="text-[14px] text-charcoal-60">{title}</h2>
+                <ul className="mt-3 flex flex-col">
+                  {links.map(([label, href]) => (
+                    <li key={label}><Link href={href} onClick={enter} className="inline-flex min-h-[40px] items-center text-[16px] text-forest hover:underline">{label}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <div className="border-t border-line">
+          <div className={wrap + " flex flex-col gap-2 pb-[calc(24px+var(--safe-bottom))] pt-6 text-[14px] text-charcoal-60 sm:flex-row sm:justify-between"}>
+            <p>© 2026 Fellowsheap</p>
+            <p>Made for college students</p>
+          </div>
         </div>
       </footer>
     </div>

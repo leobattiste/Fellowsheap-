@@ -278,3 +278,5 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 - Homepage descriptions (hero text, section descriptions, feature and use-case text, step text, FAQ answers, footer line) are 16px. Buttons, nav links, FAQ questions and form fields stay 18px.
 
 - "Why Fellowsheap?" label is 12px gray.
+
+- Landing: the "Be among the first students" block is gone. Footer (top border): left column has the logo (34px), a one-line description, and "Get launch updates" with the email form; right side has three link groups (Fellowsheap, Support, Legal) with 14px gray headings and 16px links, 3 columns on sm+ and 2 on phones. Bottom bar (border-top, 14px gray): © 2026 Fellowsheap and "Made for college students".
