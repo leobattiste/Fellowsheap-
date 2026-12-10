@@ -160,3 +160,6 @@ input:focus, textarea:focus, select:focus { outline: none; }
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
   .sheet-desktop-drawer { animation: none; }
 }
+
+/* Page titles: 35px on phones, 45px on iPad and desktop. */
+@media (min-width: 768px) { .text-largetitle { font-size: 45px !important; line-height: 52px !important; } }

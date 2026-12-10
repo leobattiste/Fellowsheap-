@@ -26,14 +26,14 @@ const variantStyles = {
   standard: {
     section: "py-14 sm:py-20 lg:py-24",
     title: "text-[clamp(42px,6.8vw,80px)]",
-    description: "w-full text-[16px]",
+    description: "w-full text-[18px]",
     header: "gap-5",
     grid: "gap-10 lg:gap-16",
   },
   compact: {
     section: "py-10 sm:py-14",
     title: "text-[clamp(36px,5vw,58px)]",
-    description: "w-full text-[16px]",
+    description: "w-full text-[18px]",
     header: "gap-4",
     grid: "gap-8 lg:gap-12",
   },
@@ -59,7 +59,7 @@ export function Hero04({
               {secondaryCTA && <Cta cta={{ ...secondaryCTA, variant: secondaryCTA.variant ?? "link" }} />}
             </div>
           )}
-          {note && <p className="text-[16px] text-forest">{note}</p>}
+          {note && <p className="text-[18px] text-forest">{note}</p>}
         </div>
         <div className="hero-04-media min-w-0 w-full">
           <ArtCollage primaryImage={primaryImage} secondaryImage={secondaryImage} primaryAlt={primaryAlt} secondaryAlt={secondaryAlt} />

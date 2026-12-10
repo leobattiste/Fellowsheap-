@@ -42,7 +42,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
         </div>
         <div className="min-w-0 lg:max-w-[560px]">
         <div className="mt-4 flex items-center gap-1.5 lg:mt-0">
-          <h1 className="text-[28px] font-bold leading-tight lg:text-[32px]">{p.name}</h1>
+          <h1 className="text-largetitle font-bold">{p.name}</h1>
         </div>
         {p.username && <p className="text-subhead text-charcoal-60">@{p.username}</p>}
         {p.bio && <p className="mt-3 whitespace-pre-line text-body">{p.bio}</p>}

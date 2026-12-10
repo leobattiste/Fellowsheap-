@@ -263,3 +263,5 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 - Conversation: messages sit inside a rounded bordered card (20px) between the header card and the composer card; bubbles are fully rounded (no tail corner). No press-and-hold menu: each message has a vertical three-dot button.
 
 - Landing page: no trust-card strip, no "Donations aren't open yet" / consent lines under the signup form, and no photo credit line in the footer.
+
+- Type scale: nothing is smaller than 18px (body, callout, subhead, footnote, caption all 18/24). Every page title, including the campaign, profile and welcome pages, uses `text-largetitle`: 35px on phones, 45px from 768px up (iPad and desktop, rule in `globals.css`). Section titles stay 22px, sheet titles 20px.

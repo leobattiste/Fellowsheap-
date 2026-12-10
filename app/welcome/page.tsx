@@ -14,7 +14,7 @@ export default function Welcome() {
     <div className="flex min-h-[100dvh] flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
       <div className="text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</div>
 
-      <h1 className="mt-16 text-[40px] font-bold leading-[44px] tracking-tight">Help college students afford the essentials.</h1>
+      <h1 className="mt-16 text-largetitle font-bold">Help college students afford the essentials.</h1>
       <p className="mt-4 text-body text-charcoal-60">
         Students raise money for groceries, rent, books and other everyday needs, so they can stay focused on their education. Anyone can give, connect and cheer them on.
       </p>

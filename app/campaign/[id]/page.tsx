@@ -185,7 +185,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       {/* Desktop: category and title lead, above the photos */}
       <div className="hidden px-4 pb-5 lg:block">
         <p className="text-subhead text-charcoal-60">{category(c.category).name}</p>
-        <h1 className="mt-1 text-[32px] font-bold leading-tight">{c.title}</h1>
+        <h1 className="mt-1 text-largetitle font-bold">{c.title}</h1>
       </div>
       {/* Photos: desktop gallery */}
       <div className="hidden px-4 lg:block">
@@ -237,7 +237,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
 
       <div className="px-4 pt-5 lg:hidden">
         <p className="text-subhead text-charcoal-60">{category(c.category).name}</p>
-        <h2 className="mt-1 text-[28px] font-bold leading-tight">{c.title}</h2>
+        <h2 className="mt-1 text-largetitle font-bold">{c.title}</h2>
       </div>
 
       <div className="lg:hidden" ref={phonePanelRef}>{panel}</div>

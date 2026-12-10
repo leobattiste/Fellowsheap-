@@ -129,7 +129,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Icon className="h-6 w-6" />
                 <span className="flex-1 text-body font-normal">{label}</span>
                 {href === "/messages" && unread > 0 && (
-                  <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-alert px-1.5 text-[12px] font-semibold text-cream">{unread}</span>
+                  <span className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-alert px-1.5 text-[18px] font-semibold text-cream">{unread}</span>
                 )}
               </Link>
               {sepAfter.includes(href) && <div className="mx-4 h-px bg-line" />}
