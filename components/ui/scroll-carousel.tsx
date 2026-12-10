@@ -14,13 +14,22 @@ export function ScrollCarousel({ header, items }: { header: React.ReactNode; ite
   const track = React.useRef<HTMLUListElement>(null);
   const reduce = useReducedMotion();
   const [dist, setDist] = React.useState(0);
-  const { scrollYProgress } = useScroll({ target: outer, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -dist]);
+  const [vw, setVw] = React.useState(0);
+  // Cards slide in from the right screen edge as the section arrives, travel while it is pinned,
+  // then keep sliding out past the left edge as the section leaves.
+  const pin = useScroll({ target: outer, offset: ["start start", "end end"] }).scrollYProgress;
+  const enter = useScroll({ target: outer, offset: ["start end", "start start"] }).scrollYProgress;
+  const leave = useScroll({ target: outer, offset: ["end end", "end start"] }).scrollYProgress;
+  const xPin = useTransform(pin, [0.05, 0.95], [0, -dist]);
+  const xIn = useTransform(enter, [0, 1], [vw, 0]);
+  const xOut = useTransform(leave, [0, 1], [0, -vw]);
+  const x = useTransform(() => xPin.get() + xIn.get() + xOut.get());
 
   React.useEffect(() => {
     const measure = () => {
       if (!view.current || !track.current) return;
       setDist(Math.max(0, track.current.scrollWidth - view.current.clientWidth));
+      setVw(view.current.clientWidth);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -49,8 +58,8 @@ export function ScrollCarousel({ header, items }: { header: React.ReactNode; ite
     <div ref={outer} style={{ height: `calc(100svh + ${dist}px)` }}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center">
         {header}
-        <div ref={view} className="mt-10 overflow-hidden md:mt-14">
-          <motion.ul ref={track} style={{ x }} className="flex w-max gap-2.5">{cards}</motion.ul>
+        <div ref={view} className="-mx-5 mt-10 overflow-hidden sm:-mx-8 md:mt-14 lg:-mx-12">
+          <motion.ul ref={track} style={{ x }} className="flex w-max gap-2.5 px-5 sm:px-8 lg:px-12">{cards}</motion.ul>
         </div>
       </div>
     </div>
