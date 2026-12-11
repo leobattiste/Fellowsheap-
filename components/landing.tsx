@@ -108,7 +108,7 @@ export function Landing() {
       </header>
       <main id="main-content">
         <Hero04
-          title="Help a student keep going."
+          title="Provide support to college students."
           description="Help cover groceries, rent and books, so college students have more room to focus on their education."
           primaryImage={photo}
           secondaryImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=85"
