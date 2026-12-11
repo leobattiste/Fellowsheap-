@@ -74,10 +74,10 @@ export function Progress({ value, className }: { value: number; className?: stri
 
 /* ───────── Navigation bar with iOS large title ───────── */
 export function NavBar({
-  title, large = true, back, right, left, children, transparent,
+  title, large = true, back, right, left, children, transparent, small = false,
 }: {
   title: string; large?: boolean; back?: string | true; right?: React.ReactNode; left?: React.ReactNode;
-  children?: React.ReactNode; transparent?: boolean;
+  children?: React.ReactNode; transparent?: boolean; small?: boolean;
 }) {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -117,7 +117,7 @@ export function NavBar({
       {!(backBtn || left) && right && !title && <div ref={ref as React.RefObject<HTMLDivElement>} className="flex justify-end px-4">{right}</div>}
       {title && (
         <div className="flex items-center justify-between gap-4 px-4 pb-2 pt-0.5">
-          <h1 className="text-largetitle font-bold">{title}</h1>
+          {small ? <h2 className="text-subhead font-semibold">{title}</h2> : <h1 className="text-largetitle font-bold">{title}</h1>}
           {!(backBtn || left) && right && <div className="flex shrink-0 items-center gap-4 text-forest">{right}</div>}
         </div>
       )}
@@ -130,7 +130,7 @@ export function NavBar({
 export function Group({ header, footer, children, className }: { header?: string; footer?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={clsx("px-4", className)}>
-      {header && <h3 className="px-4 pb-2 pt-7 text-subhead font-semibold text-charcoal">{header}</h3>}
+      {header && <h3 className="pb-2 pt-7 text-subhead font-semibold text-charcoal">{header}</h3>}
       <div className="group-list flex flex-col gap-2.5 [&:not(:has(.row-card))]:overflow-hidden [&:not(:has(.row-card))]:rounded-group [&:not(:has(.row-card))]:border [&:not(:has(.row-card))]:border-line [&:not(:has(.row-card))]:py-4">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
     </section>

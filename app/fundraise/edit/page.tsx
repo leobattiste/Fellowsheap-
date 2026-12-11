@@ -128,7 +128,6 @@ function Editor() {
       <div className="mt-6 flex flex-col gap-6 px-4 lg:mt-0">
         {step === 0 && (
           <div>
-            <h2 className="text-title2 font-bold">Before you start</h2>
             <p className="mt-1 text-subhead text-charcoal-60">Every campaign is reviewed before it goes live. Campaigns that follow these rules get approved faster.</p>
             <ul className="mt-4 flex flex-col gap-2.5">
               {[
@@ -184,7 +183,6 @@ function Editor() {
 
         {step === 4 && (<>
           <div>
-            <h2 className="text-title2 font-bold">Preview your campaign</h2>
             <p className="mt-1 text-subhead text-charcoal-60">Make sure everything is accurate before submitting.</p>
           </div>
           {[1, 2].some((n) => stepProblem(n)) && (

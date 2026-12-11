@@ -53,7 +53,7 @@ function EditProfile() {
 
   return (
     <>
-      <NavBar title={setup ? "Set up your profile" : "Edit profile"}
+      <NavBar small title={setup ? "Set up your profile" : "Edit profile"}
         right={setup ? undefined : <Button disabled={!dirty || busy} onClick={save} className="px-6">{busy ? "Saving…" : "Save"}</Button>} />
       <VerifySheet open={verify} onClose={() => setVerify(false)} email={/\.edu$/i.test(me.email) ? me.email : undefined} />
       {setup && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified. You can start a campaign anytime.</p>}

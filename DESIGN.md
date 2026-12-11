@@ -282,3 +282,7 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 - Landing: the "Be among the first students" block is gone. Footer (top border): left column has the logo (34px), a one-line description, and "Get launch updates" with the email form; right side has three link groups (Fellowsheap, Support, Legal) with 14px gray headings and 16px links, 3 columns on sm+ and 2 on phones. Bottom bar (border-top, 14px gray): © 2026 Fellowsheap and "Made for college students".
 
 - All navigation tabs use `components/tabs.tsx`: left-aligned words, no pills or icons, a continuous 1px `line` underline with only the selected tab segment black. Arrow keys, Home and End move between local tabs; Settings uses native links with `aria-current`. Profiles have Campaigns / About; Settings has Account / Profile / Password / Notifications / Privacy across the top instead of the desktop sidebar. Campaign editor steps and Admin use the same text tabs. Narrow screens scroll the tab strip horizontally without widening the page.
+
+## Visual change requirements
+
+Follow the existing design system for every visual request and every element. Reuse existing components, tokens and patterns; do not introduce unrequested product elements or new designs. Tab items have equal widths, left-aligned words and no horizontal padding. Keep the shared gray underline and black selected segment. Do not repeat tab titles inside panels; Settings retains small text-subhead semibold headings. Group section headings align with the content edge without an extra left inset.
