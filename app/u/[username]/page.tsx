@@ -130,7 +130,9 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
     const h = safeHref(u); if (h) links.push([l, h]);
   }
   if (!filled.length && !p.interests.length && !links.length) {
-    return mine ? <p className="mt-6 px-4 text-subhead text-charcoal-60"><Link href="/profile/account" className="underline underline-offset-4">Add your school, interests and links</Link> so supporters can get to know you.</p> : null;
+    return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine
+      ? <><Link href="/profile/account" className="underline underline-offset-4">Add your school, interests and links</Link> so supporters can get to know you.</>
+      : "No profile details yet."}</p>;
   }
   return (
     <section className="mt-7 px-4 lg:mt-8">
