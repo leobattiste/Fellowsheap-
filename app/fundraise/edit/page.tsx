@@ -12,7 +12,7 @@ import { RichEditor, storyText } from "@/components/rich-editor";
 import { PhotoManager } from "@/components/photo-manager";
 import { Story } from "@/components/story";
 import { posStyle } from "@/lib/photo";
-import { CheckDraw } from "@/components/motion";
+import { Tabs } from "@/components/tabs";
 import { LocationPicker } from "@/components/location-picker";
 import type { CategoryId } from "@/lib/types";
 
@@ -40,7 +40,6 @@ function Editor() {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
-  const [seen, setSeen] = useState(0);
   const loaded = useRef(false);
   const idRef = useRef(id);
   const [autoState, setAutoState] = useState<"idle" | "saving" | "saved">("idle");
@@ -50,7 +49,7 @@ function Editor() {
     if (existing) {
       setTitle(existing.title); setCat(existing.category); setGoal(String(existing.goalCents / 100));
       setStory(existing.description); setStoryLen(storyText(existing.description).length); setPhotos([existing.coverUrl, ...existing.photos].filter((u): u is string => Boolean(u)));
-      setCollege(existing.college || me.college || ""); setLocation(existing.location ?? ""); setStep(1); setSeen(1);
+      setCollege(existing.college || me.college || ""); setLocation(existing.location ?? ""); setStep(1);
     } else setCollege(me.college ?? "");
     loaded.current = true;
   }, [existing, loading, me.college]);
@@ -106,8 +105,7 @@ function Editor() {
     storyLen < MIN_STORY ? `Tell your story in at least ${MIN_STORY} characters` : null,
     null, null,
   ][n];
-  const done = (i: number) => i === 0 ? seen > 0 : i === 3 ? photos.length > 0 : i === 4 ? accurate && agree && !problems.length : !stepProblem(i);
-  const next = () => { setStep((n) => { const m = Math.min(4, n + 1); setSeen((v) => Math.max(v, m)); return m; }); window.scrollTo(0, 0); };
+  const next = () => { setStep((n) => { const m = Math.min(4, n + 1); return m; }); window.scrollTo(0, 0); };
   const back = () => { setStep((n) => Math.max(0, n - 1)); window.scrollTo(0, 0); };
   const input46 = "h-[46px] w-full rounded-full border border-line px-4 text-body outline-none placeholder:text-charcoal-60";
 
@@ -118,22 +116,11 @@ function Editor() {
         {existing && <StatusPill status={existing.status} />}
       </div>
 
-      <div className="lg:mt-6 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-x-10">
-      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4 lg:sticky lg:top-6 lg:mt-0 lg:flex-col lg:overflow-visible" role="tablist" aria-orientation="horizontal">
-        {STEPS.map((label, i) => (
-          <button key={label} role="tab" aria-selected={step === i}
-            onClick={() => { setStep(i); setSeen((v) => Math.max(v, i)); window.scrollTo(0, 0); }}
-            className={clsx("flex h-[46px] shrink-0 items-center rounded-full border px-4 text-body lg:w-full",
-              step === i ? "border-line bg-line text-forest" : done(i) ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
-            <span className="flex items-center gap-1.5">
-              {done(i) ? <CheckDraw /> : null}
-              {label}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <div className="min-w-0 lg:max-w-[640px]">
+      <div className="mt-3">
+      <div className="mx-4"><Tabs id="campaign-editor" label="Campaign editor" value={String(step)}
+        options={STEPS.map((label, i) => ({ value: String(i), label }))}
+        onChange={value => { const i = Number(value); setStep(i); window.scrollTo(0, 0); }} /></div>
+      <div className="min-w-0 pt-4 lg:max-w-[800px]" role="tabpanel" id={`campaign-editor-panel-${step}`} aria-labelledby={`campaign-editor-tab-${step}`}>
       {existing?.status === "rejected" && existing.reviewNote && (
         <div className="mx-4 mt-4 lg:mt-0 rounded-[20px] border border-line p-4 text-subhead"><span className="font-semibold">Reviewer note: </span>{existing.reviewNote}</div>
       )}
