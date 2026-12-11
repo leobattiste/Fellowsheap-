@@ -6,7 +6,7 @@ import { useApp } from "@/lib/store";
 import { Button, Group, Segmented, Sheet } from "@/components/ui";
 import { Field, Select } from "@/components/fields";
 import { PhotoManager } from "@/components/photo-manager";
-import { CATEGORIES, categoryOf, PLATFORM_FEE_PCT, RULES, type DeliveryType, type PricingType } from "@/lib/services";
+import { CATEGORIES, categoryOf, RULES, type DeliveryType, type PricingType } from "@/lib/services";
 import { DAYS, DAY_LABEL, TIMES, TIME_LABEL, deleteService, getService, saveService, type ServiceInput } from "@/lib/services-api";
 
 const EMPTY: ServiceInput = {
@@ -104,7 +104,7 @@ function ServiceEditor() {
         {f.category === "companionship" && <p className="px-1 text-subhead text-charcoal-60">Companionship is strictly platonic and meets in public places or online.</p>}
       </Group>
 
-      <Group header="Pricing" footer={`Clients see this price. Rent a College Student keeps ${PLATFORM_FEE_PCT}% of each paid booking.`}>
+      <Group header="Pricing" footer="Clients see this price, and you keep all of it. There are no booking fees.">
         <Segmented<PricingType> options={[{ value: "hourly", label: "Hourly" }, { value: "fixed", label: "Fixed price" }]} value={f.pricing} onChange={(v) => up({ pricing: v })} />
         <Field label={f.pricing === "hourly" ? "Per hour" : "Price"} prefix="$" value={price} onChange={(v) => setPrice(v.replace(/[^0-9.]/g, "").slice(0, 7))} placeholder="20" />
       </Group>

@@ -5,7 +5,7 @@ import { billingConfiguration, db, json, origin, paymentMode, SECRET, stripe, us
 /*
  * Booking payments use separate charges and transfers:
  * the client pays the platform when the student has accepted, the money is held on the platform,
- * and it is transferred to the student's connected account (minus the platform fee) when the client marks the job complete.
+ * and it is transferred to the student's connected account in full when the client marks the job complete.
  */
 interface ServerBooking {
   id: string; client_id: string; student_id: string; status: string; amount_cents: number; fee_cents: number; title: string;

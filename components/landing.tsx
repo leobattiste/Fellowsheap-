@@ -38,7 +38,7 @@ const faqs = [
   ["What can I hire a student for?", "Companionship, home and yard help, errands, moving, pet care, tutoring and lessons, tech help, design, photography and video, writing, development, admin work and events. Anything else can be listed under Other and is reviewed first."],
   ["Is companionship really platonic?", "Yes. Companionship is strictly non-sexual and meets in public places or online. Anything else breaks our rules and gets the account removed."],
   ["What isn't allowed?", "Anything illegal or sexual, regulated or dangerous work, and academic dishonesty such as doing someone's graded assignments or exams."],
-  ["How does payment work?", "You pay through Stripe when the student accepts your request. The money is held until you mark the job complete, then paid to the student minus a platform fee."],
+  ["How does payment work?", "You pay through Stripe when the student accepts your request. The money is held until you mark the job complete, then paid to the student in full. No booking fees."],
   ["Can I cancel?", "Yes, before the job starts. If you've already paid, the payment is refunded."],
   ["When does it launch?", "We haven't announced a launch date. Join the launch list and we'll email you when booking opens."],
 ];

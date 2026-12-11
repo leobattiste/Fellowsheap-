@@ -27,8 +27,8 @@ export const DELIVERY: [DeliveryType, string][] = [["in_person", "In person"], [
 export const PRICING: [PricingType, string][] = [["hourly", "Hourly"], ["fixed", "Fixed price"]];
 export const SORTS = [["recommended", "Recommended"], ["nearest", "Nearest"], ["price", "Lowest price"], ["rating", "Highest rated"], ["new", "Recently joined"]] as const;
 
-/** Platform fee taken from each paid booking, in percent. */
-export const PLATFORM_FEE_PCT = 10;
+/** No platform fee on bookings; students pay a one-time application fee instead. */
+export const PLATFORM_FEE_PCT = 0;
 
 export const RULES = [
   "Only lawful, non-sexual services.",

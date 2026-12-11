@@ -305,3 +305,5 @@ Profile detail subheadings such as Major, Degree, Location, Interests and link l
 - Service page (`/service/[id]`): category line, title, cover photo or the student's gradient portrait, About, facts (Price, Where, Availability), Reviews, student card; desktop right column with price and "Request to book"; phones get a bottom bar. Booking sheet: date, time, hours chips, in person/remote, where, details, total box, 18+ and rules checkbox.
 - Bookings (`/bookings`): Upcoming/Past tabs, bordered booking cards with status line and amount (students see what they earn), actions Accept/Decline, Pay, Mark complete, Leave a review, Cancel, Cancel and refund.
 - Menu: Explore, Bookings, Your services, Messages, Settings, About, FAQs. Header nav: Explore, Bookings, Messages. Fundraising pages are removed and redirect.
+
+- Fees: no booking or platform fee; students keep the full booking amount. Students pay a one-time application fee to offer services (amount and flow TBD).

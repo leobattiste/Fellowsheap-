@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { Button, Portrait, Sheet } from "@/components/ui";
-import { categoryOf, DELIVERY, PLATFORM_FEE_PCT, type DeliveryType } from "@/lib/services";
+import { categoryOf, DELIVERY, type DeliveryType } from "@/lib/services";
 import { availabilityLabel, getService, priceLabel, type ServiceDetail } from "@/lib/services-api";
 import { requestBooking, totalFor } from "@/lib/bookings-api";
 
@@ -164,7 +164,7 @@ function BookSheet({ open, onClose, s }: { open: boolean; onClose: () => void; s
 
         <div className="rounded-[20px] border border-line p-4">
           <div className="flex justify-between text-body"><span>{s.pricing === "hourly" ? `${priceLabel(s)} × ${hours} hr` : "Fixed price"}</span><span className="font-semibold">{usd(total)}</span></div>
-          <p className="mt-1 text-subhead text-charcoal-60">You pay when the student accepts. The money is held until you mark the job complete. {PLATFORM_FEE_PCT}% goes to Rent a College Student.</p>
+          <p className="mt-1 text-subhead text-charcoal-60">You pay when the student accepts. The money is held until you mark the job complete. No booking fees.</p>
         </div>
 
         <label className="flex items-start gap-3 text-body">
