@@ -13,6 +13,7 @@ body {
   @apply bg-cream text-charcoal font-sans antialiased;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   overscroll-behavior-y: none;
 }
 
@@ -78,6 +79,7 @@ body {
   border-bottom: 1px solid transparent;
   background: transparent; border-radius: 0; color: rgba(26,26,26,.74);
   font-size: 18px; line-height: 24px; white-space: nowrap;
+  touch-action: manipulation;
 }
 .text-tab[aria-selected="true"], .text-tab[aria-current="page"] {
   color: #000; border-bottom-color: #000;

@@ -109,8 +109,8 @@ export default function PayoutsPage() {
                   <h2 className="text-title3 font-semibold">{preview ? "Example balance" : accountStatus[summary.status]}</h2>
                   {!preview && !summary.payoutsEnabled && <p className="mt-2 text-subhead text-charcoal-60">{summary.requirementsDue ? "Stripe needs more information before you can receive bank payouts. Complete the steps below." : "Stripe is reviewing your account. Bank payouts will be available when verification is complete."}</p>}
                   <dl className="mt-4 grid grid-cols-2 gap-4">
-                    <div><dt className="text-subhead text-charcoal-60">Available</dt><dd className="mt-1 text-title1 font-bold tabular-nums text-money">{formatMoney(summary.balance.availableCents, summary.currency)}</dd></div>
-                    <div><dt className="text-subhead text-charcoal-60">Pending</dt><dd className="mt-1 text-title1 font-semibold tabular-nums">{formatMoney(summary.balance.pendingCents, summary.currency)}</dd></div>
+                    <div><dt className="text-charcoal-60 text-headline">Available</dt><dd className="mt-1 text-title1 font-bold tabular-nums text-money">{formatMoney(summary.balance.availableCents, summary.currency)}</dd></div>
+                    <div><dt className="text-charcoal-60 text-headline">Pending</dt><dd className="mt-1 text-title1 font-semibold tabular-nums">{formatMoney(summary.balance.pendingCents, summary.currency)}</dd></div>
                   </dl>
                   <dl className="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-subhead">
                     {summary.bank && <div className="flex justify-between gap-3"><dt className="text-charcoal-60">Bank</dt><dd>{summary.bank.bankName || "Bank account"} ···· {summary.bank.last4}</dd></div>}

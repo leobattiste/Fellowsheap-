@@ -30,7 +30,7 @@ export default {
         largetitle: ["35px", { lineHeight: "42px", letterSpacing: "0.01em", fontWeight: "600" }],
         title1: ["28px", { lineHeight: "34px" }],
         title2: ["22px", { lineHeight: "28px" }],
-        title3: ["20px", { lineHeight: "25px" }],
+        title3: ["18px", { lineHeight: "24px", fontWeight: "600" }],
         headline: ["18px", { lineHeight: "24px", fontWeight: "600" }],
         body: ["18px", { lineHeight: "24px", letterSpacing: "-0.01em" }],
         callout: ["18px", { lineHeight: "24px" }],

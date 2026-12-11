@@ -121,7 +121,7 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-[12px] font-normal leading-4 text-charcoal-60">Why Fellowsheap?</p>
+              <p className="mb-2 text-headline text-charcoal-60">Why Fellowsheap?</p>
               <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
@@ -143,7 +143,7 @@ export function Landing() {
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simpler way to give and receive support.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Fellowsheap connects students seeking financial assistance with people who want to support their education.</p></div>
+          <div><p className="text-headline text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simpler way to give and receive support.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Fellowsheap connects students seeking financial assistance with people who want to support their education.</p></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
             <div className="grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-14">
             {journeys.map(({ name, steps }, i) => (
@@ -153,7 +153,7 @@ export function Landing() {
                 <ol className="mt-6 flex max-w-[460px] flex-col gap-4">{steps.map(([step, description], n) => (
                   <li key={step} className="flex gap-3">
                     <span className="w-7 shrink-0 text-[16px] leading-[1.6] tabular-nums text-charcoal-60">{String(n + 1).padStart(2, "0")}</span>
-                    <div><p className="text-[16px] font-semibold leading-[1.6]">{step}</p><p className="text-[16px] leading-[1.6] text-charcoal-60">{description}</p></div>
+                    <div><p className="text-headline">{step}</p><p className="text-[16px] leading-[1.6] text-charcoal-60">{description}</p></div>
                   </li>))}</ol>
               </div>
             ))}
@@ -190,7 +190,7 @@ export function Landing() {
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
             {footerLinks.map(({ title, links }) => (
               <div key={title}>
-                <h2 className="text-[14px] text-charcoal-60">{title}</h2>
+                <h2 className="text-charcoal-60 text-headline">{title}</h2>
                 <ul className="mt-3 flex flex-col">
                   {links.map(([label, href]) => (
                     <li key={label}><Link href={href} onClick={enter} className="inline-flex min-h-[40px] items-center text-[16px] text-forest hover:underline">{label}</Link></li>

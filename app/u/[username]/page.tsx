@@ -52,7 +52,6 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
         <div className="mt-4 flex gap-5 text-subhead">
           <span><b className="text-charcoal">{followers}</b> <span className="text-charcoal-60">{followers === 1 ? "follower" : "followers"}</span></span>
           <span><b className="text-charcoal">{p.following}</b> <span className="text-charcoal-60">following</span></span>
-          <span><b className="text-charcoal">{p.supported}</b> <span className="text-charcoal-60">supported</span></span>
         </div>
         </div>
       </div>
@@ -115,59 +114,39 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 }
 
 function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
-  const rows: [string, string | null][] = [
-    ["College or university", p.college],
-    ["Major", p.major],
-    ["Degree", degreeLabel(p.degree)],
-    ["Academic year", yearLabel(p.academicYear)],
-    ["Expected graduation", p.gradYear ? String(p.gradYear) : null],
-    ["Location", locationLabel(p)],
-    ["Career aspirations", p.career],
+  const school: [string, string | null][] = [
+    ["College or university", p.college], ["Major", p.major], ["Degree", degreeLabel(p.degree)],
+    ["Academic year", yearLabel(p.academicYear)], ["Expected graduation", p.gradYear ? String(p.gradYear) : null],
   ];
-  const filled = rows.filter((r): r is [string, string] => !!r[1]);
+  const personal: [string, string | null][] = [["Location", locationLabel(p)], ["Career aspirations", p.career]];
   const links: [string, string][] = [];
-  for (const [l, u] of [["LinkedIn", p.links.linkedin], ["Website", p.links.website], ["Portfolio", p.links.portfolio]] as const) {
-    const h = safeHref(u); if (h) links.push([l, h]);
+  for (const [label, url] of [["LinkedIn", p.links.linkedin], ["Website", p.links.website], ["Portfolio", p.links.portfolio]] as const) {
+    const href = safeHref(url); if (href) links.push([label, href]);
   }
-  if (!filled.length && !p.interests.length && !links.length) {
+  const filledSchool = school.filter(([, value]) => value);
+  const filledPersonal = personal.filter(([, value]) => value);
+  if (!filledSchool.length && !filledPersonal.length && !p.interests.length && !links.length) {
     return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine
       ? <><Link href="/profile/account" className="underline underline-offset-4">Add your school, interests and links</Link> so supporters can get to know you.</>
       : "No profile details yet."}</p>;
   }
-  return (
-    <section className="mt-7 px-4 lg:mt-8">
-      <div className="grid gap-2.5 lg:grid-cols-2">
-        {filled.length > 0 && (
-          <dl className="rounded-[20px] border border-line px-4">
-            {filled.map(([k, v], i) => (
-              <div key={k} className={"py-3" + (i ? " border-t border-line" : "")}>
-                <dt className="text-subhead text-charcoal-60">{k}</dt>
-                <dd className="whitespace-pre-line text-body">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {(p.interests.length > 0 || links.length > 0) && (
-          <div className="flex flex-col gap-2.5">
-            {p.interests.length > 0 && (
-              <div className="rounded-[20px] border border-line p-4">
-                <h3 className="text-subhead text-charcoal-60">Interests</h3>
-                <ul className="mt-2 flex flex-wrap gap-2">{p.interests.map((t) => <li key={t} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{t}</li>)}</ul>
-              </div>
-            )}
-            {links.length > 0 && (
-              <div className="rounded-[20px] border border-line px-4">
-                {links.map(([l, u], i) => (
-                  <a key={l} href={u} target="_blank" rel="noopener noreferrer nofollow" className={"flex min-h-[46px] items-center justify-between gap-3 py-3" + (i ? " border-t border-line" : "")}>
-                    <span className="text-body">{l}</span>
-                    <span className="min-w-0 truncate text-subhead text-charcoal-60 underline underline-offset-4">{linkText(u)}</span>
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
-  );
+  const details = (rows: [string, string | null][]) => <dl className="space-y-5">{rows.map(([label, value]) => (
+    <div key={label}><dt className="text-headline">{label}</dt><dd className="mt-1 whitespace-pre-line text-body">{value}</dd></div>
+  ))}</dl>;
+  return <div className="mx-4 mt-6 space-y-7">
+    {filledSchool.length > 0 && <section aria-label="School"><h2 className="mb-4 text-headline">School</h2>{details(filledSchool)}</section>}
+    {(filledPersonal.length > 0 || p.interests.length > 0) && <section aria-label="About you">
+      <h2 className="mb-4 text-headline">About you</h2>{filledPersonal.length > 0 && details(filledPersonal)}
+      {p.interests.length > 0 && <div className={filledPersonal.length ? "mt-5" : undefined}>
+        <h3 className="text-headline">Interests</h3>
+        <ul className="mt-2 flex flex-wrap gap-2">{p.interests.map(interest => <li key={interest} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{interest}</li>)}</ul>
+      </div>}
+    </section>}
+    {links.length > 0 && <section aria-label="Links"><h2 className="mb-4 text-headline">Links</h2>
+      <dl className="space-y-5">{links.map(([label, href]) => <div key={label}>
+        <dt className="text-headline">{label}</dt>
+        <dd className="mt-1 text-body"><a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-words underline underline-offset-4">{linkText(href)}</a></dd>
+      </div>)}</dl>
+    </section>}
+  </div>;
 }
