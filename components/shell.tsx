@@ -71,12 +71,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
               <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</span>
             </Link>
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+            <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
               {[{ href: "/explore", label: "Donate" }, { href: "/fundraise", label: "Fundraise" }, ...(signedIn ? [{ href: "/messages", label: "Messages" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}
-                    className={clsx("relative grid h-[40px] place-items-center rounded-full px-4 text-body", on ? "text-forest" : "text-charcoal/60 hover:text-forest")}>
+                    className={clsx("relative grid h-[40px] place-items-center border-b px-4 text-body -mb-px", on ? "border-black text-black" : "border-transparent text-charcoal/60 hover:text-forest")}>
                     {l.label}
                     {l.href === "/messages" && unread > 0 && <span className="absolute right-1.5 top-2 h-2 w-2 rounded-full bg-alert" />}
                   </Link>

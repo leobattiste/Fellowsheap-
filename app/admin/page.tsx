@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import clsx from "clsx";
 import { getSupabase, errText } from "@/lib/supabase";
 import { Attachment, Flag } from "@/components/hi";
 import { useApp } from "@/lib/store";
+import { Tabs } from "@/components/tabs";
 import { dollars, category } from "@/lib/categories";
 import { NavBar, Button, Empty } from "@/components/ui";
 import { STATUS_LABEL } from "@/components/campaign-card";
@@ -68,14 +68,11 @@ export default function Admin() {
   return (
     <>
       <NavBar title="Admin" />
-      <div role="tablist" className="flex gap-2 px-4">
-        {(["campaigns", "reports"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-            className={clsx("h-[46px] rounded-full border px-5 text-body", tab === t ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
-            {t === "campaigns" ? `Review${pending.length ? ` (${pending.length})` : ""}` : `Reports${reports.length ? ` (${reports.length})` : ""}`}
-          </button>
-        ))}
-      </div>
+      <div className="mx-4"><Tabs id="admin" label="Admin" value={tab} onChange={setTab} options={[
+        { value: "campaigns", label: `Review${pending.length ? ` (${pending.length})` : ""}` },
+        { value: "reports", label: `Reports${reports.length ? ` (${reports.length})` : ""}` },
+      ]} /></div>
+      <div role="tabpanel" id={`admin-panel-${tab}`} aria-labelledby={`admin-tab-${tab}`}>
 
       {tab === "campaigns" ? (
         <div className="flex flex-col gap-3 px-4 pt-4">
@@ -133,6 +130,7 @@ export default function Admin() {
           ))}
         </div>
       )}
+      </div>
     </>
   );
 }

@@ -2,7 +2,8 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Tabs } from "./tabs";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/components/hi";
 
@@ -176,22 +177,10 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-/* ───────── Segmented control: selected = primary button, others = secondary ───────── */
+/* Text tabs; retained name for callers of the shared control. */
 export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
-  return (
-    <div className={clsx("grid gap-2", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <button key={o.value} role="tab" aria-selected={on} onClick={() => onChange(o.value)}
-            className={clsx("pressable h-[46px] rounded-full border px-3 text-body font-normal transition-colors",
-              on ? "border-forest bg-forest text-cream" : "border-line text-charcoal")}>
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
-  );
+  const id = useId();
+  return <Tabs id={id} label="Options" options={options} value={value} onChange={onChange} className={className} />;
 }
 
 /* ───────── Buttons ───────── */

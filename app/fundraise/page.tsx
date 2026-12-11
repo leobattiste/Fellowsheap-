@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { HandHelping, PlusSign } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { Avatar, Button, Empty } from "@/components/ui";
+import { Button, Empty } from "@/components/ui";
 import { dollars } from "@/lib/categories";
-import { relTime } from "@/lib/format";
-import type { MySupporter } from "@/lib/types";
+import { Tabs } from "@/components/tabs";
 import { VerifySheet } from "@/components/verify-sheet";
 import { CampaignRow, StatusPill } from "@/components/campaign-card";
 
@@ -18,6 +17,7 @@ export default function FundraisePage() {
 function Fundraise() {
   const { signedIn, me, myCampaigns, refreshPayouts, loading } = useApp();
   const search = useSearchParams();
+  const [tab, setTab] = useState<"all" | "drafts" | "published">("all");
 
   useEffect(() => { if (search.get("payouts")) refreshPayouts(); }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -54,6 +54,7 @@ function Fundraise() {
   const payoutsReady = Boolean(me.payouts?.enabled);
   const drafts = myCampaigns.filter((c) => c.status === "draft" || c.status === "pending" || c.status === "rejected");
   const others = myCampaigns.filter((c) => c.status === "active" || c.status === "closed");
+  const visible = tab === "drafts" ? drafts : tab === "published" ? others : myCampaigns;
   const row = (c: (typeof myCampaigns)[number], href: string) => (
     <CampaignRow key={c.id} c={c} href={href}
       right={<StatusPill status={c.status} />} />
@@ -85,7 +86,15 @@ function Fundraise() {
             {sinceCard && <div className="lg:hidden">{sinceCard}</div>}
           </div>
 
-          {myCampaigns.length === 0 && (
+          <div className="mx-4 mt-6"><Tabs id="fundraise" label="Campaigns" value={tab} onChange={setTab} options={[
+            { value: "all", label: "All" }, { value: "drafts", label: "Drafts" }, { value: "published", label: "Published" },
+          ]} /></div>
+          <section className="px-4 pt-4" role="tabpanel" id={`fundraise-panel-${tab}`} aria-labelledby={`fundraise-tab-${tab}`}>
+            {visible.length ? <div className="flex flex-col gap-2.5">{visible.map(c => row(c,
+              c.status === "active" || c.status === "closed" ? `/campaign/${c.id}` : `/fundraise/edit?id=${c.id}`))}</div>
+              : <p className="text-subhead text-charcoal-60">{tab === "drafts" ? "No drafts yet." : tab === "published" ? "No published campaigns yet." : "No campaigns yet."}</p>}
+          </section>
+          {myCampaigns.length === 0 && tab === "all" && (
             <section className="mt-7 px-4" aria-label="What happens next">
               <h2 className="mb-2.5 text-title3 font-semibold">What happens next</h2>
               <ol className="grid gap-2.5 md:grid-cols-3">
@@ -103,65 +112,16 @@ function Fundraise() {
             </section>
           )}
 
-          {drafts.length > 0 && (
-            <section className="mt-4 px-4 lg:mt-7">
-              <h2 className="mb-2.5 text-title3 font-semibold">In progress</h2>
-              <div className="flex flex-col gap-2.5">{drafts.map((c) => row(c, `/fundraise/edit?id=${c.id}`))}</div>
-            </section>
-          )}
-
           <div className="px-4 pt-7 lg:hidden">{money}</div>
-
-          {others.length > 0 && (
-            <section className="mt-7 px-4">
-              <h2 className="mb-2.5 text-title3 font-semibold">Published</h2>
-              <div className="flex flex-col gap-2.5">{others.map((c) => row(c, `/campaign/${c.id}`))}</div>
-            </section>
-          )}
-
-          {others.length > 0 && <div className="lg:hidden"><SupportersSection /></div>}
         </div>
 
         {/* Desktop summary column */}
         <aside className="hidden flex-col gap-2.5 px-4 pt-3 lg:sticky lg:top-6 lg:flex" aria-label="Summary">
           {sinceCard}
           {money}
-          {others.length > 0 && <div className="-mx-4"><SupportersSection compact /></div>}
         </aside>
       </div>
     </>
-  );
-}
-
-function SupportersSection({ compact = false }: { compact?: boolean }) {
-  const { loadMySupporters, myCampaigns } = useApp();
-  const [list, setList] = useState<MySupporter[] | null>(null);
-  useEffect(() => { loadMySupporters().then(setList); }, [loadMySupporters, myCampaigns.length]);
-  if (!list) return null;
-  return (
-    <section className={compact ? "mt-5 px-4" : "mt-7 px-4"}>
-      <h2 className="mb-2.5 text-title3 font-semibold">Supporters{list.length ? ` (${list.reduce((n, s) => n + (s.person ? 1 : s.count), 0)})` : ""}</h2>
-      {list.length ? (
-        <ul className="flex flex-col gap-2.5">
-          {(compact ? list.slice(0, 5) : list).map((s) => (
-            <li key={s.id} className="rounded-[20px] border border-line p-4">
-              <div className="flex items-center gap-3">
-                {s.person ? <Avatar person={s.person} size={44} /> : <Avatar person={{ id: s.id, name: "Anonymous" }} size={44} />}
-                <div className="min-w-0 flex-1">
-                  {s.person
-                    ? <Link href={`/u/${s.person.username ?? s.person.id}`} className="block truncate text-body font-semibold">{s.person.name}</Link>
-                    : <p className="text-body font-semibold">Anonymous supporters</p>}
-                  <p className="text-footnote text-charcoal-60">{s.count} {s.count === 1 ? "donation" : "donations"} · {relTime(s.lastAt)}</p>
-                </div>
-                <p className="text-body font-semibold">{dollars(s.totalCents)}</p>
-              </div>
-              {s.lastMessage && <p className="mt-2 text-subhead">“{s.lastMessage}”</p>}
-            </li>
-          ))}
-        </ul>
-      ) : <p className="text-subhead text-charcoal-60">No donations yet. Share your campaign to get started.</p>}
-      <p className="mt-2 text-footnote text-charcoal-60">You can thank supporters with a campaign update. You never have to message anyone back.</p>
-    </section>
   );
 }
 

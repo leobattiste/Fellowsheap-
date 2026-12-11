@@ -2,13 +2,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, FileText, ScrollText, Users, LogOut, Gauge, LifeBuoy, School, Edit, Wallet, Ban, Mail, Lock, Trash2, MessageCircle } from "@/components/hi";
+import { FileText, ScrollText, Users, LogOut, Gauge, LifeBuoy, School, Edit, Wallet, Mail, Lock, Trash2 } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { Group, Row, Avatar, Switch, Sheet, Button } from "@/components/ui";
+import { Group, Row, Avatar, Sheet, Button } from "@/components/ui";
 import { VerifySheet } from "@/components/verify-sheet";
 
 export default function Settings() {
-  const { me, signOut, showToast, mode, updateProfile, deleteAccount } = useApp();
+  const { me, signOut, showToast, mode, deleteAccount } = useApp();
   const router = useRouter();
   const [verify, setVerify] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -16,8 +16,6 @@ export default function Settings() {
 
   return (
     <>
-      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Settings</h1></div>
-
       <Group>
         <Link href={`/u/${me.username ?? me.id}`} className="row-card flex items-center gap-3.5 rounded-[20px] border border-line p-4">
           <Avatar person={{ id: me.id || "me", name: me.name || "?", avatarUrl: me.avatarUrl }} size={60} />
@@ -44,16 +42,6 @@ export default function Settings() {
           <Row icon={<Wallet className="h-6 w-6" />} label="Payouts" detail={me.payouts?.connected ? "Manage" : "Set up"}
             href="/fundraise/payouts" />
         )}
-      </Group>
-
-      <Group header="Notifications">
-        <Row icon={<Bell className="h-6 w-6" />} label="Notification settings" href="/profile/notifications" />
-      </Group>
-
-      <Group header="Privacy and safety" footer="When message requests are off, people you haven't talked with can't message you.">
-        <Row icon={<MessageCircle className="h-6 w-6" />} label="Allow message requests"
-          right={<Switch label="Allow message requests" checked={me.allowRequests} onChange={async (v) => { if (await updateProfile({ allowRequests: v })) showToast(v ? "Message requests on" : "Message requests off"); }} />} />
-        <Row icon={<Ban className="h-6 w-6" />} label="Blocked people" href="/profile/blocked" />
       </Group>
 
       <Group header="Help and legal">

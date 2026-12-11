@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
+import { Tabs, TabPanel } from "@/components/tabs";
 import { Portrait, Button, Empty, Sheet } from "@/components/ui";
 import { CampaignCard, CampaignRow, StatusPill } from "@/components/campaign-card";
 import { ReportSheet } from "@/components/report-sheet";
@@ -15,6 +16,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const router = useRouter();
   const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn, setFollow, following } = useApp();
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
+  const [tab, setTab] = useState<"campaigns" | "about">("campaigns");
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
   useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
@@ -70,11 +72,12 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
       </div>
 
-      <About p={p} mine={mine} />
-
-      {(p.campaigns.length > 0 || mine) && (
+      <div className="mx-4 mt-6"><Tabs id="profile" label="Profile" value={tab} onChange={setTab}
+        options={[{ value: "campaigns", label: "Campaigns" }, { value: "about", label: "About" }]} /></div>
+      <TabPanel id="profile" value="about" selected={tab}><About p={p} mine={mine} /></TabPanel>
+      <TabPanel id="profile" value="campaigns" selected={tab}>
         <section className="mt-7 px-4 lg:mt-8">
-          <h2 className="mb-2.5 text-title3 font-semibold">Campaigns</h2>
+
           <div className="flex flex-col gap-2.5 lg:hidden">
             {p.campaigns.map((c) => (
               <CampaignRow key={c.id} c={c} right={c.status !== "active" ? <StatusPill status={c.status} /> : undefined} />
@@ -89,10 +92,10 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
             ))}
           </div>
           <div>
-            {!p.campaigns.length && <p className="text-subhead text-charcoal-60">{me.student ? "You don't have a campaign yet." : "Verify your student status on Fundraise to start a campaign."}</p>}
+            {!p.campaigns.length && <p className="text-subhead text-charcoal-60">{!mine ? "No published campaigns yet." : me.student ? "You don't have a campaign yet." : "Verify your student status on Fundraise to start a campaign."}</p>}
           </div>
         </section>
-      )}
+      </TabPanel>
 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">

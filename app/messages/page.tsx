@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import clsx from "clsx";
 import { MessageCircle } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { PullToRefresh } from "@/components/motion";
 import { Empty, Avatar, Button } from "@/components/ui";
+import { Tabs } from "@/components/tabs";
 import { relTime } from "@/lib/format";
 
 export default function Messages() {
   const { threads, signedIn, loading, refresh } = useApp();
   const [tab, setTab] = useState<"inbox" | "requests">("inbox");
+  const tabId = useId();
   const withLast = threads.map((t) => {
     const m = t.messages[t.messages.length - 1];
     return t.lastAt || !m ? t : { ...t, lastAt: m.at, lastText: m.text, lastFromMe: m.fromMe };
@@ -24,15 +26,11 @@ export default function Messages() {
     <>
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Messages</h1></div>
       {signedIn && (
-        <div role="tablist" className="mt-2 flex gap-2 px-4">
-          {(["inbox", "requests"] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={clsx("h-[46px] rounded-full border px-5 text-body", tab === t ? "border-forest bg-forest text-cream" : "border-line text-forest")}>
-              {t === "inbox" ? "Inbox" : `Requests${requests.length ? ` (${requests.length})` : ""}`}
-            </button>
-          ))}
-        </div>
+        <div className="mx-4 mt-2"><Tabs id={tabId} label="Messages" value={tab} onChange={setTab} options={[
+          { value: "inbox", label: "Inbox" }, { value: "requests", label: `Requests${requests.length ? ` (${requests.length})` : ""}` },
+        ]} /></div>
       )}
+      <div role="tabpanel" id={`${tabId}-panel-${tab}`} aria-labelledby={signedIn ? `${tabId}-tab-${tab}` : undefined}>
       {!signedIn ? (
         <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Students and supporters can message each other privately."
           action={<Link href="/sign-in"><Button variant="tinted">Sign in</Button></Link>} />
@@ -64,6 +62,7 @@ export default function Messages() {
           text={tab === "inbox" ? "Message a student from their campaign to share encouragement or advice." : "New message requests from people you don't know show up here."}
           action={tab === "inbox" ? <Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link> : undefined} />
       )}
+      </div>
     </>
     </PullToRefresh>
   );
