@@ -131,20 +131,20 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
       : "No profile details yet."}</p>;
   }
   const details = (rows: [string, string | null][]) => <dl className="space-y-5">{rows.map(([label, value]) => (
-    <div key={label}><dt className="text-headline">{label}</dt><dd className="mt-1 whitespace-pre-line text-body">{value}</dd></div>
+    <div key={label}><dt className="text-headline text-charcoal-60">{label}</dt><dd className="mt-1 whitespace-pre-line text-body">{value}</dd></div>
   ))}</dl>;
   return <div className="mx-4 mt-6 space-y-7">
     {filledSchool.length > 0 && <section aria-label="School"><h2 className="mb-4 text-headline">School</h2>{details(filledSchool)}</section>}
     {(filledPersonal.length > 0 || p.interests.length > 0) && <section aria-label="About you">
       <h2 className="mb-4 text-headline">About you</h2>{filledPersonal.length > 0 && details(filledPersonal)}
       {p.interests.length > 0 && <div className={filledPersonal.length ? "mt-5" : undefined}>
-        <h3 className="text-headline">Interests</h3>
+        <h3 className="text-headline text-charcoal-60">Interests</h3>
         <ul className="mt-2 flex flex-wrap gap-2">{p.interests.map(interest => <li key={interest} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{interest}</li>)}</ul>
       </div>}
     </section>}
     {links.length > 0 && <section aria-label="Links"><h2 className="mb-4 text-headline">Links</h2>
       <dl className="space-y-5">{links.map(([label, href]) => <div key={label}>
-        <dt className="text-headline">{label}</dt>
+        <dt className="text-headline text-charcoal-60">{label}</dt>
         <dd className="mt-1 text-body"><a href={href} target="_blank" rel="noopener noreferrer nofollow" className="break-words underline underline-offset-4">{linkText(href)}</a></dd>
       </div>)}</dl>
     </section>}
