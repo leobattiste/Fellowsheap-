@@ -146,12 +146,12 @@ export function Row({
   const inner = (
     <div className="row-card flex min-h-[46px] items-center gap-3 rounded-[28px] border border-line p-4 active:bg-charcoal/5">
       {icon && <span className="grid h-6 w-6 shrink-0 place-items-center text-forest">{icon}</span>}
-      <div className="flex flex-1 items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
           {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}
         </div>
-        {detail && <span className="text-body text-charcoal-60">{detail}</span>}
+        {detail && <span className="min-w-0 break-words text-body text-charcoal-60 [overflow-wrap:anywhere]">{detail}</span>}
         {right}
         {(chevron ?? Boolean(href)) && <ChevronRight className="h-6 w-6 text-charcoal-30" strokeWidth={2.4} />}
       </div>
