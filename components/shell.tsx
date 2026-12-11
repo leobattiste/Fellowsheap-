@@ -76,7 +76,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}
-                    className={clsx("relative flex h-[46px] w-32 flex-none items-center border-b py-2 text-body -mb-px", on ? "border-black text-black" : "border-transparent text-charcoal/60 hover:text-forest")}>
+                    className={clsx("relative flex h-[46px] w-32 flex-none items-center justify-center border-b py-2 text-body -mb-px", on ? "border-black text-black" : "border-transparent text-charcoal/60 hover:text-forest")}>
                     {l.label}
                     {l.href === "/messages" && unread > 0 && <span className="absolute right-1.5 top-2 h-2 w-2 rounded-full bg-alert" />}
                   </Link>
