@@ -47,8 +47,8 @@ export function CampaignCard({ c }: { c: Campaign }) {
         <Cover campaign={c} className="h-full w-full" iconClass="h-8 w-8" />
       </div>
       <div className="min-w-0 flex-1 sm:mt-3">
-        <p className="truncate text-footnote text-charcoal-60">{category(c.category).name}</p>
-        <h3 className="mt-0.5 line-clamp-2 text-[18px] font-semibold leading-[24px]">{c.title}</h3>
+        <p className="truncate text-xs font-normal text-charcoal-60">{category(c.category).name}</p>
+        <h3 className="mt-0.5 line-clamp-2 leading-[24px] text-headline">{c.title}</h3>
         <p className="mt-0.5 truncate text-subhead text-charcoal-60">{c.student.name}{c.location ? ` · ${c.location}` : ""}</p>
         <p className="mt-1.5 text-subhead text-charcoal-60"><span className="font-semibold text-money">{dollars(c.raisedCents)}</span> of {dollars(c.goalCents)}</p>
       </div>

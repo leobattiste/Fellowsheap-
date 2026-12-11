@@ -20,7 +20,7 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 export function buttonVariants({ variant = "default", size = "default", className }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}) {
-  return cn("pressable inline-flex items-center justify-center gap-2 rounded-full text-[18px] font-normal disabled:pointer-events-none disabled:opacity-40", variants[variant], sizes[size], className);
+  return cn("pressable inline-flex items-center justify-center gap-2 rounded-full text-body font-normal disabled:pointer-events-none disabled:opacity-40", variants[variant], sizes[size], className);
 }
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

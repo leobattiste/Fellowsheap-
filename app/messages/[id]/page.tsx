@@ -194,7 +194,7 @@ function Chat({ id }: { id: string }) {
                     {counts.map(([e, n]) => (
                       <button key={e} type="button" onClick={() => reactMessage(thread.id, m.id, mine === e ? null : e)}
                         aria-label={`${e} ${n}${mine === e ? ", yours. Tap to remove" : ""}`}
-                        className={clsx("animate-pop flex h-7 items-center gap-0.5 rounded-full border bg-cream px-2 text-[18px]", "border-line")}>
+                        className={clsx("animate-pop flex h-7 items-center gap-0.5 rounded-full border bg-cream px-2 text-body", "border-line")}>
                         {e}{n > 1 && <span className="text-caption text-charcoal-60">{n}</span>}
                       </button>
                     ))}

@@ -14,7 +14,7 @@ Use the app's monochrome palette, Switzer type, Sunshiney wordmark, 46px rounded
 
 1. **Monochrome first.** White page, near-black text, light gray lines. Color only carries meaning (money, status, unread).
 2. **Flat.** No shadows, no blur, no gradients on UI chrome. Separate things with 1px borders, not fills.
-3. **Borders over fills.** Secondary controls are outlined, never gray-filled. Only primary buttons and selected pills are filled (black).
+3. **Borders over fills.** Secondary controls are outlined, never gray-filled. Only primary buttons and selected filter pills are filled (black). Navigation tabs are text on a shared gray underline with a black selected segment.
 4. **Plain words.** Sentence case, active voice, name things the way a student or donor would. Buttons say what happens ("Submit campaign", "Save and exit").
 5. **Calm motion.** Short (150–600ms), ease-out, one moment at a time. Everything respects reduced motion.
 6. **Signed-out people never see private features** (Settings, Notifications, Messages, Bookmarks, Donations, Report/Block, bookmark actions).
@@ -53,16 +53,16 @@ Font: **Switzer** (body and headings). Logo only: **Sunshiney** (Google Fonts).
 
 | Class | Size / line | Use |
 |---|---|---|
-| `text-largetitle` | 34/41 semibold | Page titles ("Donate", "Notifications") |
+| `text-largetitle` | 35/42 semibold | Page titles ("Donate", "Notifications") |
 | `text-title1` | 28/34 | Big moments (Thank you). Campaign title uses 28px semibold |
 | `text-title2` | 22/28 semibold | Step titles in the campaign form ("Before you start") |
-| `text-title3` | 20/25 semibold | Section headings, form questions |
-| `text-headline` | 17/22 semibold | Emphasized labels |
-| `text-body` | 17/22 | Default text, controls |
-| `text-[16px]` | 16/21 semibold | Campaign card titles |
-| `text-subhead` | 15/20 | Secondary text, descriptions |
-| `text-footnote` | 13/18 | Hints, meta, pills |
-| `text-caption` | 12/16 | Timestamps, tiny labels |
+| `text-title3` | 18/24 semibold | Section headings, form questions |
+| `text-headline` | 18/24 semibold | Emphasized labels |
+| `text-body` | 16/24 | Default text, controls |
+| `text-xs` | 12/16 regular | Campaign category labels |
+| `text-subhead` | 16/24 | Secondary text, descriptions |
+| `text-footnote` | 16/24 | Hints, meta, pills |
+| `text-caption` | 16/24 | Timestamps, tiny labels |
 
 - Controls (buttons, pills, inputs) use **regular** weight. Content (titles, names, amounts) uses **semibold (600)**.
 - Semibold (600) is the maximum text weight throughout the site. Legacy bold, extrabold and black utility classes resolve to 600. Rich-text bold emphasis remains semantically intact and renders as semibold.
@@ -211,13 +211,13 @@ Rules:
 | Donate (`/explore`) | Search plus a filter button (a dropdown panel with Sort and Category). With no search or filter and 4+ campaigns, shows "Almost there" and "New this week" shelves, then "All campaigns". The count only shows while searching or filtering. Campaign results and loading placeholders use one column on phones, two from 768px, and four from 1024px; browse shelves also show four per row on desktop. |
 | Campaign (`/campaign/[id]`) | Photo carousel, status note if not live, category, title, student card, funding box (raised in `money`, progress, %, supporters, to go, last 24h, Goal reached), Donate / Message / more menu (Share, Bookmark, Report, Block), Story, Updates, Supporters. Link previews come from `layout.tsx`. |
 | Thank you | Sheet after a confirmed donation: drawn check, amount, Share campaign, Done. |
-| Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, In progress, payout setup, Published, Supporters. A student with no campaigns sees "What happens next": three numbered cards (Write it, We review it, It goes live). |
+| Fundraise (`/fundraise`) | Start a campaign, "since your last visit" card, All / Drafts / Published text tabs and payout setup. Drafts includes draft, pending-review and rejected campaigns; Published includes active and closed campaigns. No Supporters section. A student with no campaigns sees "What happens next": three numbered cards (Write it, We review it, It goes live). |
 | Payouts (`/fundraise/payouts`) | Persistent link from Fundraise and Settings for verified students. Available and pending balances, recent bank payouts, Stripe's secure withdrawal/account tools and a Stripe dashboard fallback. Loading uses shaped skeletons. Preview balances are explicitly fictional; sandbox balances are labeled as test funds. |
 | Campaign form (`/fundraise/edit`) | Tabs: Rules, About, Story, Photos, Preview. Rules are five bordered cards, each with a green check, a short bold rule and one line of detail. Questions as field titles. Drafts autosave. Preview has the two required checkboxes and Submit. |
 | Notifications | Grouped Today / This week / Earlier. New items get a black border and an `alert` dot that stay for the whole visit, even though they're marked read when the page opens. |
 | Bookmarks, Donations | Title plus one line saying what the page holds. Empty states point to Find campaigns. |
 | Payouts | Preview and sandbox notes are one quiet footnote line, not a card. Balance card: Available and Pending side by side, then Bank and Payout schedule rows. |
-| Messages | Inbox / Requests pill tabs. |
+| Messages | Inbox / Requests text tabs on the shared underline. |
 | Conversation (`/messages/[id]`) | Header is a bordered card: avatar, name, then a status line (typing…, In this chat now with a green dot on the avatar, or @username) and ⋯. If the person has a live campaign, a small campaign card sits under it. Your messages are black bubbles with white text; theirs are white with a `line` border (max 82%, 520px on desktop). Day separators read Today, Yesterday, a weekday within a week, then a date. The time shows under the last bubble of each run; your latest message shows Sending…, Delivered or Seen with the time. Reactions (❤️ 👍 😂 🙏 😮 😢 🎉 🔥, one per person per message) sit as small bordered pills under the bubble; yours has a black border and tapping it removes it. Double-tap a bubble to ❤️; press and hold (right-click, or the smiley button on hover on desktop) for reactions, Copy and Unsend for everyone. Typing shows as three animated dots in a bubble. The message box is a bordered card with an emoji button, an auto-growing field and a send button that is outlined until there's text. A new conversation shows a left-aligned intro and three starter messages. Typing and "in this chat" use a Realtime channel per thread; nothing is stored. Reactions live in `thread_message_reactions`; Seen comes from `thread_messages.read_at`. |
 | Campaign form, Photos and Preview | With no photos, the upload tile is full width (2:1 on desktop). Preview lists anything still missing as links back to the step that fixes it. |
 | Sign in | Password sign-in plus an outlined Email me a sign-in code option using only the email field. Show an email code entry form and a 60-second resend cooldown. Signup confirms email with a code; password changes require a new email code in Settings. |
@@ -264,7 +264,7 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 
 - Landing page: no trust-card strip, no "Donations aren't open yet" / consent lines under the signup form, and no photo credit line in the footer.
 
-- Type scale: nothing is smaller than 18px (body, callout, subhead, footnote, caption all 18/24). Every page title, including the campaign, profile and welcome pages, uses `text-largetitle`: 35px on phones, 45px from 768px up (iPad and desktop, rule in `globals.css`). Section titles stay 22px, sheet titles 20px.
+- Type scale: regular text is 16px (body, callout, subhead, footnote, caption all 16/24); campaign categories use 12px. Every page title, including the campaign, profile and welcome pages, uses `text-largetitle`: 35px on phones, 45px from 768px up (iPad and desktop, rule in `globals.css`). Section titles stay 22px, sheet titles 20px.
 
 - Landing features: "A better way to connect with and support students." with a 14px "Features" line above. Three alternating rows (`components/ui/feature-ui-row.tsx`): 28px name only (Campaigns, Messages, Profiles), 18px text, and a light-gray bordered panel holding an animated mock (campaign card with odometer and progress bar, a short chat with typing dots, reaction and Seen, a profile card that switches Follow to Following). Animations play once when scrolled into view and are skipped with reduced motion. No icons.
 
@@ -275,11 +275,23 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 
 - How it works and Use cases each have a 16px gray description (max 640px) under the heading. The Features rows (Campaigns, Messages, Profiles) have no section heading.
 
-- Homepage descriptions (hero text, section descriptions, feature and use-case text, step text, FAQ answers, footer line) are 16px. Buttons, nav links, FAQ questions and form fields stay 18px.
+- Homepage descriptions (hero text, section descriptions, feature and use-case text, step text, FAQ answers, footer line) are 16px. Buttons, nav links, FAQ questions and form fields use 16px.
 
 - "Why Fellowsheap?" label is 12px gray.
 
 - Landing: the "Be among the first students" block is gone. Footer (top border): left column has the logo (34px), a one-line description, and "Get launch updates" with the email form; right side has three link groups (Fellowsheap, Support, Legal) with 14px gray headings and 16px links, 3 columns on sm+ and 2 on phones. Bottom bar (border-top, 14px gray): © 2026 Fellowsheap and "Made for college students".
+
+- All navigation tabs use `components/tabs.tsx`: centered words in equal-width items, no pills or icons, a continuous 1px `line` underline with only the selected tab segment black. Arrow keys, Home and End move between local tabs; Settings uses native links with `aria-current`. Profiles have Campaigns / About; Settings has Account / Profile / Password / Notifications / Privacy across the top instead of the desktop sidebar. Campaign editor steps and Admin use the same text tabs. Narrow screens scroll the tab strip horizontally without widening the page.
+
+## Visual change requirements
+
+Follow the existing design system for every visual request and every element. Reuse existing components, tokens and patterns; do not introduce unrequested product elements or new designs. Tab items have equal widths, centered words and no horizontal padding. Keep the shared gray underline and black selected segment. Do not repeat tab titles inside panels; Settings retains small text-subhead semibold headings. Group section headings align with the content edge without an extra left inset.
+
+Profile detail subheadings such as Major, Degree, Location, Interests and link labels use muted `text-charcoal-60` at 16px regular weight (`text-subhead font-normal`), without bold or semibold. Section headings and body values retain their existing colors.
+
+- Profile About uses plain, unboxed School / About you / Links groups matching Edit profile categories, with no card borders or inner padding. Detail labels and small headings use the existing 18px semibold headline style; values and helper text retain body styling. Public profiles show follower/following counts without a supported count. Settings moves Help and legal, Admin access, Sign out and Delete account into the Settings tab. Settings tab links use touch-action manipulation and release input focus when navigating to avoid unintended touch zoom/keyboard carryover; native form text remains at least 16px.
+
+- Current typography: paragraphs, body values, helper text, tabs and regular controls are 16px; muted profile subheadings remain gray and regular at 16px. Campaign category labels on Donate cards, individual pages and previews use 12px (`text-xs font-normal`). Existing semibold headings retain their sizes. Native form inputs stay at least 16px to avoid mobile focus zoom. This supersedes earlier 18px body/minimum-size notes.
 
 ## Rent a College Student (pivot, Dec 2026)
 - Product name "Rent a College Student"; logo text "racs" in Sunshiney everywhere the logo appears (header, landing, footer, welcome).

@@ -2,7 +2,8 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Tabs } from "./tabs";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/components/hi";
 
@@ -73,10 +74,10 @@ export function Progress({ value, className }: { value: number; className?: stri
 
 /* ───────── Navigation bar with iOS large title ───────── */
 export function NavBar({
-  title, large = true, back, right, left, children, transparent,
+  title, large = true, back, right, left, children, transparent, small = false,
 }: {
   title: string; large?: boolean; back?: string | true; right?: React.ReactNode; left?: React.ReactNode;
-  children?: React.ReactNode; transparent?: boolean;
+  children?: React.ReactNode; transparent?: boolean; small?: boolean;
 }) {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -116,7 +117,7 @@ export function NavBar({
       {!(backBtn || left) && right && !title && <div ref={ref as React.RefObject<HTMLDivElement>} className="flex justify-end px-4">{right}</div>}
       {title && (
         <div className="flex items-center justify-between gap-4 px-4 pb-2 pt-0.5">
-          <h1 className="text-largetitle font-bold">{title}</h1>
+          {small ? <h2 className="text-headline">{title}</h2> : <h1 className="text-largetitle font-bold">{title}</h1>}
           {!(backBtn || left) && right && <div className="flex shrink-0 items-center gap-4 text-forest">{right}</div>}
         </div>
       )}
@@ -129,7 +130,7 @@ export function NavBar({
 export function Group({ header, footer, children, className }: { header?: string; footer?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={clsx("px-4", className)}>
-      {header && <h3 className="px-4 pb-2 pt-7 text-subhead font-semibold text-charcoal">{header}</h3>}
+      {header && <h3 className="pb-2 pt-7 text-charcoal text-headline">{header}</h3>}
       <div className="group-list flex flex-col gap-2.5 [&:not(:has(.row-card))]:overflow-hidden [&:not(:has(.row-card))]:rounded-group [&:not(:has(.row-card))]:border [&:not(:has(.row-card))]:border-line [&:not(:has(.row-card))]:py-4">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
     </section>
@@ -145,12 +146,12 @@ export function Row({
   const inner = (
     <div className="row-card flex min-h-[46px] items-center gap-3 rounded-[28px] border border-line p-4 active:bg-charcoal/5">
       {icon && <span className="grid h-6 w-6 shrink-0 place-items-center text-forest">{icon}</span>}
-      <div className="flex flex-1 items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
           {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}
         </div>
-        {detail && <span className="text-body text-charcoal-60">{detail}</span>}
+        {detail && <span className="min-w-0 max-w-[60%] break-words text-right text-body text-charcoal-60 [overflow-wrap:anywhere]">{detail}</span>}
         {right}
         {(chevron ?? Boolean(href)) && <ChevronRight className="h-6 w-6 text-charcoal-30" strokeWidth={2.4} />}
       </div>
@@ -176,22 +177,10 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-/* ───────── Segmented control: selected = primary button, others = secondary ───────── */
+/* Text tabs; retained name for callers of the shared control. */
 export function Segmented<T extends string>({ options, value, onChange, className }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
-  return (
-    <div className={clsx("grid gap-2", className)} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }} role="tablist">
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <button key={o.value} role="tab" aria-selected={on} onClick={() => onChange(o.value)}
-            className={clsx("pressable h-[46px] rounded-full border px-3 text-body font-normal transition-colors",
-              on ? "border-forest bg-forest text-cream" : "border-line text-charcoal")}>
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
-  );
+  const id = useId();
+  return <Tabs id={id} label="Options" options={options} value={value} onChange={onChange} className={className} />;
 }
 
 /* ───────── Buttons ───────── */

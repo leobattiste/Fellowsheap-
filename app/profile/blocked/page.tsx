@@ -1,16 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useApp } from "@/lib/store";
-import { NavBar, Avatar, Button, Empty } from "@/components/ui";
+import { NavBar, Avatar, Button, Empty, Group, Row, Switch } from "@/components/ui";
 import type { Person } from "@/lib/types";
 
 export default function Blocked() {
-  const { loadBlocked, setBlocked, showToast, blocked } = useApp();
+  const { loadBlocked, setBlocked, showToast, blocked, me, updateProfile } = useApp();
   const [list, setList] = useState<Person[] | null>(null);
   useEffect(() => { loadBlocked().then(setList); }, [loadBlocked, blocked.length]);
   return (
     <>
-      <NavBar title="Blocked people" />
+      <NavBar small title="Blocked people" />
+      <Group className="mb-5" footer="When message requests are off, people you haven't talked with can't message you.">
+        <Row label="Allow message requests" right={<Switch label="Allow message requests" checked={me.allowRequests}
+          onChange={async value => { if (await updateProfile({ allowRequests: value })) showToast(value ? "Message requests on" : "Message requests off"); }} />} />
+      </Group>
       {list && list.length ? (
         <ul className="flex flex-col gap-2.5 px-4 pt-2">
           {list.map((p) => (
