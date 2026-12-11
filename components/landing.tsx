@@ -131,8 +131,7 @@ export function Landing() {
         </section>
 
         <section id="features" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">Features</p><h2 className={heading + " mt-2"}>A better way to connect with and support students.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Tools for supporting students, building connections and following their educational journeys.</p></div>
-          <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
+          <div className="flex flex-col gap-16 md:gap-24">
             {features.map(({ name, description, visual }, i) => (
               <FeatureUIRow key={name} title={name} body={description} visual={visual} reverse={i % 2 === 1} />
             ))}

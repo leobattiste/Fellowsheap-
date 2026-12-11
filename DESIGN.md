@@ -273,7 +273,7 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 
 - Use cases (landing, after Features): 14px "Use cases", heading "The many ways you can help.", then eight bordered 20px cards (280px wide, 320px from sm) in one row; the section pins to the screen and the row slides left as the page scrolls down, then the page continues. The row runs edge to edge (first card still lines up with the page margin): at the start the first card sits at the left page margin and at the end the last card sits at the right page margin; movement is smoothed with a spring (`components/ui/scroll-carousel.tsx`, motion useScroll); with reduced motion it is a swipeable row. The verify/review/Stripe note under How it works was removed.
 
-- Features, How it works and Use cases each have an 18px gray description (max 640px) under the heading.
+- How it works and Use cases each have a 16px gray description (max 640px) under the heading. The Features rows (Campaigns, Messages, Profiles) have no section heading.
 
 - Homepage descriptions (hero text, section descriptions, feature and use-case text, step text, FAQ answers, footer line) are 16px. Buttons, nav links, FAQ questions and form fields stay 18px.
 
