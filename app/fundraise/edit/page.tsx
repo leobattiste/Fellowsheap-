@@ -202,7 +202,7 @@ function Editor() {
                 {photos.map((u) => <img key={u} src={u} alt="" style={posStyle(u)} className={clsx("aspect-square shrink-0 snap-start rounded-[14px] object-cover", photos.length > 1 ? "w-[80%]" : "w-full")} />)}
               </div>
             )}
-            <p className="text-subhead text-charcoal-60">{cat ? CATEGORIES.find((c) => c.id === cat)?.name : "No category"}</p>
+            <p className="text-xs font-normal text-charcoal-60">{cat ? CATEGORIES.find((c) => c.id === cat)?.name : "No category"}</p>
             <h3 className="mt-1 text-title3 font-bold">{title || "Untitled campaign"}</h3>
             <p className="mt-1 text-subhead text-charcoal-60">{me.name}{location ? ` · ${location}` : ""}</p>
             <p className="mt-3 text-body"><span className="font-semibold">$0</span> <span className="text-charcoal-60">raised of {dollars(goalCents)}</span></p>

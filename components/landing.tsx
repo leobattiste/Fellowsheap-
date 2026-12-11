@@ -10,7 +10,7 @@ import { Plus, ChevronRight } from "@/components/hi";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
-const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-[18px] font-normal text-cream disabled:opacity-60";
+const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-body font-normal text-cream disabled:opacity-60";
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
@@ -101,8 +101,8 @@ export function Landing() {
         <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3"}>
           <Link href="/" aria-label="Fellowsheap home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
-            <a href="#how-it-works" className="hidden text-[18px] hover:underline sm:inline">How it works</a>
-            <Link href={signedIn ? "/explore" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-[18px] text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
+            <a href="#how-it-works" className="hidden text-body hover:underline sm:inline">How it works</a>
+            <Link href={signedIn ? "/explore" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-body text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
           </nav>
         </div>
       </header>
@@ -164,7 +164,7 @@ export function Landing() {
         <section id="faqs" className={wrap + " py-12 sm:py-16"}>
           <div className="grid w-full gap-7">
             <h2 className={heading}>Frequently asked questions.</h2>
-            <div className="w-full">{faqs.map(([question, answer]) => <details key={question} className="group"><summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-medium leading-6 [&::-webkit-details-marker]:hidden">{question}<Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-forest transition-transform group-open:rotate-45" /></summary><p className="pb-5 text-[16px] leading-7 text-forest">{answer}</p></details>)}</div>
+            <div className="w-full">{faqs.map(([question, answer]) => <details key={question} className="group"><summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-body font-medium leading-6 [&::-webkit-details-marker]:hidden">{question}<Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-forest transition-transform group-open:rotate-45" /></summary><p className="pb-5 text-[16px] leading-7 text-forest">{answer}</p></details>)}</div>
           </div>
         </section>
 
@@ -180,7 +180,7 @@ export function Landing() {
                         <form id="launch-signup" onSubmit={submit} className="mt-4 w-full scroll-mt-6" aria-busy={state === "loading"}>
               <label htmlFor="launch-email" className="sr-only">Email address</label>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-feedback" className="min-h-[46px] w-full min-w-0 flex-1 rounded-full border border-line bg-cream px-4 text-[18px] placeholder:text-charcoal/40 disabled:opacity-70" />
+                <input id="launch-email" name="email" type="email" required maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} disabled={state === "loading" || state === "success"} onChange={event => { setEmail(event.target.value); if (state === "error") { setState("idle"); setFeedback(""); setInvalid(false); } }} placeholder="you@example.com" aria-invalid={invalid} aria-describedby="launch-feedback" className="min-h-[46px] w-full min-w-0 flex-1 rounded-full border border-line bg-cream px-4 text-body placeholder:text-charcoal/40 disabled:opacity-70" />
                 <button type="submit" disabled={state === "loading" || state === "success"} className={button + " shrink-0"}>{state === "loading" ? "Joining…" : state === "success" ? "You're on the list" : "Get launch updates"}</button>
               </div>
               <p id="launch-feedback" role={state === "error" ? "alert" : "status"} aria-live={state === "error" ? "assertive" : "polite"} className={state === "error" ? "mt-3 text-[16px] text-forest" : state === "success" ? "mt-3 text-[16px] font-medium text-forest" : "sr-only"}>{feedback}</p>
@@ -201,7 +201,7 @@ export function Landing() {
           </nav>
         </div>
         <div className="border-t border-line">
-          <div className={wrap + " flex flex-col gap-2 pb-[calc(24px+var(--safe-bottom))] pt-6 text-[14px] text-charcoal-60 sm:flex-row sm:justify-between"}>
+          <div className={wrap + " flex flex-col gap-2 pb-[calc(24px+var(--safe-bottom))] pt-6 text-body text-charcoal-60 sm:flex-row sm:justify-between"}>
             <p>© 2026 Fellowsheap</p>
             <p>Made for college students</p>
           </div>

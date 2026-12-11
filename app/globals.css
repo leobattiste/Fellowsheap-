@@ -10,7 +10,7 @@
 
 html, body { min-height: 100%; }
 body {
-  @apply bg-cream text-charcoal font-sans antialiased;
+  @apply bg-cream text-charcoal text-body font-sans antialiased;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -74,11 +74,11 @@ body {
   overflow-x: auto; box-shadow: inset 0 -1px 0 #DCDCDC;
 }
 .text-tab {
-  display: inline-flex; align-items: center; justify-content: flex-start;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
   flex: 1 0 8rem; min-height: 46px; padding: 10px 0;
   border-bottom: 1px solid transparent;
   background: transparent; border-radius: 0; color: rgba(26,26,26,.74);
-  font-size: 18px; line-height: 24px; white-space: nowrap;
+  font-size: 16px; line-height: 24px; white-space: nowrap;
   touch-action: manipulation;
 }
 .text-tab[aria-selected="true"], .text-tab[aria-current="page"] {
