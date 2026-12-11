@@ -46,7 +46,7 @@ export default function PasswordSettings() {
     finally { setBusy(false); }
   };
   const input = "mt-2 h-[46px] w-full rounded-full border border-line px-4 text-body font-normal";
-  return <><NavBar title="Change password" /><div className="px-4 pt-4">
+  return <><NavBar small title="Change password" /><div className="px-4 pt-4">
     <p className="text-body text-charcoal-60">Confirm your account with an email code before changing your password.</p>
     {!target ? <Button onClick={send} disabled={busy || cooldown > 0} className="mt-5 w-full">{busy ? "Sending…" : cooldown ? `Try again in ${cooldown}s` : "Send verification code"}</Button> : <>
       <p className="mt-4 text-body">Enter the code sent to {target.email}.</p>

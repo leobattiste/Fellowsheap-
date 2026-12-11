@@ -10,7 +10,7 @@ export default function Blocked() {
   useEffect(() => { loadBlocked().then(setList); }, [loadBlocked, blocked.length]);
   return (
     <>
-      <NavBar title="Blocked people" />
+      <NavBar small title="Blocked people" />
       <Group className="mb-5" footer="When message requests are off, people you haven't talked with can't message you.">
         <Row label="Allow message requests" right={<Switch label="Allow message requests" checked={me.allowRequests}
           onChange={async value => { if (await updateProfile({ allowRequests: value })) showToast(value ? "Message requests on" : "Message requests off"); }} />} />

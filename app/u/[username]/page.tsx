@@ -136,7 +136,6 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
   }
   return (
     <section className="mt-7 px-4 lg:mt-8">
-      <h2 className="mb-2.5 text-title3 font-semibold">About</h2>
       <div className="grid gap-2.5 lg:grid-cols-2">
         {filled.length > 0 && (
           <dl className="rounded-[20px] border border-line px-4">
