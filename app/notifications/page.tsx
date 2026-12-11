@@ -22,12 +22,21 @@ function describe(n: AppNotification): { text: React.ReactNode; href: string } {
   const who = n.actor?.name ?? "Someone";
   const title = n.campaignTitle ?? "your campaign";
   switch (n.kind) {
-    case "donation": return { text: <><b>{n.actor ? who : "An anonymous supporter"}</b> donated {n.amountCents ? dollars(n.amountCents) : ""} to <b>{title}</b>{n.body ? `: “${n.body}”` : ""}</>, href: `/campaign/${n.campaignId}` };
-    case "approved": return { text: <><b>{title}</b> was approved and is now live.</>, href: `/campaign/${n.campaignId}` };
-    case "rejected": return { text: <><b>{title}</b> needs changes before it can go live.{n.body ? ` Note: ${n.body}` : ""}</>, href: `/fundraise/edit?id=${n.campaignId}` };
+    case "donation": return { text: <><b>{n.actor ? who : "An anonymous supporter"}</b> donated {n.amountCents ? dollars(n.amountCents) : ""} to <b>{title}</b>{n.body ? `: “${n.body}”` : ""}</>, href: "/bookings" };
+    case "approved": return { text: <><b>{title}</b> was approved and is now live.</>, href: "/profile/services" };
+    case "rejected": return { text: <><b>{title}</b> needs changes before it can go live.{n.body ? ` Note: ${n.body}` : ""}</>, href: "/profile/services" };
     case "request": return { text: <><b>{who}</b> sent you a message request.</>, href: n.threadId ? `/messages/${n.threadId}` : "/messages" };
     case "follow": return { text: <><b>{who}</b> started following you.</>, href: n.actor ? `/u/${n.actor.username ?? n.actor.id}` : "/notifications" };
-    case "update": return { text: <><b>{who}</b> posted an update on <b>{title}</b>{n.body ? `: “${n.body}”` : ""}</>, href: `/campaign/${n.campaignId}` };
+    case "update": return { text: <><b>{who}</b> posted an update on <b>{title}</b>{n.body ? `: “${n.body}”` : ""}</>, href: "/explore" };
+    case "booking": {
+      const [status, svc, id] = (n.body ?? "").split("|");
+      const verb: Record<string, string> = { requested: "requested to book", accepted: "accepted your request for", declined: "declined your request for", paid: "paid for", completed: "marked complete", cancelled: "cancelled", refunded: "refunded" };
+      return { text: <><b>{who}</b> {verb[status] ?? "updated"} <b>{svc || "a booking"}</b>{status === "paid" && n.amountCents ? ` (${dollars(n.amountCents)})` : ""}.</>, href: id ? `/bookings?b=${id}` : "/bookings" };
+    }
+    case "review": { const [stars, sid] = (n.body ?? "").split("|"); return { text: <><b>{who}</b> left you a {stars}-star review.</>, href: sid ? `/service/${sid}` : "/bookings" }; }
+    case "service_approved": return { text: <>Your service <b>{n.body}</b> was approved and is live.</>, href: "/profile/services" };
+    case "service_rejected": return { text: <>Your service <b>{n.body}</b> wasn&apos;t approved.</>, href: "/profile/services" };
+    default: return { text: <>{n.body}</>, href: "/notifications" };
   }
 }
 

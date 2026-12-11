@@ -5,6 +5,7 @@ import Link from "next/link";
 const sections = [
   { href: "/profile", label: "Account" },
   { href: "/profile/account", label: "Profile" },
+  { href: "/profile/services", label: "Services" },
   { href: "/profile/password", label: "Password" },
   { href: "/profile/notifications", label: "Notifications" },
   { href: "/profile/blocked", label: "Privacy" },
@@ -19,7 +20,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
       <nav className="text-tabs no-scrollbar mx-4 mb-4 mt-2" aria-label="Settings">
         {sections.map(section => <Link key={section.href} href={section.href} className="text-tab"
           onClick={() => { const active = document.activeElement; if (active instanceof HTMLElement && active.matches("input, textarea, select")) active.blur(); }}
-          aria-current={path === section.href ? "page" : undefined}>{section.label}</Link>)}
+          aria-current={path === section.href || (section.href === "/profile/services" && path.startsWith("/profile/services")) ? "page" : undefined}>{section.label}</Link>)}
       </nav>
       <div className="min-w-0">{children}</div>
     </div>

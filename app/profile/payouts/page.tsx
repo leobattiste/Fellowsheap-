@@ -35,7 +35,7 @@ export default function PayoutsPage() {
   const accessToken = session?.access_token;
 
   useEffect(() => {
-    if (hydrated && !loading && !signedIn) router.replace("/sign-in?next=%2Ffundraise%2Fpayouts");
+    if (hydrated && !loading && !signedIn) router.replace("/sign-in?next=%2Fprofile%2Fpayouts");
   }, [hydrated, loading, signedIn, router]);
   useEffect(() => {
     if (!hydrated || preview) return;
@@ -84,7 +84,7 @@ export default function PayoutsPage() {
   };
 
   if (!hydrated || loading || !signedIn) return <><NavBar title="Payouts" /><div className="px-4 pt-3"><PayoutSkeleton /></div></>;
-  if (!preview && !me.student) return <><NavBar title="Payouts" /><div className="px-4"><p className="text-body text-charcoal-60">Verify your school email before setting up payouts.</p><Link href="/fundraise" className="mt-4 inline-block text-body underline underline-offset-4">Go to student verification</Link></div></>;
+  if (!preview && !me.student) return <><NavBar title="Payouts" /><div className="px-4"><p className="text-body text-charcoal-60">Verify your school email before setting up payouts.</p><Link href="/profile/services" className="mt-4 inline-block text-body underline underline-offset-4">Go to student verification</Link></div></>;
 
   return (
     <>
@@ -117,7 +117,7 @@ export default function PayoutsPage() {
                     <div className="flex justify-between gap-3"><dt className="text-charcoal-60">Payout schedule</dt><dd className="capitalize">{summary.payoutSchedule.interval}</dd></div>
                   </dl>
                 </section>
-                <p className="mt-2 px-1 text-footnote text-charcoal-60">Pending funds are still settling. Stripe balances include fees, so they can differ from campaign totals. You don&apos;t need to reach your goal to receive funds.</p>
+                <p className="mt-2 px-1 text-footnote text-charcoal-60">Pending funds are still settling. Stripe balances include fees, so they can differ from booking totals. You don&apos;t need to reach your goal to receive funds.</p>
 
                 {preview ? <p className="mt-4 text-subhead text-charcoal-60">In the live app, Stripe's secure tools let you withdraw available funds, choose a payout schedule and manage your bank account.</p> : accessToken && <StripePayouts accessToken={accessToken} />}
 

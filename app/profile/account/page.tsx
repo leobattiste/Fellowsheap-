@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Camera, X } from "@/components/hi";
 import type { ProfileDetails, Degree, AcademicYear } from "@/lib/types";
 import { DEGREES, YEARS } from "@/lib/profile-fields";
+import { Field, Select } from "@/components/fields";
 import { useApp, cleanLinks } from "@/lib/store";
 import { NavBar, Group, Row, Switch, Avatar, Button } from "@/components/ui";
 import { VerifySheet } from "@/components/verify-sheet";
@@ -24,9 +25,10 @@ function EditProfile() {
   const [bio, setBio] = useState(me.bio);
   const [college, setCollege] = useState(me.college ?? "");
   const [avatar, setAvatar] = useState(me.avatarUrl);
-  const pick = (): ProfileDetails => ({ major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, links: me.links });
+  const pick = (): ProfileDetails => ({ major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links });
   const [det, setDet] = useState<ProfileDetails>(pick);
   const [interest, setInterest] = useState("");
+  const [language, setLanguage] = useState("");
   const upd = (p: Partial<ProfileDetails>) => setDet((d) => ({ ...d, ...p }));
   const detKey = JSON.stringify(pick());
   const [busy, setBusy] = useState(false);
@@ -48,7 +50,7 @@ function EditProfile() {
     const ok = await updateProfile({ name: name.trim(), username: username || null, bio, college: college.trim() || null, avatarUrl: avatar, ...det });
     setBusy(false);
     if (!ok) return;
-    if (setup) { showToast("You're all set"); router.replace(isStudent ? "/fundraise" : "/explore"); } else showToast("Profile saved");
+    if (setup) { showToast("You're all set"); router.replace(isStudent ? "/profile/services" : "/explore"); } else showToast("Profile saved");
   };
 
   return (
@@ -83,7 +85,7 @@ function EditProfile() {
       {setup ? (
         <div className="px-4 pt-6">
           <Button className="w-full" onClick={save} disabled={busy}>{busy ? "Saving…" : "Continue"}</Button>
-          <button onClick={() => router.replace(isStudent ? "/fundraise" : "/explore")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
+          <button onClick={() => router.replace(isStudent ? "/profile/services" : "/explore")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
         </div>
       ) : (<>
       <Group header="School">
@@ -112,6 +114,15 @@ function EditProfile() {
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); const t = interest.trim(); if (t && !det.interests.includes(t)) upd({ interests: [...det.interests, t] }); setInterest(""); } }}
             className="mt-2 w-full bg-transparent text-body text-charcoal-60 placeholder:text-charcoal/40 focus:text-charcoal focus:outline-none" />}
         </div>
+        <div className="rounded-[20px] border border-line p-4">
+          <label htmlFor="language" className="text-headline">Languages</label>
+          {det.languages.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{det.languages.map((t) => (
+            <span key={t} className="inline-flex h-9 items-center gap-1 rounded-full border border-line pl-3 pr-1.5 text-subhead">{t}
+              <button type="button" aria-label={`Remove ${t}`} onClick={() => upd({ languages: det.languages.filter((x) => x !== t) })} className="grid h-7 w-7 place-items-center text-charcoal-60"><X className="h-4 w-4" /></button></span>))}</div>}
+          {det.languages.length < 10 && <input id="language" value={language} onChange={(e) => setLanguage(e.target.value.slice(0, 30))} placeholder="English, Spanish…"
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); const t = language.trim(); if (t && !det.languages.includes(t)) upd({ languages: [...det.languages, t] }); setLanguage(""); } }}
+            className="mt-2 w-full bg-transparent text-body text-charcoal-60 placeholder:text-charcoal/40 focus:text-charcoal focus:outline-none" />}
+        </div>
       </Group>
 
       <Group header="Links" footer="Everything in School, About you and Links shows on your public profile. Leave anything blank to hide it.">
@@ -131,31 +142,5 @@ function EditProfile() {
       </Group>
       </>)}
     </>
-  );
-}
-
-function Field({ label, value, onChange, prefix, placeholder }: { label: string; value: string; onChange: (v: string) => void; prefix?: string; placeholder?: string }) {
-  return (
-    <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
-      <span className="w-24 text-headline">{label}</span>
-      <span className="flex min-w-0 flex-1 items-center justify-end gap-0.5">
-        {prefix && <span className="text-body text-charcoal-60">{prefix}</span>}
-        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-          className="min-w-0 flex-1 bg-transparent text-right text-body text-charcoal-60 placeholder:text-charcoal/40 focus:text-charcoal focus:outline-none" />
-      </span>
-    </label>
-  );
-}
-
-function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
-  return (
-    <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
-      <span className="w-24 text-headline">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}
-        className="min-w-0 flex-1 appearance-none bg-transparent text-right text-body text-charcoal-60 focus:text-charcoal focus:outline-none" style={{ textAlignLast: "right" }}>
-        <option value="">Not set</option>
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-      </select>
-    </label>
   );
 }

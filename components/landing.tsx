@@ -49,7 +49,7 @@ export function Landing() {
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const start = signedIn ? "/fundraise" : "/sign-in?mode=up";
+  const start = signedIn ? "/profile/services" : "/sign-in?mode=up";
   const enter = () => finishOnboarding();
 
   async function submit(event: FormEvent<HTMLFormElement>) {

@@ -3,28 +3,25 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Compass, Heart, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, Healthcare, HeartHandshakeAlt } from "@/components/hi";
+import { UserCircle, Compass, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
-  { href: "/explore", label: "Donate", Icon: Compass },
-  { href: "/fundraise", label: "Fundraise", Icon: PlusSign },
+  { href: "/explore", label: "Explore", Icon: Compass },
+  { href: "/bookings", label: "Bookings", Icon: CalendarDays },
+  { href: "/profile/services", label: "Your services", Icon: PlusSign },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
-  { href: "/saved", label: "Bookmarks", Icon: Heart },
-  { href: "/donations", label: "Donations", Icon: Healthcare },
   { href: "/profile", label: "Settings", Icon: Settings2 },
   { href: "/legal/about", label: "About", Icon: Info },
-  { href: "/legal/partnership", label: "Partnership", Icon: HeartHandshakeAlt },
   { href: "/help", label: "FAQs", Icon: LifeBuoy },
 ];
 
 
 /** Desktop width for each page. See DESIGN.md › Layout. */
 function pageWidth(path: string) {
-  if (path === "/explore" || path === "/saved" || path === "/donations" || path.startsWith("/u/") || path === "/discover") return "page-wide";
-  if (path.startsWith("/campaign/") || path === "/fundraise") return "page-split";
-  if (path.startsWith("/fundraise/edit")) return "page-form";
+  if (path === "/explore" || path.startsWith("/u/") || path.startsWith("/service/")) return "page-wide";
+  if (path === "/bookings") return "page-form";
   if (path.startsWith("/messages") || path.startsWith("/profile") || path.startsWith("/admin")) return "page-pane";
   return "page-narrow";
 }
@@ -45,16 +42,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { scrollRef.current?.scrollTo(0, 0); window.scrollTo(0, 0); }, [path]);
 
   useEffect(() => {
-    if (hydrated && !onboarded && path !== "/" && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal") && !path.startsWith("/campaign/") && !path.startsWith("/u/")) router.replace("/welcome");
+    if (hydrated && !onboarded && path !== "/" && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal") && !path.startsWith("/service/") && !path.startsWith("/explore") && !path.startsWith("/u/")) router.replace("/welcome");
   }, [hydrated, onboarded, path, router]);
 
   const [menu, setMenu] = useState(false);
   useEffect(() => { setMenu(false); }, [path]);
   const inNotifs = path === "/notifications";
   const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
-  const PRIVATE = ["/saved", "/messages", "/profile", "/notifications", "/donations"];
+  const PRIVATE = ["/messages", "/profile", "/notifications", "/bookings"];
   const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
-  const sepAfter = signedIn ? ["/fundraise", "/donations", "/profile", "/help"] : ["/fundraise", "/help"];
+  const sepAfter = signedIn ? ["/profile/services", "/profile"] : ["/explore"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,11 +65,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="relative z-40 shrink-0 bg-cream pb-3 pt-[calc(var(--safe-top)+12px)]">
           <div className="header-inner flex items-center justify-between px-4">
           <div className="flex items-center gap-8">
-            <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
+            <Link href="/explore" className="flex items-center" aria-label="Rent a College Student home">
               <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>racs</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
-              {[{ href: "/explore", label: "Donate" }, { href: "/fundraise", label: "Fundraise" }, ...(signedIn ? [{ href: "/messages", label: "Messages" }] : [])].map((l) => {
+              {[{ href: "/explore", label: "Explore" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}

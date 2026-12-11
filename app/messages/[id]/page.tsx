@@ -51,7 +51,6 @@ function Chat({ id }: { id: string }) {
   const endRef = useRef<HTMLDivElement>(null);
   const warning = useMemo(() => screenMessage(text), [text]);
   const isBlocked = peer ? blocked.includes(peer.id) : false;
-  const peerCampaign = peer ? campaigns.find((c) => c.student.id === peer.id && c.status === "active") : undefined;
 
   useEffect(() => { if (thread && (!thread.loaded || thread.unread)) openThread(thread.id); }, [thread?.id, thread?.loaded, thread?.unread, openThread]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [thread?.messages.length, peerTyping]);
@@ -130,16 +129,6 @@ function Chat({ id }: { id: string }) {
         <button onClick={() => setSheet("menu")} aria-label="Conversation options" className="grid h-[46px] w-[46px] place-items-center rounded-full border border-line text-forest"><MoreHorizontal className="h-6 w-6" /></button>
       </div>
 
-      {peerCampaign && (
-        <Link href={`/campaign/${peerCampaign.id}`} className="mx-4 mt-3 flex items-center gap-3 rounded-[16px] border border-line p-2.5 pr-4">
-          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-[10px]"><Cover campaign={peerCampaign} className="h-full w-full" iconClass="h-5 w-5" /></div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-subhead font-semibold">{peerCampaign.title}</p>
-            <p className="text-footnote text-charcoal-60"><span className="font-semibold text-money">{dollars(peerCampaign.raisedCents)}</span> of {dollars(peerCampaign.goalCents)}</p>
-          </div>
-          <ChevronRight className="h-5 w-5 shrink-0 text-charcoal-60" />
-        </Link>
-      )}
 
       <div className="mx-4 mb-2 mt-3 flex-1 space-y-1 rounded-[20px] border border-line px-3 pb-4 pt-3">
         {thread && !thread.loaded && <p className="pt-10 text-center text-footnote text-charcoal-60">Loading…</p>}

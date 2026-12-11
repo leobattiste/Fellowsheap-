@@ -88,6 +88,7 @@ export interface ProfileDetails {
   state: string | null;
   career: string | null;
   interests: string[];
+  languages: string[];
   links: SocialLinks;
 }
 
@@ -114,7 +115,7 @@ export interface NotificationPrefs { donations: boolean; requests: boolean; foll
 
 export interface AppNotification {
   id: string;
-  kind: "donation" | "approved" | "rejected" | "request" | "follow" | "update";
+  kind: "donation" | "approved" | "rejected" | "request" | "follow" | "update" | "booking" | "review" | "service_approved" | "service_rejected";
   createdAt: string;
   read: boolean;
   amountCents: number | null;

@@ -32,11 +32,11 @@ export default function AccountSettings() {
       <Group header="Student">
         <Row icon={<School className="h-6 w-6" />} label="Student verification"
           detail={me.student ? "Verified" : "Not verified"}
-          sub={me.student ? me.schoolEmail ?? undefined : "Needed to start a campaign"}
+          sub={me.student ? me.schoolEmail ?? undefined : "Needed to offer services"}
           onClick={me.student ? undefined : () => setVerify(true)} chevron={!me.student} />
         {me.student && (
           <Row icon={<Wallet className="h-6 w-6" />} label="Payouts" detail={me.payouts?.connected ? "Manage" : "Set up"}
-            href="/fundraise/payouts" />
+            href="/profile/payouts" />
         )}
       </Group>
 

@@ -15,11 +15,11 @@ export const LIVE = supabaseConfigured;
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-const NO_DETAILS: ProfileDetails = { major: null, degree: null, academicYear: null, gradYear: null, city: null, state: null, career: null, interests: [], links: {} };
+const NO_DETAILS: ProfileDetails = { major: null, degree: null, academicYear: null, gradYear: null, city: null, state: null, career: null, interests: [], languages: [], links: {} };
 const toDetails = (r: Row): ProfileDetails => ({
   major: (r.major as string) ?? null, degree: (r.degree as Degree) ?? null, academicYear: (r.academic_year as AcademicYear) ?? null,
   gradYear: (r.grad_year as number) ?? null, city: (r.city as string) ?? null, state: (r.state as string) ?? null,
-  career: (r.career as string) ?? null, interests: (r.interests as string[]) ?? [], links: (r.links as SocialLinks) ?? {},
+  career: (r.career as string) ?? null, interests: (r.interests as string[]) ?? [], languages: (r.languages as string[]) ?? [], links: (r.links as SocialLinks) ?? {},
 });
 /** Keeps only http(s) links, adding https:// when missing. */
 export function cleanLinks(l: SocialLinks): SocialLinks {
@@ -57,7 +57,7 @@ const demoData = (): Data => ({
   threads: DEMO_THREADS,
   following: [],
   notifications: [
-    { id: "n1", kind: "update", createdAt: new Date(Date.now() - 864e5).toISOString(), read: false, amountCents: null, body: "Thank you all so much. I picked up groceries for the next two weeks today.", threadId: null, campaignId: "c-groceries", campaignTitle: "Help me afford groceries this month", actor: DEMO_CAMPAIGNS[0].student },
+    { id: "n1", kind: "booking", createdAt: new Date(Date.now() - 864e5).toISOString(), read: false, amountCents: 5000, body: "accepted|Dorm and apartment moving help|", threadId: null, campaignId: null, campaignTitle: null, actor: { id: "u-nancy", name: "Nancy Jose", username: "nancy10", avatarUrl: null, verified: true } },
     { id: "n2", kind: "request", createdAt: new Date(Date.now() - 6 * 36e5).toISOString(), read: false, amountCents: null, body: null, threadId: "t-sam", campaignId: null, campaignTitle: null, actor: { id: "u-sam", name: "Sam Reyes", username: "samreyes", avatarUrl: null, verified: false } },
   ],
 });
@@ -345,7 +345,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!LIVE) {
         const me = data.me;
         if (username === me.username || username === me.id) {
-          return { major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false, supported: 2, campaigns: data.myCampaigns };
+          return { major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false, supported: 2, campaigns: data.myCampaigns };
         }
         const c = demoDetails.find((x) => x.student.username === username || x.student.id === username);
         const p = c?.student ?? data.threads.find((t) => t.peer.username === username)?.peer;
@@ -574,6 +574,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (patch.career !== undefined) upd.career = txt(patch.career, 200);
         if (patch.interests !== undefined) upd.interests = patch.interests.map((x) => x.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
         if (patch.links !== undefined) upd.links = cleanLinks(patch.links);
+        if (patch.languages !== undefined) upd.languages = patch.languages.map((x) => x.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
         const { error } = await sb!.from("profiles").update(upd).eq("id", data.me.id);
         if (error) {
           showToast(error.message.includes("profiles_username_key") ? "That username is taken" : error.message.includes("username_format") ? "Usernames are 3 to 20 letters, numbers or _" : errText(error));

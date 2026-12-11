@@ -9,6 +9,8 @@ import { Portrait, Button, Empty, Sheet } from "@/components/ui";
 import { CampaignCard, CampaignRow, StatusPill } from "@/components/campaign-card";
 import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
+import { ServiceCard } from "@/components/service-card";
+import { browseServices, type Service } from "@/lib/services-api";
 import { degreeLabel, yearLabel, locationLabel, linkText, safeHref } from "@/lib/profile-fields";
 
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
@@ -16,7 +18,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const router = useRouter();
   const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn, setFollow, following } = useApp();
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
-  const [tab, setTab] = useState<"campaigns" | "about">("campaigns");
+  const [tab, setTab] = useState<"services" | "about">("services");
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
   useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
@@ -72,29 +74,9 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
 
       <div className="mx-4 mt-6"><Tabs id="profile" label="Profile" value={tab} onChange={setTab}
-        options={[{ value: "campaigns", label: "Campaigns" }, { value: "about", label: "About" }]} /></div>
+        options={[{ value: "services", label: "Services" }, { value: "about", label: "About" }]} /></div>
       <TabPanel id="profile" value="about" selected={tab}><About p={p} mine={mine} /></TabPanel>
-      <TabPanel id="profile" value="campaigns" selected={tab}>
-        <section className="mt-7 px-4 lg:mt-8">
-
-          <div className="flex flex-col gap-2.5 lg:hidden">
-            {p.campaigns.map((c) => (
-              <CampaignRow key={c.id} c={c} right={c.status !== "active" ? <StatusPill status={c.status} /> : undefined} />
-            ))}
-          </div>
-          <div className="hidden gap-[10px] lg:grid lg:grid-cols-3 xl:grid-cols-4">
-            {p.campaigns.map((c) => (
-              <div key={c.id} className="relative">
-                <CampaignCard c={c} />
-                {c.status !== "active" && <StatusPill status={c.status} className="absolute left-7 top-7 bg-cream" />}
-              </div>
-            ))}
-          </div>
-          <div>
-            {!p.campaigns.length && <p className="text-subhead text-charcoal-60">{!mine ? "No published campaigns yet." : me.student ? "You don't have a campaign yet." : "Verify your student status on Fundraise to start a campaign."}</p>}
-          </div>
-        </section>
-      </TabPanel>
+      <TabPanel id="profile" value="services" selected={tab}><ProfileServices studentId={p.id} mine={mine} /></TabPanel>
 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
@@ -118,7 +100,7 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
     ["College or university", p.college], ["Major", p.major], ["Degree", degreeLabel(p.degree)],
     ["Academic year", yearLabel(p.academicYear)], ["Expected graduation", p.gradYear ? String(p.gradYear) : null],
   ];
-  const personal: [string, string | null][] = [["Location", locationLabel(p)], ["Career aspirations", p.career]];
+  const personal: [string, string | null][] = [["Location", locationLabel(p)], ["Languages", p.languages.join(", ") || null], ["Career aspirations", p.career]];
   const links: [string, string][] = [];
   for (const [label, url] of [["LinkedIn", p.links.linkedin], ["Website", p.links.website], ["Portfolio", p.links.portfolio]] as const) {
     const href = safeHref(url); if (href) links.push([label, href]);
@@ -127,7 +109,7 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
   const filledPersonal = personal.filter(([, value]) => value);
   if (!filledSchool.length && !filledPersonal.length && !p.interests.length && !links.length) {
     return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine
-      ? <><Link href="/profile/account" className="underline underline-offset-4">Add your school, interests and links</Link> so supporters can get to know you.</>
+      ? <><Link href="/profile/account" className="underline underline-offset-4">Add your school, interests and links</Link> so clients can get to know you.</>
       : "No profile details yet."}</p>;
   }
   const details = (rows: [string, string | null][]) => <dl className="space-y-5">{rows.map(([label, value]) => (
@@ -149,4 +131,12 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
       </div>)}</dl>
     </section>}
   </div>;
+}
+
+function ProfileServices({ studentId, mine }: { studentId: string; mine: boolean }) {
+  const [items, setItems] = useState<Service[] | null>(null);
+  useEffect(() => { browseServices({ studentId }).then((l) => setItems(l.filter((x) => x.status === "active"))).catch(() => setItems([])); }, [studentId]);
+  if (items === null) return <div className="mt-6 grid gap-2.5 px-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1].map((i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-[20px] bg-cream-200" />)}</div>;
+  if (!items.length) return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine ? <><Link href="/profile/services" className="underline underline-offset-4">Add a service</Link> so clients can book you.</> : "No services yet."}</p>;
+  return <div className="mt-6 grid gap-2.5 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{items.map((s) => <ServiceCard key={s.id} s={s} hideStudent />)}</div>;
 }

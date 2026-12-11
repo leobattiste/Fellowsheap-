@@ -51,7 +51,7 @@ export function PhotoManager({ photos, onChange, upload }: { photos: string[]; o
       <p className="mt-3 text-footnote text-charcoal-60">
         {uploading > 0 ? `Uploading ${uploading} ${uploading === 1 ? "photo" : "photos"}…`
           : photos.length ? "The first photo is your cover. Photos show as squares, so use Reposition to choose what fits."
-          : "Select a cover photo for your campaign. Avoid showing documents, addresses or other people's faces."}
+          : "The first photo is the cover. Avoid showing documents, addresses or other people's faces."}
       </p>
     </div>
   );
