@@ -151,7 +151,7 @@ export function Row({
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
           {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}
         </div>
-        {detail && <span className="min-w-0 break-words text-body text-charcoal-60 [overflow-wrap:anywhere]">{detail}</span>}
+        {detail && <span className="min-w-0 max-w-[60%] break-words text-right text-body text-charcoal-60 [overflow-wrap:anywhere]">{detail}</span>}
         {right}
         {(chevron ?? Boolean(href)) && <ChevronRight className="h-6 w-6 text-charcoal-30" strokeWidth={2.4} />}
       </div>
