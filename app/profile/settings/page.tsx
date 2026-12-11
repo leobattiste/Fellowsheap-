@@ -14,13 +14,14 @@ export default function GeneralSettings() {
       <Group header="Help and legal">
         <Row icon={<LifeBuoy className="h-6 w-6" />} label="FAQs and help" href="/help" />
         <Row icon={<Users className="h-6 w-6" />} label="Community guidelines" href="/legal/guidelines" />
+        <Row icon={<LifeBuoy className="h-6 w-6" />} label="Safety tips" href="/legal/safety" />
         <Row icon={<ScrollText className="h-6 w-6" />} label="Terms of service" href="/legal/terms" />
         <Row icon={<FileText className="h-6 w-6" />} label="Privacy policy" href="/legal/privacy" />
       </Group>
 
       {(me.isAdmin || mode === "preview") && (
         <Group header="Admin">
-          <Row icon={<Gauge className="h-6 w-6" />} label="Review campaigns and reports" href="/admin" />
+          <Row icon={<Gauge className="h-6 w-6" />} label="Review services and reports" href="/admin" />
         </Group>
       )}
 
@@ -34,11 +35,11 @@ export default function GeneralSettings() {
           <Trash2 className="h-6 w-6" />Delete account
         </button>
       </Group>
-      {mode === "preview" && <p className="px-4 pt-4 text-footnote text-charcoal-60">Preview mode: sample campaigns, nothing is charged, data stays on this device.</p>}
+      {mode === "preview" && <p className="px-4 pt-4 text-footnote text-charcoal-60">Preview mode: sample services, nothing is charged, data stays on this device.</p>}
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete account" detent="medium">
         <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
-          <p className="text-subhead text-charcoal-60">This permanently deletes your profile, messages and bookmarks, and closes your campaigns. Donations already made stay with the students who received them. This can&apos;t be undone.</p>
+          <p className="text-subhead text-charcoal-60">This permanently deletes your profile, messages and bookmarks, and hides your services. Completed bookings stay with the people who were part of them. Donations already made stay with the students who received them. This can&apos;t be undone.</p>
           <p className="mt-4 text-body">Type <b>DELETE</b> to confirm.</p>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Type DELETE to confirm"
             className="mt-2 h-[46px] w-full rounded-full border border-line px-4 text-body outline-none" />

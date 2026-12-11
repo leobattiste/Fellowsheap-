@@ -5,31 +5,27 @@ import clsx from "clsx";
 import { Search, X, SlidersHorizontal, ChevronDown } from "@/components/hi";
 import { Button } from "@/components/ui";
 
-type Topic = "Getting started" | "Fundraising" | "Donating" | "Messages" | "Safety" | "Account";
-const TOPICS: Topic[] = ["Getting started", "Fundraising", "Donating", "Messages", "Safety", "Account"];
+type Topic = "Getting started" | "Offering services" | "Booking" | "Payments" | "Safety" | "Account";
+const TOPICS: Topic[] = ["Getting started", "Offering services", "Booking", "Payments", "Safety", "Account"];
 
 const FAQS: { topic: Topic; q: string; a: string }[] = [
-  { topic: "Getting started", q: "What is Fellowsheap?", a: "A platform connecting college students in need with people who want to support them. Students raise money for everyday essentials, and supporters can give, connect and offer encouragement." },
-  { topic: "Getting started", q: "Do I need an account?", a: "You can browse campaigns without one. You need an account to bookmark campaigns, message people, fundraise or donate with your name shown." },
-  { topic: "Getting started", q: "Is there a separate account for students and supporters?", a: "No. Everyone signs up the same way. Students verify their enrollment only when they want to start a campaign." },
-  { topic: "Fundraising", q: "Who can start a campaign?", a: "Any college student who verifies their enrollment with a school email address ending in .edu. We send a 6-digit code to that address." },
-  { topic: "Fundraising", q: "What can I raise money for?", a: "Everyday essentials: food and groceries, housing, utilities, transportation, tuition and fees, books and school supplies, technology, health and wellness, personal care, clothing, childcare and emergencies." },
-  { topic: "Fundraising", q: "How are campaigns reviewed?", a: "Every campaign is reviewed by our team before it goes live, usually within a day. If something needs changing, you'll see a note on your campaign." },
-  { topic: "Fundraising", q: "How do I receive the money?", a: "Set up payouts on the Fundraise page. Donations go to your own Stripe account and then to your bank." },
-  { topic: "Fundraising", q: "Are there fees?", a: "Fellowsheap charges students no platform fee. Stripe deducts card processing fees from each donation." },
-  { topic: "Fundraising", q: "Could donations affect my financial aid?", a: "It depends on your school. Ask your financial aid office whether gifts need to be reported." },
-  { topic: "Donating", q: "Where does my donation go?", a: "Straight to the student's own Stripe account, then to their bank. Tips to Fellowsheap are optional and keep the platform free for students." },
-  { topic: "Donating", q: "Are donations tax-deductible?", a: "No. Donations are personal gifts to students, not to a charity." },
-  { topic: "Donating", q: "Can I donate anonymously?", a: "Yes. Turn on Donate anonymously and your name won't be shown on the campaign." },
-  { topic: "Donating", q: "Can I get a refund?", a: "Contact us if you believe a campaign was misleading. Refunds are handled case by case." },
-  { topic: "Messages", q: "Do I need to donate to send a message?", a: "No. Anyone can message a student, and donating never requires a student to reply." },
-  { topic: "Messages", q: "What are message requests?", a: "First messages from someone new arrive as requests. You can accept, decline or block, and you never have to reply." },
-  { topic: "Messages", q: "Can I stop new message requests?", a: "Yes. In Edit profile, turn off Allow message requests." },
-  { topic: "Safety", q: "How do I report something?", a: "Use the three-dots menu on any campaign, profile or conversation and choose Report. Our team reviews every report." },
-  { topic: "Safety", q: "Someone asked me to pay outside Fellowsheap", a: "Don't. Payments outside Fellowsheap aren't protected. Report the message and we'll look into it." },
-  { topic: "Safety", q: "How do I block someone?", a: "Open the three-dots menu on their profile, campaign or conversation and choose Block. They won't be able to message you." },
-  { topic: "Account", q: "How do I change my username or photo?", a: "Go to Settings, then Edit profile." },
-  { topic: "Account", q: "I forgot my password", a: "On the sign-in page, enter your email and tap Forgot password. We'll send you a reset link." },
+  { topic: "Getting started", q: "What is Rent a College Student?", a: "A marketplace where you can hire verified college students for everyday help, skills and companionship, and where students earn money on their own schedule." },
+  { topic: "Getting started", q: "Do I need an account?", a: "You can browse services without one. You need an account to book, message or offer services." },
+  { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Students verify a school email in Settings to offer services, and can also book other students." },
+  { topic: "Offering services", q: "Who can offer services?", a: "College students aged 18 or older who verify a school email address." },
+  { topic: "Offering services", q: "How do I add a service?", a: "Go to Settings, then Services, and tap Add service. Pick a category, set an hourly or fixed price, choose where you work and when you're available." },
+  { topic: "Offering services", q: "Why is my service in review?", a: "Services in Other are reviewed before they go live, to keep everything lawful and safe. Services in other categories go live right away." },
+  { topic: "Offering services", q: "What isn't allowed?", a: "Anything illegal or sexual, work that needs a license you don't have, dangerous work, and academic dishonesty such as doing someone's graded assignments." },
+  { topic: "Booking", q: "How do I book a student?", a: "Open a service, tap Request to book, choose a time and add details. You'll pay once the student accepts." },
+  { topic: "Booking", q: "Can I cancel?", a: "Yes, before the job starts, from Bookings. If you've already paid, you're refunded." },
+  { topic: "Booking", q: "How do reviews work?", a: "After you mark a booking complete, you can leave a 1 to 5 star review. Reviews show on the student's services." },
+  { topic: "Payments", q: "When do I pay?", a: "When the student accepts your request. The money is held until you mark the job complete." },
+  { topic: "Payments", q: "How do students get paid?", a: "Set up payouts in Settings. When the client marks a job complete, the booking amount minus the 10% platform fee goes to your Stripe account and then your bank." },
+  { topic: "Payments", q: "What are the fees?", a: "Clients pay the listed price. Rent a College Student keeps 10% of each paid booking from the student's earnings." },
+  { topic: "Safety", q: "Is companionship really platonic?", a: "Yes. Companionship is non-sexual and meets in public places or online. Anything else breaks our rules and gets the account removed." },
+  { topic: "Safety", q: "How do I report something?", a: "Use Report on any service, profile or conversation. If a job went wrong, report it before marking the booking complete." },
+  { topic: "Safety", q: "Someone asked me to pay outside the app", a: "Don't. Payments outside the app aren't protected. Report the message and we'll look into it." },
+  { topic: "Account", q: "How do I delete my account?", a: "Go to Settings and choose Delete account." },
 ];
 
 export default function Help() {

@@ -16,6 +16,7 @@ export default function ServicePage({ params }: { params: Promise<{ id: string }
   const { me, signedIn, showToast } = useApp();
   const [s, setS] = useState<ServiceDetail | null | undefined>(undefined);
   const [book, setBook] = useState(false);
+  const [report, setReport] = useState(false);
   useEffect(() => { getService(id).then(setS).catch((e) => { showToast((e as Error).message); setS(null); }); }, [id, showToast]);
 
   if (s === undefined) return <div className="space-y-3 px-4 pt-2"><div className="aspect-[4/3] max-w-[720px] animate-pulse rounded-[20px] bg-cream-200" /><div className="h-8 w-2/3 animate-pulse rounded-full bg-cream-200" /></div>;
@@ -54,6 +55,7 @@ export default function ServicePage({ params }: { params: Promise<{ id: string }
             <p className="mt-2 whitespace-pre-line text-body">{s.description}</p>
             <dl className="mt-6 space-y-4">{facts.map(([k, v]) => <div key={k}><dt className="text-subhead text-charcoal-60">{k}</dt><dd className="mt-0.5 text-body">{v}</dd></div>)}</dl>
             {s.category === "companionship" && <p className="mt-6 text-subhead text-charcoal-60">Companionship is strictly platonic and meets in public places or online.</p>}
+            <p className="mt-6 text-subhead text-charcoal-60"><Link href="/legal/safety" className="underline underline-offset-4">Safety tips</Link>{!mine && signedIn && <> · <button type="button" onClick={() => setReport(true)} className="underline underline-offset-4">Report this service</button></>}</p>
           </section>
 
           <section className="mt-10 max-w-[720px]">
@@ -93,6 +95,7 @@ export default function ServicePage({ params }: { params: Promise<{ id: string }
       </div>
 
       <BookSheet open={book} onClose={() => setBook(false)} s={s} />
+      <ReportSheet open={report} onClose={() => setReport(false)} s={s} />
     </div>
   );
 }
@@ -169,6 +172,29 @@ function BookSheet({ open, onClose, s }: { open: boolean; onClose: () => void; s
           <span>I&apos;m 18 or older and agree to the <Link href="/legal/guidelines" className="underline underline-offset-4">community rules</Link>: lawful, non-sexual services only{s.category === "companionship" ? ", and companionship is platonic and in public places" : ""}.</span>
         </label>
         <Button className="w-full" disabled={busy} onClick={submit}>{busy ? "Sending…" : `Send request · ${usd(total)}`}</Button>
+      </div>
+    </Sheet>
+  );
+}
+
+const REASONS = ["Sexual or inappropriate", "Illegal or dangerous", "Academic dishonesty", "Scam or asks to pay outside the app", "Misleading", "Something else"];
+function ReportSheet({ open, onClose, s }: { open: boolean; onClose: () => void; s: ServiceDetail }) {
+  const { report, showToast } = useApp();
+  const [reason, setReason] = useState("");
+  const [details, setDetails] = useState("");
+  return (
+    <Sheet open={open} onClose={onClose} title="Report this service" detent="auto">
+      <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
+        <p className="text-body text-charcoal-60">We review every report. The student isn&apos;t told who reported them.</p>
+        <div className="mt-4 flex flex-wrap gap-2">{REASONS.map((r) => <button key={r} type="button" aria-pressed={reason === r} onClick={() => setReason(r)}
+          className={clsx("pressable inline-flex h-[40px] items-center rounded-full border px-4 text-body", reason === r ? "border-forest bg-forest text-cream" : "border-line")}>{r}</button>)}</div>
+        <textarea value={details} onChange={(e) => setDetails(e.target.value.slice(0, 1000))} rows={3} placeholder="Anything else we should know" aria-label="Details"
+          className="mt-3 w-full resize-none rounded-[20px] border border-line p-4 text-body focus:outline-none" />
+        <Button className="mt-3 w-full" disabled={!reason} onClick={async () => {
+          if (!s.student) return;
+          await report({ subjectId: s.student.id, reason, details: `Service ${s.id} (${s.title}). ${details}`.trim() });
+          showToast("Thanks. We'll review it."); onClose(); setReason(""); setDetails("");
+        }}>Send report</Button>
       </div>
     </Sheet>
   );

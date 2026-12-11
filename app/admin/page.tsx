@@ -9,8 +9,9 @@ import { dollars, category } from "@/lib/categories";
 import { NavBar, Button, Empty } from "@/components/ui";
 import { STATUS_LABEL } from "@/components/campaign-card";
 import { storyText } from "@/components/rich-editor";
+import { browseServices, type Service } from "@/lib/services-api";
 
-type Tab = "campaigns" | "reports";
+type Tab = "services" | "campaigns" | "reports";
 interface AdminCampaign {
   id: string; title: string; category: string; description: string; goal_cents: number; raised_cents: number; status: string;
   college: string; created_at: string; school_email: string | null; reports: number;
@@ -24,7 +25,7 @@ interface AdminReport {
 
 export default function Admin() {
   const { showToast, mode, me, campaigns, refresh } = useApp();
-  const [tab, setTab] = useState<Tab>("campaigns");
+  const [tab, setTab] = useState<Tab>("services");
   const [items, setItems] = useState<AdminCampaign[]>([]);
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -42,7 +43,7 @@ export default function Admin() {
   }, [mode, sb, showToast, campaigns]);
   useEffect(() => { load(); }, [load]);
 
-  if (mode === "live" && !me.isAdmin) return <><NavBar title="Admin" /><Empty icon={<Flag className="h-6 w-6" />} title="Admins only" text="This area is for the Fellowsheap review team." /></>;
+  if (mode === "live" && !me.isAdmin) return <><NavBar title="Admin" /><Empty icon={<Flag className="h-6 w-6" />} title="Admins only" text="This area is for the Rent a College Student review team." /></>;
 
   const setStatus = async (id: string, status: "active" | "rejected" | "closed") => {
     if (mode !== "live") { showToast("Preview only"); return; }
@@ -69,12 +70,13 @@ export default function Admin() {
     <>
       <NavBar title="Admin" />
       <div className="mx-4"><Tabs id="admin" label="Admin" value={tab} onChange={setTab} options={[
+        { value: "services", label: "Services" },
         { value: "campaigns", label: `Review${pending.length ? ` (${pending.length})` : ""}` },
         { value: "reports", label: `Reports${reports.length ? ` (${reports.length})` : ""}` },
       ]} /></div>
       <div role="tabpanel" id={`admin-panel-${tab}`} aria-labelledby={`admin-tab-${tab}`}>
 
-      {tab === "campaigns" ? (
+      {tab === "services" ? <ServiceReview /> : tab === "campaigns" ? (
         <div className="flex flex-col gap-3 px-4 pt-4">
           {!pending.length && <p className="text-subhead text-charcoal-60">No campaigns waiting for review.</p>}
           {pending.map((c) => (
@@ -132,5 +134,39 @@ export default function Admin() {
       )}
       </div>
     </>
+  );
+}
+
+function ServiceReview() {
+  const { showToast } = useApp();
+  const [items, setItems] = useState<Service[] | null>(null);
+  const load = useCallback(async () => {
+    const sb = getSupabase();
+    if (!sb) { setItems((await browseServices()).filter((x) => x.status === "review")); return; }
+    const { data, error } = await sb.rpc("admin_review_services");
+    if (error) { showToast(errText(error)); setItems([]); return; }
+    setItems(((data as Record<string, unknown>[]) ?? []).map((r) => ({ ...r, id: String(r.id) }) as unknown as Service));
+  }, [showToast]);
+  useEffect(() => { load(); }, [load]);
+  const decide = async (id: string, approve: boolean) => {
+    const sb = getSupabase();
+    if (sb) { const { error } = await sb.rpc("admin_decide_service", { p_service: id, p_approve: approve, p_note: null }); if (error) { showToast(errText(error)); return; } }
+    showToast(approve ? "Approved" : "Removed"); setItems((l) => l?.filter((x) => x.id !== id) ?? null);
+  };
+  if (items === null) return <p className="px-4 pt-4 text-subhead text-charcoal-60">Loading…</p>;
+  return (
+    <div className="flex flex-col gap-3 px-4 pt-4">
+      {!items.length && <p className="text-subhead text-charcoal-60">No services waiting for review. Services listed under Other show up here.</p>}
+      {items.map((s) => (
+        <div key={s.id} className="rounded-[20px] border border-line p-4">
+          <h3 className="text-headline font-semibold">{s.title}</h3>
+          <p className="mt-1 whitespace-pre-line text-body text-charcoal-60">{s.description}</p>
+          <div className="mt-3 flex gap-2">
+            <Button className="flex-1" onClick={() => decide(s.id, true)}>Approve</Button>
+            <Button variant="tinted" className="flex-1" onClick={() => decide(s.id, false)}>Remove</Button>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

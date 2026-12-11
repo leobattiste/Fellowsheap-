@@ -2,8 +2,8 @@
 import { useApp } from "@/lib/store";
 import { Sheet, Group, Row } from "./ui";
 
-const CAMPAIGN_REASONS = ["Not a real student or need", "Misleading or false information", "Asks for payment outside Fellowsheap", "Inappropriate content", "Something else"];
-const PERSON_REASONS = ["Harassment or unwanted messages", "Romantic or sexual solicitation", "Scam or payment outside Fellowsheap", "Fake or misleading profile", "Something else"];
+const CAMPAIGN_REASONS = ["Not a real student or need", "Misleading or false information", "Asks for payment outside the app", "Inappropriate content", "Something else"];
+const PERSON_REASONS = ["Harassment or unwanted messages", "Romantic or sexual solicitation", "Scam or payment outside the app", "Fake or misleading profile", "Something else"];
 
 export function ReportSheet({ open, onClose, name, subjectId, campaignId }: { open: boolean; onClose: () => void; name: string; subjectId: string; campaignId?: string }) {
   const { report } = useApp();

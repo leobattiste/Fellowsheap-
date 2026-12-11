@@ -66,7 +66,7 @@ const emptyData = (): Data => ({ me: GUEST, saved: [], blocked: [], myCampaigns:
 /* ───────── Row mappers (live) ───────── */
 type Row = Record<string, unknown>;
 const toPerson = (r: Row): Person => ({
-  id: String(r.id), name: (r.name as string) || "Fellowsheap member", username: (r.username as string) ?? null,
+  id: String(r.id), name: (r.name as string) || "racs member", username: (r.username as string) ?? null,
   avatarUrl: (r.avatar_url as string) ?? null, verified: Boolean(r.verified),
 });
 const toCampaign = (r: Row): Campaign => ({
@@ -91,7 +91,7 @@ interface MsgRow { id: string; thread_id: string; sender_id: string | null; body
 interface ReactionRow { message_id: string; user_id: string; thread_id: string; emoji: string }
 export const REACTIONS = ["❤️", "👍", "😂", "🙏", "😮", "😢", "🎉", "🔥"] as const;
 const toThread = (r: ThreadRow, prev?: Thread): Thread => ({
-  id: r.id, peer: { id: r.peer_id, name: r.peer_name || "Fellowsheap member", username: r.peer_username, avatarUrl: r.peer_avatar, verified: r.peer_student },
+  id: r.id, peer: { id: r.peer_id, name: r.peer_name || "racs member", username: r.peer_username, avatarUrl: r.peer_avatar, verified: r.peer_student },
   status: r.status, requestedByMe: r.requested_by_me, unread: r.unread, lastAt: r.last_at, lastText: r.last_body ?? undefined,
   lastFromMe: r.last_from_me ?? undefined, messages: prev?.messages ?? [], loaded: prev?.loaded ?? false,
 });
@@ -610,7 +610,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setTimeout(() => set((d) => ({ ...d, threads: patchMsg(d.threads, existing.id, msg.id, (m) => ({ ...m, readAt: new Date().toISOString() })) })), 2500);
         return existing.id;
       }
-      const peer = demoDetails.find((c) => c.student.id === peerId)?.student ?? { id: peerId, name: "Fellowsheap member", username: null, avatarUrl: null, verified: false };
+      const peer = demoDetails.find((c) => c.student.id === peerId)?.student ?? { id: peerId, name: "racs member", username: null, avatarUrl: null, verified: false };
       const id = uid();
       set((d) => ({ ...d, threads: [{ id, peer, status: "request", requestedByMe: true, unread: 0, loaded: true, messages: [msg], lastAt: now, lastText: text, lastFromMe: true }, ...d.threads] }));
       return id;

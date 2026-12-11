@@ -151,7 +151,7 @@ export function createConnectService(deps: Dependencies) {
           defaults: {
             currency: "usd",
             responsibilities: { fees_collector: "stripe", losses_collector: "stripe" },
-            profile: { product_description: "Personal fundraising for college essentials on Fellowsheap", business_url: deps.origin(req) },
+            profile: { product_description: "College students offering services on Rent a College Student", business_url: deps.origin(req) },
           },
           metadata: { fellowsheap_user: ctx.user.id },
         }, { idempotencyKey: `fellowsheap-connect-v2-direct-${ctx.config.livemode ? "live" : "sandbox"}-${ctx.user.id}` });
