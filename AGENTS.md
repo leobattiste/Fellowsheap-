@@ -5,5 +5,5 @@
 - Implement the user's requested visual changes only. Do not add unrequested product elements, decorative treatments, components or new design patterns.
 - Tab labels are left-aligned with no horizontal padding. Tabs within a navigation row have equal widths. Keep the shared gray underline and black selected segment.
 - Do not repeat tab titles inside their panels. Settings may retain small headings using the existing text-subhead semibold style; section headings align with the content edge without extra left padding.
-- Small headings and field labels use the existing 18px semibold headline style. Do not apply heading weight to ordinary values or helper text.
-- Public profile detail subheadings (Major, Degree, Location, Interests, link labels and similar) retain the existing muted text-charcoal-60 color at 18px semibold. Section headings and values keep their existing colors.
+- Small headings and field labels use the existing 18px semibold headline style, except muted public-profile detail labels. Do not apply heading weight to ordinary values or helper text.
+- Public profile detail subheadings (Major, Degree, Location, Interests, link labels and similar) use the existing muted text-charcoal-60 color at 18px regular weight (font-normal), without bold or semibold. Section headings and values keep their existing colors.
