@@ -117,7 +117,7 @@ export function NavBar({
       {!(backBtn || left) && right && !title && <div ref={ref as React.RefObject<HTMLDivElement>} className="flex justify-end px-4">{right}</div>}
       {title && (
         <div className="flex items-center justify-between gap-4 px-4 pb-2 pt-0.5">
-          {small ? <h2 className="text-subhead font-semibold">{title}</h2> : <h1 className="text-largetitle font-bold">{title}</h1>}
+          {small ? <h2 className="text-headline">{title}</h2> : <h1 className="text-largetitle font-bold">{title}</h1>}
           {!(backBtn || left) && right && <div className="flex shrink-0 items-center gap-4 text-forest">{right}</div>}
         </div>
       )}
@@ -130,7 +130,7 @@ export function NavBar({
 export function Group({ header, footer, children, className }: { header?: string; footer?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={clsx("px-4", className)}>
-      {header && <h3 className="pb-2 pt-7 text-subhead font-semibold text-charcoal">{header}</h3>}
+      {header && <h3 className="pb-2 pt-7 text-charcoal text-headline">{header}</h3>}
       <div className="group-list flex flex-col gap-2.5 [&:not(:has(.row-card))]:overflow-hidden [&:not(:has(.row-card))]:rounded-group [&:not(:has(.row-card))]:border [&:not(:has(.row-card))]:border-line [&:not(:has(.row-card))]:py-4">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-footnote text-charcoal-60">{footer}</p>}
     </section>
@@ -146,12 +146,12 @@ export function Row({
   const inner = (
     <div className="row-card flex min-h-[46px] items-center gap-3 rounded-[28px] border border-line p-4 active:bg-charcoal/5">
       {icon && <span className="grid h-6 w-6 shrink-0 place-items-center text-forest">{icon}</span>}
-      <div className="flex flex-1 items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <div className="min-w-0 flex-1">
           <div className={clsx("text-body", destructive && "text-[#2B2B2B]")}>{label}</div>
           {sub && <div className="text-subhead text-charcoal-60">{sub}</div>}
         </div>
-        {detail && <span className="text-body text-charcoal-60">{detail}</span>}
+        {detail && <span className="min-w-0 max-w-[60%] break-words text-right text-body text-charcoal-60 [overflow-wrap:anywhere]">{detail}</span>}
         {right}
         {(chevron ?? Boolean(href)) && <ChevronRight className="h-6 w-6 text-charcoal-30" strokeWidth={2.4} />}
       </div>

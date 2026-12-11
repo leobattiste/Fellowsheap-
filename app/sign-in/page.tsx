@@ -187,7 +187,7 @@ function SignIn() {
       <form className="mt-6 flex flex-col gap-5" onSubmit={(ev) => { ev.preventDefault(); submit(); }}>
         {mode === "up" && (
           <fieldset disabled={busy}>
-            <legend className="mb-2 text-body font-semibold">Are you a college student?</legend>
+            <legend className="mb-2 text-headline">Are you a college student?</legend>
             <div className="flex gap-6">
               {([true, false] as const).map((v) => (
                 <label key={String(v)} className="flex h-[46px] cursor-pointer items-center gap-2.5 text-body">

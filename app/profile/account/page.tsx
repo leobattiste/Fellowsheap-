@@ -68,12 +68,12 @@ function EditProfile() {
         {avatar && <button onClick={() => setAvatar(null)} className="mt-2 text-subhead text-charcoal-60 underline underline-offset-4">Remove photo</button>}
       </div>
 
-      <Group header="Profile" footer="Your name, username, photo and bio are public. Your school email is never shown.">
+      <Group header="Profile">
         <Field label="Name" value={name} onChange={(v) => setName(v.slice(0, 60))} />
         <Field label="Username" value={username} onChange={(v) => setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))} prefix="@" />
         {!userOk && <p className="px-4 text-footnote text-[#D92D20]">At least 3 characters: letters, numbers or _</p>}
         <label className="block rounded-[20px] border border-line p-4">
-          <span className="text-body">Bio</span>
+          <span className="text-headline">Bio</span>
           <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 500))} rows={4} placeholder="A little about you"
             className="mt-1 w-full resize-none bg-transparent text-body text-charcoal-60 outline-none focus:text-charcoal" />
           <span className="block text-right text-caption text-charcoal-60">{bio.length}/500</span>
@@ -99,12 +99,12 @@ function EditProfile() {
         <Field label="City" value={det.city ?? ""} onChange={(v) => upd({ city: v.slice(0, 60) })} placeholder="Orlando" />
         <Field label="State" value={det.state ?? ""} onChange={(v) => upd({ state: v.slice(0, 40) })} placeholder="Florida" />
         <label className="block rounded-[20px] border border-line p-4">
-          <span className="text-body">Career aspirations</span>
+          <span className="text-headline">Career aspirations</span>
           <textarea value={det.career ?? ""} onChange={(e) => upd({ career: e.target.value.slice(0, 200) })} rows={2} placeholder="What you hope to do after college"
             className="mt-1 w-full resize-none bg-transparent text-body text-charcoal-60 outline-none focus:text-charcoal" />
         </label>
         <div className="rounded-[20px] border border-line p-4">
-          <label htmlFor="interest" className="text-body">Interests</label>
+          <label htmlFor="interest" className="text-headline">Interests</label>
           {det.interests.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{det.interests.map((t) => (
             <span key={t} className="inline-flex h-9 items-center gap-1 rounded-full border border-line pl-3 pr-1.5 text-subhead">{t}
               <button type="button" aria-label={`Remove ${t}`} onClick={() => upd({ interests: det.interests.filter((x) => x !== t) })} className="grid h-7 w-7 place-items-center text-charcoal-60"><X className="h-4 w-4" /></button></span>))}</div>}
@@ -137,7 +137,7 @@ function EditProfile() {
 function Field({ label, value, onChange, prefix, placeholder }: { label: string; value: string; onChange: (v: string) => void; prefix?: string; placeholder?: string }) {
   return (
     <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
-      <span className="w-24 text-body">{label}</span>
+      <span className="w-24 text-headline">{label}</span>
       <span className="flex min-w-0 flex-1 items-center justify-end gap-0.5">
         {prefix && <span className="text-body text-charcoal-60">{prefix}</span>}
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
@@ -150,7 +150,7 @@ function Field({ label, value, onChange, prefix, placeholder }: { label: string;
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
     <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
-      <span className="w-24 text-body">{label}</span>
+      <span className="w-24 text-headline">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}
         className="min-w-0 flex-1 appearance-none bg-transparent text-right text-body text-charcoal-60 focus:text-charcoal focus:outline-none" style={{ textAlignLast: "right" }}>
         <option value="">Not set</option>
