@@ -139,7 +139,7 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <ScrollCarousel items={useCases as [string, string][]} header={<div><p className="text-[14px] text-charcoal-60">Use cases</p><h2 className={heading + " mt-2"}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Support can help students meet their everyday needs, overcome financial challenges and continue their education.</p></div>} />
+          <ScrollCarousel items={useCases as [string, string][]} header={<div><h2 className={heading}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Support can help students meet their everyday needs, overcome financial challenges and continue their education.</p></div>} />
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
