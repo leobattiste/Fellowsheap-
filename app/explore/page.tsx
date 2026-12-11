@@ -6,12 +6,14 @@ import { useApp } from "@/lib/store";
 import { Button, Sheet } from "@/components/ui";
 import { Search, SlidersHorizontal } from "@/components/hi";
 import { ServiceCard } from "@/components/service-card";
+import { LocationInput } from "@/components/location";
+import type { Place } from "@/lib/geo";
 import { CATEGORIES, SORTS, type DeliveryType, type PricingType } from "@/lib/services";
 import { DAYS, DAY_LABEL, browseServices, type Day, type Service } from "@/lib/services-api";
 
 type Sort = (typeof SORTS)[number][0];
-interface Filters { delivery: DeliveryType | ""; city: string; min: string; max: string; pricing: PricingType | ""; when: "" | "today" | "tomorrow" | Day; college: string; language: string; rating: number; sort: Sort }
-const NONE: Filters = { delivery: "", city: "", min: "", max: "", pricing: "", when: "", college: "", language: "", rating: 0, sort: "recommended" };
+interface Filters { delivery: DeliveryType | ""; place: Place | null; miles: number; min: string; max: string; pricing: PricingType | ""; when: "" | "today" | "tomorrow" | Day; college: string; language: string; rating: number; sort: Sort }
+const NONE: Filters = { delivery: "", place: null, miles: 25, min: "", max: "", pricing: "", when: "", college: "", language: "", rating: 0, sort: "recommended" };
 const dayOf = (offset: number) => DAYS[(new Date(Date.now() + offset * 864e5).getDay() + 6) % 7];
 const norm = (x: string) => x.toLowerCase().trim();
 
@@ -29,7 +31,9 @@ function Explore() {
   const [draft, setDraft] = useState<Filters>(NONE);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => { browseServices().then(setAll).catch((e) => { showToast((e as Error).message); setAll([]); }); }, [showToast]);
+  const near = f.place ? { lat: f.place.lat, lng: f.place.lng } : null;
+  const nearKey = near ? `${near.lat},${near.lng}` : "";
+  useEffect(() => { setAll(null); browseServices({ near }).then(setAll).catch((e) => { showToast((e as Error).message); setAll([]); }); }, [nearKey, showToast]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (c: string | null, s?: string | null) => {
     const u = new URLSearchParams(); if (c) u.set("c", c); if (s) u.set("s", s);
@@ -56,7 +60,7 @@ function Explore() {
       if (sub && s.subcategory !== sub) return false;
       if (words.length) { const hay = norm([s.title, s.description, s.subcategory, s.student?.name, s.student?.college, s.student?.major, CATEGORIES.find((c) => c.slug === s.category)?.name].join(" ")); if (!words.every((w) => hay.includes(w))) return false; }
       if (f.delivery && !s.delivery.includes(f.delivery)) return false;
-      if (f.city && !(s.delivery.includes("remote") && f.delivery !== "in_person") && !norm(`${s.city ?? ""} ${s.state ?? ""}`).includes(norm(f.city))) return false;
+      if (f.place && !(s.delivery.includes("remote") && f.delivery !== "in_person") && !(s.distanceMiles != null && s.distanceMiles <= f.miles + (s.radiusMiles ?? 0))) return false;
       if (s.priceCents < min || s.priceCents > max) return false;
       if (f.pricing && s.pricing !== f.pricing) return false;
       if (want && s.availability.days.length && !s.availability.days.includes(want)) return false;
@@ -65,10 +69,10 @@ function Explore() {
       if (f.rating && (s.rating ?? 0) < f.rating) return false;
       return true;
     });
-    const near = (s: Service) => (me.city && norm(s.city ?? "") === norm(me.city) ? 0 : s.delivery.includes("remote") ? 1 : 2);
+    const dist = (s: Service) => s.distanceMiles ?? (me.city && norm(s.city ?? "") === norm(me.city) ? 0 : s.delivery.includes("remote") ? 500 : 1000);
     const by: Record<Sort, (a: Service, b: Service) => number> = {
       recommended: (a, b) => (b.rating ?? 0) * Math.log2(2 + b.reviews) - (a.rating ?? 0) * Math.log2(2 + a.reviews),
-      nearest: (a, b) => near(a) - near(b),
+      nearest: (a, b) => dist(a) - dist(b),
       price: (a, b) => a.priceCents - b.priceCents,
       rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
       new: (a, b) => b.createdAt.localeCompare(a.createdAt),
@@ -76,7 +80,7 @@ function Explore() {
     return [...list].sort(by[f.sort]);
   }, [all, q, f, cat, sub, me.city]);
 
-  const active = (Object.keys(NONE) as (keyof Filters)[]).filter((k) => k !== "sort" && f[k] !== NONE[k]).length + (f.sort !== "recommended" ? 1 : 0);
+  const active = (Object.keys(NONE) as (keyof Filters)[]).filter((k) => k !== "sort" && k !== "miles" && f[k] !== NONE[k]).length + (f.sort !== "recommended" ? 1 : 0);
   const chip = (on: boolean) => clsx("pressable inline-flex h-[40px] shrink-0 items-center rounded-full border px-4 text-body", on ? "border-forest bg-forest text-cream" : "border-line");
 
   return (
@@ -117,7 +121,7 @@ function Explore() {
         </div>
       ) : (
         <>
-          <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "service" : "services"}</p>
+          <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "service" : "services"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""}</p>
           <div className="mt-2 grid gap-2.5 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{results.map((s) => <ServiceCard key={s.id} s={s} />)}</div>
         </>
       )}
@@ -125,7 +129,10 @@ function Explore() {
       <Sheet open={open} onClose={() => setOpen(false)} title="Filters" detent="large">
         <div className="space-y-6 px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
           <FilterRow label="Service type">{([["", "Any"], ["in_person", "In person"], ["remote", "Remote"]] as const).map(([v, l]) => <button key={l} type="button" className={chip(draft.delivery === v)} onClick={() => setDraft({ ...draft, delivery: v })}>{l}</button>)}</FilterRow>
-          <FilterRow label="Location"><input value={draft.city} onChange={(e) => setDraft({ ...draft, city: e.target.value })} placeholder="City or state" className="h-[46px] w-full rounded-full border border-line px-4 text-body focus:outline-none" /></FilterRow>
+          <FilterRow label="Location">
+            <div className="w-full"><LocationInput value={draft.place?.label ?? ""} placeholder="City, address or campus" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} /></div>
+            {draft.place && [5, 10, 25, 50].map((m) => <button key={m} type="button" className={chip(draft.miles === m)} onClick={() => setDraft({ ...draft, miles: m })}>Within {m} mi</button>)}
+          </FilterRow>
           <FilterRow label="Price">
             <div className="flex w-full items-center gap-2">
               <input inputMode="decimal" value={draft.min} onChange={(e) => setDraft({ ...draft, min: e.target.value.replace(/[^0-9.]/g, "") })} placeholder="Min $" aria-label="Minimum price" className="h-[46px] min-w-0 flex-1 rounded-full border border-line px-4 text-body focus:outline-none" />
@@ -153,5 +160,5 @@ function Explore() {
 }
 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return <fieldset><legend className="mb-2 text-headline">{label}</legend><div className="flex flex-wrap gap-2">{children}</div></fieldset>;
+  return <fieldset className="min-w-0"><legend className="mb-2 text-headline">{label}</legend><div className="flex flex-wrap gap-2">{children}</div></fieldset>;
 }

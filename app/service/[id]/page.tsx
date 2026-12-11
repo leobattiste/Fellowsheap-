@@ -8,6 +8,8 @@ import { Button, Portrait, Sheet } from "@/components/ui";
 import { categoryOf, DELIVERY, type DeliveryType } from "@/lib/services";
 import { availabilityLabel, getService, priceLabel, type ServiceDetail } from "@/lib/services-api";
 import { requestBooking, totalFor } from "@/lib/bookings-api";
+import dynamic from "next/dynamic";
+const AreaMap = dynamic(() => import("@/components/area-map").then((m) => m.AreaMap), { ssr: false, loading: () => <div className="aspect-[16/9] w-full animate-pulse rounded-[20px] bg-cream-200" /> });
 
 const usd = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
 
@@ -54,6 +56,12 @@ export default function ServicePage({ params }: { params: Promise<{ id: string }
             <h2 className="text-title3 font-semibold">About this service</h2>
             <p className="mt-2 whitespace-pre-line text-body">{s.description}</p>
             <dl className="mt-6 space-y-4">{facts.map(([k, v]) => <div key={k}><dt className="text-subhead text-charcoal-60">{k}</dt><dd className="mt-0.5 text-body">{v}</dd></div>)}</dl>
+            {s.delivery.includes("in_person") && s.lat != null && s.lng != null && (
+              <div className="mt-6">
+                <AreaMap lat={s.lat} lng={s.lng} miles={s.radiusMiles ?? 5} className="aspect-[16/9] w-full overflow-hidden rounded-[20px] border border-line" />
+                <p className="mt-2 text-subhead text-charcoal-60">Approximate area {st?.name.split(" ")[0]} covers. The exact meeting place is agreed after booking.</p>
+              </div>
+            )}
             {s.category === "companionship" && <p className="mt-6 text-subhead text-charcoal-60">Companionship is strictly platonic and meets in public places or online.</p>}
             <p className="mt-6 text-subhead text-charcoal-60"><Link href="/legal/safety" className="underline underline-offset-4">Safety tips</Link>{!mine && signedIn && <> · <button type="button" onClick={() => setReport(true)} className="underline underline-offset-4">Report this service</button></>}</p>
           </section>

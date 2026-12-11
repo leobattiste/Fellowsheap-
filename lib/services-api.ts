@@ -1,6 +1,7 @@
 "use client";
 import { errText, getSupabase } from "./supabase";
 import type { DeliveryType, PricingType } from "./services";
+import { fuzz } from "./geo";
 
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export type Day = (typeof DAYS)[number];
@@ -26,6 +27,10 @@ export interface Service {
   city: string | null;
   state: string | null;
   radiusMiles: number | null;
+  lat: number | null;
+  lng: number | null;
+  /** Miles from the searcher, when a location was given. */
+  distanceMiles?: number | null;
   availability: Availability;
   photos: string[];
   status: ServiceStatus;
@@ -38,7 +43,7 @@ export interface Service {
 export interface ServiceReview { rating: number; body: string; createdAt: string; author: string }
 export interface ServiceDetail extends Service { reviewList: ServiceReview[] }
 
-export type ServiceInput = Pick<Service, "category" | "subcategory" | "title" | "description" | "delivery" | "pricing" | "priceCents" | "city" | "state" | "radiusMiles" | "availability" | "photos">;
+export type ServiceInput = Pick<Service, "category" | "subcategory" | "title" | "description" | "delivery" | "pricing" | "priceCents" | "city" | "state" | "radiusMiles" | "lat" | "lng" | "availability" | "photos">;
 
 type Row = Record<string, unknown>;
 const toService = (r: Row): Service => {
@@ -48,7 +53,8 @@ const toService = (r: Row): Service => {
     id: String(r.id), studentId: String(r.student_id), category: String(r.category), subcategory: (r.subcategory as string) ?? null,
     title: String(r.title), description: String(r.description ?? ""), delivery: (r.delivery as DeliveryType[]) ?? ["in_person"],
     pricing: (r.pricing as PricingType) ?? "hourly", priceCents: Number(r.price_cents ?? 0), city: (r.city as string) ?? null, state: (r.state as string) ?? null,
-    radiusMiles: (r.radius_miles as number) ?? null, availability: { days: av.days ?? [], times: av.times ?? [], note: av.note ?? "" },
+    radiusMiles: (r.radius_miles as number) ?? null, lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
+    distanceMiles: r.distance_miles == null ? null : Number(r.distance_miles), availability: { days: av.days ?? [], times: av.times ?? [], note: av.note ?? "" },
     photos: (r.photos as string[]) ?? [], status: (r.status as ServiceStatus) ?? "active", createdAt: String(r.created_at ?? new Date().toISOString()),
     student: st ? { id: String(st.id), name: String(st.name ?? ""), username: String(st.username ?? ""), avatarUrl: (st.avatar_url as string) ?? null,
       college: (st.college as string) ?? null, major: (st.major as string) ?? null, languages: (st.languages as string[]) ?? [] } : null,
@@ -69,7 +75,7 @@ export const availabilityLabel = (a: Availability) => {
 };
 
 /* ---------- preview (demo) storage ---------- */
-const KEY = "racs:services:v1";
+const KEY = "racs:services:v2";
 const demoStudents: ServiceStudent[] = [
   { id: "u-nancy", name: "Nancy Jose", username: "nancy10", avatarUrl: null, college: "University of Central Florida", major: "Nursing", languages: ["English", "Spanish"] },
   { id: "u-jaylen", name: "Jaylen Brooks", username: "jaylen", avatarUrl: null, college: "Valencia College", major: "Computer Science", languages: ["English"] },
@@ -78,15 +84,15 @@ const demoStudents: ServiceStudent[] = [
 const av = (days: Day[], times: TimeOfDay[]): Availability => ({ days, times, note: "" });
 const seed = (): Service[] => {
   const base = { photos: [], status: "active" as ServiceStatus, radiusMiles: 15, rating: 4.9, reviews: 12, jobs: 31, createdAt: "2026-12-01T12:00:00Z" };
-  const mk = (id: string, st: ServiceStudent, o: Partial<Service>): Service => ({ ...base, id, studentId: st.id, student: st, subcategory: null, description: "", delivery: ["in_person"], pricing: "hourly", priceCents: 2000, city: "Orlando", state: "FL", availability: av(["sat", "sun"], ["morning", "afternoon"]), category: "other", title: "", ...o });
+  const mk = (id: string, st: ServiceStudent, o: Partial<Service>): Service => ({ ...base, lat: 28.6, lng: -81.2, id, studentId: st.id, student: st, subcategory: null, description: "", delivery: ["in_person"], pricing: "hourly", priceCents: 2000, city: "Orlando", state: "FL", availability: av(["sat", "sun"], ["morning", "afternoon"]), category: "other", title: "", ...o });
   const [n, j, a] = demoStudents;
   return [
     mk("s-1", n, { category: "moving", subcategory: "Dorm room moving", title: "Dorm and apartment moving help", priceCents: 2500, description: "I can lift, pack and load. Bring a truck or I'll meet you there. Two-hour minimum for moves." }),
     mk("s-2", n, { category: "pets", subcategory: "Dog walking", title: "Dog walking near UCF", priceCents: 1800, availability: av(["mon", "tue", "wed", "thu", "fri"], ["morning", "evening"]), description: "Grew up with three dogs. Happy to walk, feed and send photos." }),
-    mk("s-3", j, { category: "tech", subcategory: "Computer troubleshooting", title: "Fix slow laptops and set up new ones", priceCents: 3000, delivery: ["in_person", "remote"], rating: 5, reviews: 8, jobs: 14, description: "Windows and Mac. Cleanup, backups, printer and Wi-Fi setup." }),
+    mk("s-3", j, { lat: 28.54, lng: -81.38, category: "tech", subcategory: "Computer troubleshooting", title: "Fix slow laptops and set up new ones", priceCents: 3000, delivery: ["in_person", "remote"], rating: 5, reviews: 8, jobs: 14, description: "Windows and Mac. Cleanup, backups, printer and Wi-Fi setup." }),
     mk("s-4", j, { category: "education", subcategory: "Academic tutoring", title: "Intro programming and math tutoring", priceCents: 2800, delivery: ["remote"], rating: 5, reviews: 8, jobs: 14, availability: av(["mon", "wed", "thu"], ["evening"]), description: "Python, Java, Calculus I and II. I explain, you do the work." }),
     mk("s-5", a, { category: "design", subcategory: "Logo design", title: "Simple logos for small businesses", pricing: "fixed", priceCents: 12000, delivery: ["remote"], rating: 4.8, reviews: 5, jobs: 9, availability: av(["mon", "tue", "wed", "thu", "fri", "sat", "sun"], []), description: "Three directions, two rounds of changes, files for print and web." }),
-    mk("s-6", a, { category: "companionship", subcategory: "Exploring & sightseeing", title: "Show you around Winter Park", priceCents: 2000, rating: 4.8, reviews: 5, jobs: 9, description: "Museums, the lakes and the best coffee. Public places, daytime." }),
+    mk("s-6", a, { lat: 28.6, lng: -81.35, category: "companionship", subcategory: "Exploring & sightseeing", title: "Show you around Winter Park", priceCents: 2000, rating: 4.8, reviews: 5, jobs: 9, description: "Museums, the lakes and the best coffee. Public places, daytime." }),
   ];
 };
 const loadDemo = (): Service[] => {
@@ -96,9 +102,21 @@ const loadDemo = (): Service[] => {
 const saveDemo = (s: Service[]) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };
 
 /* ---------- API ---------- */
-export async function browseServices(opts: { category?: string | null; studentId?: string | null } = {}): Promise<Service[]> {
+export const milesBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const R = 3958.8, r = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)) * 10) / 10;
+};
+
+export async function browseServices(opts: { category?: string | null; studentId?: string | null; near?: { lat: number; lng: number } | null } = {}): Promise<Service[]> {
   const sb = getSupabase();
-  if (!sb) return loadDemo().filter((s) => (opts.studentId ? s.studentId === opts.studentId : s.status === "active") && (!opts.category || s.category === opts.category));
+  if (!sb) return loadDemo().filter((s) => (opts.studentId ? s.studentId === opts.studentId : s.status === "active") && (!opts.category || s.category === opts.category))
+    .map((s) => ({ ...s, distanceMiles: opts.near && s.lat != null && s.lng != null ? milesBetween(opts.near, { lat: s.lat, lng: s.lng }) : null }));
+  if (opts.near && !opts.studentId) {
+    const { data, error } = await sb.rpc("browse_services_near", { p_lat: opts.near.lat, p_lng: opts.near.lng, p_miles: null, p_category: opts.category ?? null });
+    if (error) throw new Error(errText(error));
+    return ((data as Row[]) ?? []).map(toService);
+  }
   const { data, error } = await sb.rpc("browse_services", { p_category: opts.category ?? null, p_student: opts.studentId ?? null });
   if (error) throw new Error(errText(error));
   return ((data as Row[]) ?? []).map(toService);
@@ -125,7 +143,8 @@ export async function saveService(me: ServiceStudent, input: ServiceInput, opts:
   const row = {
     category: input.category, subcategory: input.subcategory, title: input.title.trim(), description: input.description.trim(),
     delivery: input.delivery, pricing: input.pricing, price_cents: input.priceCents, city: input.city?.trim() || null, state: input.state?.trim() || null,
-    radius_miles: input.delivery.includes("in_person") ? input.radiusMiles : null, availability: input.availability, photos: input.photos, status, updated_at: new Date().toISOString(),
+    radius_miles: input.delivery.includes("in_person") ? input.radiusMiles : null,
+    lat: input.delivery.includes("in_person") && input.lat != null ? fuzz(input.lat) : null, lng: input.delivery.includes("in_person") && input.lng != null ? fuzz(input.lng) : null, availability: input.availability, photos: input.photos, status, updated_at: new Date().toISOString(),
   };
   const sb = getSupabase();
   if (!sb) {

@@ -307,3 +307,5 @@ Profile detail subheadings such as Major, Degree, Location, Interests and link l
 - Menu: Explore, Bookings, Your services, Messages, Settings, About, FAQs. Header nav: Explore, Bookings, Messages. Fundraising pages are removed and redirect.
 
 - Fees: no booking or platform fee; students keep the full booking amount. Students pay a one-time application fee to offer services (amount and flow TBD).
+
+- Location: `components/location.tsx` (LocationInput: pill field with place suggestions + round "Use my location" button; useMyLocation) backed by `/api/geo` (Geoapify when GEOAPIFY_API_KEY is set, Nominatim otherwise). Services store a point rounded to 2 decimals; `browse_services_near` (PostGIS) adds distance. Explore filter: location + Within 5/10/25/50 mi; cards show "X mi away" or city, plus Remote. Service page shows `AreaMap` (MapLibre, circle of the travel radius, never a pin; Geoapify tiles with NEXT_PUBLIC_GEOAPIFY_KEY, OSM tiles otherwise).
