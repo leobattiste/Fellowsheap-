@@ -4,9 +4,9 @@ import { AppProvider } from "@/lib/store";
 import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
-  title: "Fellowsheap: help college students afford the essentials",
-  description: "Fundraising for college students who need help with everyday necessities like groceries, rent, books and transportation.",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Fellowsheap" },
+  title: "Rent a College Student",
+  description: "Hire verified college students for everyday help, skills and companionship.",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "racs" },
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };

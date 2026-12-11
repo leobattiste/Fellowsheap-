@@ -69,7 +69,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="header-inner flex items-center justify-between px-4">
           <div className="flex items-center gap-8">
             <Link href="/explore" className="flex items-center" aria-label="Fellowsheap home">
-              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</span>
+              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>racs</span>
             </Link>
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
               {[{ href: "/explore", label: "Donate" }, { href: "/fundraise", label: "Fundraise" }, ...(signedIn ? [{ href: "/messages", label: "Messages" }] : [])].map((l) => {

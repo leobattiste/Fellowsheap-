@@ -7,6 +7,7 @@ import { Hero04 } from "@/components/ui/hero-04";
 import { ScrollCarousel } from "@/components/ui/scroll-carousel";
 import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual, VisualPanel, StudentJourneyVisual, DonorJourneyVisual } from "@/components/ui/feature-ui-row";
 import { Plus, ChevronRight } from "@/components/hi";
+import { CATEGORIES } from "@/lib/services";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
@@ -14,42 +15,32 @@ const button = "pressable inline-flex min-h-[46px] items-center justify-center r
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
-  { name: "Campaigns", visual: <CampaignVisual />, description: "Discover campaigns from college students, learn about their stories, contribute toward their everyday needs, save campaigns for later and stay informed through fundraising updates." },
-  { name: "Messages", visual: <MessagesVisual />, description: "Connect privately with students, offer words of encouragement, share advice and provide meaningful support beyond financial contributions." },
-  { name: "Profiles", visual: <ProfileVisual />, description: "Explore student profiles, learn about their educational journeys, follow their progress and stay connected with the people you support." },
+  { name: "Services", visual: <CampaignVisual />, description: "Browse services from verified college students, from moving help and pet care to tutoring, design and companionship. Compare prices, availability and reviews before you book." },
+  { name: "Messages", visual: <MessagesVisual />, description: "Talk with a student before and after you book: share details, agree on times and keep everything about the job in one place." },
+  { name: "Profiles", visual: <ProfileVisual />, description: "See who you're hiring: their school, major, skills, languages, reviews and the services they offer." },
 ];
-const useCases = [
-  ["Food and groceries", "Help students afford everyday meals and groceries while attending college."],
-  ["Housing and utilities", "Help students cover rent, electricity and other essential living expenses."],
-  ["Books and school supplies", "Support the purchase of textbooks, course materials and classroom essentials."],
-  ["Transportation", "Help students afford gas, public transportation and commuting expenses."],
-  ["Technology", "Help students access laptops, software and equipment needed for their education."],
-  ["Health and personal care", "Support students with healthcare expenses, hygiene products and personal necessities."],
-  ["Tuition and fees", "Help students cover outstanding educational expenses and enrollment costs."],
-  ["Mentorship and encouragement", "Share advice, professional guidance and words of encouragement with students."],
-];
+const useCases = CATEGORIES.filter((c) => c.slug !== "other").map((c) => [c.name, c.subs.slice(0, 4).join(", ") + (c.subs.length > 4 ? " and more." : ".")]);
 const journeys = [
   { name: "For students", steps: [
     ["Create your profile", "Sign up for free and verify your school email address."],
-    ["Start a campaign", "Tell your story, explain your needs and set a fundraising goal."],
-    ["Receive funds", "Receive financial support directly with no platform fees."],
+    ["List your services", "Choose what you offer, set your price and when you're available."],
+    ["Get booked and paid", "Accept requests, do the job and get paid to your bank."],
   ] },
-  { name: "For supporters", steps: [
-    ["Explore campaigns", "Discover students, read their stories and learn about their needs."],
-    ["Give support", "Contribute toward the everyday necessities of a student of your choice."],
-    ["Stay updated", "Follow students and keep up with their progress throughout their educational journeys."],
+  { name: "For clients", steps: [
+    ["Find a student", "Browse by category, location, price, availability and reviews."],
+    ["Book and pay", "Send a request. You pay when the student accepts, and the money is held until the job is done."],
+    ["Review", "Mark the job complete and leave a review to help others."],
   ] },
 ];
 const faqs = [
-  ["What is Fellowsheap?", "A platform for college students to raise money for everyday necessities and connect with people who want to support them."],
-  ["Who can start a campaign?", "College students aged 18 or older who meet our school-email verification requirements can submit campaigns for their own essential needs."],
-  ["What can students raise money for?", "Food, housing, utilities, transportation, tuition and fees, school supplies, technology, healthcare, personal care, clothing, childcare and other essential needs."],
-  ["When can I donate?", "Donations aren't open yet. Join the launch list and we'll email you when giving opens. We haven't announced a launch date."],
-  ["How are campaigns reviewed?", "Students confirm access to their school email before submitting a campaign. Fellowsheap reviews campaigns before publication to check that they meet our fundraising guidelines. School-email verification does not independently confirm current enrollment or guarantee how funds will be used."],
-  ["Where does my donation go, and what fees apply?", "When giving opens, payments will be handled by Stripe through the student's connected account. Students must complete Stripe's payout requirements. Fellowsheap does not charge students a platform fee; standard payment processing fees apply. Donors may choose to leave an optional tip to support Fellowsheap."],
-  ["Can I donate anonymously?", "Yes. When giving opens, you can choose to keep your identity private from the public."],
-  ["Can I support students without donating?", "Once the platform launches, you can share campaigns, follow students and send encouragement through private messages, subject to their preferences."],
-  ["Are contributions tax-deductible?", "No. Contributions are personal gifts to students, not tax-deductible charitable donations."],
+  ["What is Rent a College Student?", "A marketplace where you can hire verified college students for everyday help, skills and companionship, and where students earn money on their own schedule."],
+  ["Who can offer services?", "College students aged 18 or older who verify a school email address. Students can offer services in more than one category."],
+  ["What can I hire a student for?", "Companionship, home and yard help, errands, moving, pet care, tutoring and lessons, tech help, design, photography and video, writing, development, admin work and events. Anything else can be listed under Other and is reviewed first."],
+  ["Is companionship really platonic?", "Yes. Companionship is strictly non-sexual and meets in public places or online. Anything else breaks our rules and gets the account removed."],
+  ["What isn't allowed?", "Anything illegal or sexual, regulated or dangerous work, and academic dishonesty such as doing someone's graded assignments or exams."],
+  ["How does payment work?", "You pay through Stripe when the student accepts your request. The money is held until you mark the job complete, then paid to the student minus a platform fee."],
+  ["Can I cancel?", "Yes, before the job starts. If you've already paid, the payment is refunded."],
+  ["When does it launch?", "We haven't announced a launch date. Join the launch list and we'll email you when booking opens."],
 ];
 
 export function Landing() {
@@ -81,7 +72,7 @@ export function Landing() {
         return;
       }
       setState("success");
-      setFeedback("You're on the list. We'll email you when giving opens.");
+      setFeedback("You're on the list. We'll email you when booking opens.");
     } catch {
       setState("error");
       setFeedback("We couldn't save your email. Please check your connection and try again.");
@@ -89,7 +80,7 @@ export function Landing() {
   }
 
   const footerLinks: { title: string; links: [string, string][] }[] = [
-    { title: "Fellowsheap", links: [["How it works", "/#how-it-works"], ["Explore campaigns", "/explore"], ["Start a campaign", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/explore" : "/sign-in"]] },
+    { title: "Rent a College Student", links: [["How it works", "/#how-it-works"], ["Explore services", "/explore"], ["Offer a service", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/explore" : "/sign-in"]] },
     { title: "Support", links: [["Help", "/help"], ["Guidelines", "/legal/guidelines"]] },
     { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"]] },
   ];
@@ -99,7 +90,7 @@ export function Landing() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
         <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3"}>
-          <Link href="/" aria-label="Fellowsheap home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link>
+          <Link href="/" aria-label="Rent a College Student home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>racs</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
             <a href="#how-it-works" className="hidden text-[18px] hover:underline sm:inline">How it works</a>
             <Link href={signedIn ? "/explore" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-[18px] text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
@@ -108,11 +99,11 @@ export function Landing() {
       </header>
       <main id="main-content">
         <Hero04
-          title="Provide support to college students."
-          description="Help cover groceries, rent and books, so college students have more room to focus on their education."
+          title="Rent a college student."
+          description="Hire verified college students for errands, moving, tutoring, design, pet care, companionship and more, and help them earn on their own schedule."
           primaryImage={photo}
           secondaryImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=85"
-          primaryAlt="College students holding books together on campus"
+          primaryAlt="College students together on campus"
           secondaryAlt="Students gathered around a table"
           animation="subtle"
           primaryCTA={{ ctaEnabled: true, text: "Get early access", link: "#launch-signup", variant: "default" }}
@@ -121,11 +112,11 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-[12px] font-normal leading-4 text-charcoal-60">Why Fellowsheap?</p>
-              <h2 className={heading}>Everyday expenses shouldn&apos;t stand in the way of education.</h2>
+              <p className="mb-2 text-[12px] font-normal leading-4 text-charcoal-60">Why Rent a College Student?</p>
+              <h2 className={heading}>Real help from students who need the work.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
-              <p>From groceries and housing to books and transportation, everyday expenses can make pursuing an education difficult. Fellowsheap gives students a place to seek support, easing financial pressures so they can focus on their studies.</p>
+              <p>College students have skills, energy and flexible hours, and most need to earn money around their classes. Rent a College Student lets you hire them for the things you need done, and every booking helps a student pay for school and everyday life.</p>
             </div>
           </div>
         </section>
@@ -139,11 +130,11 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <ScrollCarousel items={useCases as [string, string][]} header={<div><h2 className={heading}>The many ways you can help.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Support can help students meet their everyday needs, overcome financial challenges and continue their education.</p></div>} />
+          <ScrollCarousel items={useCases as [string, string][]} header={<div><h2 className={heading}>What you can hire a student for.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Fourteen categories, from everyday help to professional skills. Students can offer services in as many as they like.</p></div>} />
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simpler way to give and receive support.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Fellowsheap connects students seeking financial assistance with people who want to support their education.</p></div>
+          <div><p className="text-[14px] text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simple way to hire and get hired.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Students list what they offer. Clients book, pay safely in the app and leave a review when the job is done.</p></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
             <div className="grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-14">
             {journeys.map(({ name, steps }, i) => (
@@ -172,10 +163,10 @@ export function Landing() {
       <footer className="mt-12 border-t border-line sm:mt-16">
         <div className={wrap + " grid gap-12 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16"}>
           <div className="max-w-[480px]">
-            <Link href="/" className="inline-block text-[34px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>Fellowsheap</Link>
-            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Fundraising for college students&apos; everyday needs.</p>
+            <Link href="/" aria-label="Rent a College Student home" className="inline-block text-[34px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>racs</Link>
+            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Rent a College Student: hire verified college students for everyday help and skills.</p>
             <h2 className="mt-8 text-[20px] font-semibold tracking-[-0.02em]">Get launch updates</h2>
-            <p className="mt-1 text-[16px] leading-[1.6] text-charcoal-60">Hear when giving opens. No spam.</p>
+            <p className="mt-1 text-[16px] leading-[1.6] text-charcoal-60">Hear when booking opens. No spam.</p>
             <div className="mt-4">
                         <form id="launch-signup" onSubmit={submit} className="mt-4 w-full scroll-mt-6" aria-busy={state === "loading"}>
               <label htmlFor="launch-email" className="sr-only">Email address</label>
@@ -202,7 +193,7 @@ export function Landing() {
         </div>
         <div className="border-t border-line">
           <div className={wrap + " flex flex-col gap-2 pb-[calc(24px+var(--safe-bottom))] pt-6 text-[14px] text-charcoal-60 sm:flex-row sm:justify-between"}>
-            <p>© 2026 Fellowsheap</p>
+            <p>© 2026 Rent a College Student</p>
             <p>Made for college students</p>
           </div>
         </div>

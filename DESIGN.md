@@ -280,3 +280,9 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 - "Why Fellowsheap?" label is 12px gray.
 
 - Landing: the "Be among the first students" block is gone. Footer (top border): left column has the logo (34px), a one-line description, and "Get launch updates" with the email form; right side has three link groups (Fellowsheap, Support, Legal) with 14px gray headings and 16px links, 3 columns on sm+ and 2 on phones. Bottom bar (border-top, 14px gray): © 2026 Fellowsheap and "Made for college students".
+
+## Rent a College Student (pivot, Dec 2026)
+- Product name "Rent a College Student"; logo text "racs" in Sunshiney everywhere the logo appears (header, landing, footer, welcome).
+- Service catalog lives in `lib/services.ts` (14 categories plus Other, with subcategories). Categories are separate from delivery (in person/remote), pricing (hourly/fixed) and availability. Only subcategories with active providers should show in browse.
+- Database: `services`, `service_bookings`, `service_reviews` plus `profiles.languages`; booking writes go through `request_booking`, `respond_booking`, `leave_review`. Old companionship-era `bookings`/`reviews` tables are untouched and unused.
+- Landing copy is about hiring students; feature mocks show a service card (Book Nancy), a booking chat and a profile with Book; How it works is "For students" / "For clients".

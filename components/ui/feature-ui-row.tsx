@@ -49,26 +49,24 @@ const rise = (on: boolean, delay = 0, y = 40) => ({
 
 export function CampaignVisual() {
   const { ref, on } = useShow();
-  const rows = [["Groceries", "$180"], ["Textbooks", "$240"], ["Bus pass", "$80"]];
+  const rows = [["Moving & Lifting", "$25/hr"], ["Pet Care", "$18/hr"], ["Design & Creative", "$40 fixed"]];
   return (
     <div ref={ref} className="relative mt-16 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-16 z-10 rounded-[16px] border border-line bg-cream px-5 py-3.5 md:-right-12">
-        <div className="font-semibold"><Odometer value={420} size={36} run={on} prefix="$" /></div>
-        <p className="mt-0.5 text-[14px] text-charcoal-60">raised of $500</p>
+        <div className="font-semibold"><Odometer value={48} size={36} run={on} /></div>
+        <p className="mt-0.5 text-[14px] text-charcoal-60">jobs done, 4.9 average</p>
       </motion.div>
       <motion.div {...rise(on)} className="rounded-[20px] border border-line bg-cream p-5">
-        <p className="text-[18px] font-semibold">Finals week essentials</p>
-        <p className="text-[14px] text-charcoal-60">Nancy, nursing student</p>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-cream-200">
-          <motion.div className="h-full rounded-full bg-money" style={{ transformOrigin: "left" }} initial={{ scaleX: 0 }} animate={on ? { scaleX: 0.84 } : {}} transition={{ duration: 1.4, ease, delay: 0.5 }} />
-        </div>
-        <ul className="mt-4">
+        <p className="text-[18px] font-semibold">Nancy Jose</p>
+        <p className="text-[14px] text-charcoal-60">Nursing, UCF · Orlando, FL</p>
+        <ul className="mt-3">
           {rows.map(([l, v], i) => (
             <motion.li key={l} {...rise(on, 0.4 + i * 0.1, 12)} className="flex items-center justify-between border-t border-line py-2.5 text-[16px]">
-              <span className="text-charcoal-60">{l}</span><span>{v}</span>
+              <span>{l}</span><span className="text-charcoal-60">{v}</span>
             </motion.li>
           ))}
         </ul>
+        <motion.div {...rise(on, 0.8, 10)} className="mt-3 flex h-[46px] items-center justify-center rounded-full bg-forest text-[16px] text-cream">Book Nancy</motion.div>
       </motion.div>
     </div>
   );
@@ -91,7 +89,7 @@ export function MessagesVisual() {
         <div><p className="text-[16px] font-semibold leading-5">Leo</p><p className="text-[14px] text-charcoal-60">{step === 2 ? "typing…" : "In this chat now"}</p></div>
       </div>
       <div className="mt-3 flex min-h-[176px] flex-col gap-2">
-        {step >= 1 && <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "self-end bg-forest text-cream")}>Good luck on your exams this week!</motion.p>}
+        {step >= 1 && <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "self-end bg-forest text-cream")}>Can you help me move a couch Saturday?</motion.p>}
         {step === 2 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-[36px] items-center gap-1 self-start rounded-[20px] border border-line px-4">
             <span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" /><span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" /><span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" />
@@ -99,7 +97,7 @@ export function MessagesVisual() {
         )}
         {step >= 3 && (
           <div className="flex flex-col items-start">
-            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "border border-line")}>Thank you! That means a lot.</motion.p>
+            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "border border-line")}>Sure! 10am works. See you then.</motion.p>
             {step >= 4 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.5, duration: 0.5 }} className="-mt-1.5 ml-2 flex h-7 items-center rounded-full border border-line bg-cream px-2 text-[14px]">❤️</motion.span>}
           </div>
         )}
@@ -127,14 +125,14 @@ export function ProfileVisual() {
           <p className="text-[14px] text-charcoal-60">@nancy10</p>
         </div>
       </div>
-      <p className="mt-3 text-[16px] text-charcoal-60">Second-year nursing student working toward my RN.</p>
+      <p className="mt-3 text-[16px] text-charcoal-60">Nursing junior at UCF. Moving help, pet care and design.</p>
       <div className="mt-4 grid grid-cols-3 border-y border-line py-3 text-center">
-        {[[3, "Campaigns"], [57, "Supporters"], [12, "Updates"]].map(([n, l]) => (
+        {[[3, "Services"], [48, "Jobs"], [4, "Languages"]].map(([n, l]) => (
           <div key={l as string}><div className="font-semibold"><Odometer value={n as number} size={22} run={on} /></div><p className="text-[14px] text-charcoal-60">{l}</p></div>
         ))}
       </div>
       <motion.div layout className={clsx("mt-4 flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", following ? "border-line text-charcoal" : "border-forest bg-forest text-cream")}>
-        {following ? "Following" : "Follow"}
+        {following ? "Requested" : "Book"}
       </motion.div>
     </motion.div>
   );
@@ -171,8 +169,8 @@ export function StudentJourneyVisual() {
         {step ? "Live" : "Draft"}
       </motion.div>
       <motion.div {...rise(on)} className="rounded-[20px] border border-line bg-cream p-5">
-        <p className="text-[18px] font-semibold">Finals week essentials</p>
-        <p className="text-[14px] text-charcoal-60">Nancy Jose, nursing student</p>
+        <p className="text-[18px] font-semibold">Nancy Jose</p>
+        <p className="text-[14px] text-charcoal-60">@nancy10</p>
         <ul className="mt-3">
           {rows.map(([l, v], i) => (
             <motion.li key={l} {...rise(on, 0.35 + i * 0.09, 12)} className="flex items-center justify-between gap-3 border-t border-line py-2.5 text-[16px]">
@@ -189,24 +187,22 @@ export function StudentJourneyVisual() {
 export function DonorJourneyVisual() {
   const { ref, on, reduce } = useShow();
   const step = useSteps(on, reduce, [1100, 2200, 3200]);
-  const amounts = [10, 25, 50];
+  const hours = [1, 2, 3];
   return (
     <motion.div ref={ref} {...rise(on)} className="w-[min(380px,78vw)] rounded-[20px] border border-line bg-cream p-5">
-      <p className="text-[18px] font-semibold">Support Nancy</p>
-      <p className="text-[14px] text-charcoal-60">Finals week essentials</p>
+      <p className="text-[18px] font-semibold">Moving help</p>
+      <p className="text-[14px] text-charcoal-60">Nancy Jose · $25/hr</p>
       <div className="mt-4 grid grid-cols-3 gap-2">
-        {amounts.map((a) => (
-          <span key={a} className={clsx("flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", step >= 1 && a === 25 ? "border-forest bg-forest text-cream" : "border-line")}>${a}</span>
+        {hours.map((h) => (
+          <span key={h} className={clsx("flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", step >= 1 && h === 2 ? "border-forest bg-forest text-cream" : "border-line")}>{h} hr</span>
         ))}
       </div>
       <div className="mt-3 flex h-[46px] items-center justify-between rounded-full border border-line px-4 text-[16px]">
-        <span>Give anonymously</span>
-        <span className={clsx("relative h-6 w-10 rounded-full transition-colors duration-300", step >= 2 ? "bg-forest" : "bg-cream-200")}>
-          <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full border border-line bg-cream transition-all duration-300", step >= 2 ? "left-[18px]" : "left-0.5")} />
-        </span>
+        <span>Saturday, 10:00 AM</span>
+        <span className={clsx("text-charcoal-60 transition-opacity duration-300", step >= 2 ? "opacity-100" : "opacity-0")}>Accepted</span>
       </div>
       <div className={clsx("mt-3 flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", step >= 3 ? "border-line text-charcoal" : "border-forest bg-forest text-cream")}>
-        {step >= 3 ? "Thank you for your support" : `Donate${step >= 1 ? " $25" : ""}`}
+        {step >= 3 ? "Paid, held until the job is done" : `Request${step >= 1 ? " · $50" : ""}`}
       </div>
     </motion.div>
   );
