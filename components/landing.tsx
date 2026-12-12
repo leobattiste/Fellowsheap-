@@ -19,7 +19,7 @@ const features = [
   { name: "Messages", visual: <MessagesVisual />, description: "Talk with a student before and after you book: share details, agree on times and keep everything about the job in one place." },
   { name: "Profiles", visual: <ProfileVisual />, description: "See who you're hiring: their school, major, skills, languages, reviews and the services they offer." },
 ];
-const useCases = CATEGORIES.filter((c) => c.slug !== "other").map((c) => [c.name, c.subs.slice(0, 4).join(", ") + (c.subs.length > 4 ? " and more." : ".")]);
+const useCases = CATEGORIES.map((c) => [c.name, c.subs.slice(0, 4).join(", ") + (c.subs.length > 4 ? " and more." : ".")]);
 const journeys = [
   { name: "For students", steps: [
     ["Create your profile", "Sign up for free and verify your school email address."],
@@ -35,7 +35,7 @@ const journeys = [
 const faqs = [
   ["What is Rent a College Student?", "A marketplace where you can hire verified college students for everyday help, skills and companionship, and where students earn money on their own schedule."],
   ["Who can offer services?", "College students aged 18 or older who verify a school email address. Students can offer services in more than one category."],
-  ["What can I hire a student for?", "Companionship, home and yard help, errands, moving, pet care, tutoring and lessons, tech help, design, photography and video, writing, development, admin work and events. Anything else can be listed under Other and is reviewed first."],
+  ["What can I hire a student for?", "20 categories: automotive, beauty and wellness, business and admin, companionship, design, education, errands, events, fashion, home, marketing, moving, music, pet care, photography and video, sports and fitness, tech, web development, writing and translation, and yard work. Students can add their own subcategory, which we review first."],
   ["Is companionship really platonic?", "Yes. Companionship is strictly non-sexual and meets in public places or online. Anything else breaks our rules and gets the account removed."],
   ["What isn't allowed?", "Anything illegal or sexual, regulated or dangerous work, and academic dishonesty such as doing someone's graded assignments or exams."],
   ["How does payment work?", "You pay through Stripe when the student accepts your request. The money is held until you mark the job complete, then paid to the student in full. No booking fees."],
@@ -49,7 +49,7 @@ export function Landing() {
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const start = signedIn ? "/profile/services" : "/sign-in?mode=up";
+  const start = signedIn ? "/dashboard?tab=services" : "/sign-in?mode=up";
   const enter = () => finishOnboarding();
 
   async function submit(event: FormEvent<HTMLFormElement>) {

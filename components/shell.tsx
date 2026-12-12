@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays } from "@/components/hi";
 import { useApp } from "@/lib/store";
-import { useHasLiveServices } from "@/lib/use-live-services";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
@@ -28,6 +27,7 @@ function pageWidth(path: string) {
   if (path === "/students" || path.startsWith("/@") || path.startsWith("/u/") || path.startsWith("/service/") || isServicePath(path)) return "page-wide";
   if (path === "/bookings") return "page-form";
   if (path === "/dashboard") return "page-wide";
+  if (path.startsWith("/dashboard/")) return "page-form";
   if (path.startsWith("/messages") || path.startsWith("/profile") || path.startsWith("/admin")) return "page-pane";
   return "page-narrow";
 }
@@ -56,8 +56,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const inNotifs = path === "/notifications";
   const publicProfile = signedIn && me.id ? `/@${me.username ?? me.id}` : "/sign-in";
   const PRIVATE = ["/messages", "/profile", "/notifications", "/bookings", "/dashboard"];
-  // Dashboard is for students with at least one live service.
-  const seller = useHasLiveServices();
+  // Dashboard is for verified students: services, bookings of them, customers, reviews, profile.
+  const seller = signedIn && me.student;
   const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).filter((t) => t.href !== "/dashboard" || seller);
   const sepAfter = signedIn ? ["/messages", "/profile"] : ["/students"];
   useEffect(() => {

@@ -1,10 +1,11 @@
 "use client";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import clsx from "clsx";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { Avatar, Button, Sheet } from "@/components/ui";
-import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown } from "@/components/hi";
+import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, Grid, X } from "@/components/hi";
 import { LocationInput } from "@/components/location";
 import type { Place } from "@/lib/geo";
 import { CATEGORIES, categoryOf, type DeliveryType, type PricingType } from "@/lib/services";
@@ -113,8 +114,11 @@ function Students() {
     return list.sort(by[sort]);
   }, [all, q, f, sort, me.city]);
 
-  const active = (Object.keys(NONE) as (keyof Filters)[]).filter((k) => k !== "miles" && f[k] !== NONE[k]).length;
-  const subs = draft.category ? [...(options.cats.get(draft.category) ?? [])] : [];
+  // Category lives on its own button, so the filter badge counts everything else.
+  const active = (Object.keys(NONE) as (keyof Filters)[]).filter((k) => !["miles", "category", "sub"].includes(k) && f[k] !== NONE[k]).length;
+  const [catOpen, setCatOpen] = useState(false);
+  const pickCategory = (category: string, sub = "") => { setF((x) => ({ ...x, category, sub })); setCatOpen(false); };
+  const catLabel = f.category ? [categoryOf(f.category)?.name, f.sub].filter(Boolean).join(" › ") : "";
   const iconBtn = "pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line";
 
   return (
@@ -128,6 +132,10 @@ function Students() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search students, skills or schools" aria-label="Search students"
             className="min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/40 focus:outline-none" />
         </label>
+        <button type="button" onClick={() => setCatOpen(true)} aria-label={`Categories${catLabel ? `: ${catLabel}` : ""}`} className={iconBtn}>
+          <Grid className="h-5 w-5" />
+          {f.category && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-forest" />}
+        </button>
         <button type="button" onClick={() => { setDraft(f); setOpen(true); }} aria-label={`Filters${active ? `, ${active} on` : ""}`} className={iconBtn}>
           <SlidersHorizontal className="h-5 w-5" />
           {active > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-forest px-1 text-[12px] text-cream">{active}</span>}
@@ -140,6 +148,14 @@ function Students() {
           </select>
         </label>
       </div>
+
+      {catLabel && (
+        <div className="mt-3 px-4">
+          <button type="button" onClick={() => pickCategory("")} className="pressable inline-flex h-[40px] max-w-full items-center gap-1.5 rounded-full border border-line pl-4 pr-3 text-body" aria-label={`Clear ${catLabel}`}>
+            <span className="truncate">{catLabel}</span><X className="h-4 w-4 shrink-0 text-charcoal-60" />
+          </button>
+        </div>
+      )}
 
       {results === null ? (
         <div className="mt-6 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[114px] animate-pulse rounded-[20px] bg-cream-200" />)}</div>
@@ -156,6 +172,8 @@ function Students() {
         </>
       )}
 
+      <CategorySheet open={catOpen} onClose={() => setCatOpen(false)} value={f} pick={pickCategory} />
+
       <Sheet open={open} onClose={() => setOpen(false)} title="Filters" detent="large">
         <div className="space-y-5 px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
           <fieldset className="min-w-0">
@@ -163,9 +181,6 @@ function Students() {
             <LocationInput value={draft.place?.label ?? ""} placeholder="City, address or campus" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} />
             {draft.place && <div className="mt-2"><Dropdown label="Distance" value={String(draft.miles)} onChange={(v) => setDraft({ ...draft, miles: Number(v) })} options={[5, 10, 25, 50].map((m) => [String(m), `Within ${m} mi`])} /></div>}
           </fieldset>
-          <Dropdown label="Category" value={draft.category} onChange={(v) => setDraft({ ...draft, category: v, sub: "" })} any="All categories"
-            options={CATEGORIES.filter((c) => options.cats.has(c.slug)).map((c) => [c.slug, c.name])} />
-          {subs.length > 0 && <Dropdown label="Subcategory" value={draft.sub} onChange={(v) => setDraft({ ...draft, sub: v })} any="All" options={subs.map((x) => [x, x])} />}
           <Dropdown label="Service type" value={draft.delivery} onChange={(v) => setDraft({ ...draft, delivery: v as Filters["delivery"] })} any="Any" options={[["in_person", "In person"], ["remote", "Remote"]]} />
           <Dropdown label="Pricing" value={draft.pricing} onChange={(v) => setDraft({ ...draft, pricing: v as Filters["pricing"] })} any="Any" options={[["hourly", "Hourly"], ["fixed", "Fixed price"]]} />
           <Dropdown label="Availability" value={draft.when} onChange={(v) => setDraft({ ...draft, when: v as Filters["when"] })} any="Any day"
@@ -174,12 +189,49 @@ function Students() {
           <Dropdown label="Rating" value={draft.rating ? String(draft.rating) : ""} onChange={(v) => setDraft({ ...draft, rating: Number(v) || 0 })} any="Any"
             options={[["3.5", "3.5+ stars"], ["4", "4.0+ stars"], ["4.5", "4.5+ stars"]]} />
           <div className="flex gap-2 pt-1">
-            <Button variant="tinted" className="flex-1" onClick={() => setDraft(NONE)}>Clear</Button>
-            <Button className="flex-1" onClick={() => { setF(draft); setOpen(false); }}>Show results</Button>
+            <Button variant="tinted" className="flex-1" onClick={() => setDraft({ ...NONE, category: f.category, sub: f.sub })}>Clear</Button>
+            <Button className="flex-1" onClick={() => { setF({ ...draft, category: f.category, sub: f.sub }); setOpen(false); }}>Show results</Button>
           </div>
         </div>
       </Sheet>
     </div>
+  );
+}
+
+/** Main categories, alphabetical; tap one to see its subcategories. Picking applies right away. */
+function CategorySheet({ open, onClose, value, pick }: { open: boolean; onClose: () => void; value: Filters; pick: (category: string, sub?: string) => void }) {
+  const [expanded, setExpanded] = useState<string>("");
+  useEffect(() => { if (open) setExpanded(value.category); }, [open, value.category]);
+  const chip = (on: boolean) => clsx("pressable inline-flex h-[40px] items-center rounded-full border px-4 text-body", on ? "border-forest bg-forest text-cream" : "border-line");
+  return (
+    <Sheet open={open} onClose={onClose} title="Categories" detent="large">
+      <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
+        <button type="button" onClick={() => pick("")} className={clsx(chip(!value.category), "mb-3")}>All categories</button>
+        <ul className="divide-y divide-line border-y border-line">
+          {CATEGORIES.map((c) => {
+            const isOpen = expanded === c.slug;
+            return (
+              <li key={c.slug}>
+                <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? "" : c.slug)} className="flex min-h-[52px] w-full items-center justify-between gap-3 text-left">
+                  <span className={clsx("text-body", value.category === c.slug && "font-semibold")}>{c.name}</span>
+                  <ChevronDown className={clsx("h-5 w-5 shrink-0 text-charcoal-60 transition-transform", isOpen && "rotate-180")} />
+                </button>
+                {isOpen && (
+                  <div className="flex flex-wrap gap-2 pb-4">
+                    <button type="button" onClick={() => pick(c.slug)} className={chip(value.category === c.slug && !value.sub)}>All {c.short}</button>
+                    {c.subs.map((sub) => (
+                      <button key={sub} type="button" onClick={() => pick(c.slug, sub)} className={chip(value.category === c.slug && value.sub === sub)}>
+                        {sub}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </Sheet>
   );
 }
 

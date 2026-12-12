@@ -10,6 +10,7 @@ import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
 import { browseServices, priceLabel, profileHref, serviceHref, type Service } from "@/lib/services-api";
 import { categoryOf } from "@/lib/services";
+import { EditProfileSheet } from "@/components/edit-profile-sheet";
 import { listGallery, addGalleryPhoto, setGalleryCaption, deleteGalleryPhoto, GALLERY_MAX, CAPTION_MAX, type GalleryPhoto } from "@/lib/gallery";
 import { degreeLabel, yearLabel, locationLabel, linkText, safeHref } from "@/lib/profile-fields";
 
@@ -19,6 +20,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn, setFollow, following } = useApp();
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
   const [tab, setTab] = useState<"services" | "gallery" | "about">("services");
+  const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
   useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
@@ -54,7 +56,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 
       <div className="mt-4 flex gap-2 px-4 lg:mt-0 lg:w-[380px] lg:shrink-0 lg:px-0">
         {mine ? (
-          <Link href="/profile/account" className="flex-1"><Button variant="tinted" className="w-full"><Edit className="h-6 w-6" />Edit profile</Button></Link>
+          <Button variant="tinted" className="w-full flex-1" onClick={() => setEditing(true)}><Edit className="h-6 w-6" />Edit profile</Button>
         ) : (
           <>
             <Button variant={iFollow ? "tinted" : "filled"} className="flex-1 transition-colors duration-300 ease-ios" onClick={() => setFollow(p.id, !iFollow)}>{iFollow ? "Following" : "Follow"}</Button>
@@ -70,8 +72,9 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       <div className="mx-4 mt-6"><Tabs id="profile" label="Profile" value={tab} onChange={setTab}
         options={[{ value: "services", label: "Services" }, { value: "gallery", label: "Gallery" }, { value: "about", label: "About" }]} /></div>
       <TabPanel id="profile" value="about" selected={tab}><About p={p} mine={mine} /></TabPanel>
+      {mine && <EditProfileSheet open={editing} onClose={() => setEditing(false)} />}
       <TabPanel id="profile" value="services" selected={tab}><ProfileServices studentId={p.id} mine={mine} /></TabPanel>
-      <TabPanel id="profile" value="gallery" selected={tab}><Gallery userId={p.id} mine={mine} first={first} /></TabPanel>
+      <TabPanel id="profile" value="gallery" selected={tab}><Gallery userId={p.id} mine={mine} first={first} limited={p.limited} /></TabPanel>
 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
@@ -102,9 +105,9 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
   }
   const filledSchool = school.filter(([, value]) => value);
   const filledPersonal = personal.filter(([, value]) => value);
-  if (!p.bio && !filledSchool.length && !filledPersonal.length && !p.interests.length && !links.length) {
+  if (!p.bio && !filledSchool.length && !filledPersonal.length && !links.length && !p.limited) {
     return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine
-      ? <><Link href="/profile/account" className="underline underline-offset-4">Add a bio, your school, interests and links</Link> so clients can get to know you.</>
+      ? <><Link href="/profile?edit=1" className="underline underline-offset-4">Add a bio, your school and links</Link> so clients can get to know you.</>
       : "No profile details yet."}</p>;
   }
   const details = (rows: [string, string | null][]) => <dl className="space-y-5">{rows.map(([label, value]) => (
@@ -113,13 +116,10 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
   return <div className="mx-4 mt-6 space-y-7">
     {p.bio && <section aria-label="Bio"><h2 className="mb-4 text-headline">Bio</h2><p className="whitespace-pre-line text-body">{p.bio}</p></section>}
     {filledSchool.length > 0 && <section aria-label="School"><h2 className="mb-4 text-headline">School</h2>{details(filledSchool)}</section>}
-    {(filledPersonal.length > 0 || p.interests.length > 0) && <section aria-label="About you">
-      <h2 className="mb-4 text-headline">About you</h2>{filledPersonal.length > 0 && details(filledPersonal)}
-      {p.interests.length > 0 && <div className={filledPersonal.length ? "mt-5" : undefined}>
-        <h3 className="text-subhead font-normal text-charcoal-60">Interests</h3>
-        <ul className="mt-2 flex flex-wrap gap-2">{p.interests.map(interest => <li key={interest} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{interest}</li>)}</ul>
-      </div>}
+    {filledPersonal.length > 0 && <section aria-label="About you">
+      <h2 className="mb-4 text-headline">About you</h2>{details(filledPersonal)}
     </section>}
+    {p.limited && <p className="text-subhead text-charcoal-60">{p.name.split(" ")[0]} keeps the rest of their profile private. It shows once you&apos;ve messaged or booked with them.</p>}
     {links.length > 0 && <section aria-label="Links"><h2 className="mb-4 text-headline">Links</h2>
       <dl className="space-y-5">{links.map(([label, href]) => <div key={label}>
         <dt className="text-subhead font-normal text-charcoal-60">{label}</dt>
@@ -133,7 +133,7 @@ function ProfileServices({ studentId, mine }: { studentId: string; mine: boolean
   const [items, setItems] = useState<Service[] | null>(null);
   useEffect(() => { browseServices({ studentId }).then((l) => setItems(l.filter((x) => x.status === "active"))).catch(() => setItems([])); }, [studentId]);
   if (items === null) return <div className="mt-6 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1].map((i) => <div key={i} className="h-[98px] animate-pulse rounded-[20px] bg-cream-200" />)}</div>;
-  if (!items.length) return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine ? <><Link href="/profile/services" className="underline underline-offset-4">Add a service</Link> so clients can book you.</> : "No services yet."}</p>;
+  if (!items.length) return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine ? <><Link href="/dashboard?tab=services" className="underline underline-offset-4">Add a service</Link> so clients can book you.</> : "No services yet."}</p>;
   return <div className="mt-6 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{items.map((s) => <ServiceRow key={s.id} s={s} />)}</div>;
 }
 
@@ -152,7 +152,7 @@ function ServiceRow({ s }: { s: Service }) {
 }
 
 /** Photos the person shares, any subject, each with an optional caption. */
-function Gallery({ userId, mine, first }: { userId: string; mine: boolean; first: string }) {
+function Gallery({ userId, mine, first, limited }: { userId: string; mine: boolean; first: string; limited: boolean }) {
   const { uploadPhoto, showToast } = useApp();
   const [items, setItems] = useState<GalleryPhoto[] | null>(null);
   const [open, setOpen] = useState<GalleryPhoto | null>(null);
@@ -188,7 +188,7 @@ function Gallery({ userId, mine, first }: { userId: string; mine: boolean; first
   };
 
   if (items === null) return <div className="mt-6 grid grid-cols-3 gap-1.5 px-4 lg:grid-cols-4">{[0, 1, 2].map((i) => <div key={i} className="aspect-square animate-pulse rounded-[12px] bg-cream-200" />)}</div>;
-  if (!items.length && !mine) return <p className="mt-6 px-4 text-subhead text-charcoal-60">{first} hasn&apos;t shared any photos yet.</p>;
+  if (!items.length && !mine) return <p className="mt-6 px-4 text-subhead text-charcoal-60">{limited ? `${first}'s gallery is private. It shows once you've messaged or booked with them.` : `${first} hasn't shared any photos yet.`}</p>;
   const canAdd = mine && items.length < GALLERY_MAX;
 
   return (

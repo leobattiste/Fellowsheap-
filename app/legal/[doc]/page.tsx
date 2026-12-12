@@ -9,7 +9,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
       ["What we do", "Rent a College Student (racs) is a marketplace where people hire verified college students for everyday help, skills and companionship, and where students earn money on their own schedule."],
       ["Who offers services", "College students aged 18 or older who confirm a school email address. Students choose their own services, prices and availability, and can offer services in more than one category."],
       ["How booking works", "A client sends a request. When the student accepts, the client pays through Stripe. The money is held until the client marks the job complete, then it's paid to the student in full."],
-      ["What we check", "We confirm school emails, review every service listed under Other before it goes live, and review reports from students and clients. We don't run background checks unless we say so."],
+      ["What we check", "We confirm school emails, review every service with a subcategory the student added before it goes live, and review reports from students and clients. We don't run background checks unless we say so."],
       ["Contact", "Questions or concerns: use Report in the app or the FAQs page."],
     ],
   },
@@ -46,7 +46,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     title: "Privacy policy",
     body: [
       ["What we collect", "Your account details, school email, profile, services, bookings, messages, reviews and reports, plus basic device and usage information."],
-      ["What others see", "Your name, username, photo, bio, school details, interests, links, services and reviews are public. Booking details are shared only with the other person on the booking. Your school email is never shown."],
+      ["What others see", "Your name, username, photo, bio, services and reviews are public. Your school details, links and gallery are public too, unless you make your profile private in Privacy; then only people you've messaged or booked with see them. Booking details are shared only with the other person on the booking. Your school email is never shown."],
       ["Payments", "Stripe processes payments and payouts. We never see full card or bank numbers."],
       ["How we use it", "To run the marketplace, verify students, process bookings and payments, keep people safe, send notifications you've chosen and improve the service. We don't sell your information."],
       ["Who we share it with", "Service providers that help us run the app (hosting, email, payments, error tracking), and authorities when the law requires it or someone's safety is at risk."],

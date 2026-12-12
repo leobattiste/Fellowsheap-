@@ -52,6 +52,8 @@ export interface Me extends ProfileDetails {
   schoolEmail: string | null;
   student: boolean;
   allowRequests: boolean;
+  /** Only people you've messaged or booked with see your school, details, links and gallery. */
+  isPrivate: boolean;
   isAdmin: boolean;
   payouts: { connected: boolean; enabled: boolean } | null;
   pendingCodeEmail: string | null;
@@ -104,6 +106,8 @@ export interface PublicProfile extends Person, ProfileDetails {
   college: string | null;
   joined: string;
   allowRequests: boolean;
+  /** Private profile, and you can't see the private parts. */
+  limited: boolean;
   followers: number;
   following: number;
   iFollow: boolean;

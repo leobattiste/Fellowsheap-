@@ -10,6 +10,7 @@ import { MyServices } from "@/components/my-services";
 import { myBookings, type Booking } from "@/lib/bookings-api";
 import { browseServices, getService, profileHref, type ServiceReview } from "@/lib/services-api";
 import { dollars } from "@/lib/format";
+import { EditProfileSheet } from "@/components/edit-profile-sheet";
 
 type Tab = "bookings" | "services" | "customers" | "reviews" | "profile";
 const TABS: { value: Tab; label: string }[] = [
@@ -21,13 +22,13 @@ const EARNED = new Set(["completed"]);
 
 export default function Page() { return <Suspense><Dashboard /></Suspense>; }
 
-/** Students with a live service run their business here: bookings of their services, services, customers, reviews and profile. */
+/** Verified students run their services here: bookings of their services, services, customers, reviews and profile. */
 function Dashboard() {
   const { me, signedIn, showToast } = useApp();
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>((TABS.find((t) => t.value === params.get("tab"))?.value) ?? "bookings");
+  useEffect(() => { const t = TABS.find((x) => x.value === params.get("tab"))?.value; if (t) setTab(t); }, [params]);
   const [list, setList] = useState<Booking[] | null>(null);
-  const [live, setLive] = useState<boolean | null>(null);
   const [reviews, setReviews] = useState<{ rating: number | null; count: number; jobs: number; items: ServiceReview[] } | null>(null);
 
   const load = useCallback(() => myBookings().then((l) => setList(l.filter((b) => b.studentId === me.id))).catch((e) => { showToast((e as Error).message); setList([]); }), [me.id, showToast]);
@@ -36,11 +37,10 @@ function Dashboard() {
     if (!me.id) return;
     browseServices({ studentId: me.id }).then(async (l) => {
       const active = l.filter((s) => s.status === "active");
-      setLive(active.length > 0);
       // Reviews belong to the student, so any one service returns them all.
       const d = active[0] ? await getService(active[0].id) : null;
       setReviews({ rating: d?.rating ?? null, count: d?.reviews ?? 0, jobs: d?.jobs ?? 0, items: d?.reviewList ?? [] });
-    }).catch(() => { setLive(false); setReviews({ rating: null, count: 0, jobs: 0, items: [] }); });
+    }).catch(() => { setReviews({ rating: null, count: 0, jobs: 0, items: [] }); });
   }, [me.id]);
 
   const stats = useMemo(() => {
@@ -52,11 +52,11 @@ function Dashboard() {
   }, [list]);
 
   if (!signedIn) return <div className="px-4"><h1 className="text-largetitle font-bold">Dashboard</h1><p className="mt-2 text-body text-charcoal-60"><Link href="/sign-in" className="underline underline-offset-4">Sign in</Link> to see your dashboard.</p></div>;
-  if (live === false) return (
+  if (!me.student) return (
     <div className="px-4">
       <h1 className="text-largetitle font-bold">Dashboard</h1>
-      <p className="mt-2 max-w-[520px] text-body text-charcoal-60">Your dashboard opens once you have a live service. Add one so clients can book you.</p>
-      <Link href="/profile/services" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Your services</Link>
+      <p className="mt-2 max-w-[520px] text-body text-charcoal-60">Dashboard is where students run their services. Verify your school email to get started.</p>
+      <Link href="/profile" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Verify in Settings</Link>
     </div>
   );
 
@@ -141,6 +141,7 @@ function Reviews({ data }: { data: { rating: number | null; count: number; items
 
 function ProfileTab({ earned, jobs }: { earned: number; jobs: number }) {
   const { me } = useApp();
+  const [editing, setEditing] = useState(false);
   const row = "pressable flex min-h-[46px] items-center justify-between rounded-full border border-line px-5 text-body";
   return (
     <div className="mt-4 space-y-4 px-4 lg:max-w-[720px]">
@@ -154,10 +155,11 @@ function ProfileTab({ earned, jobs }: { earned: number; jobs: number }) {
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
         <Link href={profileHref({ username: me.username, id: me.id })} className={row}>View public profile<span aria-hidden>›</span></Link>
-        <Link href="/profile/account" className={row}>Edit profile<span aria-hidden>›</span></Link>
-        <Link href="/profile/payouts" className={row}>Payouts<span aria-hidden>›</span></Link>
-        <Link href="/profile/services/edit" className={row}>Add a service<span aria-hidden>›</span></Link>
+        <button type="button" onClick={() => setEditing(true)} className={row}>Edit profile<span aria-hidden>›</span></button>
+        <Link href="/dashboard/payouts" className={row}>Payouts<span aria-hidden>›</span></Link>
+        <Link href="/dashboard/services/edit" className={row}>Add a service<span aria-hidden>›</span></Link>
       </div>
+      <EditProfileSheet open={editing} onClose={() => setEditing(false)} />
     </div>
   );
 }

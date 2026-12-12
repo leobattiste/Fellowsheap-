@@ -12,8 +12,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: "/fundraise/:path*", destination: "/profile/services", permanent: false },
-      { source: "/fundraise", destination: "/profile/services", permanent: false },
+      { source: "/fundraise/:path*", destination: "/dashboard", permanent: false },
+      { source: "/fundraise", destination: "/dashboard", permanent: false },
+      // Services, payouts and profile editing moved out of Settings
+      { source: "/profile/services/edit", destination: "/dashboard/services/edit", permanent: true },
+      { source: "/profile/services", destination: "/dashboard?tab=services", permanent: true },
+      { source: "/profile/payouts", destination: "/dashboard/payouts", permanent: true },
       { source: "/donations", destination: "/bookings", permanent: false },
       { source: "/saved", destination: "/students", permanent: false },
       { source: "/discover", destination: "/students", permanent: false },

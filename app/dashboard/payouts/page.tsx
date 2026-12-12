@@ -84,7 +84,7 @@ export default function PayoutsPage() {
   };
 
   if (!hydrated || loading || !signedIn) return <><NavBar title="Payouts" /><div className="px-4 pt-3"><PayoutSkeleton /></div></>;
-  if (!preview && !me.student) return <><NavBar title="Payouts" /><div className="px-4"><p className="text-body text-charcoal-60">Verify your school email before setting up payouts.</p><Link href="/profile/services" className="mt-4 inline-block text-body underline underline-offset-4">Go to student verification</Link></div></>;
+  if (!preview && !me.student) return <><NavBar title="Payouts" /><div className="px-4"><p className="text-body text-charcoal-60">Verify your school email before setting up payouts.</p><Link href="/dashboard?tab=services" className="mt-4 inline-block text-body underline underline-offset-4">Go to student verification</Link></div></>;
 
   return (
     <>

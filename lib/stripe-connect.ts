@@ -163,8 +163,8 @@ export function createConnectService(deps: Dependencies) {
       } else {
         await persist(ctx, accountId, Boolean(existing?.chargesEnabled));
       }
-      const refresh = `${deps.origin(req)}/fundraise/payouts?payouts=refresh`;
-      const back = `${deps.origin(req)}/fundraise/payouts?payouts=done`;
+      const refresh = `${deps.origin(req)}/dashboard/payouts?payouts=refresh`;
+      const back = `${deps.origin(req)}/dashboard/payouts?payouts=done`;
       const link = useV2
         ? await ctx.client.v2.core.accountLinks.create({ account: accountId, use_case: { type: "account_onboarding", account_onboarding: { refresh_url: refresh, return_url: back } } })
         : await ctx.client.accountLinks.create({ account: accountId, type: "account_onboarding", refresh_url: refresh, return_url: back });
@@ -222,7 +222,7 @@ export function createConnectService(deps: Dependencies) {
       const ctx = await context(req);
       const account = await requireAccount(ctx);
       const link = account.v2
-        ? await ctx.client.v2.core.accountLinks.create({ account: account.accountId, use_case: { type: "account_dashboard", account_dashboard: { refresh_url: `${deps.origin(req)}/fundraise/payouts?dashboard=refresh` } } })
+        ? await ctx.client.v2.core.accountLinks.create({ account: account.accountId, use_case: { type: "account_dashboard", account_dashboard: { refresh_url: `${deps.origin(req)}/dashboard/payouts?dashboard=refresh` } } })
         : await ctx.client.accounts.createLoginLink(account.accountId);
       return { url: link.url };
     },

@@ -14,13 +14,13 @@ export function Field({ label, value, onChange, prefix, placeholder }: { label: 
   );
 }
 
-export function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
+export function Select({ label, value, onChange, options, placeholder = "Not set" }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; placeholder?: string }) {
   return (
     <label className="row-card flex min-h-[46px] items-center gap-3 rounded-full border border-line p-4">
       <span className="w-24 text-headline">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}
         className="min-w-0 flex-1 appearance-none bg-transparent text-right text-body text-charcoal-60 focus:text-charcoal focus:outline-none" style={{ textAlignLast: "right" }}>
-        <option value="">Not set</option>
+        <option value="">{placeholder}</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </label>

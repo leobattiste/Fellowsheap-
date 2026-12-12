@@ -29,8 +29,8 @@ function describe(n: AppNotification): { text: React.ReactNode; href: string } {
       return { text: <><b>{who}</b> {verb[status] ?? "updated"} <b>{svc || "a booking"}</b>{status === "paid" && n.amountCents ? ` (${dollars(n.amountCents)})` : ""}.</>, href: id ? `/bookings?b=${id}` : "/bookings" };
     }
     case "review": { const [stars, sid] = (n.body ?? "").split("|"); return { text: <><b>{who}</b> left you a {stars}-star review.</>, href: "/dashboard?tab=reviews" }; }
-    case "service_approved": return { text: <>Your service <b>{n.body}</b> was approved and is live.</>, href: "/profile/services" };
-    case "service_rejected": return { text: <>Your service <b>{n.body}</b> wasn&apos;t approved.</>, href: "/profile/services" };
+    case "service_approved": return { text: <>Your service <b>{n.body}</b> was approved and is live.</>, href: "/dashboard?tab=services" };
+    case "service_rejected": return { text: <>Your service <b>{n.body}</b> wasn&apos;t approved.</>, href: "/dashboard?tab=services" };
     default: return { text: <>{n.body}</>, href: "/notifications" };
   }
 }

@@ -66,6 +66,7 @@ import {
   CreditCardIcon,
   DashboardSpeed01Icon,
   DashboardSquare01Icon,
+  GridViewIcon,
   DumbbellIcon,
   FaceIdIcon,
   Bookmark01Icon,
@@ -139,6 +140,7 @@ export const BadgeCheck = mk(CheckmarkBadge01Icon);
 export const CreditCard = mk(CreditCardIcon);
 export const Sprout = mk(PlantIcon);
 export const LayoutDashboard = mk(DashboardSquare01Icon);
+export const Grid = mk(GridViewIcon);
 export const Bell = mk(Notification01Icon);
 export const Menu = mk(Menu09Icon);
 export const Shield = mk(Shield01Icon);

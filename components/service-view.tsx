@@ -43,6 +43,7 @@ export function ServiceView({ id }: { id: string | null }) {
     ["Price", priceLabel(s) + (s.pricing === "fixed" ? " fixed price" : "")],
     ["Where", s.delivery.map((d) => DELIVERY.find(([v]) => v === d)?.[1]).join(" or ") + (s.delivery.includes("in_person") && s.city ? `, ${s.city}${s.state ? `, ${s.state}` : ""}${s.radiusMiles ? ` (up to ${s.radiusMiles} mi)` : ""}` : "")],
     ["Availability", availabilityLabel(s.availability) + (s.availability.note ? `. ${s.availability.note}` : "")],
+    ...(s.certified != null ? [["Certification", s.certified ? `${s.credential || "Certified"} (reported by the student)` : "Not certified"] as [string, string]] : []),
   ];
 
   return (
@@ -110,7 +111,7 @@ export function ServiceView({ id }: { id: string | null }) {
 }
 
 function BookButton({ mine, signedIn, live, onBook, className }: { mine: boolean; signedIn: boolean; live: boolean; onBook: () => void; className?: string }) {
-  if (mine) return <Link href={`/profile/services`} className={clsx("inline-flex h-[46px] items-center justify-center rounded-full border border-line px-5 text-body", className)}>Edit your services</Link>;
+  if (mine) return <Link href={`/dashboard?tab=services`} className={clsx("inline-flex h-[46px] items-center justify-center rounded-full border border-line px-5 text-body", className)}>Edit your services</Link>;
   if (!signedIn) return <Link href="/sign-in" className={clsx("inline-flex h-[46px] items-center justify-center rounded-full bg-forest px-5 text-body text-cream", className)}>Sign in to book</Link>;
   return <Button className={className} disabled={!live} onClick={onBook}>Request to book</Button>;
 }

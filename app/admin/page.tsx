@@ -86,7 +86,7 @@ function ServiceReview() {
   if (items === null) return <p className="px-4 pt-4 text-subhead text-charcoal-60">Loading…</p>;
   return (
     <div className="flex flex-col gap-3 px-4 pt-4">
-      {!items.length && <p className="text-subhead text-charcoal-60">No services waiting for review. Services listed under Other show up here.</p>}
+      {!items.length && <p className="text-subhead text-charcoal-60">No services waiting for review. Services with a subcategory the student added show up here.</p>}
       {items.map((s) => (
         <div key={s.id} className="rounded-[20px] border border-line p-4">
           <h3 className="text-headline font-semibold">{s.title}</h3>

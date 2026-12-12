@@ -14,7 +14,7 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
   { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Students verify a school email in Settings to offer services, and can also book other students." },
   { topic: "Offering services", q: "Who can offer services?", a: "College students aged 18 or older who verify a school email address." },
   { topic: "Offering services", q: "How do I add a service?", a: "Go to Settings, then Services, and tap Add service. Pick a category, set an hourly or fixed price, choose where you work and when you're available." },
-  { topic: "Offering services", q: "Why is my service in review?", a: "Services in Other are reviewed before they go live, to keep everything lawful and safe. Services in other categories go live right away." },
+  { topic: "Offering services", q: "Why is my service in review?", a: "Services with a subcategory you added yourself are reviewed before they go live, to keep everything lawful and safe. Services in a listed subcategory go live right away." },
   { topic: "Offering services", q: "What isn't allowed?", a: "Anything illegal or sexual, work that needs a license you don't have, dangerous work, and academic dishonesty such as doing someone's graded assignments." },
   { topic: "Booking", q: "How do I book a student?", a: "Open a service, tap Request to book, choose a time and add details. You'll pay once the student accepts." },
   { topic: "Booking", q: "Can I cancel?", a: "Yes, before the job starts, from Bookings. If you've already paid, you're refunded." },

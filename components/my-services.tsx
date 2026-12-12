@@ -45,7 +45,7 @@ export function MyServices() {
     <div className="min-w-0">
       <div className="flex items-center justify-between gap-3 px-4">
         <p className="text-body text-charcoal-60">What you offer, your prices and when you&apos;re free.</p>
-        <Link href="/profile/services/edit" className="pressable inline-flex h-[46px] shrink-0 items-center rounded-full bg-forest px-5 text-body text-cream">Add service</Link>
+        <Link href="/dashboard/services/edit" className="pressable inline-flex h-[46px] shrink-0 items-center rounded-full bg-forest px-5 text-body text-cream">Add service</Link>
       </div>
 
       {items === null ? (
@@ -68,7 +68,7 @@ export function MyServices() {
               </div>
               <p className="mt-2 text-body">{priceLabel(s)} <span className="text-charcoal-60">· {s.delivery.map((d) => DELIVERY.find(([v]) => v === d)?.[1]).join(" or ")} · {availabilityLabel(s.availability)}</span></p>
               <div className="mt-3 flex gap-2">
-                <Link href={`/profile/services/edit?id=${s.id}`} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">Edit</Link>
+                <Link href={`/dashboard/services/edit?id=${s.id}`} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">Edit</Link>
                 {s.status !== "draft" && <button type="button" onClick={() => toggle(s)} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">{s.status === "paused" ? "Resume" : "Pause"}</button>}
                 {s.status === "active" && <Link href={serviceHref(s)} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">View</Link>}
               </div>
@@ -76,7 +76,7 @@ export function MyServices() {
           ))}
         </div>
       )}
-      <p className="mt-4 px-4 text-subhead text-charcoal-60">Services in Other are reviewed before they go live. Only lawful, non-sexual services; companionship is platonic and in public places.</p>
+      <p className="mt-4 px-4 text-subhead text-charcoal-60">Services with a subcategory you add yourself are reviewed before they go live. Only lawful, non-sexual services; companionship is platonic and in public places.</p>
     </div>
   );
 }
