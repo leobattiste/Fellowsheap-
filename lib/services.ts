@@ -25,7 +25,6 @@ export type DeliveryType = "in_person" | "remote";
 export type PricingType = "hourly" | "fixed";
 export const DELIVERY: [DeliveryType, string][] = [["in_person", "In person"], ["remote", "Remote"]];
 export const PRICING: [PricingType, string][] = [["hourly", "Hourly"], ["fixed", "Fixed price"]];
-export const SORTS = [["recommended", "Recommended"], ["nearest", "Nearest"], ["price", "Lowest price"], ["rating", "Highest rated"], ["new", "Recently joined"]] as const;
 
 /** No platform fee on bookings; students pay a one-time application fee instead. */
 export const PLATFORM_FEE_PCT = 0;

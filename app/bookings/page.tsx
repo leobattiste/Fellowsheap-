@@ -55,7 +55,7 @@ function Bookings() {
           <h2 className="text-title3 font-semibold">{tab === "upcoming" ? "No upcoming bookings" : "No past bookings"}</h2>
           <p className="mt-1 max-w-[520px] text-body text-charcoal-60">{tab === "upcoming" ? "Find a student for what you need, or add services so clients can book you." : "Completed and cancelled bookings show up here."}</p>
           {tab === "upcoming" && <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/explore" className="inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Explore services</Link>
+            <Link href="/students" className="inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Find students</Link>
             {me.student && <Link href="/profile/services" className="inline-flex h-[46px] items-center rounded-full border border-line px-5 text-body">Your services</Link>}
           </div>}
         </div>

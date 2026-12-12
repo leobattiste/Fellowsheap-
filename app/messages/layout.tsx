@@ -17,7 +17,7 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
           <div>
             <p className="text-title3 font-semibold">Select a conversation</p>
             <p className="mt-1 text-subhead text-charcoal-60">Choose a message on the left to read and reply. To start a new one, open a service or profile and choose Message.</p>
-            <Link href="/explore" className="mt-4 inline-flex h-[46px] items-center rounded-full border border-line px-5 text-body text-forest">Explore services</Link>
+            <Link href="/students" className="mt-4 inline-flex h-[46px] items-center rounded-full border border-line px-5 text-body text-forest">Find students</Link>
           </div>
         </div>
       )}

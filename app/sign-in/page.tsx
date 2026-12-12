@@ -59,7 +59,7 @@ function SignIn() {
 
   const switchTo = (m: "up" | "in") => { setMode(m); setError(null); setPassword(""); };
 
-  /** New accounts go to profile setup; existing ones to Explore unless their profile is incomplete. */
+  /** New accounts go to profile setup; existing ones to Students unless their profile is incomplete. */
   const routeAfter = async (userId: string | undefined, isNew: boolean) => {
     finishOnboarding();
     if (isNew) return router.replace(`/profile/account?setup=1${student || schoolEmail ? "&student=1" : ""}`);
@@ -69,7 +69,7 @@ function SignIn() {
       const { data } = await sb.from("profiles").select("username, display_name").eq("id", userId).maybeSingle();
       if (!data?.username || !data.display_name) return router.replace("/profile/account?setup=1");
     }
-    router.replace("/explore");
+    router.replace("/students");
   };
 
   const submit = async () => {

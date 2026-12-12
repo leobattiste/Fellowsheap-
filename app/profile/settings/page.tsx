@@ -26,7 +26,7 @@ export default function GeneralSettings() {
       )}
 
       <Group className="mt-6">
-        <button onClick={() => signOut().then(() => { showToast("Signed out"); router.push("/explore"); })}
+        <button onClick={() => signOut().then(() => { showToast("Signed out"); router.push("/students"); })}
           className="row-card flex min-h-[46px] w-full items-center gap-3 rounded-[28px] border border-line p-4 text-left text-body text-[#D92D20]">
           <LogOut className="h-6 w-6" />Sign out
         </button>
@@ -44,7 +44,7 @@ export default function GeneralSettings() {
           <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Type DELETE to confirm"
             className="mt-2 h-[46px] w-full rounded-full border border-line px-4 text-body outline-none" />
           <Button className="mt-3 w-full !border-[#D92D20] !bg-[#D92D20]" disabled={typed !== "DELETE"}
-            onClick={async () => { if (await deleteAccount()) { setConfirmDelete(false); router.push("/explore"); } }}>Delete my account</Button>
+            onClick={async () => { if (await deleteAccount()) { setConfirmDelete(false); router.push("/students"); } }}>Delete my account</Button>
         </div>
       </Sheet>
   </>;

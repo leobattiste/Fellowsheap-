@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1 className="mt-1 text-largetitle font-bold">This page doesn&apos;t exist</h1>
       <p className="mt-2 text-body text-charcoal-60">The link may be old, or the page may have been removed.</p>
       <div className="mt-5 flex gap-2">
-        <Link href="/explore" className="grid h-[46px] place-items-center rounded-full bg-forest px-5 text-body text-cream">Explore services</Link>
+        <Link href="/students" className="grid h-[46px] place-items-center rounded-full bg-forest px-5 text-body text-cream">Find students</Link>
         <Link href="/help" className="grid h-[46px] place-items-center rounded-full border border-line px-5 text-body">Get help</Link>
       </div>
     </div>

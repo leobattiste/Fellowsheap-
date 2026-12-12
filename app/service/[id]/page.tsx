@@ -26,7 +26,7 @@ export default function ServicePage({ params }: { params: Promise<{ id: string }
     <div className="px-4 pt-2">
       <h1 className="text-largetitle font-bold">Service not found</h1>
       <p className="mt-2 text-body text-charcoal-60">It may have been paused or removed.</p>
-      <Link href="/explore" className="mt-4 inline-flex h-[46px] items-center rounded-full border border-line px-5 text-body">Explore services</Link>
+      <Link href="/students" className="mt-4 inline-flex h-[46px] items-center rounded-full border border-line px-5 text-body">Find students</Link>
     </div>
   );
 
@@ -43,7 +43,7 @@ export default function ServicePage({ params }: { params: Promise<{ id: string }
     <div className="min-w-0 pb-[calc(96px+var(--safe-bottom))] lg:pb-10">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 px-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
         <div className="min-w-0">
-          <p className="text-subhead text-charcoal-60"><Link href={`/explore?c=${s.category}`} className="hover:underline">{cat?.name}</Link>{s.subcategory ? ` · ${s.subcategory}` : ""}</p>
+          <p className="text-subhead text-charcoal-60"><Link href={`/students?c=${s.category}`} className="hover:underline">{cat?.name}</Link>{s.subcategory ? ` · ${s.subcategory}` : ""}</p>
           <h1 className="mt-1 text-largetitle font-bold">{s.title}</h1>
           {s.status !== "active" && <p className="mt-2 inline-flex rounded-full border border-line px-3 py-1 text-subhead">{s.status === "review" ? "In review" : s.status === "paused" ? "Paused" : "Draft"}: only you can see this</p>}
 

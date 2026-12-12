@@ -80,7 +80,7 @@ export function Landing() {
   }
 
   const footerLinks: { title: string; links: [string, string][] }[] = [
-    { title: "Rent a College Student", links: [["How it works", "/#how-it-works"], ["Explore services", "/explore"], ["Offer a service", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/explore" : "/sign-in"]] },
+    { title: "Rent a College Student", links: [["How it works", "/#how-it-works"], ["Find students", "/students"], ["Offer a service", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/students" : "/sign-in"]] },
     { title: "Support", links: [["Help", "/help"], ["Guidelines", "/legal/guidelines"]] },
     { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"]] },
   ];
@@ -93,7 +93,7 @@ export function Landing() {
           <Link href="/" aria-label="Rent a College Student home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>racs</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
             <a href="#how-it-works" className="hidden text-body hover:underline sm:inline">How it works</a>
-            <Link href={signedIn ? "/explore" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-body text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
+            <Link href={signedIn ? "/students" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-body text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
           </nav>
         </div>
       </header>

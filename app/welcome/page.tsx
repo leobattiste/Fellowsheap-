@@ -21,7 +21,7 @@ export default function Welcome() {
 
       <ul className="mt-9 flex flex-col gap-2.5">
         {[
-          { Icon: Compass, t: "Hire", d: "Browse services from verified college students and book in the app." },
+          { Icon: Compass, t: "Hire", d: "Browse verified college students and book in the app." },
           { Icon: HandHelping, t: "Work", d: "Verify your school email, list what you offer and get paid." },
           { Icon: MessageCircle, t: "Talk", d: "Message before and after a booking to agree on the details." },
         ].map(({ Icon, t, d }) => (
@@ -40,7 +40,7 @@ export default function Welcome() {
         Only lawful, non-sexual services. Companionship is platonic. <Link href="/legal/guidelines" className="text-forest underline underline-offset-2">Community rules</Link>
       </p>
       <div className="mt-4 grid gap-2.5 lg:max-w-[380px]">
-        <Button onClick={() => go("/explore")}>I want to hire</Button>
+        <Button onClick={() => go("/students")}>I want to hire</Button>
         <Button variant="tinted" onClick={() => go("/profile/services")}>I want to work</Button>
         <button onClick={() => go("/sign-in")} className="h-[46px] text-body font-normal text-forest">I already have an account</button>
       </div>

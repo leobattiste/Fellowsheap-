@@ -60,7 +60,7 @@ export default function Messages() {
         <Empty icon={<MessageCircle className="h-6 w-6" />}
           title={tab === "inbox" ? "No messages yet" : "No requests"}
           text={tab === "inbox" ? "Message a student from their service page to ask questions before you book." : "New message requests from people you don't know show up here."}
-          action={tab === "inbox" ? <Link href="/explore"><Button variant="tinted">Explore services</Button></Link> : undefined} />
+          action={tab === "inbox" ? <Link href="/students"><Button variant="tinted">Find students</Button></Link> : undefined} />
       )}
       </div>
     </>

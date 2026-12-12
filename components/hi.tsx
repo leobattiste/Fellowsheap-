@@ -100,6 +100,7 @@ import {
   ShieldEnergyIcon,
   ShoppingBag01Icon,
   SlidersHorizontalIcon,
+  ArrowUpDownIcon,
   StarIcon,
   Sun01Icon,
   Tag01Icon,
@@ -181,6 +182,7 @@ export const ShoppingBag = mk(ShoppingBag01Icon);
 export const Sun = mk(Sun01Icon);
 export const ScanFace = mk(FaceIdIcon);
 export const SlidersHorizontal = mk(SlidersHorizontalIcon);
+export const ArrowUpDown = mk(ArrowUpDownIcon);
 export const UserCheck = mk(UserCheck01Icon);
 export const Eye = mk(ViewIcon);
 export const HeartHandshake = mk(HeartCheckIcon);

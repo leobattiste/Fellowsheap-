@@ -72,7 +72,7 @@ export default function Notifications() {
         </section>
       )) : (
         <Empty title="No notifications yet" text="Bookings, reviews, message requests and new followers show up here."
-          action={<Link href="/explore"><Button variant="tinted">Explore services</Button></Link>} />
+          action={<Link href="/students"><Button variant="tinted">Find students</Button></Link>} />
       )}
     </PullToRefresh>
   );
