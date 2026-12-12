@@ -29,7 +29,6 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const mine = p.id === me.id;
   const first = p.name.split(" ")[0];
   const iFollow = following.includes(p.id);
-  const followers = p.followers - (p.iFollow ? 1 : 0) + (iFollow ? 1 : 0);
   const message = () => { if (!requireAccount()) return; router.push(`/messages/new?to=${p.id}&name=${encodeURIComponent(p.name)}`); };
   const share = async () => {
     const url = `${location.origin}${profileHref(p)}`;
@@ -50,10 +49,6 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           <h1 className="text-largetitle font-bold">{p.name}</h1>
         </div>
         {p.username && <p className="text-subhead text-charcoal-60">@{p.username}</p>}
-        <div className="mt-4 flex gap-5 text-subhead">
-          <span><b className="text-charcoal">{followers}</b> <span className="text-charcoal-60">{followers === 1 ? "follower" : "followers"}</span></span>
-          <span><b className="text-charcoal">{p.following}</b> <span className="text-charcoal-60">following</span></span>
-        </div>
         </div>
       </div>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
-import { Button, Portrait, Sheet } from "@/components/ui";
+import { Avatar, Button, Sheet } from "@/components/ui";
 import { categoryOf, DELIVERY, type DeliveryType } from "@/lib/services";
 import { availabilityLabel, getService, priceLabel, profileHref, serviceHref, type ServiceDetail } from "@/lib/services-api";
 import { requestBooking, totalFor } from "@/lib/bookings-api";
@@ -80,7 +80,7 @@ export function ServiceView({ id }: { id: string | null }) {
         <aside className="lg:sticky lg:top-6 lg:self-start">
           {st && (
             <Link href={profileHref(st)} className="flex items-center gap-3 rounded-[20px] border border-line p-4">
-              <span className="h-14 w-14 shrink-0 overflow-hidden rounded-full"><Portrait person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} className="h-full w-full" initialsClass="text-[20px]" /></span>
+              <Avatar person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} size={56} />
               <span className="min-w-0">
                 <span className="block truncate text-headline font-semibold">{st.name}</span>
                 <span className="block truncate text-subhead text-charcoal-60">{[st.major, st.college].filter(Boolean).join(", ") || `@${st.username}`}</span>

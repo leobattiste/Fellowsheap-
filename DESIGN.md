@@ -285,7 +285,7 @@ Email confirmation and email sign-in use six-digit codes, not action links. Scho
 
 ## Visual change requirements
 
-Follow the existing design system for every visual request and every element. Reuse existing components, tokens and patterns; do not introduce unrequested product elements or new designs. Tab items have equal widths, centered words and no horizontal padding. Keep the shared gray underline and black selected segment. Do not repeat tab titles inside panels; Settings retains small text-subhead semibold headings. Group section headings align with the content edge without an extra left inset.
+Follow the existing design system for every visual request and every element. Reuse existing components, tokens and patterns; do not introduce unrequested product elements or new designs. Tab items have equal widths, left-aligned words and no horizontal padding. Keep the shared gray underline and black selected segment. Do not repeat tab titles inside panels; Settings retains small text-subhead semibold headings. Group section headings align with the content edge without an extra left inset.
 
 Profile detail subheadings such as Major, Degree, Location, Interests and link labels use muted `text-charcoal-60` at 16px regular weight (`text-subhead font-normal`), without bold or semibold. Section headings and body values retain their existing colors.
 
@@ -307,7 +307,10 @@ Profile detail subheadings such as Major, Degree, Location, Interests and link l
 - Public profile: no bio under the name; tabs Services / Gallery / About. Services are bordered rows without images: title, "Category · Subcategory" in black, "price · City, ST · Remote" muted. Gallery: 3-column square grid (4 on desktop, 12px corners); the owner gets an "Add photo" tile, then a sheet with the photo and an optional caption (300 chars, up to 60 photos). Tapping a photo opens it with its caption and date; owners can edit the caption or delete. About opens with a Bio section, then School, About you, Links.
 - Service page (`/service/[id]`): category line, title, cover photo or the student's gradient portrait, About, facts (Price, Where, Availability), Reviews, student card; desktop right column with price and "Request to book"; phones get a bottom bar. Booking sheet: date, time, hours chips, in person/remote, where, details, total box, 18+ and rules checkbox.
 - Bookings (`/bookings`): Upcoming/Past tabs, bordered booking cards with status line and amount (students see what they earn), actions Accept/Decline, Pay, Mark complete, Leave a review, Cancel, Cancel and refund.
-- Menu: Explore, Bookings, Your services, Messages, Settings, About, FAQs. Header nav: Explore, Bookings, Messages. Fundraising pages are removed and redirect.
+- Menu: Students, Bookings, Messages | Dashboard (only for students with a live service), Settings | About, FAQs. Header nav on desktop: Students, Bookings, Messages, plus Dashboard for those students.
+- Bookings (`/bookings`) shows only what you booked as a customer. A link to a booking of your own service moves to Dashboard.
+- Dashboard (`/dashboard`): three stat boxes (This month earned, Upcoming with "N to answer", Rating), then tabs Bookings (bookings of your services, Upcoming/Past) / Services (same list as Settings › Services) / Customers (everyone who booked you: avatar, bookings count, amount, last date, Message) / Reviews / Profile (your card, jobs done and earnings, links to public profile, Edit profile, Payouts, Add a service).
+- Profile photos everywhere use the profile shape: 22% rounded corners, tilted -4° (`Avatar`). Public profiles show no follower or following counts.
 
 - Fees: no booking or platform fee; students keep the full booking amount. Students pay a one-time application fee to offer services (amount and flow TBD).
 

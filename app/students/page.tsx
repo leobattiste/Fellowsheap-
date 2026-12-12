@@ -3,7 +3,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/lib/store";
-import { Button, Portrait, Sheet } from "@/components/ui";
+import { Avatar, Button, Sheet } from "@/components/ui";
 import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown } from "@/components/hi";
 import { LocationInput } from "@/components/location";
 import type { Place } from "@/lib/geo";
@@ -206,7 +206,7 @@ function StudentCard({ r }: { r: StudentResult }) {
   const where = local ? [local.city, local.state].filter(Boolean).join(", ") : r.remote ? "Remote" : "";
   return (
     <Link href={profileHref(st)} className="pressable flex min-w-0 items-center gap-3.5 rounded-[20px] border border-line p-3">
-      <Portrait person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} className="h-[88px] w-[88px] shrink-0 rounded-[16px]" initialsClass="text-[28px]" />
+      <Avatar person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} size={88} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-headline font-semibold">{st.name}</h3>
         <p className="line-clamp-2 text-body text-charcoal">{services.join(", ")}</p>

@@ -3,22 +3,23 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Users, PlusSign, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays } from "@/components/hi";
+import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays } from "@/components/hi";
 import { useApp } from "@/lib/store";
+import { useHasLiveServices } from "@/lib/use-live-services";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
   { href: "/students", label: "Students", Icon: Users },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
-  { href: "/profile/services", label: "Your services", Icon: PlusSign },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
+  { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/profile", label: "Settings", Icon: Settings2 },
   { href: "/legal/about", label: "About", Icon: Info },
   { href: "/help", label: "FAQs", Icon: LifeBuoy },
 ];
 
 
-const APP_ROOTS = new Set(["admin", "api", "bookings", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "u", "welcome"]);
+const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "u", "welcome"]);
 /** /username/category/service-name */
 const isServicePath = (path: string) => { const seg = path.split("/").filter(Boolean); return seg.length === 3 && !APP_ROOTS.has(seg[0]); };
 
@@ -26,6 +27,7 @@ const isServicePath = (path: string) => { const seg = path.split("/").filter(Boo
 function pageWidth(path: string) {
   if (path === "/students" || path.startsWith("/@") || path.startsWith("/u/") || path.startsWith("/service/") || isServicePath(path)) return "page-wide";
   if (path === "/bookings") return "page-form";
+  if (path === "/dashboard") return "page-wide";
   if (path.startsWith("/messages") || path.startsWith("/profile") || path.startsWith("/admin")) return "page-pane";
   return "page-narrow";
 }
@@ -53,9 +55,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { setMenu(false); }, [path]);
   const inNotifs = path === "/notifications";
   const publicProfile = signedIn && me.id ? `/@${me.username ?? me.id}` : "/sign-in";
-  const PRIVATE = ["/messages", "/profile", "/notifications", "/bookings"];
-  const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
-  const sepAfter = signedIn ? ["/profile/services", "/profile"] : ["/students"];
+  const PRIVATE = ["/messages", "/profile", "/notifications", "/bookings", "/dashboard"];
+  // Dashboard is for students with at least one live service.
+  const seller = useHasLiveServices();
+  const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).filter((t) => t.href !== "/dashboard" || seller);
+  const sepAfter = signedIn ? ["/messages", "/profile"] : ["/students"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -73,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>racs</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
-              {[{ href: "/students", label: "Students" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : [])].map((l) => {
+              {[{ href: "/students", label: "Students" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(seller ? [{ href: "/dashboard", label: "Dashboard" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}
