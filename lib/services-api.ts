@@ -32,7 +32,8 @@ export interface Service {
   /** Miles from the searcher, when a location was given. */
   distanceMiles?: number | null;
   availability: Availability;
-  photos: string[];
+  /** URL name, unique per student. Set by the database from the title. */
+  slug: string | null;
   status: ServiceStatus;
   createdAt: string;
   student: ServiceStudent | null;
@@ -43,7 +44,7 @@ export interface Service {
 export interface ServiceReview { rating: number; body: string; createdAt: string; author: string }
 export interface ServiceDetail extends Service { reviewList: ServiceReview[] }
 
-export type ServiceInput = Pick<Service, "category" | "subcategory" | "title" | "description" | "delivery" | "pricing" | "priceCents" | "city" | "state" | "radiusMiles" | "lat" | "lng" | "availability" | "photos">;
+export type ServiceInput = Pick<Service, "category" | "subcategory" | "title" | "description" | "delivery" | "pricing" | "priceCents" | "city" | "state" | "radiusMiles" | "lat" | "lng" | "availability">;
 
 type Row = Record<string, unknown>;
 const toService = (r: Row): Service => {
@@ -55,11 +56,20 @@ const toService = (r: Row): Service => {
     pricing: (r.pricing as PricingType) ?? "hourly", priceCents: Number(r.price_cents ?? 0), city: (r.city as string) ?? null, state: (r.state as string) ?? null,
     radiusMiles: (r.radius_miles as number) ?? null, lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
     distanceMiles: r.distance_miles == null ? null : Number(r.distance_miles), availability: { days: av.days ?? [], times: av.times ?? [], note: av.note ?? "" },
-    photos: (r.photos as string[]) ?? [], status: (r.status as ServiceStatus) ?? "active", createdAt: String(r.created_at ?? new Date().toISOString()),
+    slug: (r.slug as string) ?? null, status: (r.status as ServiceStatus) ?? "active", createdAt: String(r.created_at ?? new Date().toISOString()),
     student: st ? { id: String(st.id), name: String(st.name ?? ""), username: String(st.username ?? ""), avatarUrl: (st.avatar_url as string) ?? null,
       college: (st.college as string) ?? null, major: (st.major as string) ?? null, languages: (st.languages as string[]) ?? [] } : null,
     rating: r.rating == null ? null : Number(r.rating), reviews: Number(r.reviews ?? 0), jobs: Number(r.jobs ?? 0),
   };
+};
+
+export const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "") || "service";
+
+/** Public URLs: /@username for profiles, /username/category/service-name for services. */
+export const profileHref = (p: { username?: string | null; id: string }) => `/@${p.username || p.id}`;
+export const serviceHref = (s: Pick<Service, "id" | "category" | "title" | "slug"> & { student?: { username?: string | null; id: string } | null }) => {
+  const who = s.student?.username || s.student?.id;
+  return who ? `/${who}/${s.category}/${s.slug || slugify(s.title)}` : `/service/${s.id}`;
 };
 
 export const priceLabel = (s: Pick<Service, "pricing" | "priceCents">) => {
@@ -83,7 +93,7 @@ const demoStudents: ServiceStudent[] = [
 ];
 const av = (days: Day[], times: TimeOfDay[]): Availability => ({ days, times, note: "" });
 const seed = (): Service[] => {
-  const base = { photos: [], status: "active" as ServiceStatus, radiusMiles: 15, rating: 4.9, reviews: 12, jobs: 31, createdAt: "2026-12-01T12:00:00Z" };
+  const base = { slug: null as string | null, status: "active" as ServiceStatus, radiusMiles: 15, rating: 4.9, reviews: 12, jobs: 31, createdAt: "2026-12-01T12:00:00Z" };
   const mk = (id: string, st: ServiceStudent, o: Partial<Service>): Service => ({ ...base, lat: 28.6, lng: -81.2, id, studentId: st.id, student: st, subcategory: null, description: "", delivery: ["in_person"], pricing: "hourly", priceCents: 2000, city: "Orlando", state: "FL", availability: av(["sat", "sun"], ["morning", "afternoon"]), category: "other", title: "", ...o });
   const [n, j, a] = demoStudents;
   return [
@@ -96,7 +106,7 @@ const seed = (): Service[] => {
   ];
 };
 const loadDemo = (): Service[] => {
-  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s) as Service[]; } catch { /* ignore */ }
+  try { const s = localStorage.getItem(KEY); if (s) return (JSON.parse(s) as Service[]).map((x) => ({ ...x, slug: x.slug || slugify(x.title) })); } catch { /* ignore */ }
   const s = seed(); saveDemo(s); return s;
 };
 const saveDemo = (s: Service[]) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };
@@ -135,6 +145,15 @@ export async function getService(id: string): Promise<ServiceDetail | null> {
   return { ...toService(r), reviewList: ((r.review_list as Row[]) ?? []).map((x) => ({ rating: Number(x.rating), body: String(x.body ?? ""), createdAt: String(x.created_at), author: String(x.author ?? "") })) };
 }
 
+/** Resolves /username/category/service-name to a service id. */
+export async function serviceIdByPath(username: string, slug: string): Promise<string | null> {
+  const sb = getSupabase();
+  if (!sb) return loadDemo().find((s) => (s.student?.username === username || s.studentId === username) && (s.slug || slugify(s.title)) === slug)?.id ?? null;
+  const { data, error } = await sb.rpc("service_id_by_path", { p_username: username, p_slug: slug });
+  if (error) return null;
+  return (data as string) ?? null;
+}
+
 /** Other-category services go to review; everything else goes live unless saved as a draft. */
 export const statusFor = (category: string, publish: boolean): ServiceStatus => (!publish ? "draft" : category === "other" ? "review" : "active");
 
@@ -144,14 +163,14 @@ export async function saveService(me: ServiceStudent, input: ServiceInput, opts:
     category: input.category, subcategory: input.subcategory, title: input.title.trim(), description: input.description.trim(),
     delivery: input.delivery, pricing: input.pricing, price_cents: input.priceCents, city: input.city?.trim() || null, state: input.state?.trim() || null,
     radius_miles: input.delivery.includes("in_person") ? input.radiusMiles : null,
-    lat: input.delivery.includes("in_person") && input.lat != null ? fuzz(input.lat) : null, lng: input.delivery.includes("in_person") && input.lng != null ? fuzz(input.lng) : null, availability: input.availability, photos: input.photos, status, updated_at: new Date().toISOString(),
+    lat: input.delivery.includes("in_person") && input.lat != null ? fuzz(input.lat) : null, lng: input.delivery.includes("in_person") && input.lng != null ? fuzz(input.lng) : null, availability: input.availability, status, updated_at: new Date().toISOString(),
   };
   const sb = getSupabase();
   if (!sb) {
     const all = loadDemo();
     const id = opts.id ?? `s-${Date.now()}`;
     const prev = all.find((s) => s.id === id);
-    const next: Service = { ...(prev ?? { rating: null, reviews: 0, jobs: 0, createdAt: new Date().toISOString() }), ...input, id, studentId: me.id, student: me, status } as Service;
+    const next: Service = { ...(prev ?? { rating: null, reviews: 0, jobs: 0, createdAt: new Date().toISOString() }), ...input, slug: slugify(input.title), id, studentId: me.id, student: me, status } as Service;
     saveDemo(prev ? all.map((s) => (s.id === id ? next : s)) : [next, ...all]);
     return id;
   }

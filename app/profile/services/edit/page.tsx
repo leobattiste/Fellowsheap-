@@ -5,14 +5,13 @@ import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { Button, Group, Segmented, Sheet } from "@/components/ui";
 import { Field, Select } from "@/components/fields";
-import { PhotoManager } from "@/components/photo-manager";
 import { LocationInput } from "@/components/location";
 import { CATEGORIES, categoryOf, RULES, type DeliveryType, type PricingType } from "@/lib/services";
 import { DAYS, DAY_LABEL, TIMES, TIME_LABEL, deleteService, getService, saveService, type ServiceInput } from "@/lib/services-api";
 
 const EMPTY: ServiceInput = {
   category: "", subcategory: null, title: "", description: "", delivery: ["in_person"], pricing: "hourly", priceCents: 2000,
-  city: null, state: null, radiusMiles: 10, lat: null, lng: null, availability: { days: [], times: [], note: "" }, photos: [],
+  city: null, state: null, radiusMiles: 10, lat: null, lng: null, availability: { days: [], times: [], note: "" } ,
 };
 
 export default function Page() {
@@ -25,7 +24,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 }
 
 function ServiceEditor() {
-  const { me, showToast, uploadPhoto } = useApp();
+  const { me, showToast } = useApp();
   const router = useRouter();
   const id = useSearchParams().get("id") ?? undefined;
   const [f, setF] = useState<ServiceInput>({ ...EMPTY, city: me.city, state: me.state });
@@ -39,8 +38,8 @@ function ServiceEditor() {
     if (!id) return;
     getService(id).then((s) => {
       if (!s) { showToast("Service not found"); router.replace("/profile/services"); return; }
-      const { category, subcategory, title, description, delivery, pricing, priceCents, city, state, radiusMiles, lat, lng, availability, photos } = s;
-      setF({ category, subcategory, title, description, delivery, pricing, priceCents, city, state, radiusMiles: radiusMiles ?? 10, lat, lng, availability, photos });
+      const { category, subcategory, title, description, delivery, pricing, priceCents, city, state, radiusMiles, lat, lng, availability } = s;
+      setF({ category, subcategory, title, description, delivery, pricing, priceCents, city, state, radiusMiles: radiusMiles ?? 10, lat, lng, availability });
       setPrice(String(priceCents / 100));
       setLoaded(true);
     }).catch((e) => showToast((e as Error).message));
@@ -133,10 +132,6 @@ function ServiceEditor() {
           {TIMES.map((t) => <Chip key={t} on={f.availability.times.includes(t)} onClick={() => up({ availability: { ...f.availability, times: toggleIn(f.availability.times, t) } })}>{TIME_LABEL[t]}</Chip>)}
         </div>
         <Field label="Note" value={f.availability.note ?? ""} onChange={(v) => up({ availability: { ...f.availability, note: v.slice(0, 120) } })} placeholder="Not during finals week" />
-      </Group>
-
-      <Group header="Photos" footer="Optional. Show your work, tools or results. No photos of other people without their permission.">
-        <PhotoManager photos={f.photos} onChange={(p) => up({ photos: p.slice(0, 8) })} upload={uploadPhoto} />
       </Group>
 
       <Group header="Rules">

@@ -22,7 +22,7 @@ function describe(n: AppNotification): { text: React.ReactNode; href: string } {
   const who = n.actor?.name ?? "Someone";
   switch (n.kind) {
     case "request": return { text: <><b>{who}</b> sent you a message request.</>, href: n.threadId ? `/messages/${n.threadId}` : "/messages" };
-    case "follow": return { text: <><b>{who}</b> started following you.</>, href: n.actor ? `/u/${n.actor.username ?? n.actor.id}` : "/notifications" };
+    case "follow": return { text: <><b>{who}</b> started following you.</>, href: n.actor ? `/@${n.actor.username ?? n.actor.id}` : "/notifications" };
     case "booking": {
       const [status, svc, id] = (n.body ?? "").split("|");
       const verb: Record<string, string> = { requested: "requested to book", accepted: "accepted your request for", declined: "declined your request for", paid: "paid for", completed: "marked complete", cancelled: "cancelled", refunded: "refunded" };

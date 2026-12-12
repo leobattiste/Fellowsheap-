@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Camera, X } from "@/components/hi";
 import type { ProfileDetails, Degree, AcademicYear } from "@/lib/types";
-import { DEGREES, YEARS } from "@/lib/profile-fields";
+import { DEGREES, YEARS, RESERVED_USERNAMES } from "@/lib/profile-fields";
 import { Field, Select } from "@/components/fields";
 import { useApp, cleanLinks } from "@/lib/store";
 import { NavBar, Group, Row, Switch, Avatar, Button } from "@/components/ui";
@@ -36,11 +36,12 @@ function EditProfile() {
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => { setName(me.name); setUsername(me.username ?? ""); setBio(me.bio); setCollege(me.college ?? ""); setAvatar(me.avatarUrl); setDet(pick()); }, [me.name, me.username, me.bio, me.college, me.avatarUrl, detKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const userOk = !username || /^[a-z0-9_]{3,20}$/.test(username);
+  const reserved = RESERVED_USERNAMES.has(username);
+  const userOk = !username || (/^[a-z0-9_]{3,20}$/.test(username) && !reserved);
   const dirty = name !== me.name || username !== (me.username ?? "") || bio !== me.bio || college !== (me.college ?? "") || avatar !== me.avatarUrl || JSON.stringify(det) !== detKey;
 
   const save = async () => {
-    if (!userOk) { showToast("Usernames are 3 to 20 lowercase letters, numbers or _"); return; }
+    if (!userOk) { showToast(reserved ? "That username isn't available" : "Usernames are 3 to 20 lowercase letters, numbers or _"); return; }
     if (!name.trim()) { showToast("Add your name"); return; }
     if (setup && !username) { showToast("Choose a username"); return; }
     const kept = cleanLinks(det.links);
@@ -73,7 +74,7 @@ function EditProfile() {
       <Group header="Profile">
         <Field label="Name" value={name} onChange={(v) => setName(v.slice(0, 60))} />
         <Field label="Username" value={username} onChange={(v) => setUsername(v.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20))} prefix="@" />
-        {!userOk && <p className="px-4 text-footnote text-[#D92D20]">At least 3 characters: letters, numbers or _</p>}
+        {!userOk && <p className="px-4 text-footnote text-[#D92D20]">{reserved ? "That username isn't available" : "At least 3 characters: letters, numbers or _"}</p>}
         <label className="block rounded-[20px] border border-line p-4">
           <span className="text-headline">Bio</span>
           <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 500))} rows={4} placeholder="A little about you"

@@ -1,15 +1,16 @@
 "use client";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { Button, Portrait, Sheet } from "@/components/ui";
 import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown } from "@/components/hi";
 import { LocationInput } from "@/components/location";
 import type { Place } from "@/lib/geo";
 import { CATEGORIES, categoryOf, type DeliveryType, type PricingType } from "@/lib/services";
-import { DAYS, DAY_LABEL, browseServices, priceLabel, type Day, type Service, type ServiceStudent } from "@/lib/services-api";
+import { DAYS, DAY_LABEL, browseServices, priceLabel, profileHref, type Day, type Service, type ServiceStudent } from "@/lib/services-api";
 
-const SORTS = [["rating", "Highest rated"], ["nearest", "Nearest"], ["price", "Lowest price"], ["new", "Recently joined"]] as const;
+const SORTS = [["relevance", "Relevance"], ["rating", "Highest rated"], ["nearest", "Nearest"], ["price", "Lowest price"], ["new", "Recently joined"]] as const;
 type Sort = (typeof SORTS)[number][0];
 interface Filters { place: Place | null; miles: number; category: string; sub: string; delivery: DeliveryType | ""; pricing: PricingType | ""; when: "" | "today" | "tomorrow" | Day; language: string; rating: number }
 const NONE: Filters = { place: null, miles: 25, category: "", sub: "", delivery: "", pricing: "", when: "", language: "", rating: 0 };
@@ -17,9 +18,24 @@ const dayOf = (offset: number) => DAYS[(new Date(Date.now() + offset * 864e5).ge
 const norm = (x: string) => x.toLowerCase().trim();
 
 /** A student and the live services of theirs that match the current filters. */
-interface StudentResult { student: ServiceStudent; services: Service[]; from: Service; rating: number | null; reviews: number; distance: number | null; joined: string; remote: boolean; city: string | null }
+interface StudentResult { score: number; student: ServiceStudent; services: Service[]; from: Service; rating: number | null; reviews: number; distance: number | null; joined: string; remote: boolean; city: string | null }
 
-function group(list: Service[]): StudentResult[] {
+/** How well a service matches the search words. Name and title count most, then subcategory and category, then school and description. */
+function scoreOf(s: Service, words: string[]): number {
+  if (!words.length) return 0;
+  const fields: [string, number][] = [
+    [`${s.student?.name ?? ""} ${s.student?.username ?? ""}`, 6], [s.title, 5], [`${s.subcategory ?? ""} ${categoryOf(s.category)?.name ?? ""}`, 4],
+    [`${s.student?.college ?? ""} ${s.student?.major ?? ""}`, 2], [s.description, 1],
+  ];
+  let score = 0;
+  for (const w of words) for (const [text, weight] of fields) {
+    const t = norm(text);
+    if (new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(t)) score += weight * 2; else if (t.includes(w)) score += weight;
+  }
+  return score;
+}
+
+function group(list: Service[], words: string[]): StudentResult[] {
   const by = new Map<string, Service[]>();
   for (const s of list) { if (!s.student) continue; by.set(s.studentId, [...(by.get(s.studentId) ?? []), s]); }
   return [...by.values()].map((services) => {
@@ -27,7 +43,7 @@ function group(list: Service[]): StudentResult[] {
     const stars = services.reduce((n, s) => n + (s.rating ?? 0) * s.reviews, 0);
     const dists = services.map((s) => s.distanceMiles).filter((d): d is number => d != null);
     return {
-      student: services[0].student!, services,
+      score: Math.max(...services.map((s) => scoreOf(s, words))), student: services[0].student!, services,
       from: services.reduce((a, b) => (b.priceCents < a.priceCents ? b : a)),
       rating: reviews ? stars / reviews : null, reviews,
       distance: dists.length ? Math.min(...dists) : null,
@@ -42,11 +58,17 @@ export default function Page() { return <Suspense><Students /></Suspense>; }
 
 function Students() {
   const { me, showToast } = useApp();
+  const params = useSearchParams();
   const [all, setAll] = useState<Service[] | null>(null);
   const [q, setQ] = useState("");
-  const [f, setF] = useState<Filters>(NONE);
-  const [draft, setDraft] = useState<Filters>(NONE);
-  const [sort, setSort] = useState<Sort>("rating");
+  const start = { ...NONE, category: params.get("c") ?? "" };
+  const [f, setF] = useState<Filters>(start);
+  const [draft, setDraft] = useState<Filters>(start);
+  const [sortChoice, setSort] = useState<Sort>("relevance");
+  const searching = q.trim().length > 0;
+  // Relevance only means something while searching; otherwise it falls back to Highest rated.
+  const sort: Sort = !searching && sortChoice === "relevance" ? "rating" : sortChoice;
+  const sorts = SORTS.filter(([v]) => searching || v !== "relevance");
   const [open, setOpen] = useState(false);
 
   const near = f.place ? { lat: f.place.lat, lng: f.place.lng } : null;
@@ -79,9 +101,10 @@ function Students() {
       if (f.language && !(s.student?.languages ?? []).some((l) => norm(l) === norm(f.language))) return false;
       return true;
     });
-    const list = group(matching).filter((r) => !f.rating || (r.rating ?? 0) >= f.rating);
+    const list = group(matching, words).filter((r) => !f.rating || (r.rating ?? 0) >= f.rating);
     const dist = (r: StudentResult) => r.distance ?? (me.city && norm(r.city ?? "") === norm(me.city) ? 0 : r.remote ? 500 : 1000);
     const by: Record<Sort, (a: StudentResult, b: StudentResult) => number> = {
+      relevance: (a, b) => b.score - a.score || (b.rating ?? 0) - (a.rating ?? 0),
       rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
       nearest: (a, b) => dist(a) - dist(b),
       price: (a, b) => a.from.priceCents - b.from.priceCents,
@@ -95,7 +118,7 @@ function Students() {
   const iconBtn = "pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line";
 
   return (
-    <div className="min-w-0 pb-10">
+    <div className="min-w-0 overflow-x-clip pb-10">
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Students</h1></div>
       <p className="px-4 text-body text-charcoal-60">Find a college student to help with what you need.</p>
 
@@ -113,7 +136,7 @@ function Students() {
         <label className={iconBtn}>
           <ArrowUpDown className="pointer-events-none h-5 w-5" />
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort by" className="absolute inset-0 cursor-pointer appearance-none opacity-0">
-            {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            {sorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
       </div>
@@ -128,7 +151,7 @@ function Students() {
         </div>
       ) : (
         <>
-          <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "student" : "students"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p>
+          {searching ? <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "student" : "students"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p> : <div className="mt-5" />}
           <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((r) => <StudentCard key={r.student.id} r={r} />)}</div>
         </>
       )}
@@ -182,7 +205,7 @@ function StudentCard({ r }: { r: StudentResult }) {
   const local = r.services.find((s) => s.delivery.includes("in_person") && s.city);
   const where = local ? [local.city, local.state].filter(Boolean).join(", ") : r.remote ? "Remote" : "";
   return (
-    <Link href={`/u/${st.username || st.id}`} className="pressable flex min-w-0 items-center gap-3.5 rounded-[20px] border border-line p-3">
+    <Link href={profileHref(st)} className="pressable flex min-w-0 items-center gap-3.5 rounded-[20px] border border-line p-3">
       <Portrait person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} className="h-[88px] w-[88px] shrink-0 rounded-[16px]" initialsClass="text-[28px]" />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-headline font-semibold">{st.name}</h3>

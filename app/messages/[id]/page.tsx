@@ -91,7 +91,7 @@ function Chat({ id }: { id: string }) {
   const first = peer.name.split(" ")[0];
   const incomingRequest = thread?.status === "request" && !thread.requestedByMe;
   const declined = thread?.status === "declined";
-  const profileHref = `/u/${peer.username ?? peer.id}`;
+  const profileHref = `/@${peer.username ?? peer.id}`;
 
   const send = async () => {
     const t = text.trim();

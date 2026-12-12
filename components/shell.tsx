@@ -18,9 +18,13 @@ const TABS = [
 ];
 
 
+const APP_ROOTS = new Set(["admin", "api", "bookings", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "u", "welcome"]);
+/** /username/category/service-name */
+const isServicePath = (path: string) => { const seg = path.split("/").filter(Boolean); return seg.length === 3 && !APP_ROOTS.has(seg[0]); };
+
 /** Desktop width for each page. See DESIGN.md › Layout. */
 function pageWidth(path: string) {
-  if (path === "/students" || path.startsWith("/u/") || path.startsWith("/service/")) return "page-wide";
+  if (path === "/students" || path.startsWith("/@") || path.startsWith("/u/") || path.startsWith("/service/") || isServicePath(path)) return "page-wide";
   if (path === "/bookings") return "page-form";
   if (path.startsWith("/messages") || path.startsWith("/profile") || path.startsWith("/admin")) return "page-pane";
   return "page-narrow";
@@ -48,7 +52,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [menu, setMenu] = useState(false);
   useEffect(() => { setMenu(false); }, [path]);
   const inNotifs = path === "/notifications";
-  const publicProfile = signedIn && me.id ? `/u/${me.username ?? me.id}` : "/sign-in";
+  const publicProfile = signedIn && me.id ? `/@${me.username ?? me.id}` : "/sign-in";
   const PRIVATE = ["/messages", "/profile", "/notifications", "/bookings"];
   const tabs = signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href));
   const sepAfter = signedIn ? ["/profile/services", "/profile"] : ["/students"];

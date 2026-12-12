@@ -8,7 +8,8 @@
   color-scheme: light;
 }
 
-html, body { min-height: 100%; }
+html, body { min-height: 100%; overflow-x: clip; }
+/* No page scrolls sideways on phones; wide pieces scroll inside their own box. */
 body {
   @apply bg-cream text-charcoal text-body font-sans antialiased;
   -webkit-tap-highlight-color: transparent;

@@ -5,7 +5,7 @@ import { useApp } from "@/lib/store";
 import { Button } from "@/components/ui";
 import { VerifySheet } from "@/components/verify-sheet";
 import { categoryOf, DELIVERY } from "@/lib/services";
-import { availabilityLabel, browseServices, priceLabel, setServiceStatus, type Service } from "@/lib/services-api";
+import { availabilityLabel, browseServices, priceLabel, setServiceStatus, type Service, serviceHref } from "@/lib/services-api";
 
 const STATUS: Record<Service["status"], string> = { draft: "Draft", review: "In review", active: "Live", paused: "Paused", removed: "Removed" };
 
@@ -70,7 +70,7 @@ export default function MyServices() {
               <div className="mt-3 flex gap-2">
                 <Link href={`/profile/services/edit?id=${s.id}`} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">Edit</Link>
                 {s.status !== "draft" && <button type="button" onClick={() => toggle(s)} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">{s.status === "paused" ? "Resume" : "Pause"}</button>}
-                {s.status === "active" && <Link href={`/service/${s.id}`} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">View</Link>}
+                {s.status === "active" && <Link href={serviceHref(s)} className="pressable inline-flex h-[40px] items-center rounded-full border border-line px-4 text-body">View</Link>}
               </div>
             </div>
           ))}

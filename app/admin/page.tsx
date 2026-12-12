@@ -52,7 +52,7 @@ export default function Admin() {
             <article key={r.id} className="rounded-[20px] border border-line p-4">
               <p className="text-footnote text-charcoal-60">{new Date(r.created_at).toLocaleString()} · from {r.reporter}</p>
               <p className="mt-1 text-headline font-semibold">{r.reason}</p>
-              <p className="text-subhead">About <Link className="underline underline-offset-4" href={`/u/${r.subject.username ?? r.subject.id}`}>{r.subject.name}</Link></p>
+              <p className="text-subhead">About <Link className="underline underline-offset-4" href={`/@${r.subject.username ?? r.subject.id}`}>{r.subject.name}</Link></p>
               {r.details && <p className="mt-1 text-subhead text-charcoal-60">{r.details}</p>}
               <div className="mt-3 flex gap-2">
                 <Button variant="tinted" className="flex-1" onClick={() => resolve(r.id, "dismissed")}>Dismiss</Button>

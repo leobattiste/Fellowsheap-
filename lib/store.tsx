@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { DEMO_THREADS } from "./demo-data";
+import { browseServices } from "./services-api";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
 import type { AppNotification, Me, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread, ProfileDetails, Degree, AcademicYear, SocialLinks } from "./types";
 
@@ -281,7 +282,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (username === me.username || username === me.id) {
           return { ...NO_DETAILS, major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false };
         }
-        const p = data.threads.find((t) => t.peer.username === username || t.peer.id === username)?.peer;
+        const p = data.threads.find((t) => t.peer.username === username || t.peer.id === username)?.peer
+          ?? (await browseServices().then((l) => l.map((x) => x.student).find((x) => x && (x.username === username || x.id === username)))
+            .then((x) => (x ? { id: x.id, name: x.name, username: x.username, avatarUrl: x.avatarUrl, verified: true } : undefined)));
         if (!p) return null;
         return { ...p, ...NO_DETAILS, bio: "", college: null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id) };
       }
@@ -386,7 +389,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (patch.languages !== undefined) upd.languages = patch.languages.map((x) => x.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
         const { error } = await sb!.from("profiles").update(upd).eq("id", data.me.id);
         if (error) {
-          showToast(error.message.includes("profiles_username_key") ? "That username is taken" : error.message.includes("username_format") ? "Usernames are 3 to 20 letters, numbers or _" : errText(error));
+          showToast(error.message.includes("profiles_username_key") ? "That username is taken" : error.message.includes("username_not_reserved") ? "That username isn't available" : error.message.includes("username_format") ? "Usernames are 3 to 20 letters, numbers or _" : errText(error));
           return false;
         }
         await loadAccount(session);

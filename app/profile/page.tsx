@@ -13,7 +13,7 @@ export default function AccountSettings() {
   return (
     <>
       <Group>
-        <Link href={`/u/${me.username ?? me.id}`} className="row-card flex items-center gap-3.5 rounded-[20px] border border-line p-4">
+        <Link href={`/@${me.username ?? me.id}`} className="row-card flex items-center gap-3.5 rounded-[20px] border border-line p-4">
           <Avatar person={{ id: me.id || "me", name: me.name || "?", avatarUrl: me.avatarUrl }} size={60} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1 text-title3 font-semibold">{me.name}</div>

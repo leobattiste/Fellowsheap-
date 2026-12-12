@@ -67,7 +67,7 @@ function Bookings() {
             return (
               <li key={b.id} className={clsx("rounded-[20px] border p-4", params.get("b") === b.id ? "border-forest" : "border-line")}>
                 <div className="flex items-start gap-3">
-                  {b.peer && <Link href={`/u/${b.peer.username}`} className="h-11 w-11 shrink-0 overflow-hidden rounded-full"><Portrait person={{ id: b.peer.id, name: b.peer.name, avatarUrl: b.peer.avatarUrl }} className="h-full w-full" /></Link>}
+                  {b.peer && <Link href={`/@${b.peer.username}`} className="h-11 w-11 shrink-0 overflow-hidden rounded-full"><Portrait person={{ id: b.peer.id, name: b.peer.name, avatarUrl: b.peer.avatarUrl }} className="h-full w-full" /></Link>}
                   <div className="min-w-0 flex-1">
                     <p className="text-subhead text-charcoal-60">{client ? "You booked" : "Booked by"} {b.peer?.name}</p>
                     <Link href={`/service/${b.serviceId}`} className="block text-headline font-semibold hover:underline">{b.title}</Link>
@@ -90,7 +90,7 @@ function Bookings() {
                   {client && b.status === "completed" && !b.reviewed && <button className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => setReview(b)}>Leave a review</button>}
                   {(b.status === "requested" || b.status === "accepted") && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => respondBooking(b.id, "cancel"), "Cancelled")}>Cancel</button>}
                   {b.status === "paid" && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => refundBooking(b.id), "Cancelled and refunded")}>Cancel and refund</button>}
-                  {b.peer && <Link href={`/u/${b.peer.username}`} className={clsx(btn, "border-line")}>Profile</Link>}
+                  {b.peer && <Link href={`/@${b.peer.username}`} className={clsx(btn, "border-line")}>Profile</Link>}
                 </div>
               </li>
             );
