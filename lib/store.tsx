@@ -2,9 +2,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
-import { DEMO_CAMPAIGNS, DEMO_THREADS } from "./demo-data";
+import { DEMO_THREADS } from "./demo-data";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
-import type { AppNotification, Campaign, CampaignDetail, CampaignInput, CampaignStatus, CategoryId, DonationConfirmation, Me, MyDonation, MySupporter, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread, ProfileDetails, Degree, AcademicYear, SocialLinks } from "./types";
+import type { AppNotification, Me, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread, ProfileDetails, Degree, AcademicYear, SocialLinks } from "./types";
 
 /*
  * One store, two backends.
@@ -36,14 +36,12 @@ const GUEST: Me = {
   ...NO_DETAILS,
   id: "", email: "", name: "", username: null, bio: "", avatarUrl: null, college: null, schoolEmail: null,
   student: false, allowRequests: true, isAdmin: false, payouts: null, pendingCodeEmail: null, testBilling: true,
-  prefs: { donations: true, requests: true, follows: true, updates: true }, unreadNotifications: 0,
+  prefs: { requests: true, follows: true }, unreadNotifications: 0,
 };
 
 interface Data {
   me: Me;
-  saved: string[];
   blocked: string[];
-  myCampaigns: Campaign[];
   threads: Thread[];
   following: string[];
   notifications: AppNotification[];
@@ -51,40 +49,21 @@ interface Data {
 
 const demoData = (): Data => ({
   me: { ...GUEST, id: "me", email: "you@example.com", name: "Leo Battiste", username: "leo", bio: "Orlando. Happy to help students where I can.", unreadNotifications: 2 },
-  saved: ["c-laptop"],
   blocked: [],
-  myCampaigns: [],
   threads: DEMO_THREADS,
   following: [],
   notifications: [
-    { id: "n1", kind: "booking", createdAt: new Date(Date.now() - 864e5).toISOString(), read: false, amountCents: 5000, body: "accepted|Dorm and apartment moving help|", threadId: null, campaignId: null, campaignTitle: null, actor: { id: "u-nancy", name: "Nancy Jose", username: "nancy10", avatarUrl: null, verified: true } },
-    { id: "n2", kind: "request", createdAt: new Date(Date.now() - 6 * 36e5).toISOString(), read: false, amountCents: null, body: null, threadId: "t-sam", campaignId: null, campaignTitle: null, actor: { id: "u-sam", name: "Sam Reyes", username: "samreyes", avatarUrl: null, verified: false } },
+    { id: "n1", kind: "booking", createdAt: new Date(Date.now() - 864e5).toISOString(), read: false, amountCents: 5000, body: "accepted|Dorm and apartment moving help|", threadId: null, actor: { id: "u-nancy", name: "Nancy Jose", username: "nancy10", avatarUrl: null, verified: true } },
+    { id: "n2", kind: "request", createdAt: new Date(Date.now() - 6 * 36e5).toISOString(), read: false, amountCents: null, body: null, threadId: "t-sam", actor: { id: "u-sam", name: "Sam Reyes", username: "samreyes", avatarUrl: null, verified: false } },
   ],
 });
-const emptyData = (): Data => ({ me: GUEST, saved: [], blocked: [], myCampaigns: [], threads: [], following: [], notifications: [] });
+const emptyData = (): Data => ({ me: GUEST, blocked: [], threads: [], following: [], notifications: [] });
 
 /* ───────── Row mappers (live) ───────── */
 type Row = Record<string, unknown>;
 const toPerson = (r: Row): Person => ({
   id: String(r.id), name: (r.name as string) || "racs member", username: (r.username as string) ?? null,
   avatarUrl: (r.avatar_url as string) ?? null, verified: Boolean(r.verified),
-});
-const toCampaign = (r: Row): Campaign => ({
-  id: String(r.id), title: String(r.title), category: r.category as CategoryId, description: String(r.description ?? ""),
-  goalCents: Number(r.goal_cents), raisedCents: Number(r.raised_cents ?? 0), supporters: Number(r.supporters ?? 0),
-  coverUrl: (r.cover_url as string) ?? null, photos: (r.photos as string[]) ?? [], college: String(r.college ?? ""), location: String(r.location ?? ""),
-  status: r.status as CampaignStatus, reviewNote: (r.review_note as string) ?? null, createdAt: String(r.created_at),
-  closedAt: (r.closed_at as string) ?? null, student: toPerson((r.student as Row) ?? {}),
-});
-const toDetail = (r: Row): CampaignDetail => ({
-  ...toCampaign(r),
-  updates: ((r.updates as Row[]) ?? []).map((u) => ({ id: String(u.id), body: String(u.body), photoUrl: (u.photo_url as string) ?? null, createdAt: String(u.created_at) })),
-  recent: ((r.recent as Row[]) ?? []).map((d) => ({
-    id: String(d.id), name: (d.name as string) ?? null, username: (d.username as string) ?? null,
-    amountCents: Number(d.amount_cents), message: (d.message as string) ?? null, createdAt: String(d.created_at),
-  })),
-  studentCollege: (r.student_college as string) ?? null,
-  studentBio: String(r.student_bio ?? ""),
 });
 interface ThreadRow { id: string; peer_id: string; peer_name: string; peer_username: string | null; peer_avatar: string | null; peer_student: boolean; status: Thread["status"]; requested_by_me: boolean; unread: number; last_at: string; last_body: string | null; last_from_me: boolean | null }
 interface MsgRow { id: string; thread_id: string; sender_id: string | null; body: string; flagged: boolean; created_at: string; read_at?: string | null }
@@ -105,19 +84,14 @@ const withReaction = (m: Message, userId: string, emoji: string | null): Message
   ...m, reactions: [...(m.reactions ?? []).filter((r) => r.userId !== userId), ...(emoji ? [{ userId, emoji }] : [])],
 });
 
-export interface DonationInput { campaignId: string; amountCents: number; tipCents: number; anonymous: boolean; message: string }
-
 interface Store extends Data {
   loadNotifications: () => Promise<void>;
   markNotificationsRead: () => Promise<void>;
   setFollow: (userId: string, on: boolean) => Promise<boolean>;
   updatePrefs: (p: Partial<NotificationPrefs>) => Promise<void>;
   loadBlocked: () => Promise<Person[]>;
-  loadMyDonations: () => Promise<MyDonation[]>;
-  loadMySupporters: () => Promise<MySupporter[]>;
   deleteAccount: () => Promise<boolean>;
   mode: "preview" | "live";
-  campaigns: Campaign[];
   session: Session | null;
   signedIn: boolean;
   hydrated: boolean;
@@ -129,20 +103,10 @@ interface Store extends Data {
   /** Sends signed-out visitors to sign in. Returns true when the action may proceed. */
   requireAccount: () => boolean;
   refresh: () => Promise<void>;
-  campaign: (id: string) => Campaign | undefined;
-  loadCampaign: (id: string) => Promise<CampaignDetail | null>;
   loadProfile: (username: string) => Promise<PublicProfile | null>;
-  toggleSave: (id: string) => Promise<void>;
-  donate: (d: DonationInput) => Promise<boolean>;
-  confirmDonation: (sessionId: string, campaignId: string) => Promise<{ status: DonationConfirmation; amountCents?: number }>;
   requestSchoolCode: (email: string) => Promise<string | null>;
   verifySchoolCode: (code: string) => Promise<boolean>;
-  saveCampaign: (input: CampaignInput, opts: { id?: string; submit: boolean }) => Promise<string | null>;
-  setCampaignStatus: (id: string, status: "pending" | "closed" | "draft") => Promise<boolean>;
-  postUpdate: (campaignId: string, body: string) => Promise<boolean>;
-  deleteUpdate: (updateId: string) => Promise<void>;
   uploadPhoto: (file: File) => Promise<string | null>;
-  uploadDocument: (campaignId: string, file: File) => Promise<boolean>;
   connectPayouts: () => Promise<void>;
   refreshPayouts: () => Promise<void>;
   updateProfile: (patch: Partial<Pick<Me, "name" | "username" | "bio" | "avatarUrl" | "college" | "allowRequests"> & ProfileDetails>) => Promise<boolean>;
@@ -152,28 +116,24 @@ interface Store extends Data {
   unsendMessage: (threadId: string, msgId: string) => Promise<void>;
   respondThread: (id: string, accept: boolean) => Promise<void>;
   setBlocked: (peerId: string, blocked: boolean) => Promise<void>;
-  report: (r: { subjectId: string; campaignId?: string; reason: string; details?: string }) => Promise<void>;
+  report: (r: { subjectId: string; reason: string; details?: string }) => Promise<void>;
   finishOnboarding: () => void;
   signOut: () => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
 const DEMO_KEY = "fellowsheap:fund:v1";
-const DEMO_CAMPAIGNS_KEY = "fellowsheap:fund:campaigns:v1";
 const ONBOARD_KEY = "fellowsheap:onboarded";
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [data, setData] = useState<Data>(LIVE ? emptyData : demoData);
-  const [campaigns, setCampaigns] = useState<Campaign[]>(LIVE ? [] : DEMO_CAMPAIGNS);
-  const [demoDetails, setDemoDetails] = useState<CampaignDetail[]>(DEMO_CAMPAIGNS);
   const [hydrated, setHydrated] = useState(false);
   const [loading, setLoading] = useState(LIVE);
   const [onboarded, setOnboarded] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const donationAttempt = useRef<{ payload: string; key: string } | null>(null);
   const dataRef = useRef(data);
   dataRef.current = data;
 
@@ -191,8 +151,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!LIVE) {
         const raw = localStorage.getItem(DEMO_KEY);
         if (raw) setData({ ...demoData(), ...JSON.parse(raw) });
-        const rawC = localStorage.getItem(DEMO_CAMPAIGNS_KEY);
-        if (rawC) { const list = JSON.parse(rawC) as CampaignDetail[]; setDemoDetails(list); setCampaigns(list.filter((c) => c.status === "active")); }
       }
     } catch {}
     setHydrated(true);
@@ -201,23 +159,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated || LIVE) return;
     try {
       localStorage.setItem(DEMO_KEY, JSON.stringify(data));
-      localStorage.setItem(DEMO_CAMPAIGNS_KEY, JSON.stringify(demoDetails));
     } catch {}
-  }, [data, demoDetails, hydrated]);
-  // Preview: keep the public list and my campaigns in step with the detail records
-  useEffect(() => {
-    if (LIVE) return;
-    setCampaigns(demoDetails.filter((c) => c.status === "active"));
-    setData((d) => ({ ...d, myCampaigns: demoDetails.filter((c) => c.student.id === d.me.id) }));
-  }, [demoDetails]);
-
+  }, [data, hydrated]);
   /* ───────── Live loading ───────── */
-  const loadExplore = useCallback(async () => {
-    const sb = getSupabase();
-    if (!sb) return;
-    const { data: rows, error } = await sb.rpc("explore_campaigns");
-    if (!error && rows) setCampaigns((rows as Row[]).map(toCampaign));
-  }, []);
   const loadAccount = useCallback(async (s: Session | null) => {
     const sb = getSupabase();
     if (!sb) return;
@@ -239,9 +183,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       },
       following: (a.following_ids as string[]) ?? [],
       notifications: prev.notifications,
-      saved: (a.saved as string[]) ?? [],
       blocked: (a.blocked as string[]) ?? [],
-      myCampaigns: ((a.campaigns as Row[]) ?? []).map(toCampaign),
       threads: ((th.data ?? []) as ThreadRow[]).map((r) => toThread(r, prev.threads.find((t) => t.id === r.id))),
     }));
   }, []);
@@ -249,8 +191,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!LIVE) return;
     const sb = getSupabase()!;
     const { data: s } = await sb.auth.getSession();
-    await Promise.all([loadExplore(), loadAccount(s.session)]);
-  }, [loadAccount, loadExplore]);
+    await loadAccount(s.session);
+  }, [loadAccount]);
 
   useEffect(() => {
     if (!LIVE) return;
@@ -258,16 +200,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let first = true;
     sb.auth.getSession().then(async ({ data: s }) => {
       setSession(s.session);
-      await Promise.all([loadExplore(), loadAccount(s.session)]);
+      await loadAccount(s.session);
       setLoading(false);
       first = false;
     });
     const { data: sub } = sb.auth.onAuthStateChange((event, s) => {
       setSession(s);
-      if (!first && (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) { loadAccount(s); loadExplore(); }
+      if (!first && (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED")) loadAccount(s);
     });
     return () => sub.subscription.unsubscribe();
-  }, [loadAccount, loadExplore]);
+  }, [loadAccount]);
 
   // Realtime: new messages in any of my threads
   const userId = session?.user.id;
@@ -326,85 +268,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const authHeaders = useCallback((): Record<string, string> => (
     session ? { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" } : { "Content-Type": "application/json" }
   ), [session]);
-  const campaign = useCallback((id: string) => campaigns.find((c) => c.id === id) ?? data.myCampaigns.find((c) => c.id === id), [campaigns, data.myCampaigns]);
   const unread = data.threads.reduce((n, t) => n + (t.status === "declined" || t.lastFromMe ? 0 : t.unread), 0);
 
   /* ───────── Actions ───────── */
   const store: Store = useMemo(() => ({
-    ...data, mode: LIVE ? "live" : "preview", campaigns, session, signedIn, hydrated, loading, onboarded, toast, unread,
-    showToast, requireAccount, refresh, campaign,
-
-    loadCampaign: async (id) => {
-      if (!LIVE) return demoDetails.find((c) => c.id === id) ?? null;
-      const { data: row, error } = await sb!.rpc("campaign_detail", { p_id: id });
-      if (error || !row) return null;
-      return toDetail(row as Row);
-    },
+    ...data, mode: LIVE ? "live" : "preview", session, signedIn, hydrated, loading, onboarded, toast, unread,
+    showToast, requireAccount, refresh,
 
     loadProfile: async (username) => {
       if (!LIVE) {
         const me = data.me;
         if (username === me.username || username === me.id) {
-          return { major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false, supported: 2, campaigns: data.myCampaigns };
+          return { ...NO_DETAILS, major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, followers: 3, following: data.following.length, iFollow: false };
         }
-        const c = demoDetails.find((x) => x.student.username === username || x.student.id === username);
-        const p = c?.student ?? data.threads.find((t) => t.peer.username === username)?.peer;
+        const p = data.threads.find((t) => t.peer.username === username || t.peer.id === username)?.peer;
         if (!p) return null;
-        return { ...p, ...NO_DETAILS, bio: c?.studentBio ?? "", college: c?.studentCollege ?? null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id), supported: 1, campaigns: demoDetails.filter((x) => x.student.id === p.id && x.status === "active") };
+        return { ...p, ...NO_DETAILS, bio: "", college: null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id) };
       }
       const { data: row } = await sb!.rpc("public_profile", { p_username: username });
       if (!row) return null;
       const r = row as Row;
       return { ...toPerson(r), ...toDetails(r), bio: String(r.bio ?? ""), college: (r.college as string) ?? null, joined: String(r.joined), allowRequests: r.allow_requests !== false,
-        followers: Number(r.followers ?? 0), following: Number(r.following ?? 0), iFollow: Boolean(r.i_follow), supported: Number(r.supported ?? 0),
-        campaigns: ((r.campaigns as Row[]) ?? []).map(toCampaign) };
-    },
-
-    toggleSave: async (id) => {
-      if (!requireAccount()) return;
-      const on = !data.saved.includes(id);
-      set((d) => ({ ...d, saved: on ? [id, ...d.saved] : d.saved.filter((x) => x !== id) }));
-      showToast(on ? "Bookmarked" : "Bookmark removed");
-      if (!LIVE) return;
-      const { error } = on
-        ? await sb!.from("saved_campaigns").insert({ user_id: data.me.id, campaign_id: id })
-        : await sb!.from("saved_campaigns").delete().match({ user_id: data.me.id, campaign_id: id });
-      if (error) { fail(error); set((d) => ({ ...d, saved: on ? d.saved.filter((x) => x !== id) : [id, ...d.saved] })); }
-    },
-
-    donate: async (d) => {
-      if (!LIVE) {
-        const donor = d.anonymous ? null : data.me.name;
-        setDemoDetails((list) => list.map((c) => c.id !== d.campaignId ? c : {
-          ...c, raisedCents: c.raisedCents + d.amountCents, supporters: c.supporters + 1,
-          recent: [{ id: uid(), name: donor, username: d.anonymous ? null : data.me.username, amountCents: d.amountCents, message: d.message.trim() || null, createdAt: new Date().toISOString() }, ...c.recent],
-        }));
-        return true;
-      }
-      const payload = JSON.stringify(d);
-      const attemptIdentity = JSON.stringify({ donation: d, donor: session?.user.id ?? null });
-      if (donationAttempt.current?.payload !== attemptIdentity) donationAttempt.current = { payload: attemptIdentity, key: crypto.randomUUID() };
-      try {
-        const res = await fetch("/api/stripe/checkout", { method: "POST", headers: { ...authHeaders(), "Idempotency-Key": donationAttempt.current.key }, body: payload });
-        const body = await res.json().catch(() => ({}));
-        if (res.ok && typeof body.url === "string") { donationAttempt.current = null; window.location.href = body.url; return true; }
-        if (res.status === 409 && (body.code === "checkout_closed" || body.code === "already_paid")) donationAttempt.current = null;
-        showToast(body.error ?? "Couldn't start the donation. Try again.");
-      } catch {
-        showToast("Couldn't connect to checkout. Try again.");
-      }
-      return false;
-    },
-
-    confirmDonation: async (sessionId, campaignId) => {
-      if (!LIVE) return { status: "failed" };
-      try {
-        const res = await fetch("/api/stripe/confirm", { method: "POST", headers: authHeaders(), body: JSON.stringify({ sessionId, campaignId }) });
-        const body = await res.json().catch(() => ({}));
-        if (res.ok && body.status === "confirmed") { loadExplore(); return { status: "confirmed", amountCents: body.amountCents }; }
-        if (res.ok && body.status === "pending") return { status: "pending" };
-      } catch {}
-      return { status: "failed" };
+        followers: Number(r.followers ?? 0), following: Number(r.following ?? 0), iFollow: Boolean(r.i_follow) };
     },
 
     requestSchoolCode: async (email) => {
@@ -437,70 +322,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return true;
     },
 
-    saveCampaign: async (input, { id, submit }) => {
-      if (!requireAccount()) return null;
-      const status: CampaignStatus = submit ? "pending" : "draft";
-      if (!LIVE) {
-        const me = data.me;
-        const existing = id ? demoDetails.find((c) => c.id === id) : undefined;
-        const nextId = id ?? `c-${uid()}`;
-        // Preview: campaigns are approved right away so you can see them in Explore.
-        const nextStatus: CampaignStatus = submit ? "active" : existing?.status === "active" ? "active" : "draft";
-        const rec: CampaignDetail = {
-          ...(existing ?? { raisedCents: 0, supporters: 0, updates: [], recent: [], createdAt: new Date().toISOString(), closedAt: null, reviewNote: null, studentBio: me.bio, studentCollege: me.college }),
-          ...input, id: nextId, status: nextStatus,
-          student: { id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student },
-        };
-        setDemoDetails((list) => existing ? list.map((c) => c.id === nextId ? rec : c) : [rec, ...list]);
-        return nextId;
-      }
-      const row = {
-        title: input.title.trim(), category: input.category, description: input.description.trim(), goal_cents: input.goalCents,
-        cover_url: input.coverUrl, photos: input.photos, college: input.college.trim(), location: input.location.trim(),
-      };
-      if (id) {
-        const current = data.myCampaigns.find((c) => c.id === id);
-        const patch = current && current.status !== "active" ? { ...row, status } : row;
-        const { error } = await sb!.from("campaigns").update(patch).eq("id", id);
-        if (error) { fail(error); return null; }
-        await loadAccount(session);
-        return id;
-      }
-      const { data: created, error } = await sb!.from("campaigns").insert({ ...row, student_id: data.me.id, status }).select("id").single();
-      if (error) { fail(error); return null; }
-      await loadAccount(session);
-      return created.id as string;
-    },
-
-    setCampaignStatus: async (id, status) => {
-      if (!LIVE) {
-        setDemoDetails((list) => list.map((c) => c.id === id ? { ...c, status: status === "pending" ? "active" : status, closedAt: status === "closed" ? new Date().toISOString() : c.closedAt } : c));
-        return true;
-      }
-      const { error } = await sb!.from("campaigns").update({ status }).eq("id", id);
-      if (error) { fail(error); return false; }
-      await Promise.all([loadAccount(session), loadExplore()]);
-      return true;
-    },
-
-    postUpdate: async (campaignId, body) => {
-      if (!LIVE) {
-        setDemoDetails((list) => list.map((c) => c.id === campaignId ? { ...c, updates: [{ id: uid(), body: body.trim(), photoUrl: null, createdAt: new Date().toISOString() }, ...c.updates] } : c));
-        showToast("Update posted");
-        return true;
-      }
-      const { error } = await sb!.from("campaign_updates").insert({ campaign_id: campaignId, body: body.trim() });
-      if (error) { fail(error); return false; }
-      showToast("Update posted");
-      return true;
-    },
-
-    deleteUpdate: async (updateId) => {
-      if (!LIVE) { setDemoDetails((list) => list.map((c) => ({ ...c, updates: c.updates.filter((u) => u.id !== updateId) }))); return; }
-      const { error } = await sb!.from("campaign_updates").delete().eq("id", updateId);
-      if (error) fail(error);
-    },
-
     uploadPhoto: async (file) => {
       if (!requireAccount()) return null;
       if (!file.type.startsWith("image/")) { showToast("Choose a photo (JPEG, PNG, WebP or HEIC)"); return null; }
@@ -509,6 +330,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           const blob = await downscale(file);
           const ext = blob.type === "image/jpeg" ? "jpg" : (file.name.split(".").pop() ?? "jpg").toLowerCase();
           const path = `${data.me.id}/${Date.now()}-${uid()}.${ext}`;
+          // Bucket name is from the fundraising era; kept so existing photo URLs keep working.
           const { error } = await sb!.storage.from("campaign-photos").upload(path, blob, { contentType: blob.type || file.type, cacheControl: "31536000" });
           if (error) throw error;
           return sb!.storage.from("campaign-photos").getPublicUrl(path).data.publicUrl;
@@ -519,19 +341,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       const blob = await downscale(file, 720, 0.8);
       return await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(r.result as string); r.readAsDataURL(blob); });
-    },
-
-    uploadDocument: async (campaignId, file) => {
-      if (file.size > 10 * 1024 * 1024) { showToast("Files must be under 10 MB"); return false; }
-      if (!LIVE) { showToast("Document attached (preview)"); return true; }
-      const safe = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
-      const path = `${data.me.id}/${campaignId}/${Date.now()}-${safe}`;
-      const up = await sb!.storage.from("campaign-docs").upload(path, file, { contentType: file.type || "application/octet-stream" });
-      if (up.error) { fail(up.error); return false; }
-      const { error } = await sb!.from("campaign_documents").insert({ campaign_id: campaignId, owner_id: data.me.id, path, name: file.name.slice(0, 120) });
-      if (error) { fail(error); return false; }
-      showToast("Document attached. Only the review team can see it.");
-      return true;
     },
 
     connectPayouts: async () => {
@@ -610,7 +419,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setTimeout(() => set((d) => ({ ...d, threads: patchMsg(d.threads, existing.id, msg.id, (m) => ({ ...m, readAt: new Date().toISOString() })) })), 2500);
         return existing.id;
       }
-      const peer = demoDetails.find((c) => c.student.id === peerId)?.student ?? { id: peerId, name: "racs member", username: null, avatarUrl: null, verified: false };
+      const peer = data.threads.find((t) => t.peer.id === peerId)?.peer ?? { id: peerId, name: "racs member", username: null, avatarUrl: null, verified: false };
       const id = uid();
       set((d) => ({ ...d, threads: [{ id, peer, status: "request", requestedByMe: true, unread: 0, loaded: true, messages: [msg], lastAt: now, lastText: text, lastFromMe: true }, ...d.threads] }));
       return id;
@@ -670,15 +479,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ? await sb!.from("blocks").insert({ blocker_id: data.me.id, blocked_id: peerId })
           : await sb!.from("blocks").delete().match({ blocker_id: data.me.id, blocked_id: peerId });
         if (error) return fail(error);
-        loadExplore();
       }
       set((d) => ({ ...d, blocked: blocked ? [...d.blocked, peerId] : d.blocked.filter((x) => x !== peerId) }));
     },
 
-    report: async ({ subjectId, campaignId, reason, details }) => {
+    report: async ({ subjectId, reason, details }) => {
       if (!requireAccount()) return;
       if (LIVE) {
-        const { error } = await sb!.from("reports").insert({ reporter_id: data.me.id, subject_id: subjectId, campaign_id: campaignId ?? null, reason, details: details?.trim() || null });
+        const { error } = await sb!.from("reports").insert({ reporter_id: data.me.id, subject_id: subjectId, reason, details: details?.trim() || null });
         if (error) return fail(error);
       }
       showToast("Report sent. Our team will review it.");
@@ -690,7 +498,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const list: AppNotification[] = ((rows ?? []) as Row[]).map((r) => ({
         id: String(r.id), kind: r.kind as AppNotification["kind"], createdAt: String(r.created_at), read: Boolean(r.read),
         amountCents: (r.amount_cents as number) ?? null, body: (r.body as string) ?? null, threadId: (r.thread_id as string) ?? null,
-        campaignId: (r.campaign_id as string) ?? null, campaignTitle: (r.campaign_title as string) ?? null,
         actor: r.actor ? toPerson(r.actor as Row) : null,
       }));
       set((d) => ({ ...d, notifications: list }));
@@ -722,50 +529,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
 
     loadBlocked: async () => {
-      if (!LIVE) return demoDetails.map((c) => c.student).filter((p) => data.blocked.includes(p.id));
+      if (!LIVE) return data.threads.map((t) => t.peer).filter((p) => data.blocked.includes(p.id));
       const { data: rows } = await sb!.rpc("my_blocked");
       return ((rows ?? []) as Row[]).map((r) => toPerson({ ...r, verified: false }));
-    },
-
-    loadMyDonations: async () => {
-      if (!LIVE) {
-        const out: MyDonation[] = [];
-        demoDetails.forEach((c) => c.recent.forEach((d) => { if (d.name === data.me.name || (d.name === null && d.id.length === 8)) out.push({
-          id: d.id, amountCents: d.amountCents, tipCents: 0, anonymous: d.name === null, message: d.message, test: true, createdAt: d.createdAt,
-          campaign: { id: c.id, title: c.title, category: c.category, coverUrl: c.coverUrl, status: c.status }, student: c.student,
-        }); }));
-        return out.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
-      }
-      if (!session) return [];
-      const { data: rows } = await sb!.rpc("my_donations");
-      return ((rows ?? []) as Row[]).map((r) => {
-        const c = r.campaign as Row;
-        return {
-          id: String(r.id), amountCents: Number(r.amount_cents), tipCents: Number(r.tip_cents ?? 0), anonymous: Boolean(r.anonymous),
-          message: (r.message as string) ?? null, test: Boolean(r.test), createdAt: String(r.created_at),
-          campaign: { id: String(c.id), title: String(c.title), category: c.category as CategoryId, coverUrl: (c.cover_url as string) ?? null, status: c.status as CampaignStatus },
-          student: toPerson(r.student as Row),
-        };
-      });
-    },
-
-    loadMySupporters: async () => {
-      if (!LIVE) {
-        const map = new Map<string, MySupporter>();
-        demoDetails.filter((c) => c.student.id === data.me.id).forEach((c) => c.recent.forEach((d) => {
-          const id = d.name ? d.username ?? d.name : "anonymous";
-          const p = map.get(id);
-          map.set(id, { id, person: d.name ? { id, name: d.name, username: d.username, avatarUrl: null, verified: false } : null,
-            totalCents: (p?.totalCents ?? 0) + d.amountCents, count: (p?.count ?? 0) + 1, lastAt: p?.lastAt ?? d.createdAt, lastMessage: p?.lastMessage ?? d.message });
-        }));
-        return [...map.values()];
-      }
-      if (!session) return [];
-      const { data: rows } = await sb!.rpc("my_supporters");
-      return ((rows ?? []) as Row[]).map((r) => ({
-        id: String(r.id), person: r.name ? toPerson(r) : null, totalCents: Number(r.total_cents), count: Number(r.count),
-        lastAt: String(r.last_at), lastMessage: (r.last_message as string) ?? null,
-      }));
     },
 
     deleteAccount: async () => {
@@ -780,7 +546,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     finishOnboarding: () => { try { localStorage.setItem(ONBOARD_KEY, "1"); } catch {} setOnboarded(true); },
     signOut: async () => { await sb?.auth.signOut(); setSession(null); setData(emptyData()); },
-  }), [data, campaigns, demoDetails, session, signedIn, hydrated, loading, onboarded, toast, unread, showToast, requireAccount, refresh, campaign, sb, set, fail, loadAccount, loadExplore, authHeaders]);
+  }), [data, session, signedIn, hydrated, loading, onboarded, toast, unread, showToast, requireAccount, refresh, sb, set, fail, loadAccount, authHeaders]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

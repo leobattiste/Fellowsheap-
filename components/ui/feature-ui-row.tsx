@@ -47,7 +47,7 @@ const rise = (on: boolean, delay = 0, y = 40) => ({
 
 /* ---------- visuals ---------- */
 
-export function CampaignVisual() {
+export function ServicesVisual() {
   const { ref, on } = useShow();
   const rows = [["Moving & Lifting", "$25/hr"], ["Pet Care", "$18/hr"], ["Design & Creative", "$40 fixed"]];
   return (
@@ -161,7 +161,7 @@ function Tick({ on, delay }: { on: boolean; delay: number }) {
 export function StudentJourneyVisual() {
   const { ref, on, reduce } = useShow();
   const step = useSteps(on, reduce, [2200]);
-  const rows = [["Account", "School email verified"], ["Campaign", "Story and goal added"], ["Funds", "Sent to your bank"]];
+  const rows = [["Account", "School email verified"], ["Service", "Listed and approved"], ["Payouts", "Sent to your bank"]];
   return (
     <div ref={ref} className="relative mt-14 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-12 z-10 flex h-[46px] items-center gap-2 rounded-full border border-line bg-cream px-4 text-[16px] md:-right-10">
@@ -184,7 +184,7 @@ export function StudentJourneyVisual() {
   );
 }
 
-export function DonorJourneyVisual() {
+export function ClientJourneyVisual() {
   const { ref, on, reduce } = useShow();
   const step = useSteps(on, reduce, [1100, 2200, 3200]);
   const hours = [1, 2, 3];

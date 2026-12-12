@@ -16,3 +16,8 @@ export function screenMessage(text: string): null | string {
     return "Messages must stay respectful. Romantic or sexual requests break the community guidelines.";
   return null;
 }
+
+export const dollars = (cents: number) => {
+  const d = cents / 100;
+  return `$${d.toLocaleString("en-US", { minimumFractionDigits: d % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+};

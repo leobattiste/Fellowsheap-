@@ -32,7 +32,7 @@ export default function Messages() {
       )}
       <div role="tabpanel" id={`${tabId}-panel-${tab}`} aria-labelledby={signedIn ? `${tabId}-tab-${tab}` : undefined}>
       {!signedIn ? (
-        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Students and supporters can message each other privately."
+        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Students and clients can message each other privately."
           action={<Link href="/sign-in"><Button variant="tinted">Sign in</Button></Link>} />
       ) : list.length ? (
         <ul className="flex flex-col gap-2.5 px-4 pt-3">
@@ -59,8 +59,8 @@ export default function Messages() {
       ) : loading ? null : (
         <Empty icon={<MessageCircle className="h-6 w-6" />}
           title={tab === "inbox" ? "No messages yet" : "No requests"}
-          text={tab === "inbox" ? "Message a student from their campaign to share encouragement or advice." : "New message requests from people you don't know show up here."}
-          action={tab === "inbox" ? <Link href="/explore"><Button variant="tinted">Explore campaigns</Button></Link> : undefined} />
+          text={tab === "inbox" ? "Message a student from their service page to ask questions before you book." : "New message requests from people you don't know show up here."}
+          action={tab === "inbox" ? <Link href="/explore"><Button variant="tinted">Explore services</Button></Link> : undefined} />
       )}
       </div>
     </>

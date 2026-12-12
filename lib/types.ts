@@ -1,12 +1,4 @@
-export type CategoryId =
-  | "food" | "housing" | "utilities" | "transportation" | "tuition" | "books"
-  | "technology" | "health" | "personal_care" | "clothing" | "childcare" | "emergency";
-
-export type CampaignStatus = "draft" | "pending" | "active" | "rejected" | "closed";
-
-export type DonationConfirmation = "confirmed" | "pending" | "failed";
-
-/** Stripe's connected-account balance, separate from gross campaign totals. */
+/** Stripe's connected-account balance. */
 export interface PayoutSummary {
   configured: boolean;
   connected: boolean;
@@ -22,7 +14,7 @@ export interface PayoutSummary {
   bank?: { bankName: string; last4: string };
 }
 
-/** Anyone shown on the platform: a student, a supporter, a message partner. */
+/** Anyone shown on the platform: a student, a client, a message partner. */
 export interface Person {
   id: string;
   name: string;
@@ -30,49 +22,6 @@ export interface Person {
   avatarUrl: string | null;
   /** Verified college student */
   verified: boolean;
-}
-
-export interface Campaign {
-  id: string;
-  title: string;
-  category: CategoryId;
-  description: string;
-  goalCents: number;
-  raisedCents: number;
-  supporters: number;
-  coverUrl: string | null;
-  photos: string[];
-  college: string;
-  location: string;
-  status: CampaignStatus;
-  reviewNote: string | null;
-  createdAt: string;
-  closedAt: string | null;
-  student: Person;
-}
-
-export interface CampaignUpdate {
-  id: string;
-  body: string;
-  photoUrl: string | null;
-  createdAt: string;
-}
-
-export interface Supporter {
-  id: string;
-  /** null when the donor chose to stay anonymous */
-  name: string | null;
-  username: string | null;
-  amountCents: number;
-  message: string | null;
-  createdAt: string;
-}
-
-export interface CampaignDetail extends Campaign {
-  updates: CampaignUpdate[];
-  recent: Supporter[];
-  studentCollege: string | null;
-  studentBio: string;
 }
 
 export type Degree = "associate" | "bachelor" | "master" | "doctorate";
@@ -111,29 +60,18 @@ export interface Me extends ProfileDetails {
   unreadNotifications: number;
 }
 
-export interface NotificationPrefs { donations: boolean; requests: boolean; follows: boolean; updates: boolean }
+export interface NotificationPrefs { requests: boolean; follows: boolean }
 
 export interface AppNotification {
   id: string;
-  kind: "donation" | "approved" | "rejected" | "request" | "follow" | "update" | "booking" | "review" | "service_approved" | "service_rejected";
+  kind: "request" | "follow" | "booking" | "review" | "service_approved" | "service_rejected";
   createdAt: string;
   read: boolean;
   amountCents: number | null;
   body: string | null;
   threadId: string | null;
-  campaignId: string | null;
-  campaignTitle: string | null;
   actor: Person | null;
 }
-
-export interface MyDonation {
-  id: string; amountCents: number; tipCents: number; anonymous: boolean; message: string | null; test: boolean; createdAt: string;
-  campaign: { id: string; title: string; category: CategoryId; coverUrl: string | null; status: CampaignStatus };
-  student: Person;
-}
-
-/** Someone who supported my campaigns. id "anonymous" groups anonymous gifts. */
-export interface MySupporter { id: string; person: Person | null; totalCents: number; count: number; lastAt: string; lastMessage: string | null }
 
 export interface Reaction { userId: string; emoji: string }
 
@@ -169,17 +107,4 @@ export interface PublicProfile extends Person, ProfileDetails {
   followers: number;
   following: number;
   iFollow: boolean;
-  supported: number;
-  campaigns: Campaign[];
-}
-
-export interface CampaignInput {
-  title: string;
-  category: CategoryId;
-  description: string;
-  goalCents: number;
-  coverUrl: string | null;
-  photos: string[];
-  college: string;
-  location: string;
 }

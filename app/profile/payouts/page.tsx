@@ -102,7 +102,7 @@ export default function PayoutsPage() {
             {!preview && !summary.configured ? (
               <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Payouts aren't available yet</h2><p className="mt-2 text-subhead text-charcoal-60">Please check back later. Your campaign can still be reviewed.</p></div>
             ) : !summary.connected && !preview ? (
-              <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Set up your bank payouts</h2><p className="mt-2 text-subhead text-charcoal-60">Stripe will ask for your identity and bank details so you can accept donations and receive funds.</p><Button className="mt-4 w-full" disabled={settingUp} onClick={() => void setup()}>{settingUp ? "Opening Stripe…" : "Set up payouts with Stripe"}</Button></div>
+              <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Set up your bank payouts</h2><p className="mt-2 text-subhead text-charcoal-60">Stripe will ask for your identity and bank details so you can get paid for bookings.</p><Button className="mt-4 w-full" disabled={settingUp} onClick={() => void setup()}>{settingUp ? "Opening Stripe…" : "Set up payouts with Stripe"}</Button></div>
             ) : (
               <>
                 <section className="rounded-[20px] border border-line p-4">

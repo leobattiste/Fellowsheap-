@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Star, BadgeCheck, CloseX } from "@/components/hi";
 
 /* ───────── Avatars ───────── */
-// Fallback when there's no photo: a colorful two-hue gradient, unique per id (person, campaign, donation).
+// Fallback when there's no photo: a colorful two-hue gradient, unique per id.
 // Lightness is kept low enough (and lower for bright hues like yellow and green) that white initials and icons
 // always meet contrast.
 // Hand-picked pairs across the whole wheel (warm, cool, earthy), all dark enough for white text.
@@ -59,15 +59,6 @@ export function Avatar({ person, size = 44 }: { person: Who; size?: number }) {
   return (
     <div style={{ width: size, height: size }} className="shrink-0 overflow-hidden rounded-[22%]">
       <Portrait person={person} className="h-full w-full" initialsClass={size > 60 ? "text-[26px]" : size > 40 ? "text-[18px]" : "text-[18px]"} />
-    </div>
-  );
-}
-
-/** Thin progress bar for campaign funding. */
-export function Progress({ value, className }: { value: number; className?: string }) {
-  return (
-    <div className={clsx("h-2 w-full overflow-hidden rounded-full border border-line", className)} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
-      <div className="h-full rounded-full bg-money transition-[width] duration-700 ease-ios" style={{ width: `${Math.max(value, value > 0 ? 3 : 0)}%` }} />
     </div>
   );
 }

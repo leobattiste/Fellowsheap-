@@ -12,10 +12,8 @@ export default function NotificationSettings() {
     <>
       <NavBar small title="Notification settings" />
       <Group footer="These control what appears on your Notifications page. Email and push alerts are coming soon.">
-        {t("donations", "Donations", "When someone supports your campaign")}
         {t("requests", "Message requests", "When someone new messages you")}
         {t("follows", "New followers", "When someone follows you")}
-        {t("updates", "Campaign updates", "From campaigns you supported and people you follow")}
       </Group>
     </>
   );

@@ -39,13 +39,6 @@ export function billingConfiguration() {
   return { configured: error === null, livemode, error, publishableKey };
 }
 
-/** Live donations remain closed until the launch checks are complete. */
-export function donationsEnabled() {
-  const config = billingConfiguration();
-  return config.configured && Boolean(process.env.STRIPE_WEBHOOK_SECRET)
-    && (config.livemode === false || process.env.STRIPE_DONATIONS_ENABLED === "true");
-}
-
 export function paymentMode(): { livemode: boolean; mode: "sandbox" | "live" } {
   const config = billingConfiguration();
   if (!config.configured || config.livemode === null) throw new Error(config.error ?? "Stripe is not configured.");

@@ -1,6 +1,6 @@
 # Fellowsheap
 
-Fellowsheap helps college students raise money for essentials. Supporters donate to a student's campaign; verified students manage settled funds and bank payouts through Stripe Connect.
+Rent a College Student (racs) is a marketplace where verified college students list services and clients book and pay them in the app. Payments run through Stripe Connect; students keep the full booking amount.
 
 ## Local development
 
@@ -12,15 +12,13 @@ npm run dev
 
 Without Supabase credentials, the app runs a fictional preview with local browser data. The Payouts preview cannot charge or withdraw money.
 
-For real integration testing, use separate Stripe sandbox credentials and a development Supabase database. Apply the fundraising migrations and the new payment-ledger migration before testing Checkout. Do not point sandbox testing at production data.
+For real integration testing, use separate Stripe sandbox credentials and a development Supabase database. Apply all migrations in `supabase/migrations` before testing bookings. Do not point sandbox testing at production data.
 
 ## Stripe integration
 
-See [the integration plan and setup guide](docs/stripe-integration.md) for account onboarding, donation processing, webhook configuration, payout tools, sandbox tests and the production rollout steps.
+See [the integration plan and setup guide](docs/stripe-integration.md) for account onboarding, webhook configuration and payout tools. Booking payments are charged when a student accepts a request and paid out when the client marks the job complete.
 
-The existing direct-charge model is preserved: each donation is charged on the student's connected Stripe account. Optional tips go to Fellowsheap as application fees; the student receives the donation less processing fees. Students can view pending and available balances, use Stripe's standard-payout tools, and manage their bank details. Funds do not depend on reaching a campaign goal.
-
-Payments fail clearly when the configured Stripe mode and credentials do not match. Production never falls back to simulated donations.
+The earlier fundraising feature (campaigns and donations) was removed in December 2026; its database tables are kept read-only in the `archive` schema.
 
 ## Validation
 

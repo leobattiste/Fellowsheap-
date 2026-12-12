@@ -58,7 +58,7 @@ function EditProfile() {
       <NavBar small title={setup ? "Set up your profile" : "Edit profile"}
         right={setup ? undefined : <Button disabled={!dirty || busy} onClick={save} className="px-6">{busy ? "Saving…" : "Save"}</Button>} />
       <VerifySheet open={verify} onClose={() => setVerify(false)} email={/\.edu$/i.test(me.email) ? me.email : undefined} />
-      {setup && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified. You can start a campaign anytime.</p>}
+      {setup && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified. You can list services anytime.</p>}
       {setup && isStudent && !me.student && <button onClick={() => setVerify(true)} className="px-4 pb-2 text-left text-subhead text-forest underline underline-offset-4">Verify your school email now</button>}
       {setup && <p className="px-4 pb-3 text-subhead text-charcoal-60">Add your name and a username so people know who they&apos;re supporting or talking with. You can change these anytime.</p>}
       <div className="flex flex-col items-center pt-2">

@@ -6,8 +6,7 @@ import clsx from "clsx";
 import { ArrowUp, MoreHorizontal, AlertTriangle, Ban, Flag, UserRound, ChevronRight, Smile, Copy, MoreVertical, Trash2 as Trash } from "@/components/hi";
 import { getSupabase } from "@/lib/supabase";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { Cover } from "@/components/campaign-card";
-import { dollars } from "@/lib/categories";
+import { dollars } from "@/lib/format";
 import { useApp, REACTIONS } from "@/lib/store";
 import { screenMessage } from "@/lib/format";
 import type { Message, Person } from "@/lib/types";
@@ -32,12 +31,11 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
 function Chat({ id }: { id: string }) {
   const search = useSearchParams();
   const router = useRouter();
-  const { threads, campaigns, sendMessage, openThread, respondThread, setBlocked, blocked, showToast, signedIn, loading, me, reactMessage, unsendMessage } = useApp();
+  const { threads, sendMessage, openThread, respondThread, setBlocked, blocked, showToast, signedIn, loading, me, reactMessage, unsendMessage } = useApp();
   const toId = search.get("to");
   const toName = search.get("name");
   const thread = id === "new" ? threads.find((t) => t.peer.id === toId) : threads.find((t) => t.id === id);
-  const fromCampaign = toId ? campaigns.find((c) => c.student.id === toId)?.student : undefined;
-  const peer: Person | undefined = thread?.peer ?? (toId ? fromCampaign ?? { id: toId, name: toName || "racs member", username: null, avatarUrl: null, verified: false } : undefined);
+  const peer: Person | undefined = thread?.peer ?? (toId ? { id: toId, name: toName || "racs member", username: null, avatarUrl: null, verified: false } : undefined);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [sheet, setSheet] = useState<null | "menu" | "report">(null);

@@ -6,7 +6,6 @@ import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit } from "@/components/
 import { useApp } from "@/lib/store";
 import { Tabs, TabPanel } from "@/components/tabs";
 import { Portrait, Button, Empty, Sheet } from "@/components/ui";
-import { CampaignCard, CampaignRow, StatusPill } from "@/components/campaign-card";
 import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
 import { ServiceCard } from "@/components/service-card";
@@ -39,7 +38,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 
   return (
     <div className="pb-8">
-      {/* Desktop: the profile is a header band across the page, campaigns fill the grid below */}
+      {/* Desktop: the profile is a header band across the page, services fill the grid below */}
       <div className="lg:mx-4 lg:flex lg:items-center lg:gap-10 lg:border-b lg:border-line lg:pb-8">
       <div className="px-4 pt-1 lg:flex lg:flex-1 lg:items-center lg:gap-7 lg:px-0">
         <div className="h-[104px] w-[104px] shrink-0 -rotate-[4deg] overflow-hidden rounded-[22%] lg:h-[128px] lg:w-[128px]">

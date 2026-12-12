@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
 import { Hero04 } from "@/components/ui/hero-04";
 import { ScrollCarousel } from "@/components/ui/scroll-carousel";
-import { FeatureUIRow, CampaignVisual, MessagesVisual, ProfileVisual, VisualPanel, StudentJourneyVisual, DonorJourneyVisual } from "@/components/ui/feature-ui-row";
+import { FeatureUIRow, ServicesVisual, MessagesVisual, ProfileVisual, VisualPanel, StudentJourneyVisual, ClientJourneyVisual } from "@/components/ui/feature-ui-row";
 import { Plus, ChevronRight } from "@/components/hi";
 import { CATEGORIES } from "@/lib/services";
 
@@ -15,7 +15,7 @@ const button = "pressable inline-flex min-h-[46px] items-center justify-center r
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
-  { name: "Services", visual: <CampaignVisual />, description: "Browse services from verified college students, from moving help and pet care to tutoring, design and companionship. Compare prices, availability and reviews before you book." },
+  { name: "Services", visual: <ServicesVisual />, description: "Browse services from verified college students, from moving help and pet care to tutoring, design and companionship. Compare prices, availability and reviews before you book." },
   { name: "Messages", visual: <MessagesVisual />, description: "Talk with a student before and after you book: share details, agree on times and keep everything about the job in one place." },
   { name: "Profiles", visual: <ProfileVisual />, description: "See who you're hiring: their school, major, skills, languages, reviews and the services they offer." },
 ];
@@ -140,7 +140,7 @@ export function Landing() {
             {journeys.map(({ name, steps }, i) => (
               <div key={name}>
                 <h3 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em]">{name}</h3>
-                <VisualPanel className="mt-5">{i === 0 ? <StudentJourneyVisual /> : <DonorJourneyVisual />}</VisualPanel>
+                <VisualPanel className="mt-5">{i === 0 ? <StudentJourneyVisual /> : <ClientJourneyVisual />}</VisualPanel>
                 <ol className="mt-6 flex max-w-[460px] flex-col gap-4">{steps.map(([step, description], n) => (
                   <li key={step} className="flex gap-3">
                     <span className="w-7 shrink-0 text-[16px] leading-[1.6] tabular-nums text-charcoal-60">{String(n + 1).padStart(2, "0")}</span>

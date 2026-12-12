@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
-import { dollars } from "@/lib/categories";
+import { dollars } from "@/lib/format";
 import { relTime } from "@/lib/format";
 import { Avatar, Empty, Button } from "@/components/ui";
 import type { AppNotification } from "@/lib/types";
@@ -20,14 +20,9 @@ function groups(list: AppNotification[]): [string, AppNotification[]][] {
 
 function describe(n: AppNotification): { text: React.ReactNode; href: string } {
   const who = n.actor?.name ?? "Someone";
-  const title = n.campaignTitle ?? "your campaign";
   switch (n.kind) {
-    case "donation": return { text: <><b>{n.actor ? who : "An anonymous supporter"}</b> donated {n.amountCents ? dollars(n.amountCents) : ""} to <b>{title}</b>{n.body ? `: “${n.body}”` : ""}</>, href: "/bookings" };
-    case "approved": return { text: <><b>{title}</b> was approved and is now live.</>, href: "/profile/services" };
-    case "rejected": return { text: <><b>{title}</b> needs changes before it can go live.{n.body ? ` Note: ${n.body}` : ""}</>, href: "/profile/services" };
     case "request": return { text: <><b>{who}</b> sent you a message request.</>, href: n.threadId ? `/messages/${n.threadId}` : "/messages" };
     case "follow": return { text: <><b>{who}</b> started following you.</>, href: n.actor ? `/u/${n.actor.username ?? n.actor.id}` : "/notifications" };
-    case "update": return { text: <><b>{who}</b> posted an update on <b>{title}</b>{n.body ? `: “${n.body}”` : ""}</>, href: "/explore" };
     case "booking": {
       const [status, svc, id] = (n.body ?? "").split("|");
       const verb: Record<string, string> = { requested: "requested to book", accepted: "accepted your request for", declined: "declined your request for", paid: "paid for", completed: "marked complete", cancelled: "cancelled", refunded: "refunded" };
@@ -76,8 +71,8 @@ export default function Notifications() {
         </ul>
         </section>
       )) : (
-        <Empty title="No notifications yet" text="Donations, message requests, new followers and campaign updates show up here."
-          action={<Link href="/explore"><Button variant="tinted">Find campaigns</Button></Link>} />
+        <Empty title="No notifications yet" text="Bookings, reviews, message requests and new followers show up here."
+          action={<Link href="/explore"><Button variant="tinted">Explore services</Button></Link>} />
       )}
     </PullToRefresh>
   );

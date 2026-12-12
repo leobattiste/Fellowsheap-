@@ -25,7 +25,7 @@ export default function Blocked() {
             </li>
           ))}
         </ul>
-      ) : list ? <Empty title="No one blocked" text="People you block can't message you, follow you or see your campaigns." /> : null}
+      ) : list ? <Empty title="No one blocked" text="People you block can't message you, follow you or book your services." /> : null}
     </>
   );
 }
