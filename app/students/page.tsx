@@ -119,7 +119,7 @@ function Students() {
       </div>
 
       {results === null ? (
-        <div className="mt-6 grid gap-2.5 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-[20px] bg-cream-200" />)}</div>
+        <div className="mt-6 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[114px] animate-pulse rounded-[20px] bg-cream-200" />)}</div>
       ) : results.length === 0 ? (
         <div className="mt-8 px-4">
           <h2 className="text-title3 font-semibold">{all?.length ? "No matches" : "No students yet"}</h2>
@@ -129,7 +129,7 @@ function Students() {
       ) : (
         <>
           <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "student" : "students"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p>
-          <div className="mt-2 grid gap-2.5 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{results.map((r) => <StudentCard key={r.student.id} r={r} />)}</div>
+          <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((r) => <StudentCard key={r.student.id} r={r} />)}</div>
         </>
       )}
 
@@ -178,22 +178,16 @@ function Dropdown({ label, value, onChange, options, any }: { label: string; val
 
 function StudentCard({ r }: { r: StudentResult }) {
   const st = r.student;
-  const cats = [...new Set(r.services.map((s) => categoryOf(s.category)?.short).filter(Boolean))];
-  const where = r.distance != null ? `${r.distance < 1 ? "Under 1" : Math.round(r.distance)} mi away` : r.city ?? "";
+  const services = [...new Set(r.services.map((s) => s.subcategory || categoryOf(s.category)?.short).filter(Boolean))];
+  const local = r.services.find((s) => s.delivery.includes("in_person") && s.city);
+  const where = local ? [local.city, local.state].filter(Boolean).join(", ") : r.remote ? "Remote" : "";
   return (
-    <Link href={`/u/${st.username || st.id}`} className="pressable flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-line">
-      <div className="aspect-[4/3] w-full overflow-hidden bg-cream-200">
-        <Portrait person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} className="h-full w-full" initialsClass="text-[44px]" />
-      </div>
-      <div className="flex flex-1 flex-col p-4">
+    <Link href={`/u/${st.username || st.id}`} className="pressable flex min-w-0 items-center gap-3.5 rounded-[20px] border border-line p-3">
+      <Portrait person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} className="h-[88px] w-[88px] shrink-0 rounded-[16px]" initialsClass="text-[28px]" />
+      <div className="min-w-0 flex-1">
         <h3 className="truncate text-headline font-semibold">{st.name}</h3>
-        {(st.college || st.major) && <p className="truncate text-body text-charcoal-60">{[st.major, st.college].filter(Boolean).join(", ")}</p>}
-        <p className="mt-1 line-clamp-2 text-subhead text-charcoal-60">{cats.join(" · ")}</p>
-        {(where || r.remote) && <p className="truncate text-subhead text-charcoal-60">{[where, r.remote ? "Remote" : ""].filter(Boolean).join(" · ")}</p>}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-body">
-          <span className="font-semibold">From {priceLabel(r.from)}</span>
-          <span className="text-charcoal-60">{r.reviews > 0 && r.rating != null ? `★ ${r.rating.toFixed(1)} (${r.reviews})` : "New"}</span>
-        </div>
+        <p className="line-clamp-2 text-body text-charcoal">{services.join(", ")}</p>
+        <p className="truncate text-subhead text-charcoal-60">From {priceLabel(r.from)}{where ? ` · ${where}` : ""}</p>
       </div>
     </Link>
   );
