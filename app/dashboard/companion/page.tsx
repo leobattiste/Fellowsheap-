@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { Button, Group, NavBar, Switch } from "@/components/ui";
-import { Field, Select } from "@/components/fields";
+import { ChevronRight } from "@/components/hi";
 import { LocationInput } from "@/components/location";
 import { ACTIVITY_CATEGORIES, FLAGGED_ACTIVITIES, METHODS, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
 import { DAYS, DAY_NAME, HOUR_OPTIONS, getCompanion, saveCompanion, type CompanionInput, type Day, type DayHours } from "@/lib/companions";
@@ -79,23 +79,29 @@ export default function CompanionEditor() {
   };
 
   const chip = (on: boolean) => clsx("pressable inline-flex h-[40px] items-center rounded-full border px-4 text-body", on ? "border-forest bg-forest text-cream" : "border-line");
+  const card = "row-card divide-y divide-line overflow-hidden rounded-[20px] border border-line";
+  const row = "flex min-h-[62px] items-center justify-between gap-3 px-4 py-2";
 
   return (
-    <div className="min-w-0 pb-8">
-      <NavBar small back={back} title="Companion profile" />
+    <div className="mx-auto w-full min-w-0 max-w-[640px] pb-10">
+      <NavBar back={back} title="Companion profile" />
+      <p className="px-4 text-subhead text-charcoal-60">
+        {f.status === "active" ? "You're live. Changes show up as soon as you save." : f.status === "paused" ? "Paused. Clients can't book you right now." : "Draft. Finish the steps below to go live."}
+      </p>
 
-      <Group header={`Activities${f.activities.length ? ` (${f.activities.length})` : ""}`} footer="Pick everything you'd enjoy doing with someone. Clients book one activity at a time.">
-        <ul className="row-card divide-y divide-line rounded-[20px] border border-line px-4">
+      <Group header={`Activities${f.activities.length ? ` · ${f.activities.length}` : ""}`} footer="Pick everything you'd enjoy. Clients book one activity at a time.">
+        <ul className={card}>
           {ACTIVITY_CATEGORIES.map((c) => {
             const n = c.activities.filter((a) => f.activities.includes(a)).length;
             const isOpen = open === c.slug;
             return (
               <li key={c.slug}>
-                <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? "" : c.slug)} className="flex min-h-[52px] w-full items-center justify-between gap-3 text-left">
-                  <span className={clsx("text-body", n > 0 && "font-semibold")}>{c.name}</span>
-                  <span className="text-subhead text-charcoal-60">{n ? `${n} picked` : ""}</span>
+                <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? "" : c.slug)} className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left">
+                  <span className="min-w-0 flex-1 text-body">{c.name}</span>
+                  {n > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-forest px-2 text-footnote font-semibold tabular-nums text-cream">{n}</span>}
+                  <ChevronRight className={clsx("h-5 w-5 shrink-0 text-charcoal-30 transition-transform", isOpen && "rotate-90")} strokeWidth={2.4} />
                 </button>
-                {isOpen && <div className="flex flex-wrap gap-2 pb-4">{c.activities.map((a) => (
+                {isOpen && <div className="flex flex-wrap gap-2 px-4 pb-4">{c.activities.map((a) => (
                   <button key={a} type="button" aria-pressed={f.activities.includes(a)} onClick={() => toggle(a)} className={chip(f.activities.includes(a))}>{a}{FLAGGED_ACTIVITIES.has(a) ? " ⚠︎" : ""}</button>
                 ))}</div>}
               </li>
@@ -110,68 +116,96 @@ export default function CompanionEditor() {
         )}
       </Group>
 
-      <Group header="Meeting methods and rates" footer="Set an hourly rate for each way you meet. You keep all of it; there are no booking fees.">
-        {METHODS.map((m) => (
-          <div key={m.value} className="row-card rounded-[20px] border border-line px-4 py-2">
-            <div className="flex min-h-[46px] items-center justify-between gap-3">
-              <span className="text-headline">{m.label}</span>
+      <Group header="Ways to meet" footer="Hourly rate for each. You keep all of it, with no booking fees.">
+        <div className={card}>
+          {METHODS.map((m) => (
+            <div key={m.value} className={row}>
+              <span className={clsx("min-w-0 flex-1 text-body", !offered(m.value) && "text-charcoal-60")}>{m.label}</span>
+              {offered(m.value) && (
+                <label className="flex h-[46px] w-[116px] shrink-0 items-center gap-1 rounded-full border border-line px-4">
+                  <span className="text-body text-charcoal-60">$</span>
+                  <input inputMode="decimal" aria-label={`${m.label} rate per hour`} value={rate[m.value]} onChange={(e) => setRateText(m.value, e.target.value)} placeholder="20"
+                    className="w-0 min-w-0 flex-1 bg-transparent text-right text-body tabular-nums focus:outline-none" />
+                  <span className="text-footnote text-charcoal-60">/hr</span>
+                </label>
+              )}
               <Switch label={`Offer ${m.label}`} checked={offered(m.value)} onChange={(v) => setOffered(m.value, v)} />
             </div>
-            {offered(m.value) && <Field label="Per hour" prefix="$" value={rate[m.value]} onChange={(v) => setRateText(m.value, v)} placeholder="20" />}
+          ))}
+          <div className={row}>
+            <span className="min-w-0 flex-1">
+              <span className="block text-body">Weekly bookings</span>
+              <span className="block text-footnote text-charcoal-60">Same day and time, paid per session</span>
+            </span>
+            <Switch label="Take weekly bookings" checked={f.recurring} onChange={(v) => up({ recurring: v })} />
           </div>
-        ))}
-      </Group>
-
-      <Group header="Booking frequency" footer="Weekly bookings repeat at the same day and time. Clients pay each session; either of you can stop anytime.">
-        <div className="row-card flex min-h-[56px] items-center justify-between gap-3 rounded-[20px] border border-line px-4">
-          <span className="text-body">Take weekly bookings</span>
-          <Switch label="Take weekly bookings" checked={f.recurring} onChange={(v) => up({ recurring: v })} />
         </div>
       </Group>
 
-      <Group header="Availability" footer="Turn on the days you're free and set your hours for each.">
-        {DAYS.map((d) => {
-          const on = f.availability.days.includes(d);
-          const h = hours[d] ?? DEFAULT_HOURS;
-          return (
-            <div key={d} className={clsx("row-card rounded-[20px] border border-line px-4", on ? "py-3" : "py-0")}>
-              <div className="flex min-h-[46px] items-center justify-between gap-3">
-                <span className="text-headline">{DAY_NAME[d]}</span>
-                <Switch label={`Available on ${DAY_NAME[d]}`} checked={on} onChange={(v) => setDay(d, v)} />
-              </div>
-              {on && (
-                <div className="flex items-center gap-2">
-                  <TimeSelect label={`${DAY_NAME[d]} from`} value={h.from} onChange={(v) => setHours(d, { from: v })} />
-                  <span className="text-charcoal-60">to</span>
-                  <TimeSelect label={`${DAY_NAME[d]} until`} value={h.to} onChange={(v) => setHours(d, { to: v })} />
+      <Group header="Availability" footer="Turn on the days you're free and set your hours.">
+        <div className={card}>
+          {DAYS.map((d) => {
+            const on = f.availability.days.includes(d);
+            const h = hours[d] ?? DEFAULT_HOURS;
+            return (
+              <div key={d} className="px-4 py-2">
+                <div className="flex min-h-[46px] items-center justify-between gap-3">
+                  <span className={clsx("text-body", !on && "text-charcoal-60")}>{DAY_NAME[d]}</span>
+                  <Switch label={`Available on ${DAY_NAME[d]}`} checked={on} onChange={(v) => setDay(d, v)} />
                 </div>
-              )}
-            </div>
-          );
-        })}
-        <div className="row-card"><Field label="Note" value={f.availability.note ?? ""} onChange={(v) => up({ availability: { ...f.availability, note: v.slice(0, 120) } })} placeholder="Not during finals week" /></div>
+                {on && (
+                  <div className="flex items-center gap-2 pb-2 pt-1">
+                    <TimeSelect label={`${DAY_NAME[d]} from`} value={h.from} onChange={(v) => setHours(d, { from: v })} />
+                    <span className="text-subhead text-charcoal-60">to</span>
+                    <TimeSelect label={`${DAY_NAME[d]} until`} value={h.to} onChange={(v) => setHours(d, { to: v })} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <label className="flex min-h-[62px] items-center gap-3 px-4">
+            <span className="shrink-0 text-body">Note</span>
+            <input value={f.availability.note ?? ""} onChange={(e) => up({ availability: { ...f.availability, note: e.target.value.slice(0, 120) } })} placeholder="Not during finals week"
+              className="min-w-0 flex-1 bg-transparent text-right text-body placeholder:text-charcoal/40 focus:outline-none" />
+          </label>
+        </div>
       </Group>
 
       {offered("in_person") && (
-        <Group header="Location" footer="Clients see your city and how far you'll go, never your exact location.">
+        <Group header="Where you meet" footer="Clients see your city and how far you'll go, never your exact location.">
           <div className="row-card">
             <LocationInput label="City and state" placeholder="City, neighborhood or campus" value={[f.city, f.state].filter(Boolean).join(", ")}
               onPick={(p) => up({ city: p.city ?? p.label.split(",")[0], state: p.state, lat: p.lat, lng: p.lng })} onClear={() => up({ city: null, state: null, lat: null, lng: null })} onError={showToast} />
           </div>
-          <div className="row-card"><Select label="Meeting radius" placeholder="Choose" value={String(f.radiusMiles)} onChange={(v) => up({ radiusMiles: Number(v) || 10 })}
-            options={[5, 10, 15, 25, 50].map((n) => [String(n), `${n} miles`] as [string, string])} /></div>
+          <label className="row-card flex h-[46px] items-center gap-3 rounded-full border border-line px-4">
+            <span className="shrink-0 text-body">Travel up to</span>
+            <select value={String(f.radiusMiles)} onChange={(e) => up({ radiusMiles: Number(e.target.value) || 10 })}
+              className="min-w-0 flex-1 appearance-none bg-transparent text-right text-body focus:outline-none" style={{ textAlignLast: "right" }}>
+              {[5, 10, 15, 25, 50].map((n) => <option key={n} value={n}>{n} miles</option>)}
+            </select>
+            <ChevronRight className="h-5 w-5 shrink-0 rotate-90 text-charcoal-30" strokeWidth={2.4} />
+          </label>
         </Group>
       )}
 
-      <Group header="Rules">
-        <ul className="space-y-1.5 px-1 text-body text-charcoal-60">{RULES.map((r) => <li key={r}>{r}</li>)}</ul>
+      <Group header="Ground rules">
+        <ul className="row-card divide-y divide-line rounded-[20px] border border-line px-4">
+          {RULES.map((r) => <li key={r} className="py-3 text-subhead text-charcoal-60">{r}</li>)}
+        </ul>
       </Group>
 
-      <div className="mt-6 flex flex-col gap-2 px-4 sm:flex-row">
-        <Button disabled={busy} onClick={() => save("active")} className="sm:w-fit">{f.status === "active" ? "Save" : "Go live"}</Button>
-        <Button variant="tinted" disabled={busy} onClick={() => save(f.status === "active" ? "paused" : "draft")} className="sm:w-fit">{f.status === "active" ? "Save and pause" : "Save draft"}</Button>
+      <div className="mt-8 px-4">
+        {problems.length > 0 && f.status !== "active" && (
+          <div className="mb-4 rounded-[20px] border border-line p-4">
+            <p className="text-headline">Before you go live</p>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-subhead text-charcoal-60">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+          </div>
+        )}
+        <div className="flex flex-col gap-2.5 sm:flex-row">
+          <Button disabled={busy} onClick={() => save("active")} className="w-full sm:flex-1">{f.status === "active" ? "Save" : "Go live"}</Button>
+          <Button variant="tinted" disabled={busy} onClick={() => save(f.status === "active" ? "paused" : "draft")} className="w-full sm:flex-1">{f.status === "active" ? "Save and pause" : "Save draft"}</Button>
+        </div>
       </div>
-      {problems.length > 0 && <p className="mt-3 px-4 text-subhead text-charcoal-60">To go live: {problems.join(", ").toLowerCase()}.</p>}
     </div>
   );
 }
