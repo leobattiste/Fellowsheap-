@@ -1,0 +1,144 @@
+"use client";
+import { errText, getSupabase } from "./supabase";
+import { ACTIVITY_CATEGORIES, type Method } from "./companions-catalog";
+
+/* ---------- availability ---------- */
+export type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+export const DAYS: Day[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+export const DAY_LABEL: Record<Day, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+export const DAY_NAME: Record<Day, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
+/** Hours on one day, 24-hour "HH:MM". */
+export interface DayHours { from: string; to: string }
+export interface Availability { days: Day[]; hours: Partial<Record<Day, DayHours>>; note?: string }
+
+export function clock(v: string) {
+  const [h, m] = v.split(":").map(Number);
+  const hr = h % 12 || 12;
+  return `${hr}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 || h === 24 ? "AM" : "PM"}`;
+}
+/** Half-hour steps from 6 AM to midnight. */
+export const HOUR_OPTIONS: [string, string][] = Array.from({ length: 37 }, (_, i) => {
+  const m = 360 + i * 30; const h = Math.floor(m / 60); const mm = m % 60;
+  const v = `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  return [v, clock(v)];
+});
+
+export const availabilityLabel = (a: Availability) => {
+  const days = DAYS.filter((d) => a.days.includes(d) && a.hours[d]);
+  if (!days.length) return "Message to arrange a time";
+  const range = (d: Day) => `${clock(a.hours[d]!.from)}–${clock(a.hours[d]!.to)}`;
+  const same = days.every((d) => range(d) === range(days[0]));
+  const list = days.length === 7 ? "Every day" : days.length === 5 && !days.includes("sat") && !days.includes("sun") ? "Weekdays"
+    : days.length === 2 && days.includes("sat") && days.includes("sun") ? "Weekends" : days.map((d) => DAY_LABEL[d]).join(", ");
+  return same ? `${list}, ${range(days[0])}` : days.map((d) => `${DAY_LABEL[d]} ${range(d)}`).join(" · ");
+};
+
+/* ---------- companions ---------- */
+export type CompanionStatus = "draft" | "active" | "paused";
+export type Rates = Record<Method, number | null>;
+export interface CompanionPerson { id: string; name: string; username: string; avatarUrl: string | null; bio: string; college: string | null; major: string | null; languages: string[] }
+export interface Companion {
+  userId: string; person: CompanionPerson; status: CompanionStatus;
+  rates: Rates; recurring: boolean; availability: Availability;
+  city: string | null; state: string | null; lat: number | null; lng: number | null; radiusMiles: number;
+  activities: string[]; distanceMiles: number | null; rating: number | null; reviews: number; jobs: number; joined: string;
+}
+export interface Review { rating: number; body: string; author: string; createdAt: string }
+export interface CompanionDetail extends Companion { reviewList: Review[] }
+export type CompanionInput = Pick<Companion, "status" | "rates" | "recurring" | "availability" | "city" | "state" | "lat" | "lng" | "radiusMiles" | "activities">;
+
+/** Lowest hourly rate across meeting methods. */
+export const fromRate = (r: Rates) => Math.min(...Object.values(r).filter((v): v is number => v != null));
+export const dollarsPerHour = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}/hr`;
+export const methodsOf = (r: Rates) => (Object.keys(r) as Method[]).filter((m) => r[m] != null);
+/** Activities grouped under their categories, in catalog order. */
+export const groupActivities = (list: string[]) =>
+  ACTIVITY_CATEGORIES.map((c) => ({ category: c, activities: c.activities.filter((a) => list.includes(a)) })).filter((g) => g.activities.length);
+
+type Row = Record<string, unknown>;
+const toCompanion = (r: Row): CompanionDetail => {
+  const av = (r.availability as Partial<Availability>) ?? {};
+  const rates = (r.rates as Row) ?? {};
+  return {
+    userId: String(r.user_id), status: (r.status as CompanionStatus) ?? "draft",
+    person: { id: String(r.user_id), name: String(r.name ?? ""), username: String(r.username ?? ""), avatarUrl: (r.avatar_url as string) ?? null, bio: String(r.bio ?? ""),
+      college: (r.college as string) ?? null, major: (r.major as string) ?? null, languages: (r.languages as string[]) ?? [] },
+    rates: { in_person: rates.in_person == null ? null : Number(rates.in_person), video: rates.video == null ? null : Number(rates.video), audio: rates.audio == null ? null : Number(rates.audio) },
+    recurring: r.recurring !== false, availability: { days: av.days ?? [], hours: av.hours ?? {}, note: av.note ?? "" },
+    city: (r.city as string) ?? null, state: (r.state as string) ?? null, lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
+    radiusMiles: Number(r.radius_miles ?? 10), activities: (r.activities as string[]) ?? [],
+    distanceMiles: r.distance_miles == null ? null : Number(r.distance_miles), rating: r.rating == null ? null : Number(r.rating),
+    reviews: Number(r.reviews ?? 0), jobs: Number(r.jobs ?? 0), joined: String(r.joined ?? ""),
+    reviewList: ((r.review_list as Row[]) ?? []).map((x) => ({ rating: Number(x.rating), body: String(x.body ?? ""), author: String(x.author ?? ""), createdAt: String(x.created_at) })),
+  };
+};
+
+/* ---------- preview (demo) data ---------- */
+const KEY = "racs:companions:v1";
+const wk = (from: string, to: string, days: Day[]): Availability => ({ days, hours: Object.fromEntries(days.map((d) => [d, { from, to }])), note: "" });
+const seed = (): CompanionDetail[] => {
+  const base = { status: "active" as CompanionStatus, recurring: true, radiusMiles: 15, distanceMiles: null, joined: "2026-12-01T12:00:00Z", reviewList: [] as Review[] };
+  const person = (id: string, name: string, username: string, college: string, major: string, languages: string[], bio: string): CompanionPerson =>
+    ({ id, name, username, avatarUrl: null, bio, college, major, languages });
+  return [
+    { ...base, userId: "u-nancy", person: person("u-nancy", "Nancy Jose", "nancy10", "University of Central Florida", "Nursing", ["English", "Spanish"], "Nursing student who loves long walks, farmers markets and a good café."),
+      rates: { in_person: 2200, video: 1800, audio: 1500 }, availability: wk("09:00", "13:00", ["sat", "sun"]), city: "Orlando", state: "FL", lat: 28.6, lng: -81.2,
+      activities: ["Coffee shop visits", "Walking", "Food festivals & markets", "Language practice", "Pet care & companionship"], rating: 4.9, reviews: 12, jobs: 31 },
+    { ...base, userId: "u-jaylen", person: person("u-jaylen", "Jaylen Brooks", "jaylen", "Valencia College", "Computer Science", ["English"], "CS student. Gamer, gym regular and the friend who fixes everyone's phone."),
+      rates: { in_person: 2500, video: 2000, audio: null }, availability: wk("17:00", "21:00", ["mon", "wed", "thu"]), city: "Orlando", state: "FL", lat: 28.54, lng: -81.38,
+      activities: ["Video gaming", "Gym workouts", "Smartphone & tablet assistance", "Study sessions", "Board games, card games & puzzles"], rating: 5, reviews: 8, jobs: 14 },
+    { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major. Museums, sketching in the park and trying every coffee shop in Winter Park."),
+      rates: { in_person: 2000, video: null, audio: null }, recurring: false, availability: wk("10:00", "16:00", ["tue", "fri", "sat"]), city: "Winter Park", state: "FL", lat: 28.6, lng: -81.35,
+      activities: ["Museums & galleries", "Arts & crafts", "Local exploration", "Coffee shop visits", "Botanical garden visits"], rating: 4.8, reviews: 5, jobs: 9 },
+  ];
+};
+const loadDemo = (): CompanionDetail[] => {
+  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s) as CompanionDetail[]; } catch { /* ignore */ }
+  const s = seed(); saveDemo(s); return s;
+};
+const saveDemo = (s: CompanionDetail[]) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ } };
+const miles = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const R = 3958.8, r = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)) * 10) / 10;
+};
+
+/* ---------- API ---------- */
+export async function browseCompanions(near?: { lat: number; lng: number } | null): Promise<Companion[]> {
+  const sb = getSupabase();
+  if (!sb) return loadDemo().filter((c) => c.status === "active").map((c) => ({ ...c, distanceMiles: near && c.lat != null && c.lng != null ? miles(near, { lat: c.lat, lng: c.lng }) : null }));
+  const { data, error } = await sb.rpc("browse_companions", { p_lat: near?.lat ?? null, p_lng: near?.lng ?? null });
+  if (error) throw new Error(errText(error));
+  return ((data as Row[]) ?? []).map(toCompanion);
+}
+
+/** A student's companion profile, or null if they don't have a live one (or it's yours and doesn't exist yet). */
+export async function getCompanion(userId: string): Promise<CompanionDetail | null> {
+  const sb = getSupabase();
+  if (!sb) return loadDemo().find((c) => c.userId === userId) ?? null;
+  const { data, error } = await sb.rpc("companion_detail", { p_user: userId });
+  if (error) throw new Error(errText(error));
+  return data ? toCompanion(data as Row) : null;
+}
+
+export async function saveCompanion(me: CompanionPerson, input: CompanionInput): Promise<void> {
+  const sb = getSupabase();
+  if (!sb) {
+    const list = loadDemo(); const prev = list.find((c) => c.userId === me.id);
+    const next: CompanionDetail = { ...(prev ?? { rating: null, reviews: 0, jobs: 0, joined: new Date().toISOString(), distanceMiles: null, reviewList: [] }), ...input, userId: me.id, person: me };
+    saveDemo([next, ...list.filter((c) => c.userId !== me.id)]); return;
+  }
+  const { error } = await sb.rpc("save_companion", {
+    p: { status: input.status, rate_in_person: input.rates.in_person, rate_video: input.rates.video, rate_audio: input.rates.audio, recurring: input.recurring,
+      availability: input.availability, city: input.city, state: input.state, lat: input.lat, lng: input.lng, radius_miles: input.radiusMiles },
+    p_activities: input.activities,
+  });
+  if (error) throw new Error(errText(error));
+}
+
+export async function setCompanionStatus(userId: string, status: "active" | "paused"): Promise<void> {
+  const sb = getSupabase();
+  if (!sb) { saveDemo(loadDemo().map((c) => (c.userId === userId ? { ...c, status } : c))); return; }
+  const { error } = await sb.rpc("set_companion_status", { p_status: status });
+  if (error) throw new Error(errText(error));
+}

@@ -1,0 +1,171 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import clsx from "clsx";
+import { useApp } from "@/lib/store";
+import { Button, Segmented, Sheet } from "@/components/ui";
+import { FLAGGED_ACTIVITIES, METHOD_LABEL, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
+import { DAYS, HOUR_OPTIONS, availabilityLabel, dollarsPerHour, groupActivities, methodsOf, type CompanionDetail } from "@/lib/companions";
+import { requestBooking, totalFor } from "@/lib/bookings-api";
+import { dollars } from "@/lib/format";
+
+/** The Activities tab on a student's profile: what they do, how they meet, rates, availability, area and reviews. */
+export function CompanionTab({ c, mine, onBook }: { c: CompanionDetail; mine: boolean; onBook: () => void }) {
+  const groups = groupActivities(c.activities);
+  const where = c.rates.in_person != null && c.city ? `${[c.city, c.state].filter(Boolean).join(", ")}, within ${c.radiusMiles} miles` : null;
+  return (
+    <div className="mt-6 space-y-7 px-4">
+      {mine && c.status !== "active" && (
+        <p className="rounded-[20px] border border-line p-4 text-body">Your companion profile is {c.status === "paused" ? "paused" : "a draft"}, so only you can see this. <Link href="/dashboard/companion" className="underline underline-offset-4">Edit it in Dashboard</Link>.</p>
+      )}
+      <section aria-label="Activities">
+        <h2 className="mb-3 text-headline">Activities</h2>
+        <div className="space-y-4">
+          {groups.map((g) => (
+            <div key={g.category.slug}>
+              <h3 className="text-subhead text-charcoal-60">{g.category.name}</h3>
+              <ul className="mt-2 flex flex-wrap gap-2">{g.activities.map((a) => <li key={a} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{a}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Rates">
+        <h2 className="mb-3 text-headline">Rates</h2>
+        <dl className="divide-y divide-line rounded-[20px] border border-line">
+          {methodsOf(c.rates).map((m) => (
+            <div key={m} className="flex min-h-[46px] items-center justify-between px-4"><dt className="text-body">{METHOD_LABEL[m]}</dt><dd className="text-body font-semibold">{dollarsPerHour(c.rates[m]!)}</dd></div>
+          ))}
+        </dl>
+        <p className="mt-2 text-subhead text-charcoal-60">{c.recurring ? "One-time or weekly bookings." : "One-time bookings only."} Hourly, paid in the app.</p>
+      </section>
+
+      <section aria-label="When and where">
+        <h2 className="mb-3 text-headline">When and where</h2>
+        <p className="text-body">{availabilityLabel(c.availability)}{c.availability.note ? `. ${c.availability.note}` : ""}</p>
+        {where && <p className="mt-1 text-body text-charcoal-60">In person in {where}</p>}
+      </section>
+
+      {!mine && <Button className="w-full sm:w-fit sm:px-8" onClick={onBook}>Book {c.person.name.split(" ")[0]}</Button>}
+
+      <section aria-label="Reviews">
+        <h2 className="mb-3 text-headline">Reviews{c.reviews ? ` · ★ ${c.rating?.toFixed(1)} (${c.reviews})` : ""}</h2>
+        {c.reviewList.length ? (
+          <ul className="space-y-2.5">{c.reviewList.map((r, i) => (
+            <li key={i} className="rounded-[20px] border border-line p-4">
+              <p className="text-body"><span className="font-semibold">{r.author}</span> <span className="text-charcoal-60">· {"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)} · {new Date(r.createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })}</span></p>
+              {r.body && <p className="mt-1 text-body text-charcoal-60">{r.body}</p>}
+            </li>
+          ))}</ul>
+        ) : <p className="text-subhead text-charcoal-60">No reviews yet.</p>}
+      </section>
+    </div>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** Book an activity: pick it, how to meet, when, how long, and one time or weekly. */
+export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: boolean; onClose: () => void }) {
+  const { me, signedIn, requireAccount, showToast } = useApp();
+  const router = useRouter();
+  const methods = methodsOf(c.rates);
+  const tomorrow = isoDate(new Date(Date.now() + 864e5));
+  const [activity, setActivity] = useState(c.activities[0] ?? "");
+  const [method, setMethod] = useState<Method>(methods[0] ?? "in_person");
+  const [date, setDate] = useState(tomorrow);
+  const [time, setTime] = useState("10:00");
+  const [hours, setHours] = useState(1);
+  const [weekly, setWeekly] = useState(false);
+  const [location, setLocation] = useState("");
+  const [note, setNote] = useState("");
+  const [understood, setUnderstood] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const rate = c.rates[method] ?? 0;
+  const total = totalFor(rate, hours);
+  const flagged = FLAGGED_ACTIVITIES.has(activity);
+  const startsAt = useMemo(() => new Date(`${date}T${time}:00`), [date, time]);
+  const weekday = DAYS[(startsAt.getDay() + 6) % 7];
+  const offDay = c.availability.days.length > 0 && !c.availability.days.includes(weekday);
+
+  const submit = async () => {
+    if (!signedIn) { requireAccount(); return; }
+    if (!activity) { showToast("Pick an activity"); return; }
+    if (startsAt.getTime() < Date.now() + 3600e3) { showToast("Pick a time at least an hour from now"); return; }
+    if (method === "in_person" && !location.trim()) { showToast("Add a public place to meet"); return; }
+    if (flagged && !understood) { showToast("Read and confirm the safety note"); return; }
+    setBusy(true);
+    try {
+      const id = await requestBooking(c, { id: me.id }, { activity, method, startsAt: startsAt.toISOString(), hours, location: method === "in_person" ? location : "", note, weekly });
+      showToast("Request sent");
+      onClose();
+      router.push(`/bookings?b=${id}`);
+    } catch (e) { showToast((e as Error).message); } finally { setBusy(false); }
+  };
+
+  const field = "h-[46px] w-full min-w-0 appearance-none rounded-full border border-line bg-transparent px-4 text-body focus:outline-none";
+  return (
+    <Sheet open={open} onClose={onClose} title={`Book ${c.person.name.split(" ")[0]}`} detent="large">
+      <div className="space-y-5 px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
+        <label className="block"><span className="mb-2 block text-headline">Activity</span>
+          <select value={activity} onChange={(e) => { setActivity(e.target.value); setUnderstood(false); }} className={field}>
+            {groupActivities(c.activities).map((g) => <optgroup key={g.category.slug} label={g.category.name}>{g.activities.map((a) => <option key={a} value={a}>{a}</option>)}</optgroup>)}
+          </select>
+        </label>
+
+        <div><span className="mb-2 block text-headline">How to meet</span>
+          <div className="row-card"><Segmented<Method> options={methods.map((m) => ({ value: m, label: METHOD_LABEL[m] }))} value={method} onChange={setMethod} /></div>
+          <p className="mt-2 text-subhead text-charcoal-60">{dollarsPerHour(rate)}{method !== "in_person" ? ". Share the call details in Messages." : ""}</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block"><span className="mb-2 block text-headline">Date</span>
+            <input type="date" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} className={field} /></label>
+          <label className="block"><span className="mb-2 block text-headline">Time</span>
+            <select value={time} onChange={(e) => setTime(e.target.value)} className={field}>{HOUR_OPTIONS.slice(0, -1).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        </div>
+        <p className={clsx("-mt-3 text-subhead", offDay ? "text-[#B54708]" : "text-charcoal-60")}>{offDay ? "Outside their usual days. Ask in Messages first. " : ""}Usually: {availabilityLabel(c.availability)}</p>
+
+        <label className="block"><span className="mb-2 block text-headline">How long</span>
+          <select value={hours} onChange={(e) => setHours(Number(e.target.value))} className={field}>
+            {[1, 1.5, 2, 2.5, 3, 4, 5, 6].map((h) => <option key={h} value={h}>{h} {h === 1 ? "hour" : "hours"}</option>)}
+          </select></label>
+
+        {c.recurring && (
+          <div><span className="mb-2 block text-headline">How often</span>
+            <div className="row-card"><Segmented<"once" | "weekly"> options={[{ value: "once", label: "One time" }, { value: "weekly", label: "Every week" }]} value={weekly ? "weekly" : "once"} onChange={(v) => setWeekly(v === "weekly")} /></div>
+            {weekly && <p className="mt-2 text-subhead text-charcoal-60">Same day and time each week. You pay the first session now; after that your card is charged about a day before each session. Either of you can stop anytime.</p>}
+          </div>
+        )}
+
+        {method === "in_person" && (
+          <label className="block"><span className="mb-2 block text-headline">Where to meet</span>
+            <input value={location} onChange={(e) => setLocation(e.target.value.slice(0, 200))} placeholder="A public place, like a café or park" className={field} /></label>
+        )}
+        <label className="block"><span className="mb-2 block text-headline">Note</span>
+          <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={3} placeholder="Anything they should know"
+            className="w-full resize-none rounded-[20px] border border-line p-4 text-body focus:outline-none" /></label>
+
+        {flagged && (
+          <div className="rounded-[20px] border border-[#F79009] bg-[#FFFAEB] p-4">
+            <p className="text-headline">Safety note</p>
+            <p className="mt-1 text-body">{SAFETY_WARNING}</p>
+            <label className="mt-3 flex items-start gap-3 text-body"><input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-1 h-5 w-5 accent-black" />I understand and will follow these steps.</label>
+          </div>
+        )}
+
+        <ul className="space-y-1 text-subhead text-charcoal-60">{RULES.slice(0, 3).map((r) => <li key={r}>{r}</li>)}</ul>
+
+        <div className="flex items-center justify-between border-t border-line pt-4">
+          <span className="text-body">{hours} × {dollarsPerHour(rate)}{weekly ? " each week" : ""}</span>
+          <span className="text-headline font-semibold">{dollars(total)}</span>
+        </div>
+        <Button className="w-full" disabled={busy} onClick={submit}>{busy ? "Sending…" : signedIn ? "Request to book" : "Sign in to book"}</Button>
+        <p className="text-center text-subhead text-charcoal-60">You only pay once {c.person.name.split(" ")[0]} accepts.</p>
+      </div>
+    </Sheet>
+  );
+}

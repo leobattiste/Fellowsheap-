@@ -7,7 +7,7 @@ import { Hero04 } from "@/components/ui/hero-04";
 import { ScrollCarousel } from "@/components/ui/scroll-carousel";
 import { FeatureUIRow, ServicesVisual, MessagesVisual, ProfileVisual, VisualPanel, StudentJourneyVisual, ClientJourneyVisual } from "@/components/ui/feature-ui-row";
 import { Plus, ChevronRight } from "@/components/hi";
-import { CATEGORIES } from "@/lib/services";
+import { ACTIVITY_CATEGORIES } from "@/lib/companions-catalog";
 
 const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
@@ -15,31 +15,31 @@ const button = "pressable inline-flex min-h-[46px] items-center justify-center r
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
-  { name: "Services", visual: <ServicesVisual />, description: "Browse services from verified college students, from moving help and pet care to tutoring, design and companionship. Compare prices, availability and reviews before you book." },
-  { name: "Messages", visual: <MessagesVisual />, description: "Talk with a student before and after you book: share details, agree on times and keep everything about the job in one place." },
-  { name: "Profiles", visual: <ProfileVisual />, description: "See who you're hiring: their school, major, skills, languages, reviews and the services they offer." },
+  { name: "Students", visual: <ServicesVisual />, description: "Browse verified college students by activity, from coffee and museums to gym sessions, study dates and city tours. Compare rates, availability and reviews before you book." },
+  { name: "Messages", visual: <MessagesVisual />, description: "Talk with a student before and after you book: agree on a time and place, share call details and keep everything in one place." },
+  { name: "Profiles", visual: <ProfileVisual />, description: "See who you're meeting: their school, interests, languages, reviews, and the activities and meeting methods they offer." },
 ];
-const useCases = CATEGORIES.map((c) => [c.name, c.subs.slice(0, 4).join(", ") + (c.subs.length > 4 ? " and more." : ".")]);
+const useCases = ACTIVITY_CATEGORIES.map((c) => [c.name, c.activities.slice(0, 4).join(", ") + (c.activities.length > 4 ? " and more." : ".")]);
 const journeys = [
   { name: "For students", steps: [
     ["Create your profile", "Sign up for free and verify your school email address."],
-    ["List your services", "Choose what you offer, set your price and when you're available."],
-    ["Get booked and paid", "Accept requests, do the job and get paid to your bank."],
+    ["Set up your companion profile", "Pick your activities, how you meet and your hourly rates, and when you're free."],
+    ["Get booked and paid", "Accept requests, one time or weekly, and get paid to your bank."],
   ] },
   { name: "For clients", steps: [
-    ["Find a student", "Browse by category, location, price, availability and reviews."],
-    ["Book and pay", "Send a request. You pay when the student accepts, and the money is held until the job is done."],
-    ["Review", "Mark the job complete and leave a review to help others."],
+    ["Find a student", "Browse by activity, location, meeting method, availability and reviews."],
+    ["Book and pay", "Pick an activity, a time and one time or weekly. You pay when the student accepts."],
+    ["Review", "Mark the booking complete and leave a review to help others."],
   ] },
 ];
 const faqs = [
-  ["What is Rent a College Student?", "A marketplace where you can hire verified college students for everyday help, skills and companionship, and where students earn money on their own schedule."],
-  ["Who can offer services?", "College students aged 18 or older who verify a school email address. Students can offer services in more than one category."],
-  ["What can I hire a student for?", "20 categories: automotive, beauty and wellness, business and admin, companionship, design, education, errands, events, fashion, home, marketing, moving, music, pet care, photography and video, sports and fitness, tech, web development, writing and translation, and yard work. Students can add their own subcategory, which we review first."],
-  ["Is companionship really platonic?", "Yes. Companionship is strictly non-sexual and meets in public places or online. Anything else breaks our rules and gets the account removed."],
-  ["What isn't allowed?", "Anything illegal or sexual, regulated or dangerous work, and academic dishonesty such as doing someone's graded assignments or exams."],
-  ["How does payment work?", "You pay through Stripe when the student accepts your request. The money is held until you mark the job complete, then paid to the student in full. No booking fees."],
-  ["Can I cancel?", "Yes, before the job starts. If you've already paid, the payment is refunded."],
+  ["What is Rent a College Student?", "A companionship marketplace. Book a verified college student to grab coffee, explore the city, study, work out, play games or just talk, in person or on a video or audio call."],
+  ["Who can be a companion?", "College students aged 18 or older who verify a school email address."],
+  ["What can I book a student for?", "12 categories: arts and culture, coffee and dining, conversations, entertainment and gaming, errands and shopping, events and outings, everyday assistance, fitness and sports, outdoors, studying and coworking, tech help, and travel and sightseeing."],
+  ["Is it really platonic?", "Yes. Every booking is strictly platonic and non-medical. Anything else breaks our rules and gets the account removed."],
+  ["What isn't allowed?", "Anything romantic, sexual or illegal, medical or personal-care tasks, overnight stays or travel, and camping."],
+  ["How does payment work?", "You pay through Stripe when the student accepts your request. The money is held until you mark the booking complete, then paid to the student in full. Weekly bookings charge each session. No booking fees."],
+  ["Can I cancel?", "Yes, before it starts. If you've already paid, the payment is refunded. Weekly bookings can be stopped anytime."],
   ["When does it launch?", "We haven't announced a launch date. Join the launch list and we'll email you when booking opens."],
 ];
 
@@ -49,7 +49,7 @@ export function Landing() {
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [feedback, setFeedback] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const start = signedIn ? "/dashboard?tab=services" : "/sign-in?mode=up";
+  const start = signedIn ? "/dashboard?tab=companion" : "/sign-in?mode=up";
   const enter = () => finishOnboarding();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -80,7 +80,7 @@ export function Landing() {
   }
 
   const footerLinks: { title: string; links: [string, string][] }[] = [
-    { title: "Rent a College Student", links: [["How it works", "/#how-it-works"], ["Find students", "/students"], ["Offer a service", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/students" : "/sign-in"]] },
+    { title: "Rent a College Student", links: [["How it works", "/#how-it-works"], ["Find students", "/students"], ["Become a companion", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/students" : "/sign-in"]] },
     { title: "Support", links: [["Help", "/help"], ["Guidelines", "/legal/guidelines"]] },
     { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"]] },
   ];
@@ -100,7 +100,7 @@ export function Landing() {
       <main id="main-content">
         <Hero04
           title="Rent a college student."
-          description="Hire verified college students for errands, moving, tutoring, design, pet care, companionship and more, and help them earn on their own schedule."
+          description="Book a verified college student for coffee, outings, workouts, study sessions, games and good conversation, in person or on a call. Students earn on their own schedule."
           primaryImage={photo}
           secondaryImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=85"
           primaryAlt="College students together on campus"
@@ -113,10 +113,10 @@ export function Landing() {
           <div className="grid w-full gap-7">
             <div>
               <p className="mb-2 text-headline text-charcoal-60">Why Rent a College Student?</p>
-              <h2 className={heading}>Real help from students who need the work.</h2>
+              <h2 className={heading}>Good company from students who need the work.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
-              <p>College students have skills, energy and flexible hours, and most need to earn money around their classes. Rent a College Student lets you hire them for the things you need done, and every booking helps a student pay for school and everyday life.</p>
+              <p>College students have skills, energy and flexible hours, and most need to earn money around their classes. Rent a College Student lets you book them for the things that are better with company, and every booking helps a student pay for school and everyday life.</p>
             </div>
           </div>
         </section>
@@ -130,11 +130,11 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <ScrollCarousel items={useCases as [string, string][]} header={<div><h2 className={heading}>What you can hire a student for.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Fourteen categories, from everyday help to professional skills. Students can offer services in as many as they like.</p></div>} />
+          <ScrollCarousel items={useCases as [string, string][]} header={<div><h2 className={heading}>What you can book a student for.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">12 categories and 74 activities, all platonic. Students pick as many as they like.</p></div>} />
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-headline text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simple way to hire and get hired.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Students list what they offer. Clients book, pay safely in the app and leave a review when the job is done.</p></div>
+          <div><p className="text-headline text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simple way to book and get booked.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Students list what they offer. Clients book, pay safely in the app and leave a review when the job is done.</p></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
             <div className="grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-14">
             {journeys.map(({ name, steps }, i) => (
@@ -164,7 +164,7 @@ export function Landing() {
         <div className={wrap + " grid gap-12 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16"}>
           <div className="max-w-[480px]">
             <Link href="/" aria-label="Rent a College Student home" className="inline-block text-[34px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>racs</Link>
-            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Rent a College Student: hire verified college students for everyday help and skills.</p>
+            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Rent a College Student: book verified college students for platonic companionship.</p>
             <h2 className="mt-8 text-[20px] font-semibold tracking-[-0.02em]">Get launch updates</h2>
             <p className="mt-1 text-[16px] leading-[1.6] text-charcoal-60">Hear when booking opens. No spam.</p>
             <div className="mt-4">

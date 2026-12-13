@@ -49,7 +49,7 @@ const rise = (on: boolean, delay = 0, y = 40) => ({
 
 export function ServicesVisual() {
   const { ref, on } = useShow();
-  const rows = [["Moving & Lifting", "$25/hr"], ["Pet Care", "$18/hr"], ["Design & Creative", "$40 fixed"]];
+  const rows = [["Coffee shop visits", "$22/hr"], ["Museums & galleries", "$20/hr"], ["Study sessions · video", "$18/hr"]];
   return (
     <div ref={ref} className="relative mt-16 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-16 z-10 rounded-[16px] border border-line bg-cream px-5 py-3.5 md:-right-12">
@@ -125,7 +125,7 @@ export function ProfileVisual() {
           <p className="text-body text-charcoal-60">@nancy10</p>
         </div>
       </div>
-      <p className="mt-3 text-[16px] text-charcoal-60">Nursing junior at UCF. Moving help, pet care and design.</p>
+      <p className="mt-3 text-[16px] text-charcoal-60">Nursing junior at UCF. Coffee, walks and Spanish practice.</p>
       <div className="mt-4 grid grid-cols-3 border-y border-line py-3 text-center">
         {[[3, "Services"], [48, "Jobs"], [4, "Languages"]].map(([n, l]) => (
           <div key={l as string}><div className="font-semibold"><Odometer value={n as number} size={22} run={on} /></div><p className="text-body text-charcoal-60">{l}</p></div>
@@ -190,8 +190,8 @@ export function ClientJourneyVisual() {
   const hours = [1, 2, 3];
   return (
     <motion.div ref={ref} {...rise(on)} className="w-[min(380px,78vw)] rounded-[20px] border border-line bg-cream p-5">
-      <p className="text-[18px] font-semibold">Moving help</p>
-      <p className="text-body text-charcoal-60">Nancy Jose · $25/hr</p>
+      <p className="text-[18px] font-semibold">Coffee shop visit</p>
+      <p className="text-body text-charcoal-60">Nancy Jose · $22/hr</p>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {hours.map((h) => (
           <span key={h} className={clsx("flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", step >= 1 && h === 2 ? "border-forest bg-forest text-cream" : "border-line")}>{h} hr</span>

@@ -6,15 +6,16 @@ import { useApp } from "@/lib/store";
 import { Avatar } from "@/components/ui";
 import { Tabs, TabPanel } from "@/components/tabs";
 import { BookingList } from "@/components/booking-list";
-import { MyServices } from "@/components/my-services";
 import { myBookings, type Booking } from "@/lib/bookings-api";
-import { browseServices, getService, profileHref, type ServiceReview } from "@/lib/services-api";
+import { getCompanion, setCompanionStatus, dollarsPerHour, availabilityLabel, methodsOf, type CompanionDetail, type Review as ServiceReview } from "@/lib/companions";
+import { METHOD_LABEL } from "@/lib/companions-catalog";
+import { profileHref } from "@/lib/links";
 import { dollars } from "@/lib/format";
 import { EditProfileSheet } from "@/components/edit-profile-sheet";
 
-type Tab = "bookings" | "services" | "customers" | "reviews" | "profile";
+type Tab = "bookings" | "companion" | "customers" | "reviews" | "profile";
 const TABS: { value: Tab; label: string }[] = [
-  { value: "bookings", label: "Bookings" }, { value: "services", label: "Services" }, { value: "customers", label: "Customers" },
+  { value: "bookings", label: "Bookings" }, { value: "companion", label: "Companion" }, { value: "customers", label: "Customers" },
   { value: "reviews", label: "Reviews" }, { value: "profile", label: "Profile" },
 ];
 const UPCOMING = new Set(["requested", "accepted", "paid"]);
@@ -22,7 +23,7 @@ const EARNED = new Set(["completed"]);
 
 export default function Page() { return <Suspense><Dashboard /></Suspense>; }
 
-/** Verified students run their services here: bookings of their services, services, customers, reviews and profile. */
+/** Verified students run their companionship here: bookings of their services, services, customers, reviews and profile. */
 function Dashboard() {
   const { me, signedIn, showToast } = useApp();
   const params = useSearchParams();
@@ -33,15 +34,17 @@ function Dashboard() {
 
   const load = useCallback(() => myBookings().then((l) => setList(l.filter((b) => b.studentId === me.id))).catch((e) => { showToast((e as Error).message); setList([]); }), [me.id, showToast]);
   useEffect(() => { if (signedIn && me.id) load(); }, [signedIn, me.id, load]);
-  useEffect(() => {
+  const [companion, setCompanion] = useState<CompanionDetail | null | undefined>(undefined);
+  const loadCompanion = useCallback(() => {
     if (!me.id) return;
-    browseServices({ studentId: me.id }).then(async (l) => {
-      const active = l.filter((s) => s.status === "active");
-      // Reviews belong to the student, so any one service returns them all.
-      const d = active[0] ? await getService(active[0].id) : null;
+    getCompanion(me.id).then((d) => {
+      setCompanion(d);
       setReviews({ rating: d?.rating ?? null, count: d?.reviews ?? 0, jobs: d?.jobs ?? 0, items: d?.reviewList ?? [] });
-    }).catch(() => { setReviews({ rating: null, count: 0, jobs: 0, items: [] }); });
+    }).catch(() => { setCompanion(null); setReviews({ rating: null, count: 0, jobs: 0, items: [] }); });
   }, [me.id]);
+  useEffect(() => { loadCompanion(); }, [loadCompanion]);
+  // No companion profile yet: start on the Companion tab.
+  useEffect(() => { if (companion === null && !params.get("tab")) setTab("companion"); }, [companion, params]);
 
   const stats = useMemo(() => {
     const l = list ?? [];
@@ -55,7 +58,7 @@ function Dashboard() {
   if (!me.student) return (
     <div className="px-4">
       <h1 className="text-largetitle font-bold">Dashboard</h1>
-      <p className="mt-2 max-w-[520px] text-body text-charcoal-60">Dashboard is where students run their services. Verify your school email to get started.</p>
+      <p className="mt-2 max-w-[520px] text-body text-charcoal-60">Dashboard is where students offer companionship and manage bookings. Verify your school email to get started.</p>
       <Link href="/profile" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Verify in Settings</Link>
     </div>
   );
@@ -71,7 +74,7 @@ function Dashboard() {
 
       <div className="mx-4 mt-5"><Tabs id="dashboard" label="Dashboard" value={tab} onChange={setTab} options={TABS} /></div>
       <TabPanel id="dashboard" value="bookings" selected={tab}><BookingList side="student" list={list} load={load} highlight={params.get("b")} /></TabPanel>
-      <TabPanel id="dashboard" value="services" selected={tab}><div className="mt-4"><MyServices /></div></TabPanel>
+      <TabPanel id="dashboard" value="companion" selected={tab}><CompanionSummary c={companion} reload={loadCompanion} /></TabPanel>
       <TabPanel id="dashboard" value="customers" selected={tab}><Customers list={list} /></TabPanel>
       <TabPanel id="dashboard" value="reviews" selected={tab}><Reviews data={reviews} /></TabPanel>
       <TabPanel id="dashboard" value="profile" selected={tab}><ProfileTab earned={stats.earned} jobs={reviews?.jobs ?? 0} /></TabPanel>
@@ -125,7 +128,7 @@ function Customers({ list }: { list: Booking[] | null }) {
 
 function Reviews({ data }: { data: { rating: number | null; count: number; items: ServiceReview[] } | null }) {
   if (data === null) return <div className="mt-4 space-y-2.5 px-4">{[0, 1].map((i) => <div key={i} className="h-[72px] animate-pulse rounded-[20px] bg-cream-200" />)}</div>;
-  if (!data.items.length) return <p className="mt-6 px-4 text-subhead text-charcoal-60">Clients can review you after a completed booking. Reviews show here and on your services.</p>;
+  if (!data.items.length) return <p className="mt-6 px-4 text-subhead text-charcoal-60">Clients can review you after a completed booking. Reviews show here and on your profile.</p>;
   return (
     <div className="mt-4 px-4">
       {data.rating != null && <p className="text-headline font-semibold">★ {data.rating.toFixed(1)} <span className="font-normal text-charcoal-60">· {data.count} {data.count === 1 ? "review" : "reviews"}</span></p>}
@@ -157,9 +160,44 @@ function ProfileTab({ earned, jobs }: { earned: number; jobs: number }) {
         <Link href={profileHref({ username: me.username, id: me.id })} className={row}>View public profile<span aria-hidden>›</span></Link>
         <button type="button" onClick={() => setEditing(true)} className={row}>Edit profile<span aria-hidden>›</span></button>
         <Link href="/dashboard/payouts" className={row}>Payouts<span aria-hidden>›</span></Link>
-        <Link href="/dashboard/services/edit" className={row}>Add a service<span aria-hidden>›</span></Link>
+        <Link href="/dashboard/companion" className={row}>Edit companion profile<span aria-hidden>›</span></Link>
       </div>
       <EditProfileSheet open={editing} onClose={() => setEditing(false)} />
+    </div>
+  );
+}
+
+/** Your companion profile at a glance, with Edit and Go live / Pause. */
+function CompanionSummary({ c, reload }: { c: CompanionDetail | null | undefined; reload: () => void }) {
+  const { me, showToast } = useApp();
+  const [busy, setBusy] = useState(false);
+  if (c === undefined) return <div className="mt-4 px-4"><div className="h-[140px] animate-pulse rounded-[20px] bg-cream-200" /></div>;
+  if (c === null) return (
+    <div className="mt-6 max-w-[560px] px-4">
+      <h2 className="text-title3 font-semibold">Set up your companion profile</h2>
+      <p className="mt-1 text-body text-charcoal-60">Pick the activities you&apos;d enjoy, how you meet (in person, video or audio) and your hourly rate for each, and when you&apos;re free. Clients book you from your profile.</p>
+      <Link href="/dashboard/companion" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Get started</Link>
+    </div>
+  );
+  const flip = async () => {
+    setBusy(true);
+    try { await setCompanionStatus(me.id, c.status === "active" ? "paused" : "active"); showToast(c.status === "active" ? "Paused. You're hidden from Students." : "You're live"); reload(); }
+    catch (e) { showToast((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-4 space-y-4 px-4 lg:max-w-[720px]">
+      <div className="rounded-[20px] border border-line p-4">
+        <p className="text-subhead text-charcoal-60">{c.status === "active" ? "Live. Clients can find and book you." : c.status === "paused" ? "Paused. You're hidden from Students." : "Draft. Finish and go live to be bookable."}</p>
+        <p className="mt-2 text-headline font-semibold">{c.activities.length} {c.activities.length === 1 ? "activity" : "activities"}</p>
+        <p className="line-clamp-2 text-body">{c.activities.join(", ") || "None picked yet"}</p>
+        <p className="mt-2 text-body">{methodsOf(c.rates).map((m) => `${METHOD_LABEL[m]} ${dollarsPerHour(c.rates[m]!)}`).join(" · ") || "No meeting methods yet"}</p>
+        <p className="text-subhead text-charcoal-60">{availabilityLabel(c.availability)} · {c.recurring ? "Takes weekly bookings" : "One-time only"}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href="/dashboard/companion" className="pressable inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Edit</Link>
+          {c.status !== "draft" && <button type="button" disabled={busy} onClick={flip} className="pressable inline-flex h-[46px] items-center rounded-full border border-line px-5 text-body">{c.status === "active" ? "Pause" : "Go live"}</button>}
+          <Link href={profileHref({ username: me.username, id: me.id })} className="pressable inline-flex h-[46px] items-center rounded-full border border-line px-5 text-body">View profile</Link>
+        </div>
+      </div>
     </div>
   );
 }

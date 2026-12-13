@@ -8,7 +8,7 @@ import { billingConfiguration, db, json, origin, paymentMode, SECRET, stripe, us
  * and it is transferred to the student's connected account in full when the client marks the job complete.
  */
 interface ServerBooking {
-  id: string; client_id: string; student_id: string; status: string; amount_cents: number; fee_cents: number; title: string;
+  id: string; client_id: string; student_id: string; status: string; amount_cents: number; fee_cents: number; title: string; series_id: string | null;
   payment_intent: string | null; transfer_id: string | null; student_account: string | null; student_enabled: boolean | null;
 }
 
@@ -25,8 +25,9 @@ async function load(req: Request): Promise<{ user: { id: string }; b: ServerBook
   return { user, b: data as ServerBooking };
 }
 
-const setStatus = (id: string, status: string, extra: { pi?: string; session?: string; transfer?: string } = {}) =>
-  db().rpc("server_set_booking", { p_secret: SECRET, p_booking: id, p_status: status, p_payment_intent: extra.pi ?? null, p_session: extra.session ?? null, p_transfer: extra.transfer ?? null });
+const setStatus = (id: string, status: string, extra: { pi?: string; session?: string; transfer?: string; error?: string } = {}) =>
+  db().rpc("server_set_booking", { p_secret: SECRET, p_booking: id, p_status: status, p_payment_intent: extra.pi ?? null, p_session: extra.session ?? null,
+    p_transfer: extra.transfer ?? null, p_charge_error: extra.error ?? null });
 
 export async function pay(req: Request) {
   const r = await load(req); if (r instanceof Response) return r;
@@ -38,8 +39,11 @@ export async function pay(req: Request) {
   const session = await stripe().checkout.sessions.create({
     mode: "payment",
     line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: b.amount_cents, product_data: { name: b.title } } }],
-    payment_intent_data: { transfer_group: `booking_${b.id}`, metadata: { booking_id: b.id, kind: "booking" } },
-    metadata: { booking_id: b.id, kind: "booking" },
+    // Weekly series: save the card on this payment so the next sessions can be charged automatically.
+    ...(b.series_id ? { customer_creation: "always" as const } : {}),
+    payment_intent_data: { transfer_group: `booking_${b.id}`, metadata: { booking_id: b.id, kind: "booking", series_id: b.series_id ?? "" },
+      ...(b.series_id ? { setup_future_usage: "off_session" as const } : {}) },
+    metadata: { booking_id: b.id, kind: "booking", series_id: b.series_id ?? "" },
     client_reference_id: user.id,
     success_url: `${site}/bookings?b=${b.id}&paid=1`,
     cancel_url: `${site}/bookings?b=${b.id}`,
@@ -87,6 +91,15 @@ export async function handleBookingEvent(event: Stripe.Event): Promise<boolean> 
     const pi = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id;
     const { error } = await setStatus(s.metadata.booking_id, "paid", { pi, session: s.id });
     if (error) throw new Error("Couldn't record booking payment");
+    if (s.metadata.series_id && pi) {
+      const intent = await stripe().paymentIntents.retrieve(pi);
+      const customer = typeof intent.customer === "string" ? intent.customer : intent.customer?.id;
+      const pm = typeof intent.payment_method === "string" ? intent.payment_method : intent.payment_method?.id;
+      if (customer && pm) {
+        const { error: e } = await db().rpc("server_save_series_card", { p_secret: SECRET, p_series: s.metadata.series_id, p_customer: customer, p_payment_method: pm });
+        if (e) throw new Error("Couldn't save the card for the series");
+      }
+    }
     return true;
   }
   if (event.type === "charge.dispute.created") {
@@ -99,4 +112,31 @@ export async function handleBookingEvent(event: Stripe.Event): Promise<boolean> 
     return true;
   }
   return false;
+}
+
+/**
+ * Daily job for weekly series: creates the coming week's sessions, then charges the saved card for
+ * accepted sessions starting within two days. A failed charge leaves the session accepted so the client can pay by hand.
+ */
+export async function chargeDueSeries(): Promise<{ charged: number; failed: number }> {
+  if (!billingConfiguration().configured) return { charged: 0, failed: 0 };
+  const { data, error } = await db().rpc("server_series_due", { p_secret: SECRET });
+  if (error) throw new Error("Couldn't load due sessions");
+  let charged = 0, failed = 0;
+  for (const d of (data ?? []) as { id: string; amount_cents: number; title: string; customer: string; payment_method: string }[]) {
+    const { data: claimed } = await db().rpc("server_mark_charge_attempt", { p_secret: SECRET, p_booking: d.id });
+    if (!claimed) continue;
+    try {
+      const pi = await stripe().paymentIntents.create({
+        amount: d.amount_cents, currency: "usd", customer: d.customer, payment_method: d.payment_method, off_session: true, confirm: true,
+        description: d.title, transfer_group: `booking_${d.id}`, metadata: { booking_id: d.id, kind: "booking" },
+      }, { idempotencyKey: `series-charge-${d.id}` });
+      if (pi.status === "succeeded") { await setStatus(d.id, "paid", { pi: pi.id }); charged++; }
+      else { await setStatus(d.id, "accepted", { pi: pi.id, error: "Your card needs attention. Pay for this session to keep it." }); failed++; }
+    } catch (e) {
+      const msg = (e as { code?: string }).code === "authentication_required" ? "Your bank asked to confirm this payment. Pay for this session to keep it." : "Your saved card was declined. Pay for this session to keep it.";
+      await setStatus(d.id, "accepted", { error: msg }); failed++;
+    }
+  }
+  return { charged, failed };
 }

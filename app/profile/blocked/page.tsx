@@ -14,7 +14,7 @@ export default function Blocked() {
         <Row label="Receive message requests" right={<Switch label="Receive message requests" checked={me.allowRequests}
           onChange={async value => { if (await updateProfile({ allowRequests: value })) showToast(value ? "Message requests on" : "Message requests off"); }} />} />
       </Group>
-      <Group header="Profile" footer="Your name, photo, bio and services stay visible so clients can book you. Your school, details, links and gallery show only to people you've messaged or booked with.">
+      <Group header="Profile" footer="Your name, photo, bio, activities and rates stay visible so clients can book you. Your school, details, links and gallery show only to people you've messaged or booked with.">
         <Row label="Private profile" right={<Switch label="Private profile" checked={me.isPrivate}
           onChange={async value => { if (await updateProfile({ isPrivate: value })) showToast(value ? "Your profile is private" : "Your profile is public"); }} />} />
       </Group>
@@ -29,7 +29,7 @@ export default function Blocked() {
             </li>
           ))}
         </ul>
-      ) : list ? <Empty title="No one blocked" text="People you block can't message you, follow you or book your services." /> : null}
+      ) : list ? <Empty title="No one blocked" text="People you block can't message you, follow you or book you." /> : null}
     </>
   );
 }

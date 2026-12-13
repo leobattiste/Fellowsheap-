@@ -8,8 +8,9 @@ import { Tabs, TabPanel } from "@/components/tabs";
 import { Portrait, Button, Empty, Sheet } from "@/components/ui";
 import { ReportSheet } from "@/components/report-sheet";
 import type { PublicProfile } from "@/lib/types";
-import { browseServices, priceLabel, profileHref, serviceHref, type Service } from "@/lib/services-api";
-import { categoryOf } from "@/lib/services";
+import { profileHref } from "@/lib/links";
+import { getCompanion, type CompanionDetail } from "@/lib/companions";
+import { CompanionTab, BookingSheet } from "@/components/companion-view";
 import { EditProfileSheet } from "@/components/edit-profile-sheet";
 import { listGallery, addGalleryPhoto, setGalleryCaption, deleteGalleryPhoto, GALLERY_MAX, CAPTION_MAX, type GalleryPhoto } from "@/lib/gallery";
 import { degreeLabel, yearLabel, locationLabel, linkText, safeHref } from "@/lib/profile-fields";
@@ -19,13 +20,16 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const router = useRouter();
   const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn, setFollow, following } = useApp();
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
-  const [tab, setTab] = useState<"services" | "gallery" | "about">("services");
+  const [tab, setTab] = useState<"activities" | "gallery" | "about">("activities");
+  const [companion, setCompanion] = useState<CompanionDetail | null | undefined>(undefined);
+  const [booking, setBooking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
+  useEffect(() => { if (p) getCompanion(p.id).then((c) => { setCompanion(c); if (!c) setTab((t) => (t === "activities" ? "gallery" : t)); }).catch(() => setCompanion(null)); }, [p]);
   useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
 
-  if (p === undefined) return <div className="grid h-[50vh] place-items-center text-subhead text-charcoal-60">Loading…</div>;
+  if (p === undefined || (p && companion === undefined)) return <div className="grid h-[50vh] place-items-center text-subhead text-charcoal-60">Loading…</div>;
   if (p === null) return <Empty icon={<UserRound className="h-6 w-6" />} title="Profile not found" text="This person may have changed their username or isn't available." action={<Link href="/students"><Button variant="tinted">Find students</Button></Link>} />;
 
   const mine = p.id === me.id;
@@ -40,7 +44,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 
   return (
     <div className="pb-8">
-      {/* Desktop: the profile is a header band across the page, services fill the grid below */}
+      {/* Desktop: the profile is a header band across the page, tabs fill the space below */}
       <div className="lg:mx-4 lg:flex lg:items-center lg:gap-10 lg:border-b lg:border-line lg:pb-8">
       <div className="px-4 pt-1 lg:flex lg:flex-1 lg:items-center lg:gap-7 lg:px-0">
         <div className="h-[104px] w-[104px] shrink-0 -rotate-[4deg] overflow-hidden rounded-[22%] lg:h-[128px] lg:w-[128px]">
@@ -59,7 +63,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           <Button variant="tinted" className="w-full flex-1" onClick={() => setEditing(true)}><Edit className="h-6 w-6" />Edit profile</Button>
         ) : (
           <>
-            <Button variant={iFollow ? "tinted" : "filled"} className="flex-1 transition-colors duration-300 ease-ios" onClick={() => setFollow(p.id, !iFollow)}>{iFollow ? "Following" : "Follow"}</Button>
+            {companion?.status === "active" && <Button className="flex-1" onClick={() => setBooking(true)}>Book</Button>}
+            <Button variant={iFollow || companion?.status === "active" ? "tinted" : "filled"} className="flex-1 transition-colors duration-300 ease-ios" onClick={() => setFollow(p.id, !iFollow)}>{iFollow ? "Following" : "Follow"}</Button>
             <Button variant="tinted" className="flex-1" onClick={message} disabled={!p.allowRequests}>{p.allowRequests ? "Message" : "No messages"}</Button>
           </>
         )}
@@ -70,10 +75,11 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
 
       <div className="mx-4 mt-6"><Tabs id="profile" label="Profile" value={tab} onChange={setTab}
-        options={[{ value: "services", label: "Services" }, { value: "gallery", label: "Gallery" }, { value: "about", label: "About" }]} /></div>
+        options={[...(companion ? [{ value: "activities" as const, label: "Activities" }] : []), { value: "gallery" as const, label: "Gallery" }, { value: "about" as const, label: "About" }]} /></div>
       <TabPanel id="profile" value="about" selected={tab}><About p={p} mine={mine} /></TabPanel>
       {mine && <EditProfileSheet open={editing} onClose={() => setEditing(false)} />}
-      <TabPanel id="profile" value="services" selected={tab}><ProfileServices studentId={p.id} mine={mine} /></TabPanel>
+      {companion && <TabPanel id="profile" value="activities" selected={tab}><CompanionTab c={companion} mine={mine} onBook={() => { if (requireAccount()) setBooking(true); }} /></TabPanel>}
+      {companion && !mine && <BookingSheet c={companion} open={booking} onClose={() => setBooking(false)} />}
       <TabPanel id="profile" value="gallery" selected={tab}><Gallery userId={p.id} mine={mine} first={first} limited={p.limited} /></TabPanel>
 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
@@ -105,9 +111,9 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
   }
   const filledSchool = school.filter(([, value]) => value);
   const filledPersonal = personal.filter(([, value]) => value);
-  if (!p.bio && !filledSchool.length && !filledPersonal.length && !links.length && !p.limited) {
+  if (!p.bio && !filledSchool.length && !filledPersonal.length && !p.interests.length && !links.length && !p.limited) {
     return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine
-      ? <><Link href="/profile?edit=1" className="underline underline-offset-4">Add a bio, your school and links</Link> so clients can get to know you.</>
+      ? <><Link href="/profile?edit=1" className="underline underline-offset-4">Add a bio, your school, interests and links</Link> so clients can get to know you.</>
       : "No profile details yet."}</p>;
   }
   const details = (rows: [string, string | null][]) => <dl className="space-y-5">{rows.map(([label, value]) => (
@@ -119,6 +125,10 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
     {filledPersonal.length > 0 && <section aria-label="About you">
       <h2 className="mb-4 text-headline">About you</h2>{details(filledPersonal)}
     </section>}
+    {p.interests.length > 0 && <section aria-label="Interests">
+      <h2 className="mb-4 text-headline">Interests</h2>
+      <ul className="flex flex-wrap gap-2">{p.interests.map((x) => <li key={x} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{x}</li>)}</ul>
+    </section>}
     {p.limited && <p className="text-subhead text-charcoal-60">{p.name.split(" ")[0]} keeps the rest of their profile private. It shows once you&apos;ve messaged or booked with them.</p>}
     {links.length > 0 && <section aria-label="Links"><h2 className="mb-4 text-headline">Links</h2>
       <dl className="space-y-5">{links.map(([label, href]) => <div key={label}>
@@ -127,28 +137,6 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
       </div>)}</dl>
     </section>}
   </div>;
-}
-
-function ProfileServices({ studentId, mine }: { studentId: string; mine: boolean }) {
-  const [items, setItems] = useState<Service[] | null>(null);
-  useEffect(() => { browseServices({ studentId }).then((l) => setItems(l.filter((x) => x.status === "active"))).catch(() => setItems([])); }, [studentId]);
-  if (items === null) return <div className="mt-6 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1].map((i) => <div key={i} className="h-[98px] animate-pulse rounded-[20px] bg-cream-200" />)}</div>;
-  if (!items.length) return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine ? <><Link href="/dashboard?tab=services" className="underline underline-offset-4">Add a service</Link> so clients can book you.</> : "No services yet."}</p>;
-  return <div className="mt-6 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{items.map((s) => <ServiceRow key={s.id} s={s} />)}</div>;
-}
-
-/** Same card as on Students, without a photo: title, what it is, then price and where. */
-function ServiceRow({ s }: { s: Service }) {
-  const kind = [categoryOf(s.category)?.short, s.subcategory].filter(Boolean).join(" · ");
-  const where = s.delivery.includes("in_person") && s.city ? [s.city, s.state].filter(Boolean).join(", ") : "";
-  const place = [where, s.delivery.includes("remote") ? "Remote" : ""].filter(Boolean).join(" · ");
-  return (
-    <Link href={serviceHref(s)} className="pressable block min-w-0 rounded-[20px] border border-line p-4">
-      <h3 className="line-clamp-2 text-headline font-semibold">{s.title}</h3>
-      <p className="truncate text-body text-charcoal">{kind}</p>
-      <p className="truncate text-subhead text-charcoal-60">{priceLabel(s)}{place ? ` · ${place}` : ""}</p>
-    </Link>
-  );
 }
 
 /** Photos the person shares, any subject, each with an optional caption. */

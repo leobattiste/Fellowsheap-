@@ -5,8 +5,8 @@ import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { Avatar, Button, Sheet } from "@/components/ui";
 import { Tabs } from "@/components/tabs";
-import { DELIVERY } from "@/lib/services";
-import { BOOKING_STATUS, completeBooking, leaveReview, myBookings, payBooking, refundBooking, respondBooking, type Booking } from "@/lib/bookings-api";
+import { METHOD_LABEL } from "@/lib/companions-catalog";
+import { BOOKING_STATUS, completeBooking, leaveReview, myBookings, payBooking, refundBooking, respondBooking, stopSeries, type Booking } from "@/lib/bookings-api";
 
 const usd = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -42,7 +42,7 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
       ) : shown.length === 0 ? (
         <div className="mt-6 px-4">
           <h2 className="text-title3 font-semibold">{tab === "upcoming" ? "No upcoming bookings" : "No past bookings"}</h2>
-          <p className="mt-1 max-w-[520px] text-body text-charcoal-60">{tab === "past" ? "Completed and cancelled bookings show up here." : side === "client" ? "Find a student for what you need and book them here." : "When clients book your services, the requests show up here."}</p>
+          <p className="mt-1 max-w-[520px] text-body text-charcoal-60">{tab === "past" ? "Completed and cancelled bookings show up here." : side === "client" ? "Find a student for what you need and book them here." : "When clients book you, the requests show up here."}</p>
           {tab === "upcoming" && side === "client" && <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/students" className="inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Find students</Link>
           </div>}
@@ -58,8 +58,10 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
                   {b.peer && <Link href={`/@${b.peer.username || b.peer.id}`} aria-label={b.peer.name}><Avatar person={{ id: b.peer.id, name: b.peer.name, avatarUrl: b.peer.avatarUrl }} size={44} /></Link>}
                   <div className="min-w-0 flex-1">
                     <p className="text-subhead text-charcoal-60">{client ? "You booked" : "Booked by"} {b.peer?.name}</p>
-                    <Link href={`/service/${b.serviceId}`} className="block text-headline font-semibold hover:underline">{b.title}</Link>
-                    <p className="mt-1 text-body">{when(b.startsAt)}{b.hours ? ` · ${b.hours} hr` : ""} · {DELIVERY.find(([v]) => v === b.delivery)?.[1]}</p>
+                    <p className="text-headline font-semibold">{b.activity}</p>
+                    <p className="mt-1 text-body">{when(b.startsAt)} · {b.hours} hr · {METHOD_LABEL[b.method]}</p>
+                    {b.seriesId && <p className="text-subhead text-charcoal-60">{b.seriesStatus === "ended" ? "Weekly series, stopped" : b.seriesStatus === "requested" ? "Weekly, starts once accepted" : client && b.cardSaved ? "Every week · card charged about a day before" : "Every week"}</p>}
+                    {client && b.status === "accepted" && b.chargeError && <p className="mt-1 text-subhead text-[#B42318]">{b.chargeError}</p>}
                     {b.location && <p className="text-body text-charcoal-60">{b.location}</p>}
                     {b.note && <p className="mt-1 text-body text-charcoal-60">“{b.note}”</p>}
                   </div>
@@ -78,6 +80,8 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
                   {client && b.status === "completed" && !b.reviewed && <button className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => setReview(b)}>Leave a review</button>}
                   {(b.status === "requested" || b.status === "accepted") && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => respondBooking(b.id, "cancel"), "Cancelled")}>Cancel</button>}
                   {b.status === "paid" && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => refundBooking(b.id), "Cancelled and refunded")}>Cancel and refund</button>}
+                  {b.seriesId && b.seriesStatus !== "ended" && <button disabled={busy === b.id} className={clsx(btn, "border-line")}
+                    onClick={() => { if (confirm("Stop the weekly series? Unpaid upcoming sessions are cancelled.")) act(b, () => stopSeries(b.seriesId!), "Weekly series stopped"); }}>Stop weekly</button>}
                   {b.peer && <Link href={`/messages/new?to=${b.peer.id}&name=${encodeURIComponent(b.peer.name)}`} className={clsx(btn, "border-line")}>Message</Link>}
                 </div>
               </li>
@@ -100,7 +104,7 @@ function ReviewSheet({ b, onClose, onDone }: { b: Booking | null; onClose: () =>
   return (
     <Sheet open={!!b} onClose={onClose} title="Leave a review" detent="auto">
       {b && <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
-        <p className="text-body text-charcoal-60">{b.title} with {b.peer?.name}</p>
+        <p className="text-body text-charcoal-60">{b.activity} with {b.peer?.name}</p>
         <div className="mt-4 flex gap-1" role="radiogroup" aria-label="Rating">
           {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => setRating(n)}
             className={clsx("grid h-11 w-11 place-items-center text-[28px]", n <= rating ? "text-forest" : "text-line")}>★</button>)}

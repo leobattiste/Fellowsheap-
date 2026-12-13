@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, X } from "@/components/hi";
+import { Camera, ChevronDown } from "@/components/hi";
+import { ACTIVITY_CATEGORIES, LANGUAGES } from "@/lib/companions-catalog";
+import clsx from "clsx";
 import type { ProfileDetails, Degree, AcademicYear } from "@/lib/types";
 import { DEGREES, YEARS, RESERVED_USERNAMES } from "@/lib/profile-fields";
 import { Field, Select } from "@/components/fields";
@@ -23,7 +25,6 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
   const [avatar, setAvatar] = useState(me.avatarUrl);
   const pick = (): ProfileDetails => ({ major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links });
   const [det, setDet] = useState<ProfileDetails>(pick);
-  const [language, setLanguage] = useState("");
   const upd = (p: Partial<ProfileDetails>) => setDet((d) => ({ ...d, ...p }));
   const detKey = JSON.stringify(pick());
   const [busy, setBusy] = useState(false);
@@ -46,13 +47,13 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
     const ok = await updateProfile({ name: name.trim(), username: username || null, bio, college: college.trim() || null, avatarUrl: avatar, ...det });
     setBusy(false);
     if (!ok) return;
-    if (setup) { showToast("You're all set"); router.replace(isStudent ? "/dashboard?tab=services" : "/students"); } else { showToast("Profile saved"); onSaved?.(); }
+    if (setup) { showToast("You're all set"); router.replace(isStudent ? "/dashboard?tab=companion" : "/students"); } else { showToast("Profile saved"); onSaved?.(); }
   };
 
   return (
     <>
       <VerifySheet open={verify} onClose={() => setVerify(false)} email={/\.edu$/i.test(me.email) ? me.email : undefined} />
-      {setup && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified. You can list services anytime.</p>}
+      {setup && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified. You can set up your companion profile anytime in Dashboard.</p>}
       {setup && isStudent && !me.student && <button onClick={() => setVerify(true)} className="px-4 pb-2 text-left text-subhead text-forest underline underline-offset-4">Verify your school email now</button>}
       {setup && <p className="px-4 pb-3 text-subhead text-charcoal-60">Add your name and a username so people know who they&apos;re booking or talking with. You can change these anytime.</p>}
       <div className="flex flex-col items-center pt-2">
@@ -79,7 +80,7 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
       {setup ? (
         <div className="px-4 pt-6">
           <Button className="w-full" onClick={save} disabled={busy}>{busy ? "Saving…" : "Continue"}</Button>
-          <button onClick={() => router.replace(isStudent ? "/dashboard?tab=services" : "/students")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
+          <button onClick={() => router.replace(isStudent ? "/dashboard?tab=companion" : "/students")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
         </div>
       ) : (<>
       <Group header="School">
@@ -99,15 +100,10 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
           <textarea value={det.career ?? ""} onChange={(e) => upd({ career: e.target.value.slice(0, 200) })} rows={2} placeholder="What you hope to do after college"
             className="mt-1 w-full resize-none bg-transparent text-body text-charcoal-60 outline-none focus:text-charcoal" />
         </label>
-        <div className="rounded-[20px] border border-line p-4">
-          <label htmlFor="language" className="text-headline">Languages</label>
-          {det.languages.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{det.languages.map((t) => (
-            <span key={t} className="inline-flex h-9 items-center gap-1 rounded-full border border-line pl-3 pr-1.5 text-subhead">{t}
-              <button type="button" aria-label={`Remove ${t}`} onClick={() => upd({ languages: det.languages.filter((x) => x !== t) })} className="grid h-7 w-7 place-items-center text-charcoal-60"><X className="h-4 w-4" /></button></span>))}</div>}
-          {det.languages.length < 10 && <input id="language" value={language} onChange={(e) => setLanguage(e.target.value.slice(0, 30))} placeholder="English, Spanish…"
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); const t = language.trim(); if (t && !det.languages.includes(t)) upd({ languages: [...det.languages, t] }); setLanguage(""); } }}
-            className="mt-2 w-full bg-transparent text-body text-charcoal-60 placeholder:text-charcoal/40 focus:text-charcoal focus:outline-none" />}
-        </div>
+        <ChipPicker label="Languages" selected={det.languages} onChange={(languages) => upd({ languages })} max={10}
+          groups={[{ name: "", items: LANGUAGES }]} />
+        <ChipPicker label="Interests" selected={det.interests} onChange={(interests) => upd({ interests })} max={25}
+          groups={ACTIVITY_CATEGORIES.map((c) => ({ name: c.name, items: c.activities }))} />
       </Group>
 
       <Group header="Links" footer="School, About you and Links show on your public profile. Leave anything blank to hide it, or make your profile private in Privacy.">
@@ -121,5 +117,38 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
       </div>
       </>)}
     </>
+  );
+}
+
+/** Multi-select from a fixed list: picked items show as chips; tap to open the list (grouped by category when there are groups). */
+function ChipPicker({ label, selected, onChange, groups, max }: { label: string; selected: string[]; onChange: (v: string[]) => void; groups: { name: string; items: string[] }[]; max: number }) {
+  const [open, setOpen] = useState(false);
+  const [section, setSection] = useState("");
+  const toggle = (x: string) => onChange(selected.includes(x) ? selected.filter((y) => y !== x) : selected.length >= max ? selected : [...selected, x]);
+  const chip = (on: boolean) => clsx("pressable inline-flex h-9 items-center rounded-full border px-3 text-subhead", on ? "border-forest bg-forest text-cream" : "border-line");
+  return (
+    <div className="rounded-[20px] border border-line p-4">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between text-left">
+        <span className="text-headline">{label}</span>
+        <span className="flex items-center gap-1 text-subhead text-charcoal-60">{selected.length ? `${selected.length} picked` : "Choose"}<ChevronDown className={clsx("h-5 w-5 transition-transform", open && "rotate-180")} /></span>
+      </button>
+      {!open && selected.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{selected.map((x) => <button key={x} type="button" onClick={() => toggle(x)} aria-label={`Remove ${x}`} className={chip(true)}>{x} ×</button>)}</div>}
+      {open && (groups.length === 1 ? (
+        <div className="mt-3 flex flex-wrap gap-2">{groups[0].items.map((x) => <button key={x} type="button" aria-pressed={selected.includes(x)} onClick={() => toggle(x)} className={chip(selected.includes(x))}>{x}</button>)}</div>
+      ) : (
+        <ul className="mt-2 divide-y divide-line">{groups.map((g) => {
+          const n = g.items.filter((x) => selected.includes(x)).length;
+          return (
+            <li key={g.name}>
+              <button type="button" onClick={() => setSection(section === g.name ? "" : g.name)} aria-expanded={section === g.name} className="flex min-h-[46px] w-full items-center justify-between text-left">
+                <span className={clsx("text-body", n > 0 && "font-semibold")}>{g.name}</span><span className="text-subhead text-charcoal-60">{n || ""}</span>
+              </button>
+              {section === g.name && <div className="flex flex-wrap gap-2 pb-3">{g.items.map((x) => <button key={x} type="button" aria-pressed={selected.includes(x)} onClick={() => toggle(x)} className={chip(selected.includes(x))}>{x}</button>)}</div>}
+            </li>
+          );
+        })}</ul>
+      ))}
+      {selected.length >= max && <p className="mt-2 text-subhead text-charcoal-60">You can pick up to {max}.</p>}
+    </div>
   );
 }

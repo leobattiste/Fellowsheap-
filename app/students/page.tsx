@@ -8,25 +8,24 @@ import { Avatar, Button, Sheet } from "@/components/ui";
 import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, Grid, X } from "@/components/hi";
 import { LocationInput } from "@/components/location";
 import type { Place } from "@/lib/geo";
-import { CATEGORIES, categoryOf, type DeliveryType, type PricingType } from "@/lib/services";
-import { DAYS, DAY_LABEL, browseServices, priceLabel, profileHref, type Day, type Service, type ServiceStudent } from "@/lib/services-api";
+import { ACTIVITY_CATEGORIES, METHODS, categoryOf, type Method } from "@/lib/companions-catalog";
+import { DAYS, DAY_LABEL, browseCompanions, dollarsPerHour, fromRate, methodsOf, type Companion, type Day } from "@/lib/companions";
+import { profileHref } from "@/lib/links";
 
 const SORTS = [["relevance", "Relevance"], ["rating", "Highest rated"], ["nearest", "Nearest"], ["price", "Lowest price"], ["new", "Recently joined"]] as const;
 type Sort = (typeof SORTS)[number][0];
-interface Filters { place: Place | null; miles: number; category: string; sub: string; delivery: DeliveryType | ""; pricing: PricingType | ""; when: "" | "today" | "tomorrow" | Day; language: string; rating: number }
-const NONE: Filters = { place: null, miles: 25, category: "", sub: "", delivery: "", pricing: "", when: "", language: "", rating: 0 };
+interface Filters { place: Place | null; miles: number; category: string; sub: string; method: Method | ""; weekly: boolean; when: "" | "today" | "tomorrow" | Day; language: string; rating: number }
+const NONE: Filters = { place: null, miles: 25, category: "", sub: "", method: "", weekly: false, when: "", language: "", rating: 0 };
 const dayOf = (offset: number) => DAYS[(new Date(Date.now() + offset * 864e5).getDay() + 6) % 7];
 const norm = (x: string) => x.toLowerCase().trim();
 
-/** A student and the live services of theirs that match the current filters. */
-interface StudentResult { score: number; student: ServiceStudent; services: Service[]; from: Service; rating: number | null; reviews: number; distance: number | null; joined: string; remote: boolean; city: string | null }
-
-/** How well a service matches the search words. Name and title count most, then subcategory and category, then school and description. */
-function scoreOf(s: Service, words: string[]): number {
+/** How well a companion matches the search words: name first, then activities, then bio, then school. */
+function scoreOf(c: Companion, words: string[]): number {
   if (!words.length) return 0;
   const fields: [string, number][] = [
-    [`${s.student?.name ?? ""} ${s.student?.username ?? ""}`, 6], [s.title, 5], [`${s.subcategory ?? ""} ${categoryOf(s.category)?.name ?? ""}`, 4],
-    [`${s.student?.college ?? ""} ${s.student?.major ?? ""}`, 2], [s.description, 1],
+    [`${c.person.name} ${c.person.username}`, 6], [c.activities.join(" "), 5],
+    [c.activities.map((a) => ACTIVITY_CATEGORIES.find((x) => x.activities.includes(a))?.name ?? "").join(" "), 4],
+    [c.person.bio, 2], [`${c.person.college ?? ""} ${c.person.major ?? ""}`, 1],
   ];
   let score = 0;
   for (const w of words) for (const [text, weight] of fields) {
@@ -36,31 +35,12 @@ function scoreOf(s: Service, words: string[]): number {
   return score;
 }
 
-function group(list: Service[], words: string[]): StudentResult[] {
-  const by = new Map<string, Service[]>();
-  for (const s of list) { if (!s.student) continue; by.set(s.studentId, [...(by.get(s.studentId) ?? []), s]); }
-  return [...by.values()].map((services) => {
-    const reviews = services.reduce((n, s) => n + s.reviews, 0);
-    const stars = services.reduce((n, s) => n + (s.rating ?? 0) * s.reviews, 0);
-    const dists = services.map((s) => s.distanceMiles).filter((d): d is number => d != null);
-    return {
-      score: Math.max(...services.map((s) => scoreOf(s, words))), student: services[0].student!, services,
-      from: services.reduce((a, b) => (b.priceCents < a.priceCents ? b : a)),
-      rating: reviews ? stars / reviews : null, reviews,
-      distance: dists.length ? Math.min(...dists) : null,
-      joined: services.map((s) => s.createdAt).sort()[0],
-      remote: services.some((s) => s.delivery.includes("remote")),
-      city: services.find((s) => s.delivery.includes("in_person") && s.city)?.city ?? null,
-    };
-  });
-}
-
 export default function Page() { return <Suspense><Students /></Suspense>; }
 
 function Students() {
   const { me, showToast } = useApp();
   const params = useSearchParams();
-  const [all, setAll] = useState<Service[] | null>(null);
+  const [all, setAll] = useState<Companion[] | null>(null);
   const [q, setQ] = useState("");
   const start = { ...NONE, category: params.get("c") ?? "" };
   const [f, setF] = useState<Filters>(start);
@@ -74,62 +54,56 @@ function Students() {
 
   const near = f.place ? { lat: f.place.lat, lng: f.place.lng } : null;
   const nearKey = near ? `${near.lat},${near.lng}` : "";
-  useEffect(() => { setAll(null); browseServices({ near }).then(setAll).catch((e) => { showToast((e as Error).message); setAll([]); }); }, [nearKey, showToast]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setAll(null); browseCompanions(near).then(setAll).catch((e) => { showToast((e as Error).message); setAll([]); }); }, [nearKey, showToast]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Dropdown options only list what live students actually offer.
-  const options = useMemo(() => {
-    const cats = new Map<string, Set<string>>(); const langs = new Set<string>();
-    for (const s of all ?? []) {
-      if (!cats.has(s.category)) cats.set(s.category, new Set());
-      if (s.subcategory) cats.get(s.category)!.add(s.subcategory);
-      for (const l of s.student?.languages ?? []) if (l.trim()) langs.add(l.trim());
-    }
-    return { cats, langs: [...langs].sort((a, b) => a.localeCompare(b)) };
-  }, [all]);
+  // Languages only list what live companions speak.
+  const languages = useMemo(() => [...new Set((all ?? []).flatMap((c) => c.person.languages.map((l) => l.trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [all]);
 
   const results = useMemo(() => {
     if (!all) return null;
     const words = norm(q).split(/\s+/).filter(Boolean);
     const want = f.when === "today" ? dayOf(0) : f.when === "tomorrow" ? dayOf(1) : f.when || null;
-    const matching = all.filter((s) => {
-      if (f.category && s.category !== f.category) return false;
-      if (f.sub && s.subcategory !== f.sub) return false;
-      if (words.length) { const hay = norm([s.title, s.description, s.subcategory, s.student?.name, s.student?.username, s.student?.college, s.student?.major, categoryOf(s.category)?.name].join(" ")); if (!words.every((w) => hay.includes(w))) return false; }
-      if (f.delivery && !s.delivery.includes(f.delivery)) return false;
-      if (f.place && !(s.delivery.includes("remote") && f.delivery !== "in_person") && !(s.distanceMiles != null && s.distanceMiles <= f.miles + (s.radiusMiles ?? 0))) return false;
-      if (f.pricing && s.pricing !== f.pricing) return false;
-      if (want && s.availability.days.length && !s.availability.days.includes(want)) return false;
-      if (f.language && !(s.student?.languages ?? []).some((l) => norm(l) === norm(f.language))) return false;
+    const cat = categoryOf(f.category);
+    const list = all.filter((c) => {
+      if (f.sub ? !c.activities.includes(f.sub) : cat && !c.activities.some((a) => cat.activities.includes(a))) return false;
+      if (f.method && c.rates[f.method] == null) return false;
+      if (f.weekly && !c.recurring) return false;
+      // In person only counts within range; video and audio work from anywhere.
+      const remoteOk = f.method !== "in_person" && (c.rates.video != null || c.rates.audio != null);
+      if (f.place && !remoteOk && !(c.distanceMiles != null && c.distanceMiles <= f.miles + c.radiusMiles)) return false;
+      if (want && c.availability.days.length && !c.availability.days.includes(want)) return false;
+      if (f.language && !c.person.languages.some((l) => norm(l) === norm(f.language))) return false;
+      if (f.rating && (c.rating ?? 0) < f.rating) return false;
+      if (words.length && scoreOf(c, words) === 0) return false;
       return true;
-    });
-    const list = group(matching, words).filter((r) => !f.rating || (r.rating ?? 0) >= f.rating);
-    const dist = (r: StudentResult) => r.distance ?? (me.city && norm(r.city ?? "") === norm(me.city) ? 0 : r.remote ? 500 : 1000);
-    const by: Record<Sort, (a: StudentResult, b: StudentResult) => number> = {
-      relevance: (a, b) => b.score - a.score || (b.rating ?? 0) - (a.rating ?? 0),
-      rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
-      nearest: (a, b) => dist(a) - dist(b),
-      price: (a, b) => a.from.priceCents - b.from.priceCents,
-      new: (a, b) => b.joined.localeCompare(a.joined),
+    }).map((c) => ({ c, score: scoreOf(c, words) }));
+    const dist = (c: Companion) => c.distanceMiles ?? (me.city && norm(c.city ?? "") === norm(me.city) ? 0 : 1000);
+    const by: Record<Sort, (a: { c: Companion; score: number }, b: { c: Companion; score: number }) => number> = {
+      relevance: (a, b) => b.score - a.score || (b.c.rating ?? 0) - (a.c.rating ?? 0),
+      rating: (a, b) => (b.c.rating ?? 0) - (a.c.rating ?? 0) || b.c.reviews - a.c.reviews,
+      nearest: (a, b) => dist(a.c) - dist(b.c),
+      price: (a, b) => fromRate(a.c.rates) - fromRate(b.c.rates),
+      new: (a, b) => b.c.joined.localeCompare(a.c.joined),
     };
-    return list.sort(by[sort]);
+    return list.sort(by[sort]).map((x) => x.c);
   }, [all, q, f, sort, me.city]);
 
   // Category lives on its own button, so the filter badge counts everything else.
   const active = (Object.keys(NONE) as (keyof Filters)[]).filter((k) => !["miles", "category", "sub"].includes(k) && f[k] !== NONE[k]).length;
   const [catOpen, setCatOpen] = useState(false);
   const pickCategory = (category: string, sub = "") => { setF((x) => ({ ...x, category, sub })); setCatOpen(false); };
-  const catLabel = f.category ? [categoryOf(f.category)?.name, f.sub].filter(Boolean).join(" › ") : "";
+  const catLabel = f.sub || (f.category ? categoryOf(f.category)?.name ?? "" : "");
   const iconBtn = "pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line";
 
   return (
     <div className="min-w-0 overflow-x-clip pb-10">
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Students</h1></div>
-      <p className="px-4 text-body text-charcoal-60">Find a college student to help with what you need.</p>
+      <p className="px-4 text-body text-charcoal-60">Book a college student for coffee, outings, workouts, study sessions and good company.</p>
 
       <div className="mt-4 flex gap-2 px-4">
         <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">
           <Search className="h-5 w-5 shrink-0 text-charcoal-60" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search students, skills or schools" aria-label="Search students"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search students or activities" aria-label="Search students"
             className="min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/40 focus:outline-none" />
         </label>
         <button type="button" onClick={() => setCatOpen(true)} aria-label={`Categories${catLabel ? `: ${catLabel}` : ""}`} className={iconBtn}>
@@ -168,7 +142,7 @@ function Students() {
       ) : (
         <>
           {searching ? <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "student" : "students"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p> : <div className="mt-5" />}
-          <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((r) => <StudentCard key={r.student.id} r={r} />)}</div>
+          <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((c) => <StudentCard key={c.userId} c={c} />)}</div>
         </>
       )}
 
@@ -181,11 +155,11 @@ function Students() {
             <LocationInput value={draft.place?.label ?? ""} placeholder="City, address or campus" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} />
             {draft.place && <div className="mt-2"><Dropdown label="Distance" value={String(draft.miles)} onChange={(v) => setDraft({ ...draft, miles: Number(v) })} options={[5, 10, 25, 50].map((m) => [String(m), `Within ${m} mi`])} /></div>}
           </fieldset>
-          <Dropdown label="Service type" value={draft.delivery} onChange={(v) => setDraft({ ...draft, delivery: v as Filters["delivery"] })} any="Any" options={[["in_person", "In person"], ["remote", "Remote"]]} />
-          <Dropdown label="Pricing" value={draft.pricing} onChange={(v) => setDraft({ ...draft, pricing: v as Filters["pricing"] })} any="Any" options={[["hourly", "Hourly"], ["fixed", "Fixed price"]]} />
+          <Dropdown label="Meeting method" value={draft.method} onChange={(v) => setDraft({ ...draft, method: v as Filters["method"] })} any="Any" options={METHODS.map((m) => [m.value, m.label] as [string, string])} />
+          <Dropdown label="Booking" value={draft.weekly ? "weekly" : ""} onChange={(v) => setDraft({ ...draft, weekly: v === "weekly" })} any="One-time or weekly" options={[["weekly", "Takes weekly bookings"]]} />
           <Dropdown label="Availability" value={draft.when} onChange={(v) => setDraft({ ...draft, when: v as Filters["when"] })} any="Any day"
             options={[["today", "Today"], ["tomorrow", "Tomorrow"], ...DAYS.map((d) => [d, DAY_LABEL[d]] as [string, string])]} />
-          {options.langs.length > 0 && <Dropdown label="Language" value={draft.language} onChange={(v) => setDraft({ ...draft, language: v })} any="Any" options={options.langs.map((l) => [l, l])} />}
+          {languages.length > 0 && <Dropdown label="Language" value={draft.language} onChange={(v) => setDraft({ ...draft, language: v })} any="Any" options={languages.map((l) => [l, l])} />}
           <Dropdown label="Rating" value={draft.rating ? String(draft.rating) : ""} onChange={(v) => setDraft({ ...draft, rating: Number(v) || 0 })} any="Any"
             options={[["3.5", "3.5+ stars"], ["4", "4.0+ stars"], ["4.5", "4.5+ stars"]]} />
           <div className="flex gap-2 pt-1">
@@ -208,7 +182,7 @@ function CategorySheet({ open, onClose, value, pick }: { open: boolean; onClose:
       <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
         <button type="button" onClick={() => pick("")} className={clsx(chip(!value.category), "mb-3")}>All categories</button>
         <ul className="divide-y divide-line border-y border-line">
-          {CATEGORIES.map((c) => {
+          {ACTIVITY_CATEGORIES.map((c) => {
             const isOpen = expanded === c.slug;
             return (
               <li key={c.slug}>
@@ -218,8 +192,8 @@ function CategorySheet({ open, onClose, value, pick }: { open: boolean; onClose:
                 </button>
                 {isOpen && (
                   <div className="flex flex-wrap gap-2 pb-4">
-                    <button type="button" onClick={() => pick(c.slug)} className={chip(value.category === c.slug && !value.sub)}>All {c.short}</button>
-                    {c.subs.map((sub) => (
+                    <button type="button" onClick={() => pick(c.slug)} className={chip(value.category === c.slug && !value.sub)}>All {c.name}</button>
+                    {c.activities.map((sub) => (
                       <button key={sub} type="button" onClick={() => pick(c.slug, sub)} className={chip(value.category === c.slug && value.sub === sub)}>
                         {sub}
                       </button>
@@ -251,18 +225,17 @@ function Dropdown({ label, value, onChange, options, any }: { label: string; val
   );
 }
 
-function StudentCard({ r }: { r: StudentResult }) {
-  const st = r.student;
-  const services = [...new Set(r.services.map((s) => s.subcategory || categoryOf(s.category)?.short).filter(Boolean))];
-  const local = r.services.find((s) => s.delivery.includes("in_person") && s.city);
-  const where = local ? [local.city, local.state].filter(Boolean).join(", ") : r.remote ? "Remote" : "";
+function StudentCard({ c }: { c: Companion }) {
+  const p = c.person;
+  const where = c.rates.in_person != null && c.city ? [c.city, c.state].filter(Boolean).join(", ") : "";
+  const online = methodsOf(c.rates).some((m) => m !== "in_person");
   return (
-    <Link href={profileHref(st)} className="pressable flex min-w-0 items-center gap-3.5 rounded-[20px] border border-line p-3">
-      <Avatar person={{ id: st.id, name: st.name, avatarUrl: st.avatarUrl }} size={88} />
+    <Link href={profileHref(p)} className="pressable flex min-w-0 items-center gap-3.5 rounded-[20px] border border-line p-3">
+      <Avatar person={{ id: p.id, name: p.name, avatarUrl: p.avatarUrl }} size={88} />
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-headline font-semibold">{st.name}</h3>
-        <p className="line-clamp-2 text-body text-charcoal">{services.join(", ")}</p>
-        <p className="truncate text-subhead text-charcoal-60">From {priceLabel(r.from)}{where ? ` · ${where}` : ""}</p>
+        <h3 className="truncate text-headline font-semibold">{p.name}</h3>
+        <p className="line-clamp-2 text-body text-charcoal">{c.activities.slice(0, 4).join(", ")}{c.activities.length > 4 ? ` +${c.activities.length - 4}` : ""}</p>
+        <p className="truncate text-subhead text-charcoal-60">From {dollarsPerHour(fromRate(c.rates))}{where ? ` · ${where}` : ""}{online ? " · Online" : ""}</p>
       </div>
     </Link>
   );

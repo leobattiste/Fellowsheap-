@@ -1,0 +1,186 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import clsx from "clsx";
+import { useApp } from "@/lib/store";
+import { Button, Group, NavBar, Switch } from "@/components/ui";
+import { Field, Select } from "@/components/fields";
+import { LocationInput } from "@/components/location";
+import { ACTIVITY_CATEGORIES, FLAGGED_ACTIVITIES, METHODS, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
+import { DAYS, DAY_NAME, HOUR_OPTIONS, getCompanion, saveCompanion, type CompanionInput, type Day, type DayHours } from "@/lib/companions";
+
+const DEFAULT_HOURS: DayHours = { from: "10:00", to: "18:00" };
+const EMPTY: CompanionInput = {
+  status: "draft", rates: { in_person: null, video: null, audio: null }, recurring: true,
+  availability: { days: [], hours: {}, note: "" }, city: null, state: null, lat: null, lng: null, radiusMiles: 10, activities: [],
+};
+
+/**
+ * Your companion profile: the activities you offer, how you meet and your hourly rate for each,
+ * whether you take weekly bookings, your days and times, and where you meet in person.
+ */
+export default function CompanionEditor() {
+  const { me, showToast, hydrated, loading } = useApp();
+  const router = useRouter();
+  const [f, setF] = useState<CompanionInput>({ ...EMPTY, city: me.city, state: me.state });
+  const [rate, setRate] = useState<Record<Method, string>>({ in_person: "", video: "", audio: "" });
+  const [open, setOpen] = useState<string>("");
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const up = (p: Partial<CompanionInput>) => setF((x) => ({ ...x, ...p }));
+  const back = "/dashboard?tab=companion";
+
+  useEffect(() => {
+    if (!me.id) return;
+    getCompanion(me.id).then((c) => {
+      if (c) {
+        setF({ status: c.status, rates: c.rates, recurring: c.recurring, availability: c.availability, city: c.city, state: c.state, lat: c.lat, lng: c.lng, radiusMiles: c.radiusMiles, activities: c.activities });
+        setRate({ in_person: c.rates.in_person ? String(c.rates.in_person / 100) : "", video: c.rates.video ? String(c.rates.video / 100) : "", audio: c.rates.audio ? String(c.rates.audio / 100) : "" });
+      }
+      setLoaded(true);
+    }).catch(() => setLoaded(true));
+  }, [me.id]);
+
+  if (hydrated && !loading && !me.student) { if (typeof window !== "undefined") router.replace("/dashboard"); return null; }
+  if (!loaded || !hydrated) return <div className="space-y-2.5 px-4">{[0, 1, 2].map((i) => <div key={i} className="h-[46px] animate-pulse rounded-full bg-cream-200" />)}</div>;
+
+  const offered = (m: Method) => f.rates[m] != null;
+  const cents = (v: string) => Math.round(Number(v.replace(/[^0-9.]/g, "")) * 100);
+  const setOffered = (m: Method, on: boolean) => { up({ rates: { ...f.rates, [m]: on ? cents(rate[m] || "20") : null } }); if (on && !rate[m]) setRate((r) => ({ ...r, [m]: "20" })); };
+  const setRateText = (m: Method, v: string) => { const t = v.replace(/[^0-9.]/g, "").slice(0, 7); setRate((r) => ({ ...r, [m]: t })); up({ rates: { ...f.rates, [m]: cents(t) || null } }); };
+  const toggle = (a: string) => up({ activities: f.activities.includes(a) ? f.activities.filter((x) => x !== a) : [...f.activities, a] });
+  const hours = f.availability.hours;
+  const days = DAYS.filter((d) => f.availability.days.includes(d));
+  const setDay = (d: Day, on: boolean) => {
+    const prev = days.filter((x) => DAYS.indexOf(x) < DAYS.indexOf(d)).pop();
+    up({ availability: { ...f.availability, days: on ? [...days, d] : days.filter((x) => x !== d), hours: on ? { ...hours, [d]: hours[d] ?? (prev ? hours[prev] : undefined) ?? DEFAULT_HOURS } : hours } });
+  };
+  const setHours = (d: Day, h: Partial<DayHours>) => up({ availability: { ...f.availability, hours: { ...hours, [d]: { ...(hours[d] ?? DEFAULT_HOURS), ...h } } } });
+  const flagged = f.activities.filter((a) => FLAGGED_ACTIVITIES.has(a));
+
+  const problems = [
+    f.activities.length === 0 && "Pick at least one activity",
+    !METHODS.some((m) => offered(m.value)) && "Offer at least one meeting method",
+    METHODS.some((m) => offered(m.value) && !((f.rates[m.value] ?? 0) >= 500 && (f.rates[m.value] ?? 0) <= 100000)) && "Set each rate between $5 and $1,000 an hour",
+    days.length === 0 && "Pick the days you're available",
+    days.some((d) => hours[d] && hours[d]!.from >= hours[d]!.to) && "Check your times (end after start)",
+    offered("in_person") && f.lat == null && "Pick the area you meet in",
+  ].filter(Boolean) as string[];
+
+  const save = async (status: "active" | "draft" | "paused") => {
+    if (status === "active" && problems.length) { showToast(problems[0]); return; }
+    setBusy(true);
+    try {
+      await saveCompanion({ id: me.id, name: me.name, username: me.username ?? "", avatarUrl: me.avatarUrl, bio: me.bio, college: me.college, major: me.major, languages: me.languages ?? [] },
+        { ...f, status, availability: { ...f.availability, days, hours: Object.fromEntries(days.map((d) => [d, hours[d] ?? DEFAULT_HOURS])) } });
+      showToast(status === "active" ? "You're live" : status === "paused" ? "Paused" : "Saved");
+      router.push(back);
+    } catch (e) { showToast((e as Error).message); } finally { setBusy(false); }
+  };
+
+  const chip = (on: boolean) => clsx("pressable inline-flex h-[40px] items-center rounded-full border px-4 text-body", on ? "border-forest bg-forest text-cream" : "border-line");
+
+  return (
+    <div className="min-w-0 pb-8">
+      <NavBar small back={back} title="Companion profile" />
+
+      <Group header={`Activities${f.activities.length ? ` (${f.activities.length})` : ""}`} footer="Pick everything you'd enjoy doing with someone. Clients book one activity at a time.">
+        <ul className="row-card divide-y divide-line rounded-[20px] border border-line px-4">
+          {ACTIVITY_CATEGORIES.map((c) => {
+            const n = c.activities.filter((a) => f.activities.includes(a)).length;
+            const isOpen = open === c.slug;
+            return (
+              <li key={c.slug}>
+                <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? "" : c.slug)} className="flex min-h-[52px] w-full items-center justify-between gap-3 text-left">
+                  <span className={clsx("text-body", n > 0 && "font-semibold")}>{c.name}</span>
+                  <span className="text-subhead text-charcoal-60">{n ? `${n} picked` : ""}</span>
+                </button>
+                {isOpen && <div className="flex flex-wrap gap-2 pb-4">{c.activities.map((a) => (
+                  <button key={a} type="button" aria-pressed={f.activities.includes(a)} onClick={() => toggle(a)} className={chip(f.activities.includes(a))}>{a}{FLAGGED_ACTIVITIES.has(a) ? " ⚠︎" : ""}</button>
+                ))}</div>}
+              </li>
+            );
+          })}
+        </ul>
+        {flagged.length > 0 && (
+          <div className="row-card rounded-[20px] border border-[#F79009] bg-[#FFFAEB] p-4">
+            <p className="text-headline">Safety note for {flagged.join(", ")}</p>
+            <p className="mt-1 text-body">{SAFETY_WARNING}</p>
+          </div>
+        )}
+      </Group>
+
+      <Group header="Meeting methods and rates" footer="Set an hourly rate for each way you meet. You keep all of it; there are no booking fees.">
+        {METHODS.map((m) => (
+          <div key={m.value} className="row-card rounded-[20px] border border-line px-4 py-2">
+            <div className="flex min-h-[46px] items-center justify-between gap-3">
+              <span className="text-headline">{m.label}</span>
+              <Switch label={`Offer ${m.label}`} checked={offered(m.value)} onChange={(v) => setOffered(m.value, v)} />
+            </div>
+            {offered(m.value) && <Field label="Per hour" prefix="$" value={rate[m.value]} onChange={(v) => setRateText(m.value, v)} placeholder="20" />}
+          </div>
+        ))}
+      </Group>
+
+      <Group header="Booking frequency" footer="Weekly bookings repeat at the same day and time. Clients pay each session; either of you can stop anytime.">
+        <div className="row-card flex min-h-[56px] items-center justify-between gap-3 rounded-[20px] border border-line px-4">
+          <span className="text-body">Take weekly bookings</span>
+          <Switch label="Take weekly bookings" checked={f.recurring} onChange={(v) => up({ recurring: v })} />
+        </div>
+      </Group>
+
+      <Group header="Availability" footer="Turn on the days you're free and set your hours for each.">
+        {DAYS.map((d) => {
+          const on = f.availability.days.includes(d);
+          const h = hours[d] ?? DEFAULT_HOURS;
+          return (
+            <div key={d} className={clsx("row-card rounded-[20px] border border-line px-4", on ? "py-3" : "py-0")}>
+              <div className="flex min-h-[46px] items-center justify-between gap-3">
+                <span className="text-headline">{DAY_NAME[d]}</span>
+                <Switch label={`Available on ${DAY_NAME[d]}`} checked={on} onChange={(v) => setDay(d, v)} />
+              </div>
+              {on && (
+                <div className="flex items-center gap-2">
+                  <TimeSelect label={`${DAY_NAME[d]} from`} value={h.from} onChange={(v) => setHours(d, { from: v })} />
+                  <span className="text-charcoal-60">to</span>
+                  <TimeSelect label={`${DAY_NAME[d]} until`} value={h.to} onChange={(v) => setHours(d, { to: v })} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <div className="row-card"><Field label="Note" value={f.availability.note ?? ""} onChange={(v) => up({ availability: { ...f.availability, note: v.slice(0, 120) } })} placeholder="Not during finals week" /></div>
+      </Group>
+
+      {offered("in_person") && (
+        <Group header="Location" footer="Clients see your city and how far you'll go, never your exact location.">
+          <div className="row-card">
+            <LocationInput label="City and state" placeholder="City, neighborhood or campus" value={[f.city, f.state].filter(Boolean).join(", ")}
+              onPick={(p) => up({ city: p.city ?? p.label.split(",")[0], state: p.state, lat: p.lat, lng: p.lng })} onClear={() => up({ city: null, state: null, lat: null, lng: null })} onError={showToast} />
+          </div>
+          <div className="row-card"><Select label="Meeting radius" placeholder="Choose" value={String(f.radiusMiles)} onChange={(v) => up({ radiusMiles: Number(v) || 10 })}
+            options={[5, 10, 15, 25, 50].map((n) => [String(n), `${n} miles`] as [string, string])} /></div>
+        </Group>
+      )}
+
+      <Group header="Rules">
+        <ul className="space-y-1.5 px-1 text-body text-charcoal-60">{RULES.map((r) => <li key={r}>{r}</li>)}</ul>
+      </Group>
+
+      <div className="mt-6 flex flex-col gap-2 px-4 sm:flex-row">
+        <Button disabled={busy} onClick={() => save("active")} className="sm:w-fit">{f.status === "active" ? "Save" : "Go live"}</Button>
+        <Button variant="tinted" disabled={busy} onClick={() => save(f.status === "active" ? "paused" : "draft")} className="sm:w-fit">{f.status === "active" ? "Save and pause" : "Save draft"}</Button>
+      </div>
+      {problems.length > 0 && <p className="mt-3 px-4 text-subhead text-charcoal-60">To go live: {problems.join(", ").toLowerCase()}.</p>}
+    </div>
+  );
+}
+
+function TimeSelect({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}
+      className="h-[46px] min-w-0 flex-1 appearance-none rounded-full border border-line bg-transparent px-4 text-center text-body focus:outline-none" style={{ textAlignLast: "center" }}>
+      {HOUR_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+    </select>
+  );
+}

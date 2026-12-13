@@ -26,11 +26,10 @@ function describe(n: AppNotification): { text: React.ReactNode; href: string } {
     case "booking": {
       const [status, svc, id] = (n.body ?? "").split("|");
       const verb: Record<string, string> = { requested: "requested to book", accepted: "accepted your request for", declined: "declined your request for", paid: "paid for", completed: "marked complete", cancelled: "cancelled", refunded: "refunded" };
+      if (status === "charge_failed") return { text: <>We couldn&apos;t charge your card for <b>{svc || "a weekly session"}</b>. Pay for it to keep the session.</>, href: id ? `/bookings?b=${id}` : "/bookings" };
       return { text: <><b>{who}</b> {verb[status] ?? "updated"} <b>{svc || "a booking"}</b>{status === "paid" && n.amountCents ? ` (${dollars(n.amountCents)})` : ""}.</>, href: id ? `/bookings?b=${id}` : "/bookings" };
     }
-    case "review": { const [stars, sid] = (n.body ?? "").split("|"); return { text: <><b>{who}</b> left you a {stars}-star review.</>, href: "/dashboard?tab=reviews" }; }
-    case "service_approved": return { text: <>Your service <b>{n.body}</b> was approved and is live.</>, href: "/dashboard?tab=services" };
-    case "service_rejected": return { text: <>Your service <b>{n.body}</b> wasn&apos;t approved.</>, href: "/dashboard?tab=services" };
+    case "review": { const [stars] = (n.body ?? "").split("|"); return { text: <><b>{who}</b> left you a {stars}-star review.</>, href: "/dashboard?tab=reviews" }; }
     default: return { text: <>{n.body}</>, href: "/notifications" };
   }
 }

@@ -5,25 +5,26 @@ import clsx from "clsx";
 import { Search, X, SlidersHorizontal, ChevronDown } from "@/components/hi";
 import { Button } from "@/components/ui";
 
-type Topic = "Getting started" | "Offering services" | "Booking" | "Payments" | "Safety" | "Account";
-const TOPICS: Topic[] = ["Getting started", "Offering services", "Booking", "Payments", "Safety", "Account"];
+type Topic = "Getting started" | "Being a companion" | "Booking" | "Payments" | "Safety" | "Account";
+const TOPICS: Topic[] = ["Getting started", "Being a companion", "Booking", "Payments", "Safety", "Account"];
 
 const FAQS: { topic: Topic; q: string; a: string }[] = [
-  { topic: "Getting started", q: "What is Rent a College Student?", a: "A marketplace where you can hire verified college students for everyday help, skills and companionship, and where students earn money on their own schedule." },
-  { topic: "Getting started", q: "Do I need an account?", a: "You can browse services without one. You need an account to book, message or offer services." },
-  { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Students verify a school email in Settings to offer services, and can also book other students." },
-  { topic: "Offering services", q: "Who can offer services?", a: "College students aged 18 or older who verify a school email address." },
-  { topic: "Offering services", q: "How do I add a service?", a: "Go to Settings, then Services, and tap Add service. Pick a category, set an hourly or fixed price, choose where you work and when you're available." },
-  { topic: "Offering services", q: "Why is my service in review?", a: "Services with a subcategory you added yourself are reviewed before they go live, to keep everything lawful and safe. Services in a listed subcategory go live right away." },
-  { topic: "Offering services", q: "What isn't allowed?", a: "Anything illegal or sexual, work that needs a license you don't have, dangerous work, and academic dishonesty such as doing someone's graded assignments." },
-  { topic: "Booking", q: "How do I book a student?", a: "Open a service, tap Request to book, choose a time and add details. You'll pay once the student accepts." },
-  { topic: "Booking", q: "Can I cancel?", a: "Yes, before the job starts, from Bookings. If you've already paid, you're refunded." },
-  { topic: "Booking", q: "How do reviews work?", a: "After you mark a booking complete, you can leave a 1 to 5 star review. Reviews show on the student's services." },
-  { topic: "Payments", q: "When do I pay?", a: "When the student accepts your request. The money is held until you mark the job complete." },
-  { topic: "Payments", q: "How do students get paid?", a: "Set up payouts in Settings. When the client marks a job complete, the full booking amount goes to your Stripe account and then your bank." },
-  { topic: "Payments", q: "What are the fees?", a: "There are no booking fees. Clients pay the listed price and students keep all of it. Students pay a one-time application fee when they apply to offer services." },
-  { topic: "Safety", q: "Is companionship really platonic?", a: "Yes. Companionship is non-sexual and meets in public places or online. Anything else breaks our rules and gets the account removed." },
-  { topic: "Safety", q: "How do I report something?", a: "Use Report on any service, profile or conversation. If a job went wrong, report it before marking the booking complete." },
+  { topic: "Getting started", q: "What is Rent a College Student?", a: "A companionship marketplace. Book a verified college student to grab coffee, explore the city, study, work out, play games or just talk, in person or on a video or audio call. Students earn money on their own schedule." },
+  { topic: "Getting started", q: "Do I need an account?", a: "You can browse students without one. You need an account to book, message or become a companion." },
+  { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Students verify a school email in Settings to become companions, and can also book other students." },
+  { topic: "Being a companion", q: "Who can be a companion?", a: "College students aged 18 or older who verify a school email address." },
+  { topic: "Being a companion", q: "How do I set up my companion profile?", a: "Open Dashboard, then Companion. Pick the activities you'd enjoy, choose how you meet (in person, video call, audio call) and your hourly rate for each, set your days and times, and go live." },
+  { topic: "Being a companion", q: "Can I add my own activity?", a: "Not yet. Activities come from a fixed list of 74 across 12 categories, so clients know what to expect. Tell us what's missing." },
+  { topic: "Being a companion", q: "What isn't allowed?", a: "Anything romantic, sexual or illegal, medical or personal-care tasks, overnight stays or travel, camping, and academic dishonesty such as doing someone's graded work." },
+  { topic: "Booking", q: "How do I book a student?", a: "Open a student's profile and tap Book. Pick an activity, how to meet, a date and time, and one time or every week. You'll pay once the student accepts." },
+  { topic: "Booking", q: "Can I cancel?", a: "Yes, before it starts, from Bookings. If you've already paid, you're refunded. Weekly bookings can be stopped anytime; unpaid upcoming sessions are cancelled." },
+  { topic: "Booking", q: "How do reviews work?", a: "After you mark a booking complete, you can leave a 1 to 5 star review. Reviews show on the student's profile." },
+  { topic: "Payments", q: "When do I pay?", a: "When the student accepts your request. The money is held until you mark the booking complete." },
+  { topic: "Payments", q: "How do weekly bookings work?", a: "You pay the first session when the student accepts. Your card is saved for that series and charged about a day before each next session. If a charge fails, you'll get a notice to pay by hand. Either of you can stop the series anytime." },
+  { topic: "Payments", q: "How do students get paid?", a: "Set up payouts in Dashboard. When the client marks a booking complete, the full booking amount goes to your Stripe account and then your bank." },
+  { topic: "Payments", q: "What are the fees?", a: "There are no booking fees. Clients pay the listed price and students keep all of it. Students pay a one-time application fee when they apply to be companions." },
+  { topic: "Safety", q: "Is companionship really platonic?", a: "Yes. Everything on racs is strictly platonic and non-medical. Anything romantic or sexual breaks our rules and gets the account removed." },
+  { topic: "Safety", q: "How do I report something?", a: "Use Report on any profile or conversation. If a booking went wrong, report it before marking it complete." },
   { topic: "Safety", q: "Someone asked me to pay outside the app", a: "Don't. Payments outside the app aren't protected. Report the message and we'll look into it." },
   { topic: "Account", q: "How do I delete my account?", a: "Go to Settings and choose Delete account." },
 ];

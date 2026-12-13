@@ -15,8 +15,10 @@ const nextConfig = {
       { source: "/fundraise/:path*", destination: "/dashboard", permanent: false },
       { source: "/fundraise", destination: "/dashboard", permanent: false },
       // Services, payouts and profile editing moved out of Settings
-      { source: "/profile/services/edit", destination: "/dashboard/services/edit", permanent: true },
-      { source: "/profile/services", destination: "/dashboard?tab=services", permanent: true },
+      { source: "/profile/services/edit", destination: "/dashboard/companion", permanent: true },
+      { source: "/dashboard/services/edit", destination: "/dashboard/companion", permanent: true },
+      { source: "/service/:id*", destination: "/students", permanent: false },
+      { source: "/profile/services", destination: "/dashboard?tab=companion", permanent: true },
       { source: "/profile/payouts", destination: "/dashboard/payouts", permanent: true },
       { source: "/donations", destination: "/bookings", permanent: false },
       { source: "/saved", destination: "/students", permanent: false },

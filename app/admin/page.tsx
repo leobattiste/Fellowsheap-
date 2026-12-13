@@ -6,9 +6,8 @@ import { Flag } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Tabs } from "@/components/tabs";
 import { NavBar, Button, Empty } from "@/components/ui";
-import { browseServices, type Service } from "@/lib/services-api";
 
-type Tab = "services" | "reports";
+type Tab = "reports";
 interface AdminReport {
   id: string; reason: string; details: string | null; status: string; created_at: string;
   subject: { id: string; name: string; username: string | null }; reporter: string;
@@ -16,7 +15,7 @@ interface AdminReport {
 
 export default function Admin() {
   const { showToast, mode, me } = useApp();
-  const [tab, setTab] = useState<Tab>("services");
+  const [tab, setTab] = useState<Tab>("reports");
   const [reports, setReports] = useState<AdminReport[]>([]);
   const sb = getSupabase();
 
@@ -40,12 +39,11 @@ export default function Admin() {
     <>
       <NavBar title="Admin" />
       <div className="mx-4"><Tabs id="admin" label="Admin" value={tab} onChange={setTab} options={[
-        { value: "services", label: "Services" },
         { value: "reports", label: `Reports${reports.length ? ` (${reports.length})` : ""}` },
       ]} /></div>
       <div role="tabpanel" id={`admin-panel-${tab}`} aria-labelledby={`admin-tab-${tab}`}>
 
-      {tab === "services" ? <ServiceReview /> : (
+      {tab !== "reports" ? null : (
         <div className="flex flex-col gap-3 px-4 pt-4">
           {!reports.length && <p className="text-subhead text-charcoal-60">No open reports.</p>}
           {reports.map((r) => (
@@ -64,39 +62,5 @@ export default function Admin() {
       )}
       </div>
     </>
-  );
-}
-
-function ServiceReview() {
-  const { showToast } = useApp();
-  const [items, setItems] = useState<Service[] | null>(null);
-  const load = useCallback(async () => {
-    const sb = getSupabase();
-    if (!sb) { setItems((await browseServices()).filter((x) => x.status === "review")); return; }
-    const { data, error } = await sb.rpc("admin_review_services");
-    if (error) { showToast(errText(error)); setItems([]); return; }
-    setItems(((data as Record<string, unknown>[]) ?? []).map((r) => ({ ...r, id: String(r.id) }) as unknown as Service));
-  }, [showToast]);
-  useEffect(() => { load(); }, [load]);
-  const decide = async (id: string, approve: boolean) => {
-    const sb = getSupabase();
-    if (sb) { const { error } = await sb.rpc("admin_decide_service", { p_service: id, p_approve: approve, p_note: null }); if (error) { showToast(errText(error)); return; } }
-    showToast(approve ? "Approved" : "Removed"); setItems((l) => l?.filter((x) => x.id !== id) ?? null);
-  };
-  if (items === null) return <p className="px-4 pt-4 text-subhead text-charcoal-60">Loading…</p>;
-  return (
-    <div className="flex flex-col gap-3 px-4 pt-4">
-      {!items.length && <p className="text-subhead text-charcoal-60">No services waiting for review. Services with a subcategory the student added show up here.</p>}
-      {items.map((s) => (
-        <div key={s.id} className="rounded-[20px] border border-line p-4">
-          <h3 className="text-headline font-semibold">{s.title}</h3>
-          <p className="mt-1 whitespace-pre-line text-body text-charcoal-60">{s.description}</p>
-          <div className="mt-3 flex gap-2">
-            <Button className="flex-1" onClick={() => decide(s.id, true)}>Approve</Button>
-            <Button variant="tinted" className="flex-1" onClick={() => decide(s.id, false)}>Remove</Button>
-          </div>
-        </div>
-      ))}
-    </div>
   );
 }

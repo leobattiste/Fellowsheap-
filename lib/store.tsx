@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { DEMO_THREADS } from "./demo-data";
-import { browseServices } from "./services-api";
+import { browseCompanions } from "./companions";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
 import type { AppNotification, Me, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread, ProfileDetails, Degree, AcademicYear, SocialLinks } from "./types";
 
@@ -283,7 +283,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           return { ...NO_DETAILS, major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, limited: false, followers: 3, following: data.following.length, iFollow: false };
         }
         const p = data.threads.find((t) => t.peer.username === username || t.peer.id === username)?.peer
-          ?? (await browseServices().then((l) => l.map((x) => x.student).find((x) => x && (x.username === username || x.id === username)))
+          ?? (await browseCompanions().then((l) => l.map((x) => x.person).find((x) => x && (x.username === username || x.id === username)))
             .then((x) => (x ? { id: x.id, name: x.name, username: x.username, avatarUrl: x.avatarUrl, verified: true } : undefined)));
         if (!p) return null;
         return { ...p, ...NO_DETAILS, bio: "", college: null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, limited: false, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id) };
@@ -385,7 +385,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (patch.city !== undefined) upd.city = txt(patch.city, 60);
         if (patch.state !== undefined) upd.state = txt(patch.state, 40);
         if (patch.career !== undefined) upd.career = txt(patch.career, 200);
-        if (patch.interests !== undefined) upd.interests = patch.interests.map((x) => x.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
+        if (patch.interests !== undefined) upd.interests = patch.interests.map((x) => x.trim().slice(0, 60)).filter(Boolean).slice(0, 25);
         if (patch.links !== undefined) upd.links = cleanLinks(patch.links);
         if (patch.languages !== undefined) upd.languages = patch.languages.map((x) => x.trim().slice(0, 30)).filter(Boolean).slice(0, 10);
         const { error } = await sb!.from("profiles").update(upd).eq("id", data.me.id);

@@ -6,24 +6,24 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   about: {
     title: "About Rent a College Student",
     body: [
-      ["What we do", "Rent a College Student (racs) is a marketplace where people hire verified college students for everyday help, skills and companionship, and where students earn money on their own schedule."],
-      ["Who offers services", "College students aged 18 or older who confirm a school email address. Students choose their own services, prices and availability, and can offer services in more than one category."],
-      ["How booking works", "A client sends a request. When the student accepts, the client pays through Stripe. The money is held until the client marks the job complete, then it's paid to the student in full."],
-      ["What we check", "We confirm school emails, review every service with a subcategory the student added before it goes live, and review reports from students and clients. We don't run background checks unless we say so."],
+      ["What we do", "Rent a College Student (racs) is a companionship marketplace. People book verified college students for platonic activities, in person or on video or audio calls, and students earn money on their own schedule."],
+      ["Who are companions", "College students aged 18 or older who confirm a school email address. Students choose their activities from our list, how they meet, their hourly rates and their availability."],
+      ["How booking works", "A client requests an activity, one time or weekly. When the student accepts, the client pays through Stripe. The money is held until the client marks the booking complete, then it's paid to the student in full. Weekly bookings charge the saved card about a day before each session."],
+      ["What we check", "We confirm school emails and review reports from students and clients. Activities that can happen in a private home or carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
       ["Contact", "Questions or concerns: use Report in the app or the FAQs page."],
     ],
   },
   guidelines: {
     title: "Community guidelines",
     body: [
-      ["Lawful, non-sexual services only", "Every service must be legal where it happens and must not be sexual in any way. Offering, requesting or hinting at sexual services gets the account removed."],
-      ["Companionship is platonic", "Companionship means conversation, activities and company, nothing more. Meet in public places or online. Students can end a booking at any time if they feel unsafe."],
-      ["No regulated or dangerous work", "No services that need a license you don't hold (such as electrical work, driving for hire or medical care), and nothing dangerous, such as work at heights or with hazardous materials."],
+      ["Strictly platonic", "Every booking is platonic and legal where it happens. No romantic, sexual or intimate activity. Offering, requesting or hinting at it gets the account removed."],
+      ["Non-medical, no overnights", "No medical, nursing or personal-care tasks. No overnight stays, overnight travel or camping. Meet in public places when you can. Either side can end a booking at any time if they feel unsafe."],
+      ["No regulated or dangerous work", "Nothing that needs a license you don't hold (such as driving for hire or medical care), and nothing dangerous."],
       ["No academic dishonesty", "Tutoring and study help are welcome. Doing someone's graded assignments, exams or applications is not."],
       ["Pay in the app", "Book and pay through Rent a College Student. Payments arranged outside the app aren't protected, and asking for them breaks these rules."],
       ["Respect and safety", "No harassment, discrimination, threats or pressure. Share only what's needed for the job. If anything feels wrong, leave, then report it."],
       ["Reviews", "Reviews must be honest and about the booking. Don't offer anything in exchange for a review."],
-      ["Enforcement", "We may hide services, cancel bookings, hold payments during a review or remove accounts that break these guidelines."],
+      ["Enforcement", "We may hide profiles, cancel bookings, hold payments during a review or remove accounts that break these guidelines."],
     ],
   },
   terms: {
@@ -31,9 +31,9 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     body: [
       ["Agreement", "By using Rent a College Student you agree to these terms and our community guidelines. You must be 18 or older."],
       ["Our role", "We provide the marketplace. Students are independent and are not our employees or agents. Each booking is an agreement between the client and the student."],
-      ["Students", "Students must confirm a school email, describe services accurately, set their own prices and availability, show up as agreed and follow the guidelines. Students are responsible for their own taxes."],
-      ["Clients", "Clients must describe the job accurately, provide a safe place to work, and pay through the app."],
-      ["Payments and fees", "Clients pay when the student accepts a request. We hold the payment until the client marks the job complete, then pay the full amount to the student. There are no booking fees. Students pay a one-time application fee when they apply to offer services. Stripe processes all payments."],
+      ["Students", "Students must confirm a school email, describe themselves and their activities accurately, set their own prices and availability, show up as agreed and follow the guidelines. Students are responsible for their own taxes."],
+      ["Clients", "Clients must describe the booking accurately, keep the student safe, and pay through the app."],
+      ["Payments and fees", "Clients pay when the student accepts a request. Weekly bookings charge the saved card about a day before each session. We hold each payment until the client marks the booking complete, then pay the full amount to the student. There are no booking fees. Students pay a one-time application fee when they apply to be companions. Stripe processes all payments."],
       ["Cancellations and refunds", "Either side can cancel before the job starts. If the booking was paid, the client is refunded. If a job wasn't done as agreed, report it before marking it complete and we'll review it."],
       ["Disputes", "We review disputes using booking details, messages and reports, and may refund, pay out or split the payment. Our decision on payments held by us is final, without limiting any rights you have by law."],
       ["Content", "You own what you post and give us permission to display it to run the service. Don't post anything you don't have the right to share."],
@@ -45,8 +45,8 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   privacy: {
     title: "Privacy policy",
     body: [
-      ["What we collect", "Your account details, school email, profile, services, bookings, messages, reviews and reports, plus basic device and usage information."],
-      ["What others see", "Your name, username, photo, bio, services and reviews are public. Your school details, links and gallery are public too, unless you make your profile private in Privacy; then only people you've messaged or booked with see them. Booking details are shared only with the other person on the booking. Your school email is never shown."],
+      ["What we collect", "Your account details, school email, profile, companion profile, bookings, messages, reviews and reports, plus basic device and usage information."],
+      ["What others see", "Your name, username, photo, bio, activities, rates and reviews are public. Your school details, links and gallery are public too, unless you make your profile private in Privacy; then only people you've messaged or booked with see them. Booking details are shared only with the other person on the booking. Your school email is never shown."],
       ["Payments", "Stripe processes payments and payouts. We never see full card or bank numbers."],
       ["How we use it", "To run the marketplace, verify students, process bookings and payments, keep people safe, send notifications you've chosen and improve the service. We don't sell your information."],
       ["Who we share it with", "Service providers that help us run the app (hosting, email, payments, error tracking), and authorities when the law requires it or someone's safety is at risk."],
