@@ -336,4 +336,4 @@ Profile detail subheadings such as Major, Degree, Location, Interests and link l
 - The platform is now Rent a Gym Partner (wordmark "ragp"): book a verified college student as a gym partner. Partners are training buddies, not personal trainers; they give no medical, injury or diet advice.
 - Catalog: 5 categories, 31 workouts and sports (Cardio & Endurance, Classes & Mobility, Gym Training, Motivation & Accountability, Sports & Outdoors). Flagged with an injury safety note: Olympic lifting, Powerlifting, Spotting, Boxing & kickboxing, Climbing & bouldering, Swimming laps.
 - The directory is /partners (heading "Partners"; /students redirects). Profile tab "Training" (section "Workouts and sports"); booking sheet asks for a Workout, and Where to meet suggests "Your gym, or a park or track". Dashboard tab "Partner"; editor title "Partner profile".
-- Landing hero photos are still the old campus images; swap for gym photos.
+- Landing hero photos: Pexels 6456303 (gym) and 6551076 (rowing), free to use.

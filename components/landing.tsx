@@ -9,7 +9,7 @@ import { FeatureUIRow, ServicesVisual, MessagesVisual, ProfileVisual, VisualPane
 import { Plus, ChevronRight } from "@/components/hi";
 import { ACTIVITY_CATEGORIES } from "@/lib/companions-catalog";
 
-const photo = "https://images.pexels.com/photos/32213304/pexels-photo-32213304/free-photo-of-diverse-group-of-students-holding-books-on-campus.jpeg?auto=compress&cs=tinysrgb&w=1600";
+const photo = "https://images.pexels.com/photos/6456303/pexels-photo-6456303.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
 const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-body font-normal text-cream disabled:opacity-60";
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
@@ -102,9 +102,9 @@ export function Landing() {
           title="Rent a gym partner."
           description="Train with a verified college student: lifting, cardio, classes and sports, in person or on a video call. Students earn on their own schedule."
           primaryImage={photo}
-          secondaryImage="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=85"
-          primaryAlt="College students together on campus"
-          secondaryAlt="Students gathered around a table"
+          secondaryImage="https://images.pexels.com/photos/6551076/pexels-photo-6551076.jpeg?auto=compress&cs=tinysrgb&w=1000"
+          primaryAlt="Two people training together in a gym"
+          secondaryAlt="Two people working out on rowing machines"
           animation="subtle"
           primaryCTA={{ ctaEnabled: true, text: "Get early access", link: "#launch-signup", variant: "default" }}
         />
