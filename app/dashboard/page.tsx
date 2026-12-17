@@ -12,6 +12,7 @@ import { METHOD_LABEL } from "@/lib/companions-catalog";
 import { profileHref } from "@/lib/links";
 import { dollars } from "@/lib/format";
 import { EditProfileSheet } from "@/components/edit-profile-sheet";
+import { BecomePartner } from "@/components/become-partner";
 
 type Tab = "bookings" | "companion" | "customers" | "reviews" | "profile";
 const TABS: { value: Tab; label: string }[] = [
@@ -55,13 +56,7 @@ function Dashboard() {
   }, [list]);
 
   if (!signedIn) return <div className="px-4"><h1 className="text-largetitle font-bold">Dashboard</h1><p className="mt-2 text-body text-charcoal-60"><Link href="/sign-in" className="underline underline-offset-4">Sign in</Link> to see your dashboard.</p></div>;
-  if (!me.student) return (
-    <div className="px-4">
-      <h1 className="text-largetitle font-bold">Dashboard</h1>
-      <p className="mt-2 max-w-[520px] text-body text-charcoal-60">Dashboard is where students offer to be gym partners and manage bookings. Verify your school email to get started.</p>
-      <Link href="/profile" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Verify in Settings</Link>
-    </div>
-  );
+  if (!me.student) return <BecomePartner />;
 
   return (
     <div className="min-w-0 pb-10">

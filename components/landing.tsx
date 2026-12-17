@@ -22,7 +22,7 @@ const features = [
 const useCases = ACTIVITY_CATEGORIES.map((c) => [c.name, c.activities.slice(0, 4).join(", ") + (c.activities.length > 4 ? " and more." : ".")]);
 const journeys = [
   { name: "For students", steps: [
-    ["Create your profile", "Sign up for free and verify your school email address."],
+    ["Create your profile", "Sign up free. To be a partner, verify your ID and pay a one-time $49 fee."],
     ["Set up your partner profile", "Pick your workouts and sports, how you meet and your hourly rates, and when you're free."],
     ["Get booked and paid", "Accept requests, one time or weekly, and get paid to your bank."],
   ] },
@@ -34,7 +34,7 @@ const journeys = [
 ];
 const faqs = [
   ["What is Rent a Gym Partner?", "A marketplace for gym partners. Book a verified college student to lift, run, take a class or play a sport with you, in person or on a video call."],
-  ["Who can be a partner?", "College students aged 18 or older who verify a school email address."],
+  ["Who can be a partner?", "Anyone 18 or older who passes an ID check and pays a one-time $49 fee."],
   ["What can I book a partner for?", "31 workouts and sports across 5 categories: gym training, cardio and endurance, classes and mobility, sports and outdoors, and motivation and accountability."],
   ["Are partners personal trainers?", "No. Partners are training buddies who work out alongside you, spot you and keep you accountable. They don't give medical, injury or diet advice."],
   ["What isn't allowed?", "Anything romantic, sexual or illegal, coaching or medical advice presented as professional, and meeting anywhere other than a gym, park or other public place."],

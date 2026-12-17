@@ -11,8 +11,8 @@ const TOPICS: Topic[] = ["Getting started", "Being a partner", "Booking", "Payme
 const FAQS: { topic: Topic; q: string; a: string }[] = [
   { topic: "Getting started", q: "What is Rent a Gym Partner?", a: "A marketplace for gym partners. Book a verified college student to lift, run, take a class or play a sport with you, in person or on a video call. Students earn money on their own schedule." },
   { topic: "Getting started", q: "Do I need an account?", a: "You can browse students without one. You need an account to book, message or become a partner." },
-  { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Students verify a school email in Settings to become companions, and can also book other students." },
-  { topic: "Being a partner", q: "Who can be a partner?", a: "College students aged 18 or older who verify a school email address." },
+  { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Anyone can become a partner from Become a partner in the menu, and partners can book other partners too." },
+  { topic: "Being a partner", q: "Who can be a partner?", a: "Anyone 18 or older who passes an ID check (government ID plus a selfie, run by Stripe) and pays a one-time $49 fee." },
   { topic: "Being a partner", q: "How do I set up my partner profile?", a: "Open Dashboard, then Partner. Pick the workouts and sports you do, how you meet (in person, video call, audio call) and your hourly rate for each, set your days and times, and go live." },
   { topic: "Being a partner", q: "Can I add my own activity?", a: "Not yet. Activities come from a fixed list of 31 workouts and sports across 5 categories, so clients know what to expect. Tell us what's missing." },
   { topic: "Being a partner", q: "Do I need to be a certified trainer?", a: "No. Partners train alongside clients; they aren't personal trainers. Don't write programs as a coach, give medical, injury or diet advice, or promise results." },

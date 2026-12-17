@@ -7,9 +7,9 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     title: "About Rent a Gym Partner",
     body: [
       ["What we do", "Rent a Gym Partner is a marketplace for gym partners. People book verified college students to train or play sports with them, in person or on video or audio calls, and students earn money on their own schedule."],
-      ["Who are partners", "College students aged 18 or older who confirm a school email address. Partners choose their workouts and sports from our list, how they meet, their hourly rates and their availability. Partners are training buddies, not personal trainers, coaches or medical professionals."],
+      ["Who are partners", "Anyone 18 or older who passes an ID check run by Stripe (government ID and a matching selfie) and pays a one-time, non-refundable $49 application fee once approved. Partners choose their workouts and sports from our list, how they meet, their hourly rates and their availability. Partners are training buddies, not personal trainers, coaches or medical professionals."],
       ["How booking works", "A client requests an activity, one time or weekly. When the student accepts, the client pays through Stripe. The money is held until the client marks the booking complete, then it's paid to the student in full. Weekly bookings charge the saved card about a day before each session."],
-      ["What we check", "We confirm school emails and review reports from students and clients. Activities that can happen in a private home or carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
+      ["What we check", "Every partner passes an ID check before going live, and we review reports from students and clients. Activities that can happen in a private home or carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
       ["Contact", "Questions or concerns: use Report in the app or the FAQs page."],
     ],
   },
@@ -31,7 +31,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     body: [
       ["Agreement", "By using Rent a Gym Partner you agree to these terms and our community guidelines. You must be 18 or older."],
       ["Our role", "We provide the marketplace. Students are independent and are not our employees or agents. Each booking is an agreement between the client and the student."],
-      ["Students", "Students must confirm a school email, describe themselves and their activities accurately, set their own prices and availability, show up as agreed and follow the guidelines. Students are responsible for their own taxes."],
+      ["Students", "Partners must pass the ID check, describe themselves and their activities accurately, set their own prices and availability, show up as agreed and follow the guidelines. Students are responsible for their own taxes."],
       ["Clients", "Clients must describe the booking accurately, keep the student safe, and pay through the app."],
       ["Payments and fees", "Clients pay when the student accepts a request. Weekly bookings charge the saved card about a day before each session. We hold each payment until the client marks the booking complete, then pay the full amount to the student. There are no booking fees. Students pay a one-time application fee when they apply to be companions. Stripe processes all payments."],
       ["Cancellations and refunds", "Either side can cancel before the job starts. If the booking was paid, the client is refunded. If a job wasn't done as agreed, report it before marking it complete and we'll review it."],
@@ -45,7 +45,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   privacy: {
     title: "Privacy policy",
     body: [
-      ["What we collect", "Your account details, school email, profile, partner profile, bookings, messages, reviews and reports, plus basic device and usage information."],
+      ["What we collect", "Your account details, the result of your ID check (Stripe keeps the ID images, not us), profile, partner profile, bookings, messages, reviews and reports, plus basic device and usage information."],
       ["What others see", "Your name, username, photo, bio, activities, rates and reviews are public. Your school details, links and gallery are public too, unless you make your profile private in Privacy; then only people you've messaged or booked with see them. Booking details are shared only with the other person on the booking. Your school email is never shown."],
       ["Payments", "Stripe processes payments and payouts. We never see full card or bank numbers."],
       ["How we use it", "To run the marketplace, verify students, process bookings and payments, keep people safe, send notifications you've chosen and improve the service. We don't sell your information."],

@@ -36,7 +36,7 @@ export function cleanLinks(l: SocialLinks): SocialLinks {
 const GUEST: Me = {
   ...NO_DETAILS,
   id: "", email: "", name: "", username: null, bio: "", avatarUrl: null, college: null, schoolEmail: null,
-  student: false, allowRequests: true, isPrivate: false, isAdmin: false, payouts: null, pendingCodeEmail: null, testBilling: true,
+  student: false, allowRequests: true, isPrivate: false, isAdmin: false, payouts: null, pendingCodeEmail: null, application: null, testBilling: true,
   prefs: { requests: true, follows: true }, unreadNotifications: 0,
 };
 
@@ -179,6 +179,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         allowRequests: a.allow_requests !== false, isPrivate: Boolean(a.is_private), isAdmin: Boolean(a.is_admin),
         payouts: (a.payouts as Me["payouts"]) ?? null, pendingCodeEmail: (a.pending_code_email as string) ?? null,
         testBilling: Boolean(a.test_billing),
+        application: a.application ? { identity: ((a.application as Row).identity as NonNullable<Me["application"]>["identity"]) ?? "none", identityError: ((a.application as Row).identity_error as string) ?? null, feePaid: Boolean((a.application as Row).fee_paid) } : null,
         prefs: { ...GUEST.prefs, ...((a.notification_prefs as Partial<NotificationPrefs>) ?? {}) },
         unreadNotifications: Number(a.unread_notifications ?? 0),
       },

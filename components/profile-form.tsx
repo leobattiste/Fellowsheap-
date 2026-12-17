@@ -53,8 +53,6 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
   return (
     <>
       <VerifySheet open={verify} onClose={() => setVerify(false)} email={/\.edu$/i.test(me.email) ? me.email : undefined} />
-      {setup && me.student && <p className="px-4 pb-2 text-subhead font-semibold">Your school email is verified. You can set up your gym partner profile anytime in Dashboard.</p>}
-      {setup && isStudent && !me.student && <button onClick={() => setVerify(true)} className="px-4 pb-2 text-left text-subhead text-forest underline underline-offset-4">Verify your school email now</button>}
       {setup && <p className="px-4 pb-3 text-subhead text-charcoal-60">Add your name and a username so people know who they&apos;re booking or talking with. You can change these anytime.</p>}
       <div className="flex flex-col items-center pt-2">
         <button onClick={() => file.current?.click()} className="relative" aria-label="Change profile photo">

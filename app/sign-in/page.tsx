@@ -21,7 +21,7 @@ function SignIn() {
   const next = params.get("next");
   const { showToast, mode: appMode, finishOnboarding, requestSchoolCode, verifySchoolCode } = useApp();
   const [mode, setMode] = useState<"up" | "in">(params.get("mode") === "up" ? "up" : "in");
-  const [student, setStudent] = useState<null | boolean>(null);
+  const [student, setStudent] = useState<null | boolean>(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -52,8 +52,8 @@ function SignIn() {
   };
 
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
-  // A .edu address is treated as a school email even if they picked "No".
-  const schoolEmail = mode === "up" && isSchool(email);
+  // Anyone can sign up and become a partner; there is no school email step anymore.
+  const schoolEmail = false;
   const schoolOk = student !== true || isSchool(email);
   const valid = emailOk && password.length >= 8 && (mode === "in" || (student !== null && schoolOk));
 
@@ -185,7 +185,7 @@ function SignIn() {
       {mode === "in" && <p className="mt-1 text-body text-charcoal-60">Sign in to your account to continue.</p>}
 
       <form className="mt-6 flex flex-col gap-5" onSubmit={(ev) => { ev.preventDefault(); submit(); }}>
-        {mode === "up" && (
+        {false && (
           <fieldset disabled={busy}>
             <legend className="mb-2 text-headline">Are you a college student?</legend>
             <div className="flex gap-6">

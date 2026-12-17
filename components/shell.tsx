@@ -58,7 +58,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const PRIVATE = ["/messages", "/profile", "/notifications", "/bookings", "/dashboard"];
   // Dashboard is for verified students: services, bookings of them, customers, reviews, profile.
   const seller = signedIn && me.student;
-  const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).filter((t) => t.href !== "/dashboard" || seller);
+  const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).map((t) => t.href === "/dashboard" && !seller ? { ...t, label: "Become a partner" } : t);
   const sepAfter = signedIn ? ["/messages", "/profile"] : ["/partners"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
@@ -77,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>ragp</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
-              {[{ href: "/partners", label: "Partners" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(seller ? [{ href: "/dashboard", label: "Dashboard" }] : [])].map((l) => {
+              {[{ href: "/partners", label: "Partners" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}

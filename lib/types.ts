@@ -57,6 +57,8 @@ export interface Me extends ProfileDetails {
   isAdmin: boolean;
   payouts: { connected: boolean; enabled: boolean } | null;
   pendingCodeEmail: string | null;
+  /** Partner application: ID check status and whether the $49 fee is paid. */
+  application: { identity: "none" | "pending" | "verified" | "failed"; identityError: string | null; feePaid: boolean } | null;
   testBilling: boolean;
   prefs: NotificationPrefs;
   unreadNotifications: number;
