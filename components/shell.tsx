@@ -3,11 +3,12 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays } from "@/components/hi";
+import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays, Grid } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
+  { href: "/feed", label: "Feed", Icon: Grid },
   { href: "/partners", label: "Partners", Icon: Users },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
@@ -18,7 +19,7 @@ const TABS = [
 ];
 
 
-const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "u", "welcome"]);
+const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "feed", "p", "u", "welcome"]);
 /** /username/category/service-name */
 const isServicePath = (path: string) => { const seg = path.split("/").filter(Boolean); return seg.length === 3 && !APP_ROOTS.has(seg[0]); };
 
@@ -77,7 +78,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>rafp</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
-              {[{ href: "/partners", label: "Partners" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
+              {[{ href: "/feed", label: "Feed" }, { href: "/partners", label: "Partners" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}

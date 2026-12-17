@@ -1,8 +1,8 @@
 "use client";
-import { use, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit, Plus } from "@/components/hi";
+import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Tabs, TabPanel } from "@/components/tabs";
 import { Portrait, Button, Empty, Sheet } from "@/components/ui";
@@ -12,7 +12,8 @@ import { profileHref } from "@/lib/links";
 import { getCompanion, type CompanionDetail } from "@/lib/companions";
 import { CompanionTab, BookingSheet } from "@/components/companion-view";
 import { EditProfileSheet } from "@/components/edit-profile-sheet";
-import { listGallery, addGalleryPhoto, setGalleryCaption, deleteGalleryPhoto, GALLERY_MAX, CAPTION_MAX, type GalleryPhoto } from "@/lib/gallery";
+import { listFeed, type Post } from "@/lib/posts";
+import { PostComposer } from "@/components/post-composer";
 import { degreeLabel, yearLabel, locationLabel, linkText, safeHref } from "@/lib/profile-fields";
 
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
@@ -20,13 +21,13 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const router = useRouter();
   const { loadProfile, me, hydrated, loading, requireAccount, setBlocked, showToast, signedIn, setFollow, following } = useApp();
   const [p, setP] = useState<PublicProfile | null | undefined>(undefined);
-  const [tab, setTab] = useState<"activities" | "gallery" | "about">("activities");
+  const [tab, setTab] = useState<"activities" | "feed" | "about">("activities");
   const [companion, setCompanion] = useState<CompanionDetail | null | undefined>(undefined);
   const [booking, setBooking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
-  useEffect(() => { if (p) getCompanion(p.id).then((c) => { setCompanion(c); if (!c) setTab((t) => (t === "activities" ? "gallery" : t)); }).catch(() => setCompanion(null)); }, [p]);
+  useEffect(() => { if (p) getCompanion(p.id).then((c) => { setCompanion(c); if (!c) setTab((t) => (t === "activities" ? "feed" : t)); }).catch(() => setCompanion(null)); }, [p]);
   useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
 
   if (p === undefined || (p && companion === undefined)) return <div className="grid h-[50vh] place-items-center text-subhead text-charcoal-60">Loading…</div>;
@@ -75,12 +76,12 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
 
       <div className="mx-4 mt-6"><Tabs id="profile" label="Profile" value={tab} onChange={setTab}
-        options={[...(companion ? [{ value: "activities" as const, label: "Training" }] : []), { value: "gallery" as const, label: "Gallery" }, { value: "about" as const, label: "About" }]} /></div>
+        options={[...(companion ? [{ value: "activities" as const, label: "Training" }] : []), { value: "feed" as const, label: "Feed" }, { value: "about" as const, label: "About" }]} /></div>
       <TabPanel id="profile" value="about" selected={tab}><About p={p} mine={mine} /></TabPanel>
       {mine && <EditProfileSheet open={editing} onClose={() => setEditing(false)} />}
       {companion && <TabPanel id="profile" value="activities" selected={tab}><CompanionTab c={companion} mine={mine} onBook={() => { if (requireAccount()) setBooking(true); }} /></TabPanel>}
       {companion && !mine && <BookingSheet c={companion} open={booking} onClose={() => setBooking(false)} />}
-      <TabPanel id="profile" value="gallery" selected={tab}><Gallery userId={p.id} mine={mine} first={first} limited={p.limited} /></TabPanel>
+      <TabPanel id="profile" value="feed" selected={tab}><ProfileFeed userId={p.id} mine={mine} first={first} canPost={mine && me.student} /></TabPanel>
 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
@@ -139,98 +140,33 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
   </div>;
 }
 
-/** Photos the person shares, any subject, each with an optional caption. */
-function Gallery({ userId, mine, first, limited }: { userId: string; mine: boolean; first: string; limited: boolean }) {
-  const { uploadPhoto, showToast } = useApp();
-  const [items, setItems] = useState<GalleryPhoto[] | null>(null);
-  const [open, setOpen] = useState<GalleryPhoto | null>(null);
-  const [draft, setDraft] = useState<{ url: string; caption: string } | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [caption, setCaption] = useState("");
-  const [busy, setBusy] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
-  useEffect(() => { listGallery(userId).then(setItems); }, [userId]);
 
-  const pick = async (f: File | undefined) => {
-    if (!f) return;
-    setBusy(true);
-    const url = await uploadPhoto(f);
-    setBusy(false);
-    if (url) setDraft({ url, caption: "" });
-  };
-  const post = async () => {
-    if (!draft) return;
-    setBusy(true);
-    try { const g = await addGalleryPhoto(userId, draft.url, draft.caption); setItems((l) => [g, ...(l ?? [])]); setDraft(null); showToast("Added to your gallery"); }
-    catch (e) { showToast((e as Error).message); } finally { setBusy(false); }
-  };
-  const saveCaption = async () => {
-    if (!open) return;
-    try { await setGalleryCaption(open.id, caption); const next = { ...open, caption: caption.trim() }; setItems((l) => l?.map((x) => (x.id === open.id ? next : x)) ?? null); setOpen(next); setEditing(false); }
-    catch (e) { showToast((e as Error).message); }
-  };
-  const remove = async () => {
-    if (!open) return;
-    try { await deleteGalleryPhoto(open.id); setItems((l) => l?.filter((x) => x.id !== open.id) ?? null); setOpen(null); showToast("Photo deleted"); }
-    catch (e) { showToast((e as Error).message); }
-  };
-
-  if (items === null) return <div className="mt-6 grid grid-cols-3 gap-1.5 px-4 lg:grid-cols-4">{[0, 1, 2].map((i) => <div key={i} className="aspect-square animate-pulse rounded-[12px] bg-cream-200" />)}</div>;
-  if (!items.length && !mine) return <p className="mt-6 px-4 text-subhead text-charcoal-60">{limited ? `${first}'s gallery is private. It shows once you've messaged or booked with them.` : `${first} hasn't shared any photos yet.`}</p>;
-  const canAdd = mine && items.length < GALLERY_MAX;
-
+/** A partner's posts as a 3-column grid; each opens the post. Partners can post from here. */
+function ProfileFeed({ userId, mine, first, canPost }: { userId: string; mine: boolean; first: string; canPost: boolean }) {
+  const [items, setItems] = useState<Post[] | null>(null);
+  const [compose, setCompose] = useState(false);
+  const load = useCallback(() => { listFeed("author", userId).then(setItems).catch(() => setItems([])); }, [userId]);
+  useEffect(() => { load(); }, [load]);
+  if (!items) return <div className="mt-4 grid grid-cols-3 gap-0.5 px-4">{[0, 1, 2].map((i) => <div key={i} className="aspect-[4/5] animate-pulse bg-cream-200" />)}</div>;
   return (
-    <>
-      {mine && !items.length && <p className="mt-6 px-4 text-subhead text-charcoal-60">Share photos of your work, your campus or anything else. Captions are optional.</p>}
-      <div className="mt-6 grid grid-cols-3 gap-1.5 px-4 lg:grid-cols-4">
-        {canAdd && (
-          <button type="button" onClick={() => file.current?.click()} disabled={busy} aria-label="Add a photo"
-            className="pressable flex aspect-square flex-col items-center justify-center gap-1 rounded-[12px] border border-dashed border-line text-subhead text-charcoal-60">
-            <Plus className="h-6 w-6 text-charcoal" />{busy ? "Uploading…" : "Add photo"}
-          </button>
-        )}
-        {items.map((g) => (
-          <button key={g.id} type="button" onClick={() => { setOpen(g); setEditing(false); }} aria-label={g.caption || "Photo"} className="pressable aspect-square overflow-hidden rounded-[12px] bg-cream-200">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={g.url} alt={g.caption} loading="lazy" className="img-fade h-full w-full object-cover" />
-          </button>
-        ))}
-      </div>
-      <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-
-      <Sheet open={!!draft} onClose={() => setDraft(null)} title="New photo" detent="large">
-        {draft && <div className="space-y-4 px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={draft.url} alt="" className="max-h-[50vh] w-full rounded-[20px] object-contain" />
-          <label className="block"><span className="mb-1.5 block text-headline">Caption</span>
-            <textarea value={draft.caption} onChange={(e) => setDraft({ ...draft, caption: e.target.value.slice(0, CAPTION_MAX) })} rows={3} placeholder="Optional"
-              className="w-full resize-none rounded-[20px] border border-line p-4 text-body focus:outline-none" /></label>
-          <Button className="w-full" disabled={busy} onClick={post}>{busy ? "Posting…" : "Post"}</Button>
-        </div>}
-      </Sheet>
-
-      <Sheet open={!!open} onClose={() => setOpen(null)} title="Photo" hideTitle detent="large">
-        {open && <div className="space-y-4 px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={open.url} alt={open.caption} className="max-h-[62vh] w-full rounded-[20px] object-contain" />
-          {editing ? (
-            <>
-              <textarea value={caption} onChange={(e) => setCaption(e.target.value.slice(0, CAPTION_MAX))} rows={3} placeholder="Caption" aria-label="Caption"
-                className="w-full resize-none rounded-[20px] border border-line p-4 text-body focus:outline-none" />
-              <div className="flex gap-2"><Button variant="tinted" className="flex-1" onClick={() => setEditing(false)}>Cancel</Button><Button className="flex-1" onClick={saveCaption}>Save</Button></div>
-            </>
-          ) : (
-            <>
-              {open.caption && <p className="whitespace-pre-line text-body">{open.caption}</p>}
-              <p className="text-subhead text-charcoal-60">{new Date(open.createdAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}</p>
-              {mine && <div className="flex gap-2">
-                <Button variant="tinted" className="flex-1" onClick={() => { setCaption(open.caption); setEditing(true); }}>{open.caption ? "Edit caption" : "Add caption"}</Button>
-                <button type="button" onClick={remove} className="h-[46px] px-4 text-body text-[#D92D20]">Delete</button>
-              </div>}
-            </>
-          )}
-        </div>}
-      </Sheet>
-    </>
+    <div className="mt-4">
+      {mine && canPost && <div className="px-4 pb-3"><Button variant="tinted" className="w-full" onClick={() => setCompose(true)}>New post</Button></div>}
+      {items.length === 0 ? (
+        <p className="px-4 text-subhead text-charcoal-60">{mine ? (canPost ? "Share your first workout photo." : "Only approved partners can post.") : `${first} hasn't posted yet.`}</p>
+      ) : (
+        <ul className="grid grid-cols-3 gap-0.5 px-4">
+          {items.map((p) => (
+            <li key={p.id}>
+              <Link href={`/p/${p.id}`} className="relative block aspect-[4/5] overflow-hidden bg-cream-200" aria-label={p.caption ? p.caption.slice(0, 80) : `Post by ${first}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.photos[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
+                {p.photos.length > 1 && <span className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-1.5 text-[11px] leading-[18px] text-white">{p.photos.length}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {mine && <PostComposer open={compose} onClose={() => setCompose(false)} onPosted={load} />}
+    </div>
   );
 }

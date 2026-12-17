@@ -346,3 +346,10 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - Partner profile editor has an "About you" group of chip pickers: Experience, Usual intensity, Where you like to work out (multi), Goals (multi, optional), Gender (optional).
 - Partners filter sheet adds Session type (In person / Virtual), Time of day, Experience, Fitness goal, Intensity, Environment, Gender ("No preference"), and an Hourly rate min/max pair side by side.
 - In person only (Dec 17): no video/audio. Editor shows one "Hourly rate" row; booking sheet shows "In person · $X/hr" instead of a method picker; no Session type filter.
+
+## Feed (Dec 17)
+- /feed (first menu item): Instagram-style list, max-width 560. Tabs For you / Saved. Approved partners get a 46px round + button next to the title to post.
+- Post card: avatar 36 + name + time; full-bleed 4:5 photo strip (swipe, scroll-snap, 1/N badge, dots); action row Like (heart, red #E5484D filled when liked), Comment, Share (send icon, Web Share or copy link), Bookmark on the right; then likes count, caption (truncated at 140 with "more"), "View all N comments". Double-tap a photo to like.
+- /p/[id]: the post plus comments, with a fixed comment bar at the bottom (pill input + round dark send button).
+- Profile "Gallery" tab is now "Feed": 3-column 4:5 grid, 2px gaps; multi-photo posts show a count badge.
+- Composer sheet: horizontal row of 140px 4:5 photo tiles plus a dashed "Add photos" tile (up to 10), caption textarea (2,200 chars), Share button.
