@@ -8,14 +8,25 @@ import { Avatar, Button, Sheet } from "@/components/ui";
 import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, Grid, X } from "@/components/hi";
 import { LocationInput } from "@/components/location";
 import type { Place } from "@/lib/geo";
-import { ACTIVITY_CATEGORIES, METHODS, categoryOf, type Method } from "@/lib/companions-catalog";
+import { ACTIVITY_CATEGORIES, ENVIRONMENTS, EXPERIENCE, GENDERS, GOALS, INTENSITY, TIMES, categoryOf, type Environment, type Experience, type Gender, type Goal, type Intensity, type TimeOfDay } from "@/lib/companions-catalog";
 import { DAYS, DAY_LABEL, browseCompanions, dollarsPerHour, fromRate, methodsOf, type Companion, type Day } from "@/lib/companions";
 import { profileHref } from "@/lib/links";
 
 const SORTS = [["relevance", "Relevance"], ["rating", "Highest rated"], ["nearest", "Nearest"], ["price", "Lowest price"], ["new", "Recently joined"]] as const;
 type Sort = (typeof SORTS)[number][0];
-interface Filters { place: Place | null; miles: number; category: string; sub: string; method: Method | ""; weekly: boolean; when: "" | "today" | "tomorrow" | Day; language: string; rating: number }
-const NONE: Filters = { place: null, miles: 25, category: "", sub: "", method: "", weekly: false, when: "", language: "", rating: 0 };
+interface Filters {
+  place: Place | null; miles: number; category: string; sub: string; session: "" | "in_person" | "virtual"; weekly: boolean; when: "" | "today" | "tomorrow" | Day;
+  time: TimeOfDay | ""; experience: Experience | ""; goal: Goal | ""; intensity: Intensity | ""; environment: Environment | ""; gender: Gender | "";
+  minRate: number; maxRate: number; language: string; rating: number;
+}
+const NONE: Filters = { place: null, miles: 25, category: "", sub: "", session: "", weekly: false, when: "", time: "", experience: "", goal: "", intensity: "", environment: "", gender: "", minRate: 0, maxRate: 0, language: "", rating: 0 };
+const RATE_STEPS = [10, 15, 20, 25, 30, 40, 50, 75, 100];
+const pairs = <T extends string>(l: { value: T; label: string }[]) => l.map((x) => [x.value, x.label] as [string, string]);
+/** Whether any available day overlaps the time-of-day window. */
+const freeAt = (c: Companion, t: TimeOfDay) => {
+  const w = TIMES.find((x) => x.value === t)!;
+  return c.availability.days.some((d) => { const h = c.availability.hours[d]; if (!h) return true; const from = Number(h.from.slice(0, 2)), to = Number(h.to.slice(0, 2)) + (h.to.slice(3) === "00" ? 0 : 1); return from < w.to && to > w.from; });
+};
 const dayOf = (offset: number) => DAYS[(new Date(Date.now() + offset * 864e5).getDay() + 6) % 7];
 const norm = (x: string) => x.toLowerCase().trim();
 
@@ -66,10 +77,20 @@ function Students() {
     const cat = categoryOf(f.category);
     const list = all.filter((c) => {
       if (f.sub ? !c.activities.includes(f.sub) : cat && !c.activities.some((a) => cat.activities.includes(a))) return false;
-      if (f.method && c.rates[f.method] == null) return false;
+      const virtual = c.rates.video != null || c.rates.audio != null;
+      if (f.session === "in_person" && c.rates.in_person == null) return false;
+      if (f.session === "virtual" && !virtual) return false;
       if (f.weekly && !c.recurring) return false;
-      // In person only counts within range; video and audio work from anywhere.
-      const remoteOk = f.method !== "in_person" && (c.rates.video != null || c.rates.audio != null);
+      if (f.time && !freeAt(c, f.time)) return false;
+      if (f.experience && c.experience !== f.experience) return false;
+      if (f.goal && !c.goals.includes(f.goal)) return false;
+      if (f.intensity && c.intensity !== f.intensity) return false;
+      if (f.environment && !c.environments.includes(f.environment)) return false;
+      if (f.gender && c.gender !== f.gender) return false;
+      if (f.minRate && fromRate(c.rates) < f.minRate * 100) return false;
+      if (f.maxRate && fromRate(c.rates) > f.maxRate * 100) return false;
+      // In person only counts within range; virtual sessions work from anywhere.
+      const remoteOk = f.session !== "in_person" && virtual;
       if (f.place && !remoteOk && !(c.distanceMiles != null && c.distanceMiles <= f.miles + c.radiusMiles)) return false;
       if (want && c.availability.days.length && !c.availability.days.includes(want)) return false;
       if (f.language && !c.person.languages.some((l) => norm(l) === norm(f.language))) return false;
@@ -98,7 +119,7 @@ function Students() {
   return (
     <div className="min-w-0 overflow-x-clip pb-10">
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Partners</h1></div>
-      <p className="px-4 text-body text-charcoal-60">Find a gym partner for lifting, cardio, classes and sports.</p>
+      <p className="px-4 text-body text-charcoal-60">Find a fitness partner for lifting, running, yoga, sports and more.</p>
 
       <div className="mt-4 flex gap-2 px-4">
         <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">
@@ -153,12 +174,25 @@ function Students() {
           <fieldset className="min-w-0">
             <legend className="mb-2 text-headline">Location</legend>
             <LocationInput value={draft.place?.label ?? ""} placeholder="City, address or campus" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} />
-            {draft.place && <div className="mt-2"><Dropdown label="Distance" value={String(draft.miles)} onChange={(v) => setDraft({ ...draft, miles: Number(v) })} options={[5, 10, 25, 50].map((m) => [String(m), `Within ${m} mi`])} /></div>}
+            {draft.place && <div className="mt-2"><Dropdown label="Distance" value={String(draft.miles)} onChange={(v) => setDraft({ ...draft, miles: Number(v) })} options={[1, 3, 5, 10, 25, 50, 100].map((m) => [String(m), `Within ${m} mi`])} /></div>}
           </fieldset>
-          <Dropdown label="Meeting method" value={draft.method} onChange={(v) => setDraft({ ...draft, method: v as Filters["method"] })} any="Any" options={METHODS.map((m) => [m.value, m.label] as [string, string])} />
+          <Dropdown label="Session type" value={draft.session} onChange={(v) => setDraft({ ...draft, session: v as Filters["session"] })} any="Any" options={[["in_person", "In person"], ["virtual", "Virtual"]]} />
+          <Dropdown label="Experience" value={draft.experience} onChange={(v) => setDraft({ ...draft, experience: v as Filters["experience"] })} any="Any" options={pairs(EXPERIENCE)} />
+          <Dropdown label="Fitness goal" value={draft.goal} onChange={(v) => setDraft({ ...draft, goal: v as Filters["goal"] })} any="Any" options={pairs(GOALS)} />
+          <Dropdown label="Intensity" value={draft.intensity} onChange={(v) => setDraft({ ...draft, intensity: v as Filters["intensity"] })} any="Any" options={pairs(INTENSITY)} />
+          <Dropdown label="Environment" value={draft.environment} onChange={(v) => setDraft({ ...draft, environment: v as Filters["environment"] })} any="Any" options={pairs(ENVIRONMENTS)} />
+          <Dropdown label="Gender" value={draft.gender} onChange={(v) => setDraft({ ...draft, gender: v as Filters["gender"] })} any="No preference" options={pairs(GENDERS)} />
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-headline">Hourly rate</legend>
+            <div className="flex gap-2">
+              <div className="min-w-0 flex-1"><Dropdown label="Min rate" hideLabel value={draft.minRate ? String(draft.minRate) : ""} onChange={(v) => setDraft({ ...draft, minRate: Number(v) || 0 })} any="No min" options={RATE_STEPS.map((n) => [String(n), `$${n}/hr`])} /></div>
+              <div className="min-w-0 flex-1"><Dropdown label="Max rate" hideLabel value={draft.maxRate ? String(draft.maxRate) : ""} onChange={(v) => setDraft({ ...draft, maxRate: Number(v) || 0 })} any="No max" options={RATE_STEPS.map((n) => [String(n), `$${n}/hr`])} /></div>
+            </div>
+          </fieldset>
           <Dropdown label="Booking" value={draft.weekly ? "weekly" : ""} onChange={(v) => setDraft({ ...draft, weekly: v === "weekly" })} any="One-time or weekly" options={[["weekly", "Takes weekly bookings"]]} />
           <Dropdown label="Availability" value={draft.when} onChange={(v) => setDraft({ ...draft, when: v as Filters["when"] })} any="Any day"
             options={[["today", "Today"], ["tomorrow", "Tomorrow"], ...DAYS.map((d) => [d, DAY_LABEL[d]] as [string, string])]} />
+          <Dropdown label="Time of day" value={draft.time} onChange={(v) => setDraft({ ...draft, time: v as Filters["time"] })} any="Any time" options={TIMES.map((t) => [t.value, t.label] as [string, string])} />
           {languages.length > 0 && <Dropdown label="Language" value={draft.language} onChange={(v) => setDraft({ ...draft, language: v })} any="Any" options={languages.map((l) => [l, l])} />}
           <Dropdown label="Rating" value={draft.rating ? String(draft.rating) : ""} onChange={(v) => setDraft({ ...draft, rating: Number(v) || 0 })} any="Any"
             options={[["3.5", "3.5+ stars"], ["4", "4.0+ stars"], ["4.5", "4.5+ stars"]]} />
@@ -210,10 +244,10 @@ function CategorySheet({ open, onClose, value, pick }: { open: boolean; onClose:
 }
 
 /** A native browser dropdown with a label above it. */
-function Dropdown({ label, value, onChange, options, any }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; any?: string }) {
+function Dropdown({ label, value, onChange, options, any, hideLabel }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; any?: string; hideLabel?: boolean }) {
   return (
     <label className="block min-w-0">
-      <span className="mb-2 block text-headline">{label}</span>
+      <span className={hideLabel ? "sr-only" : "mb-2 block text-headline"}>{label}</span>
       <span className="relative block">
         <select value={value} onChange={(e) => onChange(e.target.value)} className="h-[46px] w-full appearance-none rounded-full border border-line bg-transparent pl-4 pr-11 text-body focus:outline-none">
           {any !== undefined && <option value="">{any}</option>}

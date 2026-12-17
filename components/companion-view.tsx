@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { Button, Segmented, Sheet } from "@/components/ui";
-import { FLAGGED_ACTIVITIES, METHOD_LABEL, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
+import { ENVIRONMENTS, EXPERIENCE, FLAGGED_ACTIVITIES, GOALS, INTENSITY, labelOf, METHOD_LABEL, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
 import { DAYS, HOUR_OPTIONS, availabilityLabel, dollarsPerHour, groupActivities, methodsOf, type CompanionDetail } from "@/lib/companions";
 import { requestBooking, totalFor } from "@/lib/bookings-api";
 import { dollars } from "@/lib/format";
@@ -20,7 +20,7 @@ export function CompanionTab({ c, mine, onBook }: { c: CompanionDetail; mine: bo
         <p className="rounded-[20px] border border-line p-4 text-body">Your partner profile is {c.status === "paused" ? "paused" : "a draft"}, so only you can see this. <Link href="/dashboard/companion" className="underline underline-offset-4">Edit it in Dashboard</Link>.</p>
       )}
       <section aria-label="Activities">
-        <h2 className="mb-3 text-headline">Workouts and sports</h2>
+        <h2 className="mb-3 text-headline">Activities</h2>
         <div className="space-y-4">
           {groups.map((g) => (
             <div key={g.category.slug}>
@@ -30,6 +30,17 @@ export function CompanionTab({ c, mine, onBook }: { c: CompanionDetail; mine: bo
           ))}
         </div>
       </section>
+
+      {(c.experience || c.intensity || c.environments.length > 0 || c.goals.length > 0) && (
+        <section aria-label="About this partner">
+          <h2 className="mb-3 text-headline">Fitness style</h2>
+          <dl className="divide-y divide-line rounded-[20px] border border-line">
+            {([["Experience", labelOf(EXPERIENCE, c.experience)], ["Intensity", labelOf(INTENSITY, c.intensity)],
+              ["Works out at", c.environments.map((e) => labelOf(ENVIRONMENTS, e)).join(", ")], ["Goals", c.goals.map((g) => labelOf(GOALS, g)).join(", ")]] as [string, string | null][])
+              .filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex min-h-[46px] items-center justify-between gap-3 px-4 py-2"><dt className="text-body text-charcoal-60">{k}</dt><dd className="text-right text-body">{v}</dd></div>)}
+          </dl>
+        </section>
+      )}
 
       <section aria-label="Rates">
         <h2 className="mb-3 text-headline">Rates</h2>

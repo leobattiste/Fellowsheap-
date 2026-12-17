@@ -1,6 +1,6 @@
 "use client";
 import { errText, getSupabase } from "./supabase";
-import { ACTIVITY_CATEGORIES, type Method } from "./companions-catalog";
+import { ACTIVITY_CATEGORIES, type Method, type Experience, type Goal, type Intensity, type Environment, type Gender } from "./companions-catalog";
 
 /* ---------- availability ---------- */
 export type Day = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
@@ -41,11 +41,13 @@ export interface Companion {
   userId: string; person: CompanionPerson; status: CompanionStatus;
   rates: Rates; recurring: boolean; availability: Availability;
   city: string | null; state: string | null; lat: number | null; lng: number | null; radiusMiles: number;
-  activities: string[]; distanceMiles: number | null; rating: number | null; reviews: number; jobs: number; joined: string;
+  activities: string[];
+  experience: Experience | null; goals: Goal[]; intensity: Intensity | null; environments: Environment[]; gender: Gender | null;
+  distanceMiles: number | null; rating: number | null; reviews: number; jobs: number; joined: string;
 }
 export interface Review { rating: number; body: string; author: string; createdAt: string }
 export interface CompanionDetail extends Companion { reviewList: Review[] }
-export type CompanionInput = Pick<Companion, "status" | "rates" | "recurring" | "availability" | "city" | "state" | "lat" | "lng" | "radiusMiles" | "activities">;
+export type CompanionInput = Pick<Companion, "status" | "rates" | "recurring" | "availability" | "city" | "state" | "lat" | "lng" | "radiusMiles" | "activities" | "experience" | "goals" | "intensity" | "environments" | "gender">;
 
 /** Lowest hourly rate across meeting methods. */
 export const fromRate = (r: Rates) => Math.min(...Object.values(r).filter((v): v is number => v != null));
@@ -67,6 +69,8 @@ const toCompanion = (r: Row): CompanionDetail => {
     recurring: r.recurring !== false, availability: { days: av.days ?? [], hours: av.hours ?? {}, note: av.note ?? "" },
     city: (r.city as string) ?? null, state: (r.state as string) ?? null, lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
     radiusMiles: Number(r.radius_miles ?? 10), activities: (r.activities as string[]) ?? [],
+    experience: (r.experience as Experience) ?? null, goals: (r.goals as Goal[]) ?? [], intensity: (r.intensity as Intensity) ?? null,
+    environments: (r.environments as Environment[]) ?? [], gender: (r.gender as Gender) ?? null,
     distanceMiles: r.distance_miles == null ? null : Number(r.distance_miles), rating: r.rating == null ? null : Number(r.rating),
     reviews: Number(r.reviews ?? 0), jobs: Number(r.jobs ?? 0), joined: String(r.joined ?? ""),
     reviewList: ((r.review_list as Row[]) ?? []).map((x) => ({ rating: Number(x.rating), body: String(x.body ?? ""), author: String(x.author ?? ""), createdAt: String(x.created_at) })),
@@ -74,7 +78,7 @@ const toCompanion = (r: Row): CompanionDetail => {
 };
 
 /* ---------- preview (demo) data ---------- */
-const KEY = "ragp:partners:v1";
+const KEY = "rafp:partners:v1";
 const wk = (from: string, to: string, days: Day[]): Availability => ({ days, hours: Object.fromEntries(days.map((d) => [d, { from, to }])), note: "" });
 const seed = (): CompanionDetail[] => {
   const base = { status: "active" as CompanionStatus, recurring: true, radiusMiles: 15, distanceMiles: null, joined: "2026-12-01T12:00:00Z", reviewList: [] as Review[] };
@@ -83,13 +87,13 @@ const seed = (): CompanionDetail[] => {
   return [
     { ...base, userId: "u-nancy", person: person("u-nancy", "Nancy Jose", "nancy10", "University of Central Florida", "Nursing", ["English", "Spanish"], "Nursing student. Squats, 5Ks and Sunday yoga."),
       rates: { in_person: 2200, video: 1800, audio: 1500 }, availability: wk("09:00", "13:00", ["sat", "sun"]), city: "Orlando", state: "FL", lat: 28.6, lng: -81.2,
-      activities: ["Leg day", "Running & jogging", "Yoga", "Accountability check-ins", "Walking"], rating: 4.9, reviews: 12, jobs: 31 },
-    { ...base, userId: "u-jaylen", person: person("u-jaylen", "Jaylen Brooks", "jaylen", "Valencia College", "Computer Science", ["English"], "CS student and gym regular. Happy to spot, plan your split or just keep you showing up."),
+      activities: ["Weightlifting", "Running", "Yoga", "Walking", "Beginner workouts"], experience: "intermediate", goals: ["health", "endurance"], intensity: "moderate", environments: ["gym", "outdoors"], gender: "female", rating: 4.9, reviews: 12, jobs: 31 },
+    { ...base, userId: "u-jaylen", person: person("u-jaylen", "Jaylen Brooks", "jaylen", "Valencia College", "Computer Science", ["English"], "CS student and gym regular. Heavy lifts, hoops and boxing."),
       rates: { in_person: 2500, video: 2000, audio: null }, availability: wk("17:00", "21:00", ["mon", "wed", "thu"]), city: "Orlando", state: "FL", lat: 28.54, lng: -81.38,
-      activities: ["Strength training", "Powerlifting", "Spotting", "Upper-body workouts", "Basketball", "First-time gym buddy"], rating: 5, reviews: 8, jobs: 14 },
-    { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major and former swimmer. Pilates, hikes and pickleball."),
+      activities: ["Powerlifting", "Bodybuilding", "Resistance training", "Basketball", "Boxing", "Gym workouts"], experience: "advanced", goals: ["muscle", "strength"], intensity: "high", environments: ["gym"], gender: "male", rating: 5, reviews: 8, jobs: 14 },
+    { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major and former swimmer. Pilates, hikes, paddleboarding and pickleball."),
       rates: { in_person: 2000, video: null, audio: null }, recurring: false, availability: wk("10:00", "16:00", ["tue", "fri", "sat"]), city: "Winter Park", state: "FL", lat: 28.6, lng: -81.35,
-      activities: ["Pilates", "Stretching & mobility", "Hiking", "Pickleball", "Swimming laps"], rating: 4.8, reviews: 5, jobs: 9 },
+      activities: ["Pilates", "Barre", "Stretching", "Hiking", "Pickleball", "Swimming", "Paddleboarding"], experience: "intermediate", goals: ["health"], intensity: "low", environments: ["studio", "outdoors"], gender: "female", rating: 4.8, reviews: 5, jobs: 9 },
   ];
 };
 const loadDemo = (): CompanionDetail[] => {
@@ -130,7 +134,8 @@ export async function saveCompanion(me: CompanionPerson, input: CompanionInput):
   }
   const { error } = await sb.rpc("save_companion", {
     p: { status: input.status, rate_in_person: input.rates.in_person, rate_video: input.rates.video, rate_audio: input.rates.audio, recurring: input.recurring,
-      availability: input.availability, city: input.city, state: input.state, lat: input.lat, lng: input.lng, radius_miles: input.radiusMiles },
+      availability: input.availability, city: input.city, state: input.state, lat: input.lat, lng: input.lng, radius_miles: input.radiusMiles,
+      experience: input.experience, goals: input.goals, intensity: input.intensity, environments: input.environments, gender: input.gender },
     p_activities: input.activities,
   });
   if (error) throw new Error(errText(error));

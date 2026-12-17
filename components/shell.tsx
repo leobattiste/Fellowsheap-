@@ -73,8 +73,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="relative z-40 shrink-0 bg-cream pb-3 pt-[calc(var(--safe-top)+12px)]">
           <div className="header-inner flex items-center justify-between px-4">
           <div className="flex items-center gap-8">
-            <Link href="/partners" className="flex items-center" aria-label="Rent a Gym Partner home">
-              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>ragp</span>
+            <Link href="/partners" className="flex items-center" aria-label="Rent a Fitness Partner home">
+              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>rafp</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
               {[{ href: "/partners", label: "Partners" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {

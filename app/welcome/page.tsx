@@ -12,17 +12,17 @@ export default function Welcome() {
 
   return (
     <div className="flex min-h-[100dvh] flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
-      <div className="text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>ragp</div>
+      <div className="text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>rafp</div>
 
-      <h1 className="mt-16 text-largetitle font-bold">Rent a gym partner.</h1>
+      <h1 className="mt-16 text-largetitle font-bold">Rent a fitness partner.</h1>
       <p className="mt-4 text-body text-charcoal-60">
-        Train with a verified college student: lifting, cardio, classes and sports. Students earn money on their own schedule.
+        Work out with an ID-verified partner: strength, cardio, yoga, outdoor, water, combat, dance and sports. Partners earn money on their own schedule.
       </p>
 
       <ul className="mt-9 flex flex-col gap-2.5">
         {[
-          { Icon: Compass, t: "Hire", d: "Find a gym partner and book in the app." },
-          { Icon: HandHelping, t: "Work", d: "Verify your school email, list what you offer and get paid." },
+          { Icon: Compass, t: "Hire", d: "Find a fitness partner and book in the app." },
+          { Icon: HandHelping, t: "Work", d: "Verify your ID, pick your activities and get paid." },
           { Icon: MessageCircle, t: "Talk", d: "Message before and after a booking to agree on the details." },
         ].map(({ Icon, t, d }) => (
           <li key={t} className="flex gap-4 rounded-[20px] border border-line p-4">

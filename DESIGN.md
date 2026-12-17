@@ -332,11 +332,16 @@ Profile detail subheadings such as Major, Degree, Location, Interests and link l
 - Interests (up to 25) are picked from the same activity catalog; languages (up to 10) from a fixed list. Both in Edit profile as expandable chip pickers.
 - Dashboard tabs: Bookings, Companion (summary, Edit, Pause/Go live, View profile), Customers, Reviews, Profile.
 
-## Rent a Gym Partner (Dec 17)
-- The platform is now Rent a Gym Partner (wordmark "ragp"): book a verified college student as a gym partner. Partners are training buddies, not personal trainers; they give no medical, injury or diet advice.
+## Rent a Fitness Partner (Dec 17)
+- The platform is now Rent a Fitness Partner (wordmark "rafp"): book an ID-verified partner as a fitness partner. Partners are training buddies, not personal trainers; they give no medical, injury or diet advice.
 - Catalog: 5 categories, 31 workouts and sports (Cardio & Endurance, Classes & Mobility, Gym Training, Motivation & Accountability, Sports & Outdoors). Flagged with an injury safety note: Olympic lifting, Powerlifting, Spotting, Boxing & kickboxing, Climbing & bouldering, Swimming laps.
 - The directory is /partners (heading "Partners"; /students redirects). Profile tab "Training" (section "Workouts and sports"); booking sheet asks for a Workout, and Where to meet suggests "Your gym, or a park or track". Dashboard tab "Partner"; editor title "Partner profile".
 - Landing hero photos: Pexels 6456303 (gym) and 6551076 (rowing), free to use.
 
 ## Become a partner
 Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px cards: 1) Verify your ID (Stripe Identity), 2) Pay $49 (locked until ID passes). Check mark when done.
+
+## Rent a Fitness Partner (Dec 17)
+- Renamed from Rent a Gym Partner; wordmark "rafp". 11 categories, 64 activities (lib/companions-catalog.ts). Partners exercise together, never coach.
+- Partner profile editor has an "About you" group of chip pickers: Experience, Usual intensity, Where you like to work out (multi), Goals (multi, optional), Gender (optional).
+- Partners filter sheet adds Session type (In person / Virtual), Time of day, Experience, Fitness goal, Intensity, Environment, Gender ("No preference"), and an Hourly rate min/max pair side by side.

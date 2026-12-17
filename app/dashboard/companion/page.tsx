@@ -6,13 +6,14 @@ import { useApp } from "@/lib/store";
 import { Button, Group, NavBar, Switch } from "@/components/ui";
 import { ChevronRight } from "@/components/hi";
 import { LocationInput } from "@/components/location";
-import { ACTIVITY_CATEGORIES, FLAGGED_ACTIVITIES, METHODS, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
+import { ACTIVITY_CATEGORIES, ENVIRONMENTS, EXPERIENCE, FLAGGED_ACTIVITIES, GENDERS, GOALS, INTENSITY, METHODS, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
 import { DAYS, DAY_NAME, HOUR_OPTIONS, getCompanion, saveCompanion, type CompanionInput, type Day, type DayHours } from "@/lib/companions";
 
 const DEFAULT_HOURS: DayHours = { from: "10:00", to: "18:00" };
 const EMPTY: CompanionInput = {
   status: "draft", rates: { in_person: null, video: null, audio: null }, recurring: true,
   availability: { days: [], hours: {}, note: "" }, city: null, state: null, lat: null, lng: null, radiusMiles: 10, activities: [],
+  experience: null, goals: [], intensity: null, environments: [], gender: null,
 };
 
 /**
@@ -34,7 +35,8 @@ export default function CompanionEditor() {
     if (!me.id) return;
     getCompanion(me.id).then((c) => {
       if (c) {
-        setF({ status: c.status, rates: c.rates, recurring: c.recurring, availability: c.availability, city: c.city, state: c.state, lat: c.lat, lng: c.lng, radiusMiles: c.radiusMiles, activities: c.activities });
+        setF({ status: c.status, rates: c.rates, recurring: c.recurring, availability: c.availability, city: c.city, state: c.state, lat: c.lat, lng: c.lng, radiusMiles: c.radiusMiles, activities: c.activities,
+          experience: c.experience, goals: c.goals, intensity: c.intensity, environments: c.environments, gender: c.gender });
         setRate({ in_person: c.rates.in_person ? String(c.rates.in_person / 100) : "", video: c.rates.video ? String(c.rates.video / 100) : "", audio: c.rates.audio ? String(c.rates.audio / 100) : "" });
       }
       setLoaded(true);
@@ -65,6 +67,9 @@ export default function CompanionEditor() {
     days.length === 0 && "Pick the days you're available",
     days.some((d) => hours[d] && hours[d]!.from >= hours[d]!.to) && "Check your times (end after start)",
     offered("in_person") && f.lat == null && "Pick the area you meet in",
+    !f.experience && "Pick your experience level",
+    !f.intensity && "Pick your usual intensity",
+    f.environments.length === 0 && "Pick where you like to work out",
   ].filter(Boolean) as string[];
 
   const save = async (status: "active" | "draft" | "paused") => {
@@ -89,7 +94,7 @@ export default function CompanionEditor() {
         {f.status === "active" ? "You're live. Changes show up as soon as you save." : f.status === "paused" ? "Paused. Clients can't book you right now." : "Draft. Finish the steps below to go live."}
       </p>
 
-      <Group header={`Activities${f.activities.length ? ` · ${f.activities.length}` : ""}`} footer="Pick every workout and sport you'd do with someone. Clients book one at a time.">
+      <Group header={`Activities${f.activities.length ? ` · ${f.activities.length}` : ""}`} footer="Pick every activity you're comfortable doing with someone. You exercise together; you don't coach.">
         <ul className={card}>
           {ACTIVITY_CATEGORIES.map((c) => {
             const n = c.activities.filter((a) => f.activities.includes(a)).length;
@@ -114,6 +119,16 @@ export default function CompanionEditor() {
             <p className="mt-1 text-body">{SAFETY_WARNING}</p>
           </div>
         )}
+      </Group>
+
+      <Group header="About you" footer="These describe you, not an activity. Clients use them to filter partners.">
+        <div className={card}>
+          <Picker label="Experience" options={EXPERIENCE} value={f.experience ? [f.experience] : []} onChange={(v) => up({ experience: v[0] ?? null })} chip={chip} />
+          <Picker label="Usual intensity" options={INTENSITY} value={f.intensity ? [f.intensity] : []} onChange={(v) => up({ intensity: v[0] ?? null })} chip={chip} />
+          <Picker label="Where you like to work out" multi options={ENVIRONMENTS} value={f.environments} onChange={(v) => up({ environments: v })} chip={chip} />
+          <Picker label="Goals you can help with" note="Optional" multi options={GOALS} value={f.goals} onChange={(v) => up({ goals: v })} chip={chip} />
+          <Picker label="Gender" note="Optional. Lets clients filter by gender." options={GENDERS} value={f.gender ? [f.gender] : []} onChange={(v) => up({ gender: v[0] ?? null })} chip={chip} />
+        </div>
       </Group>
 
       <Group header="Ways to meet" footer="Hourly rate for each. You keep all of it, with no booking fees.">
@@ -216,5 +231,17 @@ function TimeSelect({ label, value, onChange }: { label: string; value: string; 
       className="h-[46px] min-w-0 flex-1 appearance-none rounded-full border border-line bg-transparent px-4 text-center text-body focus:outline-none" style={{ textAlignLast: "center" }}>
       {HOUR_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
     </select>
+  );
+}
+
+function Picker<T extends string>({ label, note, options, value, onChange, multi, chip }: { label: string; note?: string; options: { value: T; label: string }[]; value: T[]; onChange: (v: T[]) => void; multi?: boolean; chip: (on: boolean) => string }) {
+  const tap = (v: T) => onChange(value.includes(v) ? value.filter((x) => x !== v) : multi ? [...value, v] : [v]);
+  return (
+    <div className="px-4 py-3">
+      <p className="text-body">{label}{note && <span className="text-footnote text-charcoal-60"> · {note}</span>}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {options.map((o) => <button key={o.value} type="button" aria-pressed={value.includes(o.value)} onClick={() => tap(o.value)} className={chip(value.includes(o.value))}>{o.label}</button>)}
+      </div>
+    </div>
   );
 }

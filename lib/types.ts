@@ -20,7 +20,7 @@ export interface Person {
   name: string;
   username: string | null;
   avatarUrl: string | null;
-  /** Verified college student */
+  /** Approved partner (ID check + fee) */
   verified: boolean;
 }
 

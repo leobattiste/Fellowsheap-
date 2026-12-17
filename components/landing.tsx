@@ -15,7 +15,7 @@ const button = "pressable inline-flex min-h-[46px] items-center justify-center r
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
-  { name: "Partners", visual: <ServicesVisual />, description: "Browse verified college students by workout and sport, from strength training and leg day to running, yoga and pickleball. Compare rates, availability and reviews before you book." },
+  { name: "Partners", visual: <ServicesVisual />, description: "Browse ID-verified partners by workout and sport, from strength training and leg day to running, yoga and pickleball. Compare rates, availability and reviews before you book." },
   { name: "Messages", visual: <MessagesVisual />, description: "Talk with your partner before and after you book: agree on the gym, the time and the plan, and keep everything in one place." },
   { name: "Profiles", visual: <ProfileVisual />, description: "See who you'll train with: their school, interests, languages, reviews, and the workouts, sports and meeting methods they offer." },
 ];
@@ -33,7 +33,7 @@ const journeys = [
   ] },
 ];
 const faqs = [
-  ["What is Rent a Gym Partner?", "A marketplace for gym partners. Book a verified college student to lift, run, take a class or play a sport with you, in person or on a video call."],
+  ["What is Rent a Fitness Partner?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, in person or on a video call."],
   ["Who can be a partner?", "Anyone 18 or older who passes an ID check and pays a one-time $49 fee."],
   ["What can I book a partner for?", "31 workouts and sports across 5 categories: gym training, cardio and endurance, classes and mobility, sports and outdoors, and motivation and accountability."],
   ["Are partners personal trainers?", "No. Partners are training buddies who work out alongside you, spot you and keep you accountable. They don't give medical, injury or diet advice."],
@@ -80,7 +80,7 @@ export function Landing() {
   }
 
   const footerLinks: { title: string; links: [string, string][] }[] = [
-    { title: "Rent a Gym Partner", links: [["How it works", "/#how-it-works"], ["Find a partner", "/partners"], ["Become a partner", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/partners" : "/sign-in"]] },
+    { title: "Rent a Fitness Partner", links: [["How it works", "/#how-it-works"], ["Find a partner", "/partners"], ["Become a partner", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/partners" : "/sign-in"]] },
     { title: "Support", links: [["Help", "/help"], ["Guidelines", "/legal/guidelines"]] },
     { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"]] },
   ];
@@ -90,7 +90,7 @@ export function Landing() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
         <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3"}>
-          <Link href="/" aria-label="Rent a Gym Partner home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>ragp</Link>
+          <Link href="/" aria-label="Rent a Fitness Partner home" className="shrink-0 text-[28px] leading-none sm:text-[34px]" style={{ fontFamily: "Sunshiney, cursive" }}>rafp</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
             <a href="#how-it-works" className="hidden text-body hover:underline sm:inline">How it works</a>
             <Link href={signedIn ? "/partners" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-body text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
@@ -99,8 +99,8 @@ export function Landing() {
       </header>
       <main id="main-content">
         <Hero04
-          title="Rent a gym partner."
-          description="Train with a verified college student: lifting, cardio, classes and sports, in person or on a video call. Students earn on their own schedule."
+          title="Rent a fitness partner."
+          description="Work out with an ID-verified partner: strength, cardio, yoga, outdoor, water, combat, dance and sports, in person or on a video call. Partners earn on their own schedule."
           primaryImage={photo}
           secondaryImage="https://images.pexels.com/photos/6551076/pexels-photo-6551076.jpeg?auto=compress&cs=tinysrgb&w=1000"
           primaryAlt="Two people training together in a gym"
@@ -112,11 +112,11 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-headline text-charcoal-60">Why Rent a Gym Partner?</p>
-              <h2 className={heading}>A gym partner who shows up.</h2>
+              <p className="mb-2 text-headline text-charcoal-60">Why Rent a Fitness Partner?</p>
+              <h2 className={heading}>A fitness partner who shows up.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
-              <p>Training is easier with someone next to you: a spotter for heavy sets, a pace partner for runs, someone who expects you at 6 AM. College students are active, reliable and need to earn around their classes. Rent a Gym Partner connects the two, and every booking helps a student pay for school.</p>
+              <p>Exercise is easier with someone next to you: a pace partner for runs, a buddy for a hike or a swim, someone who expects you at 6 AM. Pick from 64 activities across 11 categories, and filter by experience, intensity, goals and where you like to work out. Every partner passes an ID check.</p>
             </div>
           </div>
         </section>
@@ -163,8 +163,8 @@ export function Landing() {
       <footer className="mt-12 border-t border-line sm:mt-16">
         <div className={wrap + " grid gap-12 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16"}>
           <div className="max-w-[480px]">
-            <Link href="/" aria-label="Rent a Gym Partner home" className="inline-block text-[34px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>ragp</Link>
-            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Rent a Gym Partner: train with verified college students.</p>
+            <Link href="/" aria-label="Rent a Fitness Partner home" className="inline-block text-[34px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>rafp</Link>
+            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Rent a Fitness Partner: work out with ID-verified partners.</p>
             <h2 className="mt-8 text-[20px] font-semibold tracking-[-0.02em]">Get launch updates</h2>
             <p className="mt-1 text-[16px] leading-[1.6] text-charcoal-60">Hear when booking opens. No spam.</p>
             <div className="mt-4">
@@ -193,7 +193,7 @@ export function Landing() {
         </div>
         <div className="border-t border-line">
           <div className={wrap + " flex flex-col gap-2 pb-[calc(24px+var(--safe-bottom))] pt-6 text-body text-charcoal-60 sm:flex-row sm:justify-between"}>
-            <p>© 2026 Rent a Gym Partner</p>
+            <p>© 2026 Rent a Fitness Partner</p>
             <p>Train together</p>
           </div>
         </div>
