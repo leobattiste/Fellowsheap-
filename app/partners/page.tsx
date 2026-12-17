@@ -15,11 +15,11 @@ import { profileHref } from "@/lib/links";
 const SORTS = [["relevance", "Relevance"], ["rating", "Highest rated"], ["nearest", "Nearest"], ["price", "Lowest price"], ["new", "Recently joined"]] as const;
 type Sort = (typeof SORTS)[number][0];
 interface Filters {
-  place: Place | null; miles: number; category: string; sub: string; session: "" | "in_person" | "virtual"; weekly: boolean; when: "" | "today" | "tomorrow" | Day;
+  place: Place | null; miles: number; category: string; sub: string; weekly: boolean; when: "" | "today" | "tomorrow" | Day;
   time: TimeOfDay | ""; experience: Experience | ""; goal: Goal | ""; intensity: Intensity | ""; environment: Environment | ""; gender: Gender | "";
   minRate: number; maxRate: number; language: string; rating: number;
 }
-const NONE: Filters = { place: null, miles: 25, category: "", sub: "", session: "", weekly: false, when: "", time: "", experience: "", goal: "", intensity: "", environment: "", gender: "", minRate: 0, maxRate: 0, language: "", rating: 0 };
+const NONE: Filters = { place: null, miles: 25, category: "", sub: "", weekly: false, when: "", time: "", experience: "", goal: "", intensity: "", environment: "", gender: "", minRate: 0, maxRate: 0, language: "", rating: 0 };
 const RATE_STEPS = [10, 15, 20, 25, 30, 40, 50, 75, 100];
 const pairs = <T extends string>(l: { value: T; label: string }[]) => l.map((x) => [x.value, x.label] as [string, string]);
 /** Whether any available day overlaps the time-of-day window. */
@@ -77,9 +77,7 @@ function Students() {
     const cat = categoryOf(f.category);
     const list = all.filter((c) => {
       if (f.sub ? !c.activities.includes(f.sub) : cat && !c.activities.some((a) => cat.activities.includes(a))) return false;
-      const virtual = c.rates.video != null || c.rates.audio != null;
-      if (f.session === "in_person" && c.rates.in_person == null) return false;
-      if (f.session === "virtual" && !virtual) return false;
+      if (c.rates.in_person == null) return false;
       if (f.weekly && !c.recurring) return false;
       if (f.time && !freeAt(c, f.time)) return false;
       if (f.experience && c.experience !== f.experience) return false;
@@ -89,9 +87,8 @@ function Students() {
       if (f.gender && c.gender !== f.gender) return false;
       if (f.minRate && fromRate(c.rates) < f.minRate * 100) return false;
       if (f.maxRate && fromRate(c.rates) > f.maxRate * 100) return false;
-      // In person only counts within range; virtual sessions work from anywhere.
-      const remoteOk = f.session !== "in_person" && virtual;
-      if (f.place && !remoteOk && !(c.distanceMiles != null && c.distanceMiles <= f.miles + c.radiusMiles)) return false;
+      // Sessions are in person, so a partner must travel far enough to meet you.
+      if (f.place && !(c.distanceMiles != null && c.distanceMiles <= f.miles + c.radiusMiles)) return false;
       if (want && c.availability.days.length && !c.availability.days.includes(want)) return false;
       if (f.language && !c.person.languages.some((l) => norm(l) === norm(f.language))) return false;
       if (f.rating && (c.rating ?? 0) < f.rating) return false;
@@ -176,7 +173,6 @@ function Students() {
             <LocationInput value={draft.place?.label ?? ""} placeholder="City, address or campus" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} />
             {draft.place && <div className="mt-2"><Dropdown label="Distance" value={String(draft.miles)} onChange={(v) => setDraft({ ...draft, miles: Number(v) })} options={[1, 3, 5, 10, 25, 50, 100].map((m) => [String(m), `Within ${m} mi`])} /></div>}
           </fieldset>
-          <Dropdown label="Session type" value={draft.session} onChange={(v) => setDraft({ ...draft, session: v as Filters["session"] })} any="Any" options={[["in_person", "In person"], ["virtual", "Virtual"]]} />
           <Dropdown label="Experience" value={draft.experience} onChange={(v) => setDraft({ ...draft, experience: v as Filters["experience"] })} any="Any" options={pairs(EXPERIENCE)} />
           <Dropdown label="Fitness goal" value={draft.goal} onChange={(v) => setDraft({ ...draft, goal: v as Filters["goal"] })} any="Any" options={pairs(GOALS)} />
           <Dropdown label="Intensity" value={draft.intensity} onChange={(v) => setDraft({ ...draft, intensity: v as Filters["intensity"] })} any="Any" options={pairs(INTENSITY)} />

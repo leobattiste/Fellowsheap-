@@ -170,7 +170,7 @@ function CompanionSummary({ c, reload }: { c: CompanionDetail | null | undefined
   if (c === null) return (
     <div className="mt-6 max-w-[560px] px-4">
       <h2 className="text-title3 font-semibold">Set up your partner profile</h2>
-      <p className="mt-1 text-body text-charcoal-60">Pick the workouts and sports you do, how you meet (in person, video or audio) and your hourly rate for each, and when you&apos;re free. Clients book you from your profile.</p>
+      <p className="mt-1 text-body text-charcoal-60">Pick the workouts and sports you do, your hourly rate, and when you&apos;re free. Clients book you from your profile.</p>
       <Link href="/dashboard/companion" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Get started</Link>
     </div>
   );
@@ -185,7 +185,7 @@ function CompanionSummary({ c, reload }: { c: CompanionDetail | null | undefined
         <p className="text-subhead text-charcoal-60">{c.status === "active" ? "Live. Clients can find and book you." : c.status === "paused" ? "Paused. You're hidden from Students." : "Draft. Finish and go live to be bookable."}</p>
         <p className="mt-2 text-headline font-semibold">{c.activities.length} {c.activities.length === 1 ? "activity" : "activities"}</p>
         <p className="line-clamp-2 text-body">{c.activities.join(", ") || "None picked yet"}</p>
-        <p className="mt-2 text-body">{methodsOf(c.rates).map((m) => `${METHOD_LABEL[m]} ${dollarsPerHour(c.rates[m]!)}`).join(" · ") || "No meeting methods yet"}</p>
+        <p className="mt-2 text-body">{methodsOf(c.rates).map((m) => `${METHOD_LABEL[m]} ${dollarsPerHour(c.rates[m]!)}`).join(" · ") || "No rate set yet"}</p>
         <p className="text-subhead text-charcoal-60">{availabilityLabel(c.availability)} · {c.recurring ? "Takes weekly bookings" : "One-time only"}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/dashboard/companion" className="pressable inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Edit</Link>

@@ -49,7 +49,7 @@ const rise = (on: boolean, delay = 0, y = 40) => ({
 
 export function ServicesVisual() {
   const { ref, on } = useShow();
-  const rows = [["Weightlifting", "$22/hr"], ["Running", "$18/hr"], ["Yoga · video", "$12/hr"]];
+  const rows = [["Weightlifting", "$22/hr"], ["Running", "$18/hr"], ["Yoga", "$15/hr"]];
   return (
     <div ref={ref} className="relative mt-16 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-16 z-10 rounded-[16px] border border-line bg-cream px-5 py-3.5 md:-right-12">

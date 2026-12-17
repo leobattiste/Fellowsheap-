@@ -46,10 +46,10 @@ export default function CompanionEditor() {
   if (hydrated && !loading && !me.student) { if (typeof window !== "undefined") router.replace("/dashboard"); return null; }
   if (!loaded || !hydrated) return <div className="space-y-2.5 px-4">{[0, 1, 2].map((i) => <div key={i} className="h-[46px] animate-pulse rounded-full bg-cream-200" />)}</div>;
 
-  const offered = (m: Method) => f.rates[m] != null;
+  // Sessions are in person only, so that rate is always on.
+  const offered = (m: Method) => m === "in_person" || f.rates[m] != null;
   const cents = (v: string) => Math.round(Number(v.replace(/[^0-9.]/g, "")) * 100);
-  const setOffered = (m: Method, on: boolean) => { up({ rates: { ...f.rates, [m]: on ? cents(rate[m] || "20") : null } }); if (on && !rate[m]) setRate((r) => ({ ...r, [m]: "20" })); };
-  const setRateText = (m: Method, v: string) => { const t = v.replace(/[^0-9.]/g, "").slice(0, 7); setRate((r) => ({ ...r, [m]: t })); up({ rates: { ...f.rates, [m]: cents(t) || null } }); };
+  const setRateText = (m: Method, v: string) => { const t = v.replace(/[^0-9.]/g, "").slice(0, 7); setRate((r) => ({ ...r, [m]: t })); up({ rates: { in_person: m === "in_person" ? cents(t) || null : f.rates.in_person, video: null, audio: null } }); };
   const toggle = (a: string) => up({ activities: f.activities.includes(a) ? f.activities.filter((x) => x !== a) : [...f.activities, a] });
   const hours = f.availability.hours;
   const days = DAYS.filter((d) => f.availability.days.includes(d));
@@ -62,11 +62,10 @@ export default function CompanionEditor() {
 
   const problems = [
     f.activities.length === 0 && "Pick at least one activity",
-    !METHODS.some((m) => offered(m.value)) && "Offer at least one meeting method",
-    METHODS.some((m) => offered(m.value) && !((f.rates[m.value] ?? 0) >= 500 && (f.rates[m.value] ?? 0) <= 100000)) && "Set each rate between $5 and $1,000 an hour",
+    !((f.rates.in_person ?? 0) >= 500 && (f.rates.in_person ?? 0) <= 100000) && "Set your hourly rate between $5 and $1,000",
     days.length === 0 && "Pick the days you're available",
     days.some((d) => hours[d] && hours[d]!.from >= hours[d]!.to) && "Check your times (end after start)",
-    offered("in_person") && f.lat == null && "Pick the area you meet in",
+    f.lat == null && "Pick the area you meet in",
     !f.experience && "Pick your experience level",
     !f.intensity && "Pick your usual intensity",
     f.environments.length === 0 && "Pick where you like to work out",
@@ -131,11 +130,11 @@ export default function CompanionEditor() {
         </div>
       </Group>
 
-      <Group header="Ways to meet" footer="Hourly rate for each. You keep all of it, with no booking fees.">
+      <Group header="Rate" footer="Sessions are in person. You keep all of it, with no booking fees.">
         <div className={card}>
           {METHODS.map((m) => (
             <div key={m.value} className={row}>
-              <span className={clsx("min-w-0 flex-1 text-body", !offered(m.value) && "text-charcoal-60")}>{m.label}</span>
+              <span className="min-w-0 flex-1 text-body">Hourly rate</span>
               {offered(m.value) && (
                 <label className="flex h-[46px] w-[116px] shrink-0 items-center gap-1 rounded-full border border-line px-4">
                   <span className="text-body text-charcoal-60">$</span>
@@ -144,7 +143,6 @@ export default function CompanionEditor() {
                   <span className="text-footnote text-charcoal-60">/hr</span>
                 </label>
               )}
-              <Switch label={`Offer ${m.label}`} checked={offered(m.value)} onChange={(v) => setOffered(m.value, v)} />
             </div>
           ))}
           <div className={row}>
@@ -186,7 +184,7 @@ export default function CompanionEditor() {
         </div>
       </Group>
 
-      {offered("in_person") && (
+      {(
         <Group header="Where you meet" footer="Clients see your city and how far you'll go, never your exact location.">
           <div className="row-card">
             <LocationInput label="City and state" placeholder="City, neighborhood or campus" value={[f.city, f.state].filter(Boolean).join(", ")}

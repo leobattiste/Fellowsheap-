@@ -345,3 +345,4 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - Renamed from Rent a Gym Partner; wordmark "rafp". 11 categories, 64 activities (lib/companions-catalog.ts). Partners exercise together, never coach.
 - Partner profile editor has an "About you" group of chip pickers: Experience, Usual intensity, Where you like to work out (multi), Goals (multi, optional), Gender (optional).
 - Partners filter sheet adds Session type (In person / Virtual), Time of day, Experience, Fitness goal, Intensity, Environment, Gender ("No preference"), and an Hourly rate min/max pair side by side.
+- In person only (Dec 17): no video/audio. Editor shows one "Hourly rate" row; booking sheet shows "In person · $X/hr" instead of a method picker; no Session type filter.

@@ -25,9 +25,8 @@ export const FLAGGED_ACTIVITIES = new Set<string>(["Weightlifting", "Powerliftin
 export const LANGUAGES: string[] = ["American Sign Language", "Amharic", "Arabic", "Bengali", "Cantonese", "Dutch", "English", "French", "German", "Greek", "Gujarati", "Haitian Creole", "Hebrew", "Hindi", "Igbo", "Indonesian", "Italian", "Jamaican Patois", "Japanese", "Korean", "Mandarin", "Nepali", "Persian", "Polish", "Portuguese", "Punjabi", "Russian", "Somali", "Spanish", "Swahili", "Tagalog", "Tamil", "Telugu", "Thai", "Turkish", "Ukrainian", "Urdu", "Vietnamese", "Yoruba"];
 
 export type Method = "in_person" | "video" | "audio";
-export const METHODS: { value: Method; label: string }[] = [
-  { value: "in_person", label: "In person" }, { value: "video", label: "Video call" }, { value: "audio", label: "Audio call" },
-];
+/** Sessions are in person only. Video and audio stay in the type for old data but are never offered. */
+export const METHODS: { value: Method; label: string }[] = [{ value: "in_person", label: "In person" }];
 export const METHOD_LABEL: Record<Method, string> = { in_person: "In person", video: "Video call", audio: "Audio call" };
 
 export const categoryOf = (slug: string) => ACTIVITY_CATEGORIES.find((c) => c.slug === slug);

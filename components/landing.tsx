@@ -33,7 +33,7 @@ const journeys = [
   ] },
 ];
 const faqs = [
-  ["What is Rent a Fitness Partner?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, in person or on a video call."],
+  ["What is Rent a Fitness Partner?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, always in person."],
   ["Who can be a partner?", "Anyone 18 or older who passes an ID check and pays a one-time $49 fee."],
   ["What can I book a partner for?", "31 workouts and sports across 5 categories: gym training, cardio and endurance, classes and mobility, sports and outdoors, and motivation and accountability."],
   ["Are partners personal trainers?", "No. Partners are training buddies who work out alongside you, spot you and keep you accountable. They don't give medical, injury or diet advice."],
@@ -100,7 +100,7 @@ export function Landing() {
       <main id="main-content">
         <Hero04
           title="Rent a fitness partner."
-          description="Work out with an ID-verified partner: strength, cardio, yoga, outdoor, water, combat, dance and sports, in person or on a video call. Partners earn on their own schedule."
+          description="Work out with an ID-verified partner: strength, cardio, yoga, outdoor, water, combat, dance and sports, always in person. Partners earn on their own schedule."
           primaryImage={photo}
           secondaryImage="https://images.pexels.com/photos/6551076/pexels-photo-6551076.jpeg?auto=compress&cs=tinysrgb&w=1000"
           primaryAlt="Two people training together in a gym"

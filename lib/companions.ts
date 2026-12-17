@@ -50,9 +50,10 @@ export interface CompanionDetail extends Companion { reviewList: Review[] }
 export type CompanionInput = Pick<Companion, "status" | "rates" | "recurring" | "availability" | "city" | "state" | "lat" | "lng" | "radiusMiles" | "activities" | "experience" | "goals" | "intensity" | "environments" | "gender">;
 
 /** Lowest hourly rate across meeting methods. */
-export const fromRate = (r: Rates) => Math.min(...Object.values(r).filter((v): v is number => v != null));
+export const fromRate = (r: Rates) => r.in_person ?? Infinity;
 export const dollarsPerHour = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}/hr`;
-export const methodsOf = (r: Rates) => (Object.keys(r) as Method[]).filter((m) => r[m] != null);
+/** Sessions are in person only; old video/audio rates are ignored. */
+export const methodsOf = (r: Rates) => (["in_person"] as Method[]).filter((m) => r[m] != null);
 /** Activities grouped under their categories, in catalog order. */
 export const groupActivities = (list: string[]) =>
   ACTIVITY_CATEGORIES.map((c) => ({ category: c, activities: c.activities.filter((a) => list.includes(a)) })).filter((g) => g.activities.length);
@@ -86,10 +87,10 @@ const seed = (): CompanionDetail[] => {
     ({ id, name, username, avatarUrl: null, bio, college, major, languages });
   return [
     { ...base, userId: "u-nancy", person: person("u-nancy", "Nancy Jose", "nancy10", "University of Central Florida", "Nursing", ["English", "Spanish"], "Nursing student. Squats, 5Ks and Sunday yoga."),
-      rates: { in_person: 2200, video: 1800, audio: 1500 }, availability: wk("09:00", "13:00", ["sat", "sun"]), city: "Orlando", state: "FL", lat: 28.6, lng: -81.2,
+      rates: { in_person: 2200, video: null, audio: null }, availability: wk("09:00", "13:00", ["sat", "sun"]), city: "Orlando", state: "FL", lat: 28.6, lng: -81.2,
       activities: ["Weightlifting", "Running", "Yoga", "Walking", "Beginner workouts"], experience: "intermediate", goals: ["health", "endurance"], intensity: "moderate", environments: ["gym", "outdoors"], gender: "female", rating: 4.9, reviews: 12, jobs: 31 },
     { ...base, userId: "u-jaylen", person: person("u-jaylen", "Jaylen Brooks", "jaylen", "Valencia College", "Computer Science", ["English"], "CS student and gym regular. Heavy lifts, hoops and boxing."),
-      rates: { in_person: 2500, video: 2000, audio: null }, availability: wk("17:00", "21:00", ["mon", "wed", "thu"]), city: "Orlando", state: "FL", lat: 28.54, lng: -81.38,
+      rates: { in_person: 2500, video: null, audio: null }, availability: wk("17:00", "21:00", ["mon", "wed", "thu"]), city: "Orlando", state: "FL", lat: 28.54, lng: -81.38,
       activities: ["Powerlifting", "Bodybuilding", "Resistance training", "Basketball", "Boxing", "Gym workouts"], experience: "advanced", goals: ["muscle", "strength"], intensity: "high", environments: ["gym"], gender: "male", rating: 5, reviews: 8, jobs: 14 },
     { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major and former swimmer. Pilates, hikes, paddleboarding and pickleball."),
       rates: { in_person: 2000, video: null, audio: null }, recurring: false, availability: wk("10:00", "16:00", ["tue", "fri", "sat"]), city: "Winter Park", state: "FL", lat: 28.6, lng: -81.35,
@@ -133,7 +134,7 @@ export async function saveCompanion(me: CompanionPerson, input: CompanionInput):
     saveDemo([next, ...list.filter((c) => c.userId !== me.id)]); return;
   }
   const { error } = await sb.rpc("save_companion", {
-    p: { status: input.status, rate_in_person: input.rates.in_person, rate_video: input.rates.video, rate_audio: input.rates.audio, recurring: input.recurring,
+    p: { status: input.status, rate_in_person: input.rates.in_person, rate_video: null, rate_audio: null, recurring: input.recurring,
       availability: input.availability, city: input.city, state: input.state, lat: input.lat, lng: input.lng, radius_miles: input.radiusMiles,
       experience: input.experience, goals: input.goals, intensity: input.intensity, environments: input.environments, gender: input.gender },
     p_activities: input.activities,

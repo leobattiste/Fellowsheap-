@@ -127,10 +127,7 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
           </select>
         </label>
 
-        <div><span className="mb-2 block text-headline">How to meet</span>
-          <div className="row-card"><Segmented<Method> options={methods.map((m) => ({ value: m, label: METHOD_LABEL[m] }))} value={method} onChange={setMethod} /></div>
-          <p className="mt-2 text-subhead text-charcoal-60">{dollarsPerHour(rate)}{method !== "in_person" ? ". Share the call details in Messages." : ""}</p>
-        </div>
+        <p className="text-subhead text-charcoal-60">In person · {dollarsPerHour(rate)}</p>
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block"><span className="mb-2 block text-headline">Date</span>

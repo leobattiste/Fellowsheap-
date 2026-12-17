@@ -6,7 +6,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   about: {
     title: "About Rent a Fitness Partner",
     body: [
-      ["What we do", "Rent a Fitness Partner is a marketplace for fitness partners. People book ID-verified partners to train or play sports with them, in person or on video or audio calls, and students earn money on their own schedule."],
+      ["What we do", "Rent a Fitness Partner is a marketplace for fitness partners. People book ID-verified partners to train or play sports with them, always in person, and partners earn money on their own schedule."],
       ["Who are partners", "Anyone 18 or older who passes an ID check run by Stripe (government ID and a matching selfie) and pays a one-time, non-refundable $49 application fee once approved. Partners choose their workouts and sports from our list, how they meet, their hourly rates and their availability. Partners are training buddies, not personal trainers, coaches or medical professionals."],
       ["How booking works", "A client requests an activity, one time or weekly. When the student accepts, the client pays through Stripe. The money is held until the client marks the booking complete, then it's paid to the student in full. Weekly bookings charge the saved card about a day before each session."],
       ["What we check", "Every partner passes an ID check before going live, and we review reports from students and clients. Activities that can happen in a private home or carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
