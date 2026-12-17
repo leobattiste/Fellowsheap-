@@ -8,7 +8,7 @@ import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
-  { href: "/students", label: "Students", Icon: Users },
+  { href: "/partners", label: "Partners", Icon: Users },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
@@ -18,13 +18,13 @@ const TABS = [
 ];
 
 
-const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "u", "welcome"]);
+const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "u", "welcome"]);
 /** /username/category/service-name */
 const isServicePath = (path: string) => { const seg = path.split("/").filter(Boolean); return seg.length === 3 && !APP_ROOTS.has(seg[0]); };
 
 /** Desktop width for each page. See DESIGN.md › Layout. */
 function pageWidth(path: string) {
-  if (path === "/students" || path.startsWith("/@") || path.startsWith("/u/") || path.startsWith("/service/") || isServicePath(path)) return "page-wide";
+  if (path === "/partners" || path.startsWith("/@") || path.startsWith("/u/") || path.startsWith("/service/") || isServicePath(path)) return "page-wide";
   if (path === "/bookings") return "page-form";
   if (path === "/dashboard") return "page-wide";
   if (path.startsWith("/dashboard/")) return "page-form";
@@ -48,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => { scrollRef.current?.scrollTo(0, 0); window.scrollTo(0, 0); }, [path]);
 
   useEffect(() => {
-    if (hydrated && !onboarded && path !== "/" && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal") && !path.startsWith("/service/") && !path.startsWith("/students") && !path.startsWith("/u/")) router.replace("/welcome");
+    if (hydrated && !onboarded && path !== "/" && path !== "/welcome" && path !== "/sign-in" && path !== "/reset-password" && !path.startsWith("/legal") && !path.startsWith("/service/") && !path.startsWith("/partners") && !path.startsWith("/u/")) router.replace("/welcome");
   }, [hydrated, onboarded, path, router]);
 
   const [menu, setMenu] = useState(false);
@@ -59,7 +59,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // Dashboard is for verified students: services, bookings of them, customers, reviews, profile.
   const seller = signedIn && me.student;
   const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).filter((t) => t.href !== "/dashboard" || seller);
-  const sepAfter = signedIn ? ["/messages", "/profile"] : ["/students"];
+  const sepAfter = signedIn ? ["/messages", "/profile"] : ["/partners"];
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -73,11 +73,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="relative z-40 shrink-0 bg-cream pb-3 pt-[calc(var(--safe-top)+12px)]">
           <div className="header-inner flex items-center justify-between px-4">
           <div className="flex items-center gap-8">
-            <Link href="/students" className="flex items-center" aria-label="Rent a College Student home">
-              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>racs</span>
+            <Link href="/partners" className="flex items-center" aria-label="Rent a Gym Partner home">
+              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>ragp</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
-              {[{ href: "/students", label: "Students" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(seller ? [{ href: "/dashboard", label: "Dashboard" }] : [])].map((l) => {
+              {[{ href: "/partners", label: "Partners" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(seller ? [{ href: "/dashboard", label: "Dashboard" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}

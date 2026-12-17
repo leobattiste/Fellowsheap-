@@ -12,16 +12,16 @@ export default function Welcome() {
 
   return (
     <div className="flex min-h-[100dvh] flex-col px-7 pb-[calc(24px+var(--safe-bottom))] pt-[calc(40px+var(--safe-top))]">
-      <div className="text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>racs</div>
+      <div className="text-[28px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>ragp</div>
 
-      <h1 className="mt-16 text-largetitle font-bold">Rent a college student.</h1>
+      <h1 className="mt-16 text-largetitle font-bold">Rent a gym partner.</h1>
       <p className="mt-4 text-body text-charcoal-60">
-        Hire verified college students for errands, moving, tutoring, design, pet care, companionship and more. Students earn money on their own schedule.
+        Train with a verified college student: lifting, cardio, classes and sports. Students earn money on their own schedule.
       </p>
 
       <ul className="mt-9 flex flex-col gap-2.5">
         {[
-          { Icon: Compass, t: "Hire", d: "Browse verified college students and book in the app." },
+          { Icon: Compass, t: "Hire", d: "Find a gym partner and book in the app." },
           { Icon: HandHelping, t: "Work", d: "Verify your school email, list what you offer and get paid." },
           { Icon: MessageCircle, t: "Talk", d: "Message before and after a booking to agree on the details." },
         ].map(({ Icon, t, d }) => (
@@ -37,10 +37,10 @@ export default function Welcome() {
 
       <div className="flex-1 lg:hidden" />
       <p className="mt-8 text-center lg:mt-10 lg:text-left text-footnote text-charcoal-60">
-        Strictly platonic, non-medical companionship. <Link href="/legal/guidelines" className="text-forest underline underline-offset-2">Community rules</Link>
+        Partners train with you; they aren't personal trainers. <Link href="/legal/guidelines" className="text-forest underline underline-offset-2">Community rules</Link>
       </p>
       <div className="mt-4 grid gap-2.5 lg:max-w-[380px]">
-        <Button onClick={() => go("/students")}>I want to hire</Button>
+        <Button onClick={() => go("/partners")}>I want to hire</Button>
         <Button variant="tinted" onClick={() => go("/dashboard?tab=companion")}>I want to work</Button>
         <button onClick={() => go("/sign-in")} className="h-[46px] text-body font-normal text-forest">I already have an account</button>
       </div>

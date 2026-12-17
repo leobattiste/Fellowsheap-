@@ -30,7 +30,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
 
   if (p === undefined || (p && companion === undefined)) return <div className="grid h-[50vh] place-items-center text-subhead text-charcoal-60">Loading…</div>;
-  if (p === null) return <Empty icon={<UserRound className="h-6 w-6" />} title="Profile not found" text="This person may have changed their username or isn't available." action={<Link href="/students"><Button variant="tinted">Find students</Button></Link>} />;
+  if (p === null) return <Empty icon={<UserRound className="h-6 w-6" />} title="Profile not found" text="This person may have changed their username or isn't available." action={<Link href="/partners"><Button variant="tinted">Find a partner</Button></Link>} />;
 
   const mine = p.id === me.id;
   const first = p.name.split(" ")[0];
@@ -75,7 +75,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
 
       <div className="mx-4 mt-6"><Tabs id="profile" label="Profile" value={tab} onChange={setTab}
-        options={[...(companion ? [{ value: "activities" as const, label: "Activities" }] : []), { value: "gallery" as const, label: "Gallery" }, { value: "about" as const, label: "About" }]} /></div>
+        options={[...(companion ? [{ value: "activities" as const, label: "Training" }] : []), { value: "gallery" as const, label: "Gallery" }, { value: "about" as const, label: "About" }]} /></div>
       <TabPanel id="profile" value="about" selected={tab}><About p={p} mine={mine} /></TabPanel>
       {mine && <EditProfileSheet open={editing} onClose={() => setEditing(false)} />}
       {companion && <TabPanel id="profile" value="activities" selected={tab}><CompanionTab c={companion} mine={mine} onBook={() => { if (requireAccount()) setBooking(true); }} /></TabPanel>}
@@ -88,7 +88,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           {!mine && signedIn && (
             <>
               <button onClick={() => setSheet("report")} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Flag className="h-6 w-6" />Report {first}</button>
-              <button onClick={async () => { setSheet(null); if (!requireAccount()) return; await setBlocked(p.id, true); showToast(`${first} blocked`); router.push("/students"); }}
+              <button onClick={async () => { setSheet(null); if (!requireAccount()) return; await setBlocked(p.id, true); showToast(`${first} blocked`); router.push("/partners"); }}
                 className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-[#D92D20]"><Ban className="h-6 w-6" />Block {first}</button>
             </>
           )}

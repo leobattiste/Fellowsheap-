@@ -15,7 +15,7 @@ import { EditProfileSheet } from "@/components/edit-profile-sheet";
 
 type Tab = "bookings" | "companion" | "customers" | "reviews" | "profile";
 const TABS: { value: Tab; label: string }[] = [
-  { value: "bookings", label: "Bookings" }, { value: "companion", label: "Companion" }, { value: "customers", label: "Customers" },
+  { value: "bookings", label: "Bookings" }, { value: "companion", label: "Partner" }, { value: "customers", label: "Customers" },
   { value: "reviews", label: "Reviews" }, { value: "profile", label: "Profile" },
 ];
 const UPCOMING = new Set(["requested", "accepted", "paid"]);
@@ -23,7 +23,7 @@ const EARNED = new Set(["completed"]);
 
 export default function Page() { return <Suspense><Dashboard /></Suspense>; }
 
-/** Verified students run their companionship here: bookings of their services, services, customers, reviews and profile. */
+/** Verified students run their gym-partner business here: bookings, partner profile, customers, reviews and profile. */
 function Dashboard() {
   const { me, signedIn, showToast } = useApp();
   const params = useSearchParams();
@@ -43,7 +43,7 @@ function Dashboard() {
     }).catch(() => { setCompanion(null); setReviews({ rating: null, count: 0, jobs: 0, items: [] }); });
   }, [me.id]);
   useEffect(() => { loadCompanion(); }, [loadCompanion]);
-  // No companion profile yet: start on the Companion tab.
+  // No partner profile yet: start on the Companion tab.
   useEffect(() => { if (companion === null && !params.get("tab")) setTab("companion"); }, [companion, params]);
 
   const stats = useMemo(() => {
@@ -58,7 +58,7 @@ function Dashboard() {
   if (!me.student) return (
     <div className="px-4">
       <h1 className="text-largetitle font-bold">Dashboard</h1>
-      <p className="mt-2 max-w-[520px] text-body text-charcoal-60">Dashboard is where students offer companionship and manage bookings. Verify your school email to get started.</p>
+      <p className="mt-2 max-w-[520px] text-body text-charcoal-60">Dashboard is where students offer to be gym partners and manage bookings. Verify your school email to get started.</p>
       <Link href="/profile" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Verify in Settings</Link>
     </div>
   );
@@ -160,22 +160,22 @@ function ProfileTab({ earned, jobs }: { earned: number; jobs: number }) {
         <Link href={profileHref({ username: me.username, id: me.id })} className={row}>View public profile<span aria-hidden>›</span></Link>
         <button type="button" onClick={() => setEditing(true)} className={row}>Edit profile<span aria-hidden>›</span></button>
         <Link href="/dashboard/payouts" className={row}>Payouts<span aria-hidden>›</span></Link>
-        <Link href="/dashboard/companion" className={row}>Edit companion profile<span aria-hidden>›</span></Link>
+        <Link href="/dashboard/companion" className={row}>Edit partner profile<span aria-hidden>›</span></Link>
       </div>
       <EditProfileSheet open={editing} onClose={() => setEditing(false)} />
     </div>
   );
 }
 
-/** Your companion profile at a glance, with Edit and Go live / Pause. */
+/** Your partner profile at a glance, with Edit and Go live / Pause. */
 function CompanionSummary({ c, reload }: { c: CompanionDetail | null | undefined; reload: () => void }) {
   const { me, showToast } = useApp();
   const [busy, setBusy] = useState(false);
   if (c === undefined) return <div className="mt-4 px-4"><div className="h-[140px] animate-pulse rounded-[20px] bg-cream-200" /></div>;
   if (c === null) return (
     <div className="mt-6 max-w-[560px] px-4">
-      <h2 className="text-title3 font-semibold">Set up your companion profile</h2>
-      <p className="mt-1 text-body text-charcoal-60">Pick the activities you&apos;d enjoy, how you meet (in person, video or audio) and your hourly rate for each, and when you&apos;re free. Clients book you from your profile.</p>
+      <h2 className="text-title3 font-semibold">Set up your partner profile</h2>
+      <p className="mt-1 text-body text-charcoal-60">Pick the workouts and sports you do, how you meet (in person, video or audio) and your hourly rate for each, and when you&apos;re free. Clients book you from your profile.</p>
       <Link href="/dashboard/companion" className="mt-4 inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Get started</Link>
     </div>
   );

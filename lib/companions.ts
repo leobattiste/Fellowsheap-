@@ -74,22 +74,22 @@ const toCompanion = (r: Row): CompanionDetail => {
 };
 
 /* ---------- preview (demo) data ---------- */
-const KEY = "racs:companions:v1";
+const KEY = "ragp:partners:v1";
 const wk = (from: string, to: string, days: Day[]): Availability => ({ days, hours: Object.fromEntries(days.map((d) => [d, { from, to }])), note: "" });
 const seed = (): CompanionDetail[] => {
   const base = { status: "active" as CompanionStatus, recurring: true, radiusMiles: 15, distanceMiles: null, joined: "2026-12-01T12:00:00Z", reviewList: [] as Review[] };
   const person = (id: string, name: string, username: string, college: string, major: string, languages: string[], bio: string): CompanionPerson =>
     ({ id, name, username, avatarUrl: null, bio, college, major, languages });
   return [
-    { ...base, userId: "u-nancy", person: person("u-nancy", "Nancy Jose", "nancy10", "University of Central Florida", "Nursing", ["English", "Spanish"], "Nursing student who loves long walks, farmers markets and a good café."),
+    { ...base, userId: "u-nancy", person: person("u-nancy", "Nancy Jose", "nancy10", "University of Central Florida", "Nursing", ["English", "Spanish"], "Nursing student. Squats, 5Ks and Sunday yoga."),
       rates: { in_person: 2200, video: 1800, audio: 1500 }, availability: wk("09:00", "13:00", ["sat", "sun"]), city: "Orlando", state: "FL", lat: 28.6, lng: -81.2,
-      activities: ["Coffee shop visits", "Walking", "Food festivals & markets", "Language practice", "Pet care & companionship"], rating: 4.9, reviews: 12, jobs: 31 },
-    { ...base, userId: "u-jaylen", person: person("u-jaylen", "Jaylen Brooks", "jaylen", "Valencia College", "Computer Science", ["English"], "CS student. Gamer, gym regular and the friend who fixes everyone's phone."),
+      activities: ["Leg day", "Running & jogging", "Yoga", "Accountability check-ins", "Walking"], rating: 4.9, reviews: 12, jobs: 31 },
+    { ...base, userId: "u-jaylen", person: person("u-jaylen", "Jaylen Brooks", "jaylen", "Valencia College", "Computer Science", ["English"], "CS student and gym regular. Happy to spot, plan your split or just keep you showing up."),
       rates: { in_person: 2500, video: 2000, audio: null }, availability: wk("17:00", "21:00", ["mon", "wed", "thu"]), city: "Orlando", state: "FL", lat: 28.54, lng: -81.38,
-      activities: ["Video gaming", "Gym workouts", "Smartphone & tablet assistance", "Study sessions", "Board games, card games & puzzles"], rating: 5, reviews: 8, jobs: 14 },
-    { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major. Museums, sketching in the park and trying every coffee shop in Winter Park."),
+      activities: ["Strength training", "Powerlifting", "Spotting", "Upper-body workouts", "Basketball", "First-time gym buddy"], rating: 5, reviews: 8, jobs: 14 },
+    { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major and former swimmer. Pilates, hikes and pickleball."),
       rates: { in_person: 2000, video: null, audio: null }, recurring: false, availability: wk("10:00", "16:00", ["tue", "fri", "sat"]), city: "Winter Park", state: "FL", lat: 28.6, lng: -81.35,
-      activities: ["Museums & galleries", "Arts & crafts", "Local exploration", "Coffee shop visits", "Botanical garden visits"], rating: 4.8, reviews: 5, jobs: 9 },
+      activities: ["Pilates", "Stretching & mobility", "Hiking", "Pickleball", "Swimming laps"], rating: 4.8, reviews: 5, jobs: 9 },
   ];
 };
 const loadDemo = (): CompanionDetail[] => {

@@ -25,10 +25,10 @@ function AccountSettings() {
         <Row icon={<Lock className="h-6 w-6" />} label="Change password" href="/profile/password" />
       </Group>
 
-      <Group header="Student" footer={me.student ? "Your companion profile, bookings, customers, reviews and payouts are in Dashboard." : undefined}>
+      <Group header="Student" footer={me.student ? "Your partner profile, bookings, customers, reviews and payouts are in Dashboard." : undefined}>
         <Row icon={<School className="h-6 w-6" />} label="Student verification"
           detail={me.student ? "Verified" : "Not verified"}
-          sub={me.student ? me.schoolEmail ?? undefined : "Needed to be a companion"}
+          sub={me.student ? me.schoolEmail ?? undefined : "Needed to be a partner"}
           onClick={me.student ? undefined : () => setVerify(true)} chevron={!me.student} />
         {me.student && <Row icon={<LayoutDashboard className="h-6 w-6" />} label="Dashboard" href="/dashboard" />}
       </Group>

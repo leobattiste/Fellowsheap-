@@ -17,10 +17,10 @@ export function CompanionTab({ c, mine, onBook }: { c: CompanionDetail; mine: bo
   return (
     <div className="mt-6 space-y-7 px-4">
       {mine && c.status !== "active" && (
-        <p className="rounded-[20px] border border-line p-4 text-body">Your companion profile is {c.status === "paused" ? "paused" : "a draft"}, so only you can see this. <Link href="/dashboard/companion" className="underline underline-offset-4">Edit it in Dashboard</Link>.</p>
+        <p className="rounded-[20px] border border-line p-4 text-body">Your partner profile is {c.status === "paused" ? "paused" : "a draft"}, so only you can see this. <Link href="/dashboard/companion" className="underline underline-offset-4">Edit it in Dashboard</Link>.</p>
       )}
       <section aria-label="Activities">
-        <h2 className="mb-3 text-headline">Activities</h2>
+        <h2 className="mb-3 text-headline">Workouts and sports</h2>
         <div className="space-y-4">
           {groups.map((g) => (
             <div key={g.category.slug}>
@@ -93,7 +93,7 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
 
   const submit = async () => {
     if (!signedIn) { requireAccount(); return; }
-    if (!activity) { showToast("Pick an activity"); return; }
+    if (!activity) { showToast("Pick a workout"); return; }
     if (startsAt.getTime() < Date.now() + 3600e3) { showToast("Pick a time at least an hour from now"); return; }
     if (method === "in_person" && !location.trim()) { showToast("Add a public place to meet"); return; }
     if (flagged && !understood) { showToast("Read and confirm the safety note"); return; }
@@ -110,7 +110,7 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
   return (
     <Sheet open={open} onClose={onClose} title={`Book ${c.person.name.split(" ")[0]}`} detent="large">
       <div className="space-y-5 px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
-        <label className="block"><span className="mb-2 block text-headline">Activity</span>
+        <label className="block"><span className="mb-2 block text-headline">Workout</span>
           <select value={activity} onChange={(e) => { setActivity(e.target.value); setUnderstood(false); }} className={field}>
             {groupActivities(c.activities).map((g) => <optgroup key={g.category.slug} label={g.category.name}>{g.activities.map((a) => <option key={a} value={a}>{a}</option>)}</optgroup>)}
           </select>
@@ -143,10 +143,10 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
 
         {method === "in_person" && (
           <label className="block"><span className="mb-2 block text-headline">Where to meet</span>
-            <input value={location} onChange={(e) => setLocation(e.target.value.slice(0, 200))} placeholder="A public place, like a café or park" className={field} /></label>
+            <input value={location} onChange={(e) => setLocation(e.target.value.slice(0, 200))} placeholder="Your gym, or a park or track" className={field} /></label>
         )}
         <label className="block"><span className="mb-2 block text-headline">Note</span>
-          <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={3} placeholder="Anything they should know"
+          <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={3} placeholder="Your goals, experience level, what you want to work on"
             className="w-full resize-none rounded-[20px] border border-line p-4 text-body focus:outline-none" /></label>
 
         {flagged && (

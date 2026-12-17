@@ -4,9 +4,9 @@ import { AppProvider } from "@/lib/store";
 import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
-  title: "Rent a College Student",
-  description: "Hire verified college students for everyday help, skills and companionship.",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "racs" },
+  title: "Rent a Gym Partner",
+  description: "Book a verified college student as your gym partner.",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "ragp" },
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };

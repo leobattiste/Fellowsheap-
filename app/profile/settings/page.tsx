@@ -26,7 +26,7 @@ export default function GeneralSettings() {
       )}
 
       <Group className="mt-6">
-        <button onClick={() => signOut().then(() => { showToast("Signed out"); router.push("/students"); })}
+        <button onClick={() => signOut().then(() => { showToast("Signed out"); router.push("/partners"); })}
           className="row-card flex min-h-[46px] w-full items-center gap-3 rounded-[28px] border border-line p-4 text-left text-body text-[#D92D20]">
           <LogOut className="h-6 w-6" />Sign out
         </button>
@@ -39,12 +39,12 @@ export default function GeneralSettings() {
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete account" detent="medium">
         <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
-          <p className="text-subhead text-charcoal-60">This permanently deletes your profile, companion profile, gallery and messages. Completed bookings stay with the people who were part of them. This can&apos;t be undone.</p>
+          <p className="text-subhead text-charcoal-60">This permanently deletes your profile, partner profile, gallery and messages. Completed bookings stay with the people who were part of them. This can&apos;t be undone.</p>
           <p className="mt-4 text-body">Type <b>DELETE</b> to confirm.</p>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Type DELETE to confirm"
             className="mt-2 h-[46px] w-full rounded-full border border-line px-4 text-body outline-none" />
           <Button className="mt-3 w-full !border-[#D92D20] !bg-[#D92D20]" disabled={typed !== "DELETE"}
-            onClick={async () => { if (await deleteAccount()) { setConfirmDelete(false); router.push("/students"); } }}>Delete my account</Button>
+            onClick={async () => { if (await deleteAccount()) { setConfirmDelete(false); router.push("/partners"); } }}>Delete my account</Button>
         </div>
       </Sheet>
   </>;

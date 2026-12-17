@@ -16,7 +16,7 @@ const EMPTY: CompanionInput = {
 };
 
 /**
- * Your companion profile: the activities you offer, how you meet and your hourly rate for each,
+ * Your partner profile: the activities you offer, how you meet and your hourly rate for each,
  * whether you take weekly bookings, your days and times, and where you meet in person.
  */
 export default function CompanionEditor() {
@@ -84,12 +84,12 @@ export default function CompanionEditor() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[640px] pb-10">
-      <NavBar back={back} title="Companion profile" />
+      <NavBar back={back} title="Partner profile" />
       <p className="px-4 text-subhead text-charcoal-60">
         {f.status === "active" ? "You're live. Changes show up as soon as you save." : f.status === "paused" ? "Paused. Clients can't book you right now." : "Draft. Finish the steps below to go live."}
       </p>
 
-      <Group header={`Activities${f.activities.length ? ` · ${f.activities.length}` : ""}`} footer="Pick everything you'd enjoy. Clients book one activity at a time.">
+      <Group header={`Activities${f.activities.length ? ` · ${f.activities.length}` : ""}`} footer="Pick every workout and sport you'd do with someone. Clients book one at a time.">
         <ul className={card}>
           {ACTIVITY_CATEGORIES.map((c) => {
             const n = c.activities.filter((a) => f.activities.includes(a)).length;

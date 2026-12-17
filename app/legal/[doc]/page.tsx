@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { NavBar } from "@/components/ui";
 
-// DRAFT for legal review. Rent a College Student is a marketplace; have a lawyer review before launch.
+// DRAFT for legal review. Rent a Gym Partner is a marketplace; have a lawyer review before launch.
 const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   about: {
-    title: "About Rent a College Student",
+    title: "About Rent a Gym Partner",
     body: [
-      ["What we do", "Rent a College Student (racs) is a companionship marketplace. People book verified college students for platonic activities, in person or on video or audio calls, and students earn money on their own schedule."],
-      ["Who are companions", "College students aged 18 or older who confirm a school email address. Students choose their activities from our list, how they meet, their hourly rates and their availability."],
+      ["What we do", "Rent a Gym Partner is a marketplace for gym partners. People book verified college students to train or play sports with them, in person or on video or audio calls, and students earn money on their own schedule."],
+      ["Who are partners", "College students aged 18 or older who confirm a school email address. Partners choose their workouts and sports from our list, how they meet, their hourly rates and their availability. Partners are training buddies, not personal trainers, coaches or medical professionals."],
       ["How booking works", "A client requests an activity, one time or weekly. When the student accepts, the client pays through Stripe. The money is held until the client marks the booking complete, then it's paid to the student in full. Weekly bookings charge the saved card about a day before each session."],
       ["What we check", "We confirm school emails and review reports from students and clients. Activities that can happen in a private home or carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
       ["Contact", "Questions or concerns: use Report in the app or the FAQs page."],
@@ -17,10 +17,10 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     title: "Community guidelines",
     body: [
       ["Strictly platonic", "Every booking is platonic and legal where it happens. No romantic, sexual or intimate activity. Offering, requesting or hinting at it gets the account removed."],
-      ["Non-medical, no overnights", "No medical, nursing or personal-care tasks. No overnight stays, overnight travel or camping. Meet in public places when you can. Either side can end a booking at any time if they feel unsafe."],
-      ["No regulated or dangerous work", "Nothing that needs a license you don't hold (such as driving for hire or medical care), and nothing dangerous."],
+      ["Training safely", "Train within your limits, warm up, use spotters, safety bars, collars and protective gear, and stop if anything hurts. Partners don't give medical, injury or diet advice or present themselves as certified trainers. You're responsible for your own health and for checking with a doctor before starting a new program."],
+            ["No coaching claims", "Partners don't present themselves as certified trainers, coaches, dietitians or medical professionals, and don't give medical, injury or diet advice."],
       ["No academic dishonesty", "Tutoring and study help are welcome. Doing someone's graded assignments, exams or applications is not."],
-      ["Pay in the app", "Book and pay through Rent a College Student. Payments arranged outside the app aren't protected, and asking for them breaks these rules."],
+      ["Pay in the app", "Book and pay through Rent a Gym Partner. Payments arranged outside the app aren't protected, and asking for them breaks these rules."],
       ["Respect and safety", "No harassment, discrimination, threats or pressure. Share only what's needed for the job. If anything feels wrong, leave, then report it."],
       ["Reviews", "Reviews must be honest and about the booking. Don't offer anything in exchange for a review."],
       ["Enforcement", "We may hide profiles, cancel bookings, hold payments during a review or remove accounts that break these guidelines."],
@@ -29,7 +29,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   terms: {
     title: "Terms of service",
     body: [
-      ["Agreement", "By using Rent a College Student you agree to these terms and our community guidelines. You must be 18 or older."],
+      ["Agreement", "By using Rent a Gym Partner you agree to these terms and our community guidelines. You must be 18 or older."],
       ["Our role", "We provide the marketplace. Students are independent and are not our employees or agents. Each booking is an agreement between the client and the student."],
       ["Students", "Students must confirm a school email, describe themselves and their activities accurately, set their own prices and availability, show up as agreed and follow the guidelines. Students are responsible for their own taxes."],
       ["Clients", "Clients must describe the booking accurately, keep the student safe, and pay through the app."],
@@ -45,13 +45,13 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   privacy: {
     title: "Privacy policy",
     body: [
-      ["What we collect", "Your account details, school email, profile, companion profile, bookings, messages, reviews and reports, plus basic device and usage information."],
+      ["What we collect", "Your account details, school email, profile, partner profile, bookings, messages, reviews and reports, plus basic device and usage information."],
       ["What others see", "Your name, username, photo, bio, activities, rates and reviews are public. Your school details, links and gallery are public too, unless you make your profile private in Privacy; then only people you've messaged or booked with see them. Booking details are shared only with the other person on the booking. Your school email is never shown."],
       ["Payments", "Stripe processes payments and payouts. We never see full card or bank numbers."],
       ["How we use it", "To run the marketplace, verify students, process bookings and payments, keep people safe, send notifications you've chosen and improve the service. We don't sell your information."],
       ["Who we share it with", "Service providers that help us run the app (hosting, email, payments, error tracking), and authorities when the law requires it or someone's safety is at risk."],
       ["Your choices", "You can edit your profile, change notification settings, block people and delete your account in Settings."],
-      ["Age", "Rent a College Student is for people 18 and older. We don't knowingly collect information from anyone younger."],
+      ["Age", "Rent a Gym Partner is for people 18 and older. We don't knowingly collect information from anyone younger."],
       ["Changes", "If we make significant changes, we'll tell you in the app or by email before they take effect."],
     ],
   },
@@ -59,7 +59,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     title: "Safety tips",
     body: [
       ["Before a booking", "Read the student's profile and reviews. Agree on the details in Messages, so there's a record."],
-      ["Meeting in person", "For companionship, meet in a public place. Tell a friend where you'll be. Students can bring a friend for jobs at someone's home."],
+      ["Meeting in person", "Meet at a gym, park or other public place. Gym fees, guest passes and day passes are each person's own. Tell a friend where you'll be."],
       ["During the job", "Anyone can leave if they feel unsafe. In an emergency, call 911 first."],
       ["Money", "Only pay through the app. Never send money by Zelle, Venmo, Cash App or gift cards for a booking."],
       ["After", "If something went wrong, don't mark the booking complete. Report it, and we'll review it."],

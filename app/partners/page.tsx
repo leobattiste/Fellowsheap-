@@ -19,7 +19,7 @@ const NONE: Filters = { place: null, miles: 25, category: "", sub: "", method: "
 const dayOf = (offset: number) => DAYS[(new Date(Date.now() + offset * 864e5).getDay() + 6) % 7];
 const norm = (x: string) => x.toLowerCase().trim();
 
-/** How well a companion matches the search words: name first, then activities, then bio, then school. */
+/** How well a partner matches the search words: name first, then activities, then bio, then school. */
 function scoreOf(c: Companion, words: string[]): number {
   if (!words.length) return 0;
   const fields: [string, number][] = [
@@ -97,13 +97,13 @@ function Students() {
 
   return (
     <div className="min-w-0 overflow-x-clip pb-10">
-      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Students</h1></div>
-      <p className="px-4 text-body text-charcoal-60">Book a college student for coffee, outings, workouts, study sessions and good company.</p>
+      <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Partners</h1></div>
+      <p className="px-4 text-body text-charcoal-60">Find a gym partner for lifting, cardio, classes and sports.</p>
 
       <div className="mt-4 flex gap-2 px-4">
         <label className="flex h-[46px] min-w-0 flex-1 items-center gap-2 rounded-full border border-line px-4">
           <Search className="h-5 w-5 shrink-0 text-charcoal-60" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search students or activities" aria-label="Search students"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search partners or workouts" aria-label="Search partners"
             className="min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/40 focus:outline-none" />
         </label>
         <button type="button" onClick={() => setCatOpen(true)} aria-label={`Categories${catLabel ? `: ${catLabel}` : ""}`} className={iconBtn}>
@@ -135,13 +135,13 @@ function Students() {
         <div className="mt-6 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-[114px] animate-pulse rounded-[20px] bg-cream-200" />)}</div>
       ) : results.length === 0 ? (
         <div className="mt-8 px-4">
-          <h2 className="text-title3 font-semibold">{all?.length ? "No matches" : "No students yet"}</h2>
-          <p className="mt-1 max-w-[520px] text-body text-charcoal-60">{all?.length ? "Try a different search or fewer filters." : "Students are setting up their profiles. Check back soon."}</p>
+          <h2 className="text-title3 font-semibold">{all?.length ? "No matches" : "No partners yet"}</h2>
+          <p className="mt-1 max-w-[520px] text-body text-charcoal-60">{all?.length ? "Try a different search or fewer filters." : "Partners are setting up their profiles. Check back soon."}</p>
           {all?.length ? <Button variant="tinted" className="mt-4 w-fit" onClick={() => { setQ(""); setF(NONE); }}>Clear search and filters</Button> : null}
         </div>
       ) : (
         <>
-          {searching ? <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "student" : "students"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p> : <div className="mt-5" />}
+          {searching ? <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "partner" : "partners"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p> : <div className="mt-5" />}
           <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((c) => <StudentCard key={c.userId} c={c} />)}</div>
         </>
       )}

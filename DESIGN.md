@@ -331,3 +331,9 @@ Profile detail subheadings such as Major, Degree, Location, Interests and link l
 - Weekly series: the first session is paid by Checkout and saves the card; a daily job (`/api/cron/series`, Vercel Cron, needs CRON_SECRET) creates the next week's sessions and charges the saved card about a day before. A failed charge notifies the client to pay by hand. Either side can "Stop weekly".
 - Interests (up to 25) are picked from the same activity catalog; languages (up to 10) from a fixed list. Both in Edit profile as expandable chip pickers.
 - Dashboard tabs: Bookings, Companion (summary, Edit, Pause/Go live, View profile), Customers, Reviews, Profile.
+
+## Rent a Gym Partner (Dec 17)
+- The platform is now Rent a Gym Partner (wordmark "ragp"): book a verified college student as a gym partner. Partners are training buddies, not personal trainers; they give no medical, injury or diet advice.
+- Catalog: 5 categories, 31 workouts and sports (Cardio & Endurance, Classes & Mobility, Gym Training, Motivation & Accountability, Sports & Outdoors). Flagged with an injury safety note: Olympic lifting, Powerlifting, Spotting, Boxing & kickboxing, Climbing & bouldering, Swimming laps.
+- The directory is /partners (heading "Partners"; /students redirects). Profile tab "Training" (section "Workouts and sports"); booking sheet asks for a Workout, and Where to meet suggests "Your gym, or a park or track". Dashboard tab "Partner"; editor title "Partner profile".
+- Landing hero photos are still the old campus images; swap for gym photos.

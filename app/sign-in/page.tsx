@@ -69,7 +69,7 @@ function SignIn() {
       const { data } = await sb.from("profiles").select("username, display_name").eq("id", userId).maybeSingle();
       if (!data?.username || !data.display_name) return router.replace("/profile/account?setup=1");
     }
-    router.replace("/students");
+    router.replace("/partners");
   };
 
   const submit = async () => {
@@ -98,7 +98,7 @@ function SignIn() {
           const b = await r.json().catch(() => ({}));
           showToast(b.error ?? "We couldn't send your school code. You can verify later in Settings.");
         }
-        showToast("Welcome to Rent a College Student");
+        showToast("Welcome to Rent a Gym Partner");
         return routeAfter(res.data.user?.id, true);
       }
       const res = await sb.auth.signInWithPassword({ email: e, password });

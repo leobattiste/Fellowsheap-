@@ -17,14 +17,15 @@ const nextConfig = {
       // Services, payouts and profile editing moved out of Settings
       { source: "/profile/services/edit", destination: "/dashboard/companion", permanent: true },
       { source: "/dashboard/services/edit", destination: "/dashboard/companion", permanent: true },
-      { source: "/service/:id*", destination: "/students", permanent: false },
+      { source: "/service/:id*", destination: "/partners", permanent: false },
       { source: "/profile/services", destination: "/dashboard?tab=companion", permanent: true },
       { source: "/profile/payouts", destination: "/dashboard/payouts", permanent: true },
       { source: "/donations", destination: "/bookings", permanent: false },
-      { source: "/saved", destination: "/students", permanent: false },
-      { source: "/discover", destination: "/students", permanent: false },
-      { source: "/explore", destination: "/students", permanent: true },
-      { source: "/campaign/:id*", destination: "/students", permanent: false },
+      { source: "/saved", destination: "/partners", permanent: false },
+      { source: "/discover", destination: "/partners", permanent: false },
+      { source: "/explore", destination: "/partners", permanent: true },
+      { source: "/students", destination: "/partners", permanent: true },
+      { source: "/campaign/:id*", destination: "/partners", permanent: false },
       // Profiles live at /@username
       { source: "/u/:username", destination: "/@:username", permanent: true },
     ];

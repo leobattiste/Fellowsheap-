@@ -1,6 +1,6 @@
 # Fellowsheap
 
-Rent a College Student (racs) is a marketplace where verified college students list services and clients book and pay them in the app. Payments run through Stripe Connect; students keep the full booking amount.
+Rent a Gym Partner (racs) is a marketplace where verified college students list services and clients book and pay them in the app. Payments run through Stripe Connect; students keep the full booking amount.
 
 ## Local development
 

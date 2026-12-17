@@ -42,9 +42,9 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
       ) : shown.length === 0 ? (
         <div className="mt-6 px-4">
           <h2 className="text-title3 font-semibold">{tab === "upcoming" ? "No upcoming bookings" : "No past bookings"}</h2>
-          <p className="mt-1 max-w-[520px] text-body text-charcoal-60">{tab === "past" ? "Completed and cancelled bookings show up here." : side === "client" ? "Find a student for what you need and book them here." : "When clients book you, the requests show up here."}</p>
+          <p className="mt-1 max-w-[520px] text-body text-charcoal-60">{tab === "past" ? "Completed and cancelled bookings show up here." : side === "client" ? "Find a gym partner and book them here." : "When clients book you, the requests show up here."}</p>
           {tab === "upcoming" && side === "client" && <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/students" className="inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Find students</Link>
+            <Link href="/partners" className="inline-flex h-[46px] items-center rounded-full bg-forest px-5 text-body text-cream">Find a partner</Link>
           </div>}
         </div>
       ) : (

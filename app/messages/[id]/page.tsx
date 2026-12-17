@@ -35,7 +35,7 @@ function Chat({ id }: { id: string }) {
   const toId = search.get("to");
   const toName = search.get("name");
   const thread = id === "new" ? threads.find((t) => t.peer.id === toId) : threads.find((t) => t.id === id);
-  const peer: Person | undefined = thread?.peer ?? (toId ? { id: toId, name: toName || "racs member", username: null, avatarUrl: null, verified: false } : undefined);
+  const peer: Person | undefined = thread?.peer ?? (toId ? { id: toId, name: toName || "Member", username: null, avatarUrl: null, verified: false } : undefined);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [sheet, setSheet] = useState<null | "menu" | "report">(null);

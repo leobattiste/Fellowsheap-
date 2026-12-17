@@ -5,25 +5,27 @@ import clsx from "clsx";
 import { Search, X, SlidersHorizontal, ChevronDown } from "@/components/hi";
 import { Button } from "@/components/ui";
 
-type Topic = "Getting started" | "Being a companion" | "Booking" | "Payments" | "Safety" | "Account";
-const TOPICS: Topic[] = ["Getting started", "Being a companion", "Booking", "Payments", "Safety", "Account"];
+type Topic = "Getting started" | "Being a partner" | "Booking" | "Payments" | "Safety" | "Account";
+const TOPICS: Topic[] = ["Getting started", "Being a partner", "Booking", "Payments", "Safety", "Account"];
 
 const FAQS: { topic: Topic; q: string; a: string }[] = [
-  { topic: "Getting started", q: "What is Rent a College Student?", a: "A companionship marketplace. Book a verified college student to grab coffee, explore the city, study, work out, play games or just talk, in person or on a video or audio call. Students earn money on their own schedule." },
-  { topic: "Getting started", q: "Do I need an account?", a: "You can browse students without one. You need an account to book, message or become a companion." },
+  { topic: "Getting started", q: "What is Rent a Gym Partner?", a: "A marketplace for gym partners. Book a verified college student to lift, run, take a class or play a sport with you, in person or on a video call. Students earn money on their own schedule." },
+  { topic: "Getting started", q: "Do I need an account?", a: "You can browse students without one. You need an account to book, message or become a partner." },
   { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Students verify a school email in Settings to become companions, and can also book other students." },
-  { topic: "Being a companion", q: "Who can be a companion?", a: "College students aged 18 or older who verify a school email address." },
-  { topic: "Being a companion", q: "How do I set up my companion profile?", a: "Open Dashboard, then Companion. Pick the activities you'd enjoy, choose how you meet (in person, video call, audio call) and your hourly rate for each, set your days and times, and go live." },
-  { topic: "Being a companion", q: "Can I add my own activity?", a: "Not yet. Activities come from a fixed list of 74 across 12 categories, so clients know what to expect. Tell us what's missing." },
-  { topic: "Being a companion", q: "What isn't allowed?", a: "Anything romantic, sexual or illegal, medical or personal-care tasks, overnight stays or travel, camping, and academic dishonesty such as doing someone's graded work." },
-  { topic: "Booking", q: "How do I book a student?", a: "Open a student's profile and tap Book. Pick an activity, how to meet, a date and time, and one time or every week. You'll pay once the student accepts." },
+  { topic: "Being a partner", q: "Who can be a partner?", a: "College students aged 18 or older who verify a school email address." },
+  { topic: "Being a partner", q: "How do I set up my partner profile?", a: "Open Dashboard, then Partner. Pick the workouts and sports you do, how you meet (in person, video call, audio call) and your hourly rate for each, set your days and times, and go live." },
+  { topic: "Being a partner", q: "Can I add my own activity?", a: "Not yet. Activities come from a fixed list of 31 workouts and sports across 5 categories, so clients know what to expect. Tell us what's missing." },
+  { topic: "Being a partner", q: "Do I need to be a certified trainer?", a: "No. Partners train alongside clients; they aren't personal trainers. Don't write programs as a coach, give medical, injury or diet advice, or promise results." },
+  { topic: "Being a partner", q: "What isn't allowed?", a: "Anything romantic, sexual or illegal, coaching or medical advice presented as professional, and meeting anywhere other than a gym, park or other public place." },
+  { topic: "Booking", q: "How do I book a student?", a: "Open a partner's profile and tap Book. Pick a workout, how to meet, a date and time, and one time or every week. You'll pay once the student accepts." },
   { topic: "Booking", q: "Can I cancel?", a: "Yes, before it starts, from Bookings. If you've already paid, you're refunded. Weekly bookings can be stopped anytime; unpaid upcoming sessions are cancelled." },
   { topic: "Booking", q: "How do reviews work?", a: "After you mark a booking complete, you can leave a 1 to 5 star review. Reviews show on the student's profile." },
   { topic: "Payments", q: "When do I pay?", a: "When the student accepts your request. The money is held until you mark the booking complete." },
   { topic: "Payments", q: "How do weekly bookings work?", a: "You pay the first session when the student accepts. Your card is saved for that series and charged about a day before each next session. If a charge fails, you'll get a notice to pay by hand. Either of you can stop the series anytime." },
   { topic: "Payments", q: "How do students get paid?", a: "Set up payouts in Dashboard. When the client marks a booking complete, the full booking amount goes to your Stripe account and then your bank." },
   { topic: "Payments", q: "What are the fees?", a: "There are no booking fees. Clients pay the listed price and students keep all of it. Students pay a one-time application fee when they apply to be companions." },
-  { topic: "Safety", q: "Is companionship really platonic?", a: "Yes. Everything on racs is strictly platonic and non-medical. Anything romantic or sexual breaks our rules and gets the account removed." },
+  { topic: "Safety", q: "How do I stay safe lifting with someone new?", a: "Meet at a public gym, warm up, agree on spotting signals before heavy sets, use safety bars and collars, and stop if anything hurts. Riskier activities like powerlifting, spotting, boxing, climbing and swimming show a safety note before booking." },
+  { topic: "Safety", q: "Is it really platonic?", a: "Yes. Everything on Rent a Gym Partner is strictly platonic. Anything romantic or sexual breaks our rules and gets the account removed." },
   { topic: "Safety", q: "How do I report something?", a: "Use Report on any profile or conversation. If a booking went wrong, report it before marking it complete." },
   { topic: "Safety", q: "Someone asked me to pay outside the app", a: "Don't. Payments outside the app aren't protected. Report the message and we'll look into it." },
   { topic: "Account", q: "How do I delete my account?", a: "Go to Settings and choose Delete account." },
