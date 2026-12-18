@@ -376,4 +376,4 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - Posts (Dec 18): no photo count badge; round prev/next arrows (32px, white icon on black/35, same as the indicator capsule) on multi-photo posts; pill indicator at the bottom of the photo (active dot stretches to a bar) on a dark translucent capsule. Header shows name, then "@username · time". Caption has no name in front. /posts has a one-line description under the title.
 - Menu: no sign-in row (it is in the header); the last separator shows only when signed in.
 - Partners filter category tiles show the name only (76px tall).
-- Name is now "fitttt" (Dec 18). Loading states are skeletons (pulsing bg-cream-200 blocks), never "Loading…" text. Partner card meta line ("$22/hr · Orlando, FL") is text-footnote charcoal-60, like "@username · time" on posts. Landing features: Partners, Posts, Messages.
+- Name is now "fitttt" (Dec 18). Loading states are skeletons (pulsing bg-cream-200 blocks), never "Loading…" text. Partner card meta line ("$22/hr · Orlando, FL") is 12px charcoal-60, same as "@username · time" on posts. Landing features: Partners, Posts, Messages.

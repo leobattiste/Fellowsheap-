@@ -63,7 +63,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
           <Avatar person={p.author} size={36} />
           <span className="min-w-0">
             <span className="block truncate text-subhead font-semibold">{p.author.name}</span>
-            <span className="block truncate text-footnote text-charcoal-60">{p.author.username ? `@${p.author.username} · ` : ""}{ago(p.createdAt)}</span>
+            <span className="block truncate text-[12px] leading-4 text-charcoal-60">{p.author.username ? `@${p.author.username} · ` : ""}{ago(p.createdAt)}</span>
           </span>
         </Link>
         {mine && (
