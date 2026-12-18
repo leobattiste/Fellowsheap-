@@ -4,11 +4,13 @@ import Stripe from "stripe";
 import { createHash, randomBytes } from "node:crypto";
 
 /*
- * Server helpers for API routes. The Supabase client uses the public key; privileged
- * database functions additionally require SERVER_SECRET, which only this server knows.
+ * Server helpers for API routes. The Supabase client uses the server-only secret key
+ * (SUPABASE_SERVICE_ROLE_KEY) when set, so privileged database functions can be closed
+ * to the public roles; it falls back to the public key until that variable exists.
+ * Privileged functions additionally require SERVER_SECRET.
  */
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const anon = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 export const SECRET = process.env.SERVER_SECRET ?? "";
 
 export function db() {
