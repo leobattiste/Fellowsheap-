@@ -1,5 +1,5 @@
 /**
- * fittt catalog: 12 categories and their activities, all predefined (no custom ones).
+ * fittte catalog: 12 categories and their activities, all predefined (no custom ones).
  * Partners pick activities from up to 3 categories; everyone picks favorite activities from the same list.
  * Partners exercise alongside you. They aren't trainers, coaches or caregivers and give no instruction, rehab or medical advice.
  */

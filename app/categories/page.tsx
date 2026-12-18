@@ -7,7 +7,7 @@ import {
 import { NavBar } from "@/components/ui";
 import { ACTIVITY_CATEGORIES } from "@/lib/companions-catalog";
 
-export const metadata = { title: "Categories | fittt", description: "Every kind of workout you can book a fitness partner for, from adaptive training to strength." };
+export const metadata = { title: "Categories | fittte", description: "Every kind of workout you can book a fitness partner for, from adaptive training to strength." };
 
 const INFO: Record<string, { icon: IconSvgElement; text: string }> = {
   adaptive: { icon: WheelchairIcon, text: "Seated, wheelchair and low-impact workouts with a patient, supportive partner." },

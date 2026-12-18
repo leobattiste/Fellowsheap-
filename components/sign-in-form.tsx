@@ -103,7 +103,7 @@ function SignIn({ nextOverride, modeOverride }: { nextOverride?: string; modeOve
           const b = await r.json().catch(() => ({}));
           showToast(b.error ?? "We couldn't send your school code. You can verify later in Settings.");
         }
-        showToast("Welcome to fittt");
+        showToast("Welcome to fittte");
         return routeAfter(res.data.user?.id, true);
       }
       const res = await sb.auth.signInWithPassword({ email: e, password });

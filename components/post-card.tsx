@@ -38,7 +38,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
   const share = async () => {
     const url = `${location.origin}${href}`;
     try {
-      if (navigator.share) await navigator.share({ title: `${p.author.name} on fittt`, url });
+      if (navigator.share) await navigator.share({ title: `${p.author.name} on fittte`, url });
       else { await navigator.clipboard.writeText(url); showToast("Link copied"); }
     } catch { /* share sheet closed */ }
   };

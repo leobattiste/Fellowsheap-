@@ -9,7 +9,7 @@ type Topic = "Getting started" | "Being a partner" | "Booking" | "Payments" | "S
 const TOPICS: Topic[] = ["Getting started", "Being a partner", "Booking", "Payments", "Safety", "Account"];
 
 const FAQS: { topic: Topic; q: string; a: string }[] = [
-  { topic: "Getting started", q: "What is fittt?", a: "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, always in person. Partners earn money on their own schedule." },
+  { topic: "Getting started", q: "What is fittte?", a: "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, always in person. Partners earn money on their own schedule." },
   { topic: "Getting started", q: "Do I need an account?", a: "You can browse students without one. You need an account to book, message or become a partner." },
   { topic: "Getting started", q: "Is there a separate account for students and clients?", a: "No. Everyone signs up the same way. Anyone can become a partner from Become a partner in the menu, and partners can book other partners too." },
   { topic: "Being a partner", q: "Who can be a partner?", a: "Anyone 18 or older who passes an ID check (government ID plus a selfie, run by Stripe) and pays a one-time $49 fee." },
@@ -25,7 +25,7 @@ const FAQS: { topic: Topic; q: string; a: string }[] = [
   { topic: "Payments", q: "How do students get paid?", a: "Set up payouts in Dashboard. When the client marks a booking complete, the full booking amount goes to your Stripe account and then your bank." },
   { topic: "Payments", q: "What are the fees?", a: "There are no booking fees. Clients pay the listed price and students keep all of it. Students pay a one-time application fee when they apply to be companions." },
   { topic: "Safety", q: "How do I stay safe lifting with someone new?", a: "Meet at a public gym, warm up, agree on spotting signals before heavy sets, use safety bars and collars, and stop if anything hurts. Riskier activities like powerlifting, spotting, boxing, climbing and swimming show a safety note before booking." },
-  { topic: "Safety", q: "Is it really platonic?", a: "Yes. Everything on fittt is strictly platonic. Anything romantic or sexual breaks our rules and gets the account removed." },
+  { topic: "Safety", q: "Is it really platonic?", a: "Yes. Everything on fittte is strictly platonic. Anything romantic or sexual breaks our rules and gets the account removed." },
   { topic: "Safety", q: "How do I report something?", a: "Use Report on any profile or conversation. If a booking went wrong, report it before marking it complete." },
   { topic: "Safety", q: "Someone asked me to pay outside the app", a: "Don't. Payments outside the app aren't protected. Report the message and we'll look into it." },
   { topic: "Account", q: "How do I delete my account?", a: "Go to Settings and choose Delete account." },

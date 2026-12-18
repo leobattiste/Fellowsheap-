@@ -23,7 +23,7 @@ const toPost = (r: Row): PostDetail => ({
 
 /* ---------- preview (demo) data, kept in this browser ---------- */
 interface Demo { posts: PostDetail[] }
-const KEY = "fittt:posts:v1";
+const KEY = "fittte:posts:v1";
 const px = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1080`;
 const seed = (): Demo => {
   const nancy = { id: "u-nancy", name: "Nancy Jose", username: "nancy10", avatarUrl: null, verified: true };
