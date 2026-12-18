@@ -1,6 +1,6 @@
 alter table public.bookings add column settlement text check (settlement in ('completed','refunded'));
 alter table public.reports add column session_id uuid references public.bookings on delete set null;
-create unique index booking_report_per_party on public.reports(session_id, reporter_id) where session_id is not null;
+create unique index booking_report_per_party on public.reports(session_id, reporter_id, reason) where session_id is not null;
 
 create function public.report_session(p_booking uuid, p_details text) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -15,7 +15,7 @@ end $$;
 
 alter function public.my_bookings() rename to my_bookings_base;
 create function public.my_bookings() returns jsonb language sql stable security definer set search_path='' as $$
- select coalesce(jsonb_agg(item || jsonb_build_object('report_status',(select r.status from public.reports r where r.session_id=(item->>'id')::uuid and r.reporter_id=auth.uid())) order by ord),'[]')
+ select coalesce(jsonb_agg(item || jsonb_build_object('report_status',(select r.status from public.reports r where r.session_id=(item->>'id')::uuid and r.reporter_id=auth.uid() order by (r.reason='Booking support') desc limit 1)) order by ord),'[]')
  from jsonb_array_elements(public.my_bookings_base()) with ordinality as rows(item,ord)
 $$;
 
