@@ -16,4 +16,4 @@ export const safeHref = (url: string | undefined) => {
 };
 
 /** Usernames that would clash with app pages (/username/category/service). Kept in sync with profiles_username_not_reserved. */
-export const RESERVED_USERNAMES = new Set(["admin", "api", "bookings", "explore", "help", "legal", "messages", "notifications", "profile", "reset-password", "sentry-tunnel", "service", "sign-in", "students", "partners", "posts", "feed", "p", "u", "welcome", "settings", "about", "s", "search", "dashboard"]);
+export const RESERVED_USERNAMES = new Set(["admin", "api", "bookings", "explore", "help", "legal", "messages", "notifications", "profile", "reset-password", "sentry-tunnel", "service", "sign-in", "students", "partners", "categories", "posts", "feed", "p", "u", "welcome", "settings", "about", "s", "search", "dashboard"]);

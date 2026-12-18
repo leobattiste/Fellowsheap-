@@ -360,3 +360,9 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - Post card is a bordered 20px-radius card with 12px padding; photos inside have 14px corners.
 - Partners: no category button. The filter sheet opens with "Category": a horizontal row of 132×92 tiles (selected = dark fill), then the chosen category's activities as a bordered checklist ("All <category>" first, check marks on the right, multi-select).
 - Partner cards list main categories only. Partners can pick activities from up to 3 categories (other categories dim once 3 are used).
+
+## Menu, Categories, profiles (Dec 17, late)
+- Menu: Partners, Categories, Posts | Bookings, Messages | Dashboard, Settings | About (chevron; opens its own sheet: About us, Contact us, Help Center, Legal, Trust & safety) | separator | Sign in / Sign out.
+- /categories: A–Z bordered list; each row = 48px round outlined icon, bold name, one-line description, "N activities · Find partners", chevron; links to /partners?c=slug.
+- Profiles: Posts tab uses the same post cards as /posts. Follow/Unfollow moved into the ··· sheet; profile buttons are Book, Message, ···.
+- Edit profile: no School section. About you = City, State, Fitness goals, Favorite activities, Languages. Links = Instagram, Strava, Website.

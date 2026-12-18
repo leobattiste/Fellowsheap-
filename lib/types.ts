@@ -26,7 +26,8 @@ export interface Person {
 
 export type Degree = "associate" | "bachelor" | "master" | "doctorate";
 export type AcademicYear = "freshman" | "sophomore" | "junior" | "senior" | "graduate";
-export interface SocialLinks { linkedin?: string; website?: string; portfolio?: string }
+/** Profile links. linkedin and portfolio are legacy keys and are no longer shown. */
+export interface SocialLinks { instagram?: string; strava?: string; website?: string; linkedin?: string; portfolio?: string }
 /** Profile details a person fills in on Edit profile (all optional). */
 export interface ProfileDetails {
   major: string | null;

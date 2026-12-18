@@ -68,6 +68,8 @@ import {
   DiscoverCircleIcon,
   UserCircle02Icon,
   UserMultiple02Icon,
+  UserAdd01Icon,
+  Layers01Icon,
   CreditCardIcon,
   DashboardSpeed01Icon,
   DashboardSquare01Icon,
@@ -248,3 +250,5 @@ export const Comment = mk(Comment01Icon);
 export const Send = mk(SentIcon);
 export const UserMultiple = mk(UserMultiple02Icon);
 export const Images = mk(ImagesIcon);
+export const UserAdd = mk(UserAdd01Icon);
+export const Layers = mk(Layers01Icon);

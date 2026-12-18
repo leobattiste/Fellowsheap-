@@ -56,15 +56,28 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     ],
   },
   safety: {
-    title: "Safety tips",
+    title: "Trust & safety",
     body: [
-      ["Before a booking", "Read the student's profile and reviews. Agree on the details in Messages, so there's a record."],
-      ["Meeting in person", "Meet at a gym, park or other public place. Gym fees, guest passes and day passes are each person's own. Tell a friend where you'll be."],
-      ["During the job", "Anyone can leave if they feel unsafe. In an emergency, call 911 first."],
+      ["Every partner is ID-verified", "Before a partner profile goes live, the partner passes an ID check run by Stripe: a government ID and a live selfie that must match. Partners must be 18 or older."],
+      ["Partners aren't trainers", "Partners exercise with you. They don't coach, give instruction, do rehab or give medical or diet advice. Check with a doctor before starting something new, and go at your own pace."],
+      ["Before a booking", "Read the partner's profile and reviews. Agree on the details in Messages, so there's a record."],
+      ["Meeting in person", "Every session is in person. Meet at a gym, studio, park or other public place, and tell a friend where you'll be. Gym, class, court and rental fees are each person's own."],
+      ["During the session", "Warm up, use protective gear and life jackets where needed, and stop if anything hurts. Anyone can leave if they feel unsafe. In an emergency, call 911 first."],
+      ["Strictly platonic", "fittted is for exercising together. Romantic or sexual requests, and anything that makes someone uncomfortable, break the community guidelines and can get an account removed."],
       ["Money", "Only pay through the app. Never send money by Zelle, Venmo, Cash App or gift cards for a booking."],
-      ["After", "If something went wrong, don't mark the booking complete. Report it, and we'll review it."],
+      ["Reporting", "Report a profile, post or booking from its ··· menu. Blocking someone hides you from each other everywhere. If a session went wrong, don't mark it complete; report it and we'll review it."],
     ],
   },
+  contact: {
+    title: "Contact us",
+    body: [
+      ["Email", "Write to support@fellowsheap.com. We usually reply within 1–2 business days."],
+      ["Something unsafe", "If you're in danger, call 911 first. Then report the person or booking in the app from its ··· menu, so we can review it quickly."],
+      ["Bookings and payments", "Include the booking date and the other person's username. Never share your card number or password, by email or anywhere else."],
+      ["Partners", "Questions about the ID check, the $49 fee or payouts? Email us from the address on your account."],
+    ],
+  },
+
 };
 
 export default async function Legal({ params }: { params: Promise<{ doc: string }> }) {

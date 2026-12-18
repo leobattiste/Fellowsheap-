@@ -14,7 +14,7 @@ export default function GeneralSettings() {
       <Group header="Help and legal">
         <Row icon={<LifeBuoy className="h-6 w-6" />} label="FAQs and help" href="/help" />
         <Row icon={<Users className="h-6 w-6" />} label="Community guidelines" href="/legal/guidelines" />
-        <Row icon={<LifeBuoy className="h-6 w-6" />} label="Safety tips" href="/legal/safety" />
+        <Row icon={<LifeBuoy className="h-6 w-6" />} label="Trust &amp; safety" href="/legal/safety" />
         <Row icon={<ScrollText className="h-6 w-6" />} label="Terms of service" href="/legal/terms" />
         <Row icon={<FileText className="h-6 w-6" />} label="Privacy policy" href="/legal/privacy" />
       </Group>

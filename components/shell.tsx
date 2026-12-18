@@ -3,23 +3,31 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays, UserMultiple, Images } from "@/components/hi";
+import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, Info, ChevronRight, CalendarDays, UserMultiple, Images, Layers } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
   { href: "/partners", label: "Partners", Icon: UserMultiple },
+  { href: "/categories", label: "Categories", Icon: Layers },
   { href: "/posts", label: "Posts", Icon: Images },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/profile", label: "Settings", Icon: Settings2 },
-  { href: "/legal/about", label: "About", Icon: Info },
-  { href: "/help", label: "FAQs", Icon: LifeBuoy },
+];
+
+/** "About" opens its own sheet with these. */
+const ABOUT_LINKS = [
+  { href: "/legal/about", label: "About us" },
+  { href: "/legal/contact", label: "Contact us" },
+  { href: "/help", label: "Help Center" },
+  { href: "/legal", label: "Legal" },
+  { href: "/legal/safety", label: "Trust & safety" },
 ];
 
 
-const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "posts", "feed", "p", "u", "welcome"]);
+const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "categories", "posts", "feed", "p", "u", "welcome"]);
 /** /username/category/service-name */
 const isServicePath = (path: string) => { const seg = path.split("/").filter(Boolean); return seg.length === 3 && !APP_ROOTS.has(seg[0]); };
 
@@ -60,7 +68,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // Dashboard is for verified students: services, bookings of them, customers, reviews, profile.
   const seller = signedIn && me.student;
   const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).map((t) => t.href === "/dashboard" && !seller ? { ...t, label: "Become a partner" } : t);
-  const sepAfter = signedIn ? ["/messages", "/profile"] : ["/partners"];
+  const sepAfter = signedIn ? ["/posts", "/messages", "/profile"] : ["/posts"];
+  const [about, setAbout] = useState(false);
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -78,7 +87,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="text-[20px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>fittted</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
-              {[{ href: "/partners", label: "Partners" }, { href: "/posts", label: "Posts" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
+              {[{ href: "/partners", label: "Partners" }, { href: "/categories", label: "Categories" }, { href: "/posts", label: "Posts" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}
@@ -142,6 +151,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </div>
             );
           })}
+          <button type="button" onClick={() => { setMenu(false); setAbout(true); }}
+            className={clsx("flex min-h-[52px] w-full items-center gap-3 px-4 py-4 text-left", ABOUT_LINKS.some((l) => path === l.href || path.startsWith(l.href + "/")) ? "text-forest" : "text-charcoal/60")}>
+            <Info className="h-6 w-6" />
+            <span className="flex-1 text-body font-normal">About</span>
+            <ChevronRight className="h-5 w-5 text-charcoal-30" />
+          </button>
+          <div className="mx-4 h-px bg-line" />
           {!signedIn && (
             <Link href="/sign-in" onClick={() => setMenu(false)} className="flex min-h-[52px] items-center gap-3 px-4 py-4 text-forest">
               <UserCircle className="h-6 w-6" />
@@ -155,6 +171,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <span className="flex-1 text-body font-normal">Sign out</span>
             </button>
           )}
+        </nav>
+      </Sheet>
+      <Sheet open={about} onClose={() => setAbout(false)} title="About" detent="auto" desktopMenu>
+        <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-1" aria-label="About">
+          {ABOUT_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} onClick={() => setAbout(false)}
+              className={clsx("flex min-h-[52px] items-center gap-3 px-4 py-4", path === l.href ? "text-forest" : "text-charcoal/60")}>
+              <span className="flex-1 text-body">{l.label}</span>
+              <ChevronRight className="h-5 w-5 text-charcoal-30" />
+            </Link>
+          ))}
         </nav>
       </Sheet>
     </div>

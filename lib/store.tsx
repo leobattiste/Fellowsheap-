@@ -25,7 +25,7 @@ const toDetails = (r: Row): ProfileDetails => ({
 /** Keeps only http(s) links, adding https:// when missing. */
 export function cleanLinks(l: SocialLinks): SocialLinks {
   const out: SocialLinks = {};
-  for (const k of ["linkedin", "website", "portfolio"] as const) {
+  for (const k of ["instagram", "strava", "website", "linkedin", "portfolio"] as const) {
     let v = (l[k] ?? "").trim();
     if (!v) continue;
     if (!/^https?:\/\//i.test(v)) v = "https://" + v;

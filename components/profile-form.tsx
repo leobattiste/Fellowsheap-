@@ -5,7 +5,7 @@ import { Camera, ChevronDown } from "@/components/hi";
 import { ACTIVITY_CATEGORIES, LANGUAGES } from "@/lib/companions-catalog";
 import clsx from "clsx";
 import type { ProfileDetails, Degree, AcademicYear } from "@/lib/types";
-import { DEGREES, YEARS, RESERVED_USERNAMES } from "@/lib/profile-fields";
+import { RESERVED_USERNAMES } from "@/lib/profile-fields";
 import { Field, Select } from "@/components/fields";
 import { useApp, cleanLinks } from "@/lib/store";
 import { Group, Avatar, Button } from "@/components/ui";
@@ -81,33 +81,24 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
           <button onClick={() => router.replace(isStudent ? "/dashboard?tab=companion" : "/partners")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
         </div>
       ) : (<>
-      <Group header="School">
-        <Field label="College" value={college} onChange={(v) => setCollege(v.slice(0, 100))} placeholder="University of Central Florida" />
-        <Field label="Major" value={det.major ?? ""} onChange={(v) => upd({ major: v.slice(0, 80) })} placeholder="Nursing" />
-        <Select label="Degree" value={det.degree ?? ""} onChange={(v) => upd({ degree: (v || null) as Degree | null })} options={DEGREES} />
-        <Select label="Year" value={det.academicYear ?? ""} onChange={(v) => upd({ academicYear: (v || null) as AcademicYear | null })} options={YEARS} />
-        <Select label="Graduating" value={det.gradYear ? String(det.gradYear) : ""} onChange={(v) => upd({ gradYear: v ? Number(v) : null })}
-          options={Array.from({ length: 9 }, (_, i) => { const y = String(new Date().getFullYear() - 1 + i); return [y, y] as [string, string]; })} />
-      </Group>
-
       <Group header="About you">
         <Field label="City" value={det.city ?? ""} onChange={(v) => upd({ city: v.slice(0, 60) })} placeholder="Orlando" />
         <Field label="State" value={det.state ?? ""} onChange={(v) => upd({ state: v.slice(0, 40) })} placeholder="Florida" />
         <label className="block rounded-[20px] border border-line p-4">
-          <span className="text-headline">Career aspirations</span>
-          <textarea value={det.career ?? ""} onChange={(e) => upd({ career: e.target.value.slice(0, 200) })} rows={2} placeholder="What you hope to do after college"
+          <span className="text-headline">Fitness goals</span>
+          <textarea value={det.career ?? ""} onChange={(e) => upd({ career: e.target.value.slice(0, 200) })} rows={2} placeholder="Training for a half marathon, getting back into lifting…"
             className="mt-1 w-full resize-none bg-transparent text-body text-charcoal-60 outline-none focus:text-charcoal" />
         </label>
+        <ChipPicker label="Favorite activities" selected={det.interests} onChange={(interests) => upd({ interests })} max={25}
+          groups={ACTIVITY_CATEGORIES.map((c) => ({ name: c.name, items: c.activities }))} />
         <ChipPicker label="Languages" selected={det.languages} onChange={(languages) => upd({ languages })} max={10}
           groups={[{ name: "", items: LANGUAGES }]} />
-        <ChipPicker label="Interests" selected={det.interests} onChange={(interests) => upd({ interests })} max={25}
-          groups={ACTIVITY_CATEGORIES.map((c) => ({ name: c.name, items: c.activities }))} />
       </Group>
 
-      <Group header="Links" footer="School, About you and Links show on your public profile. Leave anything blank to hide it, or make your profile private in Privacy.">
-        <Field label="LinkedIn" value={det.links.linkedin ?? ""} onChange={(v) => upd({ links: { ...det.links, linkedin: v.slice(0, 200) } })} placeholder="linkedin.com/in/you" />
+      <Group header="Links" footer="About you and Links show on your public profile. Leave anything blank to hide it, or make your profile private in Privacy.">
+        <Field label="Instagram" value={det.links.instagram ?? ""} onChange={(v) => upd({ links: { ...det.links, instagram: v.slice(0, 200) } })} placeholder="instagram.com/you" />
+        <Field label="Strava" value={det.links.strava ?? ""} onChange={(v) => upd({ links: { ...det.links, strava: v.slice(0, 200) } })} placeholder="strava.com/athletes/you" />
         <Field label="Website" value={det.links.website ?? ""} onChange={(v) => upd({ links: { ...det.links, website: v.slice(0, 200) } })} placeholder="yoursite.com" />
-        <Field label="Portfolio" value={det.links.portfolio ?? ""} onChange={(v) => upd({ links: { ...det.links, portfolio: v.slice(0, 200) } })} placeholder="behance.net/you" />
       </Group>
 
       <div className="sticky bottom-0 z-10 mt-6 bg-white px-4 pb-[calc(16px+var(--safe-bottom))] pt-3">

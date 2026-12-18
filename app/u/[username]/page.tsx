@@ -2,7 +2,7 @@
 import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit } from "@/components/hi";
+import { MoreHorizontal, Flag, Ban, Share, UserRound, Edit, UserCheck, UserAdd } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Tabs, TabPanel } from "@/components/tabs";
 import { Portrait, Button, Empty, Sheet } from "@/components/ui";
@@ -14,7 +14,8 @@ import { CompanionTab, BookingSheet } from "@/components/companion-view";
 import { EditProfileSheet } from "@/components/edit-profile-sheet";
 import { listFeed, type Post } from "@/lib/posts";
 import { PostComposer } from "@/components/post-composer";
-import { degreeLabel, yearLabel, locationLabel, linkText, safeHref } from "@/lib/profile-fields";
+import { PostCard } from "@/components/post-card";
+import { locationLabel, linkText, safeHref } from "@/lib/profile-fields";
 
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
@@ -65,7 +66,6 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
         ) : (
           <>
             {companion?.status === "active" && <Button className="flex-1" onClick={() => setBooking(true)}>Book</Button>}
-            <Button variant={iFollow || companion?.status === "active" ? "tinted" : "filled"} className="flex-1 transition-colors duration-300 ease-ios" onClick={() => setFollow(p.id, !iFollow)}>{iFollow ? "Following" : "Follow"}</Button>
             <Button variant="tinted" className="flex-1" onClick={message} disabled={!p.allowRequests}>{p.allowRequests ? "Message" : "No messages"}</Button>
           </>
         )}
@@ -85,6 +85,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">
+          {!mine && <button onClick={() => { setSheet(null); if (requireAccount()) { setFollow(p.id, !iFollow); showToast(iFollow ? `Unfollowed ${first}` : `Following ${first}`); } }}
+            className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest">{iFollow ? <UserCheck className="h-6 w-6" /> : <UserAdd className="h-6 w-6" />}{iFollow ? `Unfollow ${first}` : `Follow ${first}`}</button>}
           <button onClick={share} className="flex min-h-[46px] items-center gap-3 px-4 py-3 text-left text-body text-forest"><Share className="h-6 w-6" />Share profile</button>
           {!mine && signedIn && (
             <>
@@ -101,20 +103,15 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 }
 
 function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
-  const school: [string, string | null][] = [
-    ["College or university", p.college], ["Major", p.major], ["Degree", degreeLabel(p.degree)],
-    ["Academic year", yearLabel(p.academicYear)], ["Expected graduation", p.gradYear ? String(p.gradYear) : null],
-  ];
-  const personal: [string, string | null][] = [["Location", locationLabel(p)], ["Languages", p.languages.join(", ") || null], ["Career aspirations", p.career]];
+  const personal: [string, string | null][] = [["Location", locationLabel(p)], ["Fitness goals", p.career], ["Languages", p.languages.join(", ") || null]];
   const links: [string, string][] = [];
-  for (const [label, url] of [["LinkedIn", p.links.linkedin], ["Website", p.links.website], ["Portfolio", p.links.portfolio]] as const) {
+  for (const [label, url] of [["Instagram", p.links.instagram], ["Strava", p.links.strava], ["Website", p.links.website]] as const) {
     const href = safeHref(url); if (href) links.push([label, href]);
   }
-  const filledSchool = school.filter(([, value]) => value);
   const filledPersonal = personal.filter(([, value]) => value);
-  if (!p.bio && !filledSchool.length && !filledPersonal.length && !p.interests.length && !links.length && !p.limited) {
+  if (!p.bio && !filledPersonal.length && !p.interests.length && !links.length && !p.limited) {
     return <p className="mt-6 px-4 text-subhead text-charcoal-60">{mine
-      ? <><Link href="/profile?edit=1" className="underline underline-offset-4">Add a bio, your school, interests and links</Link> so clients can get to know you.</>
+      ? <><Link href="/profile?edit=1" className="underline underline-offset-4">Add a bio, your fitness goals, favorite activities and links</Link> so clients can get to know you.</>
       : "No profile details yet."}</p>;
   }
   const details = (rows: [string, string | null][]) => <dl className="space-y-5">{rows.map(([label, value]) => (
@@ -122,12 +119,11 @@ function About({ p, mine }: { p: PublicProfile; mine: boolean }) {
   ))}</dl>;
   return <div className="mx-4 mt-6 space-y-7">
     {p.bio && <section aria-label="Bio"><h2 className="mb-4 text-headline">Bio</h2><p className="whitespace-pre-line text-body">{p.bio}</p></section>}
-    {filledSchool.length > 0 && <section aria-label="School"><h2 className="mb-4 text-headline">School</h2>{details(filledSchool)}</section>}
     {filledPersonal.length > 0 && <section aria-label="About you">
       <h2 className="mb-4 text-headline">About you</h2>{details(filledPersonal)}
     </section>}
-    {p.interests.length > 0 && <section aria-label="Interests">
-      <h2 className="mb-4 text-headline">Interests</h2>
+    {p.interests.length > 0 && <section aria-label="Favorite activities">
+      <h2 className="mb-4 text-headline">Favorite activities</h2>
       <ul className="flex flex-wrap gap-2">{p.interests.map((x) => <li key={x} className="inline-flex h-9 items-center rounded-full border border-line px-3 text-subhead">{x}</li>)}</ul>
     </section>}
     {p.limited && <p className="text-subhead text-charcoal-60">{p.name.split(" ")[0]} keeps the rest of their profile private. It shows once you&apos;ve messaged or booked with them.</p>}
@@ -147,25 +143,13 @@ function ProfileFeed({ userId, mine, first, canPost }: { userId: string; mine: b
   const [compose, setCompose] = useState(false);
   const load = useCallback(() => { listFeed("author", userId).then(setItems).catch(() => setItems([])); }, [userId]);
   useEffect(() => { load(); }, [load]);
-  if (!items) return <div className="mt-4 grid grid-cols-3 gap-0.5 px-4">{[0, 1, 2].map((i) => <div key={i} className="aspect-[4/5] animate-pulse bg-cream-200" />)}</div>;
+  if (!items) return <div className="mx-4 mt-4 aspect-[4/5] animate-pulse rounded-[20px] bg-cream-200" />;
   return (
-    <div className="mt-4">
-      {mine && canPost && <div className="px-4 pb-3"><Button variant="tinted" className="w-full" onClick={() => setCompose(true)}>New post</Button></div>}
-      {items.length === 0 ? (
-        <p className="px-4 text-subhead text-charcoal-60">{mine ? (canPost ? "Share your first workout photo." : "Only approved partners can post.") : `${first} hasn't posted yet.`}</p>
-      ) : (
-        <ul className="grid grid-cols-3 gap-0.5 px-4">
-          {items.map((p) => (
-            <li key={p.id}>
-              <Link href={`/p/${p.id}`} className="relative block aspect-[4/5] overflow-hidden bg-cream-200" aria-label={p.caption ? p.caption.slice(0, 80) : `Post by ${first}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.photos[0]} alt="" className="h-full w-full object-cover" loading="lazy" />
-                {p.photos.length > 1 && <span className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-1.5 text-[11px] leading-[18px] text-white">{p.photos.length}</span>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="mx-auto mt-4 max-w-[560px]">
+      {mine && canPost && <div className="px-4 pb-4"><Button variant="tinted" className="w-full" onClick={() => setCompose(true)}>New post</Button></div>}
+      {items.length === 0
+        ? <p className="px-4 text-subhead text-charcoal-60">{mine ? (canPost ? "Share your first workout photo." : "Only approved partners can post.") : `${first} hasn't posted yet.`}</p>
+        : items.map((p) => <PostCard key={p.id} post={p} onDeleted={() => setItems((l) => l?.filter((x) => x.id !== p.id) ?? null)} />)}
       {mine && <PostComposer open={compose} onClose={() => setCompose(false)} onPosted={load} />}
     </div>
   );
