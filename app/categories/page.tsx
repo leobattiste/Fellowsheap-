@@ -31,7 +31,7 @@ export default function Categories() {
     <div className="mx-auto w-full max-w-[680px] pb-10">
       <NavBar title="Categories" />
       <p className="px-4 text-body text-charcoal-60">Pick a category to find partners for it.</p>
-      <ul className="mx-4 mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-3">
+      <ul className="mx-4 mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
         {list.map((c) => {
           const info = INFO[c.slug];
           return (

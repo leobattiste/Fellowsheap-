@@ -366,4 +366,4 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - /categories: A–Z bordered list; each row = 48px round outlined icon, bold name, one-line description, "N activities · Find partners", chevron; links to /partners?c=slug.
 - Profiles: Posts tab uses the same post cards as /posts. Follow/Unfollow moved into the ··· sheet; profile buttons are Book, Message, ···.
 - Edit profile: no School section. About you = City, State, Fitness goals, Favorite activities, Languages. Links = Instagram, Strava, Website.
-- Catalog (Dec 17, night): 12 categories, 76 activities. /categories is a 2-column grid (3 on desktop) of bordered cards: 48px round outlined icon on top, then bold name, then a one-line description. No counts or "Find partners" text.
+- Catalog (Dec 17, night): 12 categories, 76 activities. /categories is one card per row on mobile, 2 columns from 640px, 3 on desktop of bordered cards: 48px round outlined icon on top, then bold name, then a one-line description. No counts or "Find partners" text.
