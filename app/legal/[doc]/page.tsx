@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { NavBar } from "@/components/ui";
 
-// DRAFT for legal review. Fittt is a marketplace; have a lawyer review before launch.
+// DRAFT for legal review. fitttt is a marketplace; have a lawyer review before launch.
 const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   about: {
-    title: "About Fittt",
+    title: "About fitttt",
     body: [
-      ["What we do", "Fittt is a marketplace for fitness partners. People book ID-verified partners to train or play sports with them, always in person, and partners earn money on their own schedule."],
+      ["What we do", "fitttt is a marketplace for fitness partners. People book ID-verified partners to train or play sports with them, always in person, and partners earn money on their own schedule."],
       ["Who are partners", "Anyone 18 or older who passes an ID check run by Stripe (government ID and a matching selfie) and pays a one-time, non-refundable $49 application fee once approved. Partners choose their workouts and sports from our list, how they meet, their hourly rates and their availability. Partners are training buddies, not personal trainers, coaches or medical professionals."],
       ["How booking works", "A client requests an activity, one time or weekly. When the student accepts, the client pays through Stripe. The money is held until the client marks the booking complete, then it's paid to the student in full. Weekly bookings charge the saved card about a day before each session."],
       ["What we check", "Every partner passes an ID check before going live, and we review reports from students and clients. Activities that can happen in a private home or carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
@@ -20,7 +20,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
       ["Training safely", "Exercise within your limits, warm up, use protective gear and life jackets where needed, and stop if anything hurts. Partners don't give medical, injury or diet advice or present themselves as certified trainers. You're responsible for your own health and for checking with a doctor before starting a new program."],
             ["No coaching claims", "Partners don't present themselves as certified trainers, coaches, dietitians or medical professionals, and don't give medical, injury or diet advice."],
       ["No academic dishonesty", "Tutoring and study help are welcome. Doing someone's graded assignments, exams or applications is not."],
-      ["Pay in the app", "Book and pay through Fittt. Payments arranged outside the app aren't protected, and asking for them breaks these rules."],
+      ["Pay in the app", "Book and pay through fitttt. Payments arranged outside the app aren't protected, and asking for them breaks these rules."],
       ["Respect and safety", "No harassment, discrimination, threats or pressure. Share only what's needed for the job. If anything feels wrong, leave, then report it."],
       ["Reviews", "Reviews must be honest and about the booking. Don't offer anything in exchange for a review."],
       ["Enforcement", "We may hide profiles, cancel bookings, hold payments during a review or remove accounts that break these guidelines."],
@@ -29,7 +29,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   terms: {
     title: "Terms of service",
     body: [
-      ["Agreement", "By using Fittt you agree to these terms and our community guidelines. You must be 18 or older."],
+      ["Agreement", "By using fitttt you agree to these terms and our community guidelines. You must be 18 or older."],
       ["Our role", "We provide the marketplace. Students are independent and are not our employees or agents. Each booking is an agreement between the client and the student."],
       ["Students", "Partners must pass the ID check, describe themselves and their activities accurately, set their own prices and availability, show up as agreed and follow the guidelines. Students are responsible for their own taxes."],
       ["Clients", "Clients must describe the booking accurately, keep the student safe, and pay through the app."],
@@ -51,7 +51,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
       ["How we use it", "To run the marketplace, verify students, process bookings and payments, keep people safe, send notifications you've chosen and improve the service. We don't sell your information."],
       ["Who we share it with", "Service providers that help us run the app (hosting, email, payments, error tracking), and authorities when the law requires it or someone's safety is at risk."],
       ["Your choices", "You can edit your profile, change notification settings, block people and delete your account in Settings."],
-      ["Age", "Fittt is for people 18 and older. We don't knowingly collect information from anyone younger."],
+      ["Age", "fitttt is for people 18 and older. We don't knowingly collect information from anyone younger."],
       ["Changes", "If we make significant changes, we'll tell you in the app or by email before they take effect."],
     ],
   },
@@ -63,7 +63,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
       ["Before a booking", "Read the partner's profile and reviews. Agree on the details in Messages, so there's a record."],
       ["Meeting in person", "Every session is in person. Meet at a gym, studio, park or other public place, and tell a friend where you'll be. Gym, class, court and rental fees are each person's own."],
       ["During the session", "Warm up, use protective gear and life jackets where needed, and stop if anything hurts. Anyone can leave if they feel unsafe. In an emergency, call 911 first."],
-      ["Strictly platonic", "Fittt is for exercising together. Romantic or sexual requests, and anything that makes someone uncomfortable, break the community guidelines and can get an account removed."],
+      ["Strictly platonic", "fitttt is for exercising together. Romantic or sexual requests, and anything that makes someone uncomfortable, break the community guidelines and can get an account removed."],
       ["Money", "Only pay through the app. Never send money by Zelle, Venmo, Cash App or gift cards for a booking."],
       ["Reporting", "Report a profile, post or booking from its ··· menu. Blocking someone hides you from each other everywhere. If a session went wrong, don't mark it complete; report it and we'll review it."],
     ],

@@ -250,14 +250,13 @@ function Dropdown({ label, value, onChange, options, any, hideLabel }: { label: 
 function StudentCard({ c }: { c: Companion }) {
   const p = c.person;
   const where = c.rates.in_person != null && c.city ? [c.city, c.state].filter(Boolean).join(", ") : "";
-  const online = methodsOf(c.rates).some((m) => m !== "in_person");
   return (
     <Link href={profileHref(p)} className="pressable flex min-w-0 items-center gap-3.5 rounded-[20px] border border-line p-3">
       <Avatar person={{ id: p.id, name: p.name, avatarUrl: p.avatarUrl }} size={88} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-headline font-semibold">{p.name}</h3>
         <p className="line-clamp-2 text-body text-charcoal">{categoriesOf(c.activities).join(", ")}</p>
-        <p className="truncate text-subhead text-charcoal-60">From {dollarsPerHour(fromRate(c.rates))}{where ? ` · ${where}` : ""}{online ? " · Online" : ""}</p>
+        <p className="truncate text-footnote text-charcoal-60">{dollarsPerHour(fromRate(c.rates))}{where ? ` · ${where}` : ""}</p>
       </div>
     </Link>
   );

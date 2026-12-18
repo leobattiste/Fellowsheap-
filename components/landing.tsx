@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
 import { Hero04 } from "@/components/ui/hero-04";
 import { ScrollCarousel } from "@/components/ui/scroll-carousel";
-import { FeatureUIRow, ServicesVisual, MessagesVisual, ProfileVisual, VisualPanel, StudentJourneyVisual, ClientJourneyVisual } from "@/components/ui/feature-ui-row";
+import { FeatureUIRow, ServicesVisual, MessagesVisual, PostsVisual, VisualPanel, StudentJourneyVisual, ClientJourneyVisual } from "@/components/ui/feature-ui-row";
 import { Plus, ChevronRight } from "@/components/hi";
 import { ACTIVITY_CATEGORIES } from "@/lib/companions-catalog";
 
@@ -15,31 +15,31 @@ const button = "pressable inline-flex min-h-[46px] items-center justify-center r
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
 const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
-  { name: "Partners", visual: <ServicesVisual />, description: "Browse ID-verified partners by workout and sport, from strength training and leg day to running, yoga and pickleball. Compare rates, availability and reviews before you book." },
-  { name: "Messages", visual: <MessagesVisual />, description: "Talk with your partner before and after you book: agree on the gym, the time and the plan, and keep everything in one place." },
-  { name: "Profiles", visual: <ProfileVisual />, description: "See who you'll train with: their school, interests, languages, reviews, and the workouts, sports and meeting methods they offer." },
+  { name: "Partners", visual: <ServicesVisual />, description: "Browse ID-verified partners across 12 categories, from strength and cardio to dance, combat sports and recovery. Compare rates, availability and reviews, then book by the hour." },
+  { name: "Posts", visual: <PostsVisual />, description: "See partners in action. Partners share workout photos you can like, comment on and save, so you get a feel for someone before you book." },
+  { name: "Messages", visual: <MessagesVisual />, description: "Talk with your partner before and after you book: agree on the place, the time and the plan, and keep everything in one place." },
 ];
 const useCases = ACTIVITY_CATEGORIES.map((c) => [c.name, c.activities.slice(0, 4).join(", ") + (c.activities.length > 4 ? " and more." : ".")]);
 const journeys = [
-  { name: "For students", steps: [
-    ["Create your profile", "Sign up free. To be a partner, verify your ID and pay a one-time $49 fee."],
-    ["Set up your partner profile", "Pick your workouts and sports, how you meet and your hourly rates, and when you're free."],
-    ["Get booked and paid", "Accept requests, one time or weekly, and get paid to your bank."],
+  { name: "For partners", steps: [
+    ["Verify and join", "Sign up free, pass a quick ID check and pay a one-time $49 fee."],
+    ["Set up your profile", "Pick up to 3 categories, your activities, your hourly rate and when you're free."],
+    ["Get booked and paid", "Accept requests, meet in person and get paid to your bank. No booking fees."],
   ] },
   { name: "For clients", steps: [
-    ["Find a partner", "Browse by workout, location, meeting method, availability and reviews."],
-    ["Book and pay", "Pick a workout, a time and one time or weekly. You pay when your partner accepts."],
-    ["Review", "Mark the booking complete and leave a review to help others."],
+    ["Find a partner", "Browse by category, location, experience, intensity, availability and reviews."],
+    ["Book and pay", "Pick an activity, a time and how many hours. You pay in the app when your partner accepts."],
+    ["Review", "Mark the session complete and leave a review to help others."],
   ] },
 ];
 const faqs = [
-  ["What is Fittt?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, always in person."],
+  ["What is fitttt?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, play, dance or recover with you, always in person."],
   ["Who can be a partner?", "Anyone 18 or older who passes an ID check and pays a one-time $49 fee."],
-  ["What can I book a partner for?", "31 workouts and sports across 5 categories: gym training, cardio and endurance, classes and mobility, sports and outdoors, and motivation and accountability."],
-  ["Are partners personal trainers?", "No. Partners are training buddies who work out alongside you, spot you and keep you accountable. They don't give medical, injury or diet advice."],
-  ["What isn't allowed?", "Anything romantic, sexual or illegal, coaching or medical advice presented as professional, and meeting anywhere other than a gym, park or other public place."],
-  ["How does payment work?", "You pay through Stripe when the student accepts your request. The money is held until you mark the booking complete, then paid to the student in full. Weekly bookings charge each session. No booking fees."],
-  ["Can I cancel?", "Yes, before it starts. If you've already paid, the payment is refunded. Weekly bookings can be stopped anytime."],
+  ["What can I book a partner for?", "76 activities across 12 categories, from adaptive training and aquatics to recreational sports and strength training."],
+  ["Are partners personal trainers?", "No. Partners exercise alongside you and keep you going. They don't coach, give instruction or rehab, or give medical or diet advice."],
+  ["What isn't allowed?", "Anything romantic, sexual or illegal, coaching or medical advice presented as professional, and meeting anywhere other than a gym, studio, park or other public place."],
+  ["How does payment work?", "Partners charge by the hour, paid in the app through Stripe when your partner accepts. The money is held until the session is complete, then paid to your partner in full. No booking fees."],
+  ["Can I cancel?", "Yes, before it starts. If you've already paid, the payment is refunded."],
   ["When does it launch?", "We haven't announced a launch date. Join the launch list and we'll email you when booking opens."],
 ];
 
@@ -80,7 +80,7 @@ export function Landing() {
   }
 
   const footerLinks: { title: string; links: [string, string][] }[] = [
-    { title: "Fittt", links: [["How it works", "/#how-it-works"], ["Find a partner", "/partners"], ["Become a partner", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/partners" : "/sign-in"]] },
+    { title: "fitttt", links: [["How it works", "/#how-it-works"], ["Find a partner", "/partners"], ["Become a partner", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/partners" : "/sign-in"]] },
     { title: "Support", links: [["Help", "/help"], ["Guidelines", "/legal/guidelines"]] },
     { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"]] },
   ];
@@ -90,7 +90,7 @@ export function Landing() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
         <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3"}>
-          <Link href="/" aria-label="Fittt home" className="shrink-0 text-[20px] leading-none" style={{ fontFamily: "'Vampiro One', system-ui" }}>Fittt</Link>
+          <Link href="/" aria-label="fitttt home" className="shrink-0 text-[20px] leading-none" style={{ fontFamily: "'Vampiro One', system-ui" }}>fitttt</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
             <a href="#how-it-works" className="hidden text-body hover:underline sm:inline">How it works</a>
             <Link href={signedIn ? "/partners" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-body text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
@@ -112,7 +112,7 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-headline text-charcoal-60">Why Fittt?</p>
+              <p className="mb-2 text-headline text-charcoal-60">Why fitttt?</p>
               <h2 className={heading}>A fitness partner who shows up.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
@@ -130,11 +130,11 @@ export function Landing() {
         </section>
 
         <section id="use-cases" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <ScrollCarousel items={useCases as [string, string][]} header={<div><h2 className={heading}>What you can train together.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">31 workouts and sports across 5 categories. Partners pick as many as they like.</p></div>} />
+          <ScrollCarousel items={useCases as [string, string][]} header={<div><h2 className={heading}>What you can train together.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">76 activities across 12 categories. Partners offer up to 3 categories.</p></div>} />
         </section>
 
         <section id="how-it-works" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
-          <div><p className="text-headline text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>A simple way to book and get booked.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Students list what they offer. Clients book, pay safely in the app and leave a review when the job is done.</p></div>
+          <div><p className="text-headline text-charcoal-60">How it works</p><h2 className={heading + " mt-2"}>Book a partner, or become one.</h2><p className="mt-4 max-w-[640px] text-[16px] leading-[1.6] text-charcoal-60">Partners verify their ID and set their activities and rate. Clients book by the hour, pay in the app and leave a review after the session.</p></div>
           <div className="mt-10 flex flex-col gap-16 md:mt-14 md:gap-24">
             <div className="grid gap-16 md:grid-cols-2 md:gap-10 lg:gap-14">
             {journeys.map(({ name, steps }, i) => (
@@ -163,8 +163,8 @@ export function Landing() {
       <footer className="mt-12 border-t border-line sm:mt-16">
         <div className={wrap + " grid gap-12 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16"}>
           <div className="max-w-[480px]">
-            <Link href="/" aria-label="Fittt home" className="inline-block text-[20px] leading-none" style={{ fontFamily: "'Vampiro One', system-ui" }}>Fittt</Link>
-            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Fittt: work out with ID-verified partners.</p>
+            <Link href="/" aria-label="fitttt home" className="inline-block text-[20px] leading-none" style={{ fontFamily: "'Vampiro One', system-ui" }}>fitttt</Link>
+            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">fitttt: work out with ID-verified partners.</p>
             <h2 className="mt-8 text-[20px] font-semibold tracking-[-0.02em]">Get launch updates</h2>
             <p className="mt-1 text-[16px] leading-[1.6] text-charcoal-60">Hear when booking opens. No spam.</p>
             <div className="mt-4">
@@ -193,7 +193,7 @@ export function Landing() {
         </div>
         <div className="border-t border-line">
           <div className={wrap + " flex flex-col gap-2 pb-[calc(24px+var(--safe-bottom))] pt-6 text-body text-charcoal-60 sm:flex-row sm:justify-between"}>
-            <p>© 2026 Fittt</p>
+            <p>© 2026 fitttt</p>
             <p>Train together</p>
           </div>
         </div>

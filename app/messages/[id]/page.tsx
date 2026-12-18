@@ -129,7 +129,11 @@ function Chat({ id }: { id: string }) {
 
 
       <div className="mx-4 mb-2 mt-3 flex-1 space-y-1 rounded-[20px] border border-line px-3 pb-4 pt-3">
-        {thread && !thread.loaded && <p className="pt-10 text-center text-footnote text-charcoal-60">Loading…</p>}
+        {thread && !thread.loaded && (
+          <div aria-busy="true" aria-label="Loading messages" className="flex animate-pulse flex-col gap-2 pt-4">
+            {[["self-start", "w-2/3"], ["self-end", "w-1/2"], ["self-start", "w-1/2"], ["self-end", "w-3/5"]].map(([side, w], i) => <div key={i} className={`h-10 rounded-[20px] bg-cream-200 ${side} ${w}`} />)}
+          </div>
+        )}
         {(!thread || (thread.loaded && !thread.messages.length)) && (
           <div className="pt-6">
             <h2 className="text-title3 font-semibold">Message {first}</h2>

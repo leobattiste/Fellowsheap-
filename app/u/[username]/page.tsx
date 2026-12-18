@@ -29,9 +29,18 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
   useEffect(() => { if (p) getCompanion(p.id).then((c) => { setCompanion(c); if (!c) setTab((t) => (t === "activities" ? "feed" : t)); }).catch(() => setCompanion(null)); }, [p]);
-  useEffect(() => { if (hydrated && !loading) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
+  useEffect(() => { if (hydrated) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
 
-  if (p === undefined || (p && companion === undefined)) return <div className="grid h-[50vh] place-items-center text-subhead text-charcoal-60">Loading…</div>;
+  if (p === undefined || (p && companion === undefined)) return (
+    <div aria-busy="true" aria-label="Loading profile" className="animate-pulse px-4 pt-2">
+      <div className="h-[100px] w-[100px] rounded-[24px] bg-cream-200" />
+      <div className="mt-4 h-8 w-48 rounded-full bg-cream-200" />
+      <div className="mt-2 h-4 w-24 rounded-full bg-cream-200" />
+      <div className="mt-4 flex gap-2"><div className="h-[46px] flex-1 rounded-full bg-cream-200" /><div className="h-[46px] flex-1 rounded-full bg-cream-200" /><div className="h-[46px] w-[46px] rounded-full bg-cream-200" /></div>
+      <div className="mt-6 h-[46px] rounded-full bg-cream-200" />
+      <div className="mt-6 space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-16 rounded-[20px] bg-cream-200" />)}</div>
+    </div>
+  );
   if (p === null) return <Empty icon={<UserRound className="h-6 w-6" />} title="Profile not found" text="This person may have changed their username or isn't available." action={<Link href="/partners"><Button variant="tinted">Find a partner</Button></Link>} />;
 
   const mine = p.id === me.id;

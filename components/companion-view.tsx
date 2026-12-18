@@ -49,7 +49,6 @@ export function CompanionTab({ c, mine, onBook }: { c: CompanionDetail; mine: bo
             <div key={m} className="flex min-h-[46px] items-center justify-between px-4"><dt className="text-body">{METHOD_LABEL[m]}</dt><dd className="text-body font-semibold">{dollarsPerHour(c.rates[m]!)}</dd></div>
           ))}
         </dl>
-        <p className="mt-2 text-subhead text-charcoal-60">{c.recurring ? "One-time or weekly bookings." : "One-time bookings only."} Hourly, paid in the app.</p>
       </section>
 
       <section aria-label="When and where">

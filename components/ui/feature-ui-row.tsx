@@ -54,11 +54,11 @@ export function ServicesVisual() {
     <div ref={ref} className="relative mt-16 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-16 z-10 rounded-[16px] border border-line bg-cream px-5 py-3.5 md:-right-12">
         <div className="font-semibold"><Odometer value={48} size={36} run={on} /></div>
-        <p className="mt-0.5 text-body text-charcoal-60">jobs done, 4.9 average</p>
+        <p className="mt-0.5 text-body text-charcoal-60">sessions done, 4.9 average</p>
       </motion.div>
       <motion.div {...rise(on)} className="rounded-[20px] border border-line bg-cream p-5">
         <p className="text-[18px] font-semibold">Nancy Jose</p>
-        <p className="text-body text-charcoal-60">Nursing, UCF · Orlando, FL</p>
+        <p className="text-body text-charcoal-60">Strength training, Cardio · Orlando, FL</p>
         <ul className="mt-3">
           {rows.map(([l, v], i) => (
             <motion.li key={l} {...rise(on, 0.4 + i * 0.1, 12)} className="flex items-center justify-between border-t border-line py-2.5 text-[16px]">
@@ -89,7 +89,7 @@ export function MessagesVisual() {
         <div><p className="text-[16px] font-semibold leading-5">Leo</p><p className="text-body text-charcoal-60">{step === 2 ? "typing…" : "In this chat now"}</p></div>
       </div>
       <div className="mt-3 flex min-h-[176px] flex-col gap-2">
-        {step >= 1 && <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "self-end bg-forest text-cream")}>Can you help me move a couch Saturday?</motion.p>}
+        {step >= 1 && <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "self-end bg-forest text-cream")}>Want to hit legs Saturday morning?</motion.p>}
         {step === 2 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-[36px] items-center gap-1 self-start rounded-[20px] border border-line px-4">
             <span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" /><span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" /><span className="typing-dot h-1.5 w-1.5 rounded-full bg-charcoal" />
@@ -97,7 +97,7 @@ export function MessagesVisual() {
         )}
         {step >= 3 && (
           <div className="flex flex-col items-start">
-            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "border border-line")}>Sure! 10am works. See you then.</motion.p>
+            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "border border-line")}>Yes! 9am at the campus gym?</motion.p>
             {step >= 4 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.5, duration: 0.5 }} className="-mt-1.5 ml-2 flex h-7 items-center rounded-full border border-line bg-cream px-2 text-[14px]">❤️</motion.span>}
           </div>
         )}
@@ -107,33 +107,33 @@ export function MessagesVisual() {
   );
 }
 
-export function ProfileVisual() {
+export function PostsVisual() {
   const { ref, on, reduce } = useShow();
-  const [following, setFollowing] = React.useState(false);
+  const [liked, setLiked] = React.useState(false);
   React.useEffect(() => {
     if (!on) return;
-    if (reduce) { setFollowing(true); return; }
-    const t = setTimeout(() => setFollowing(true), 2200);
+    if (reduce) { setLiked(true); return; }
+    const t = setTimeout(() => setLiked(true), 1800);
     return () => clearTimeout(t);
   }, [on, reduce]);
   return (
-    <motion.div ref={ref} {...rise(on)} className="w-[min(360px,74vw)] rounded-[20px] border border-line bg-cream p-5">
-      <div className="flex items-center gap-4">
-        <span className="h-16 w-16 shrink-0 rounded-full" style={{ background: "linear-gradient(135deg,#E8590C,#D6336C)" }} />
-        <div className="min-w-0">
-          <p className="text-[18px] font-semibold leading-6">Nancy Jose</p>
-          <p className="text-body text-charcoal-60">@nancy10</p>
-        </div>
+    <motion.div ref={ref} {...rise(on)} className="w-[min(360px,74vw)] rounded-[20px] border border-line bg-cream p-3">
+      <div className="flex items-center gap-3 pb-3">
+        <span className="h-9 w-9 shrink-0 rounded-full" style={{ background: "linear-gradient(135deg,#E8590C,#D6336C)" }} />
+        <div className="min-w-0"><p className="text-[15px] font-semibold leading-5">Nancy Jose</p><p className="text-[13px] text-charcoal-60">@nancy10 · 3h</p></div>
       </div>
-      <p className="mt-3 text-[16px] text-charcoal-60">Nursing junior at UCF. Lifting, early runs and yoga.</p>
-      <div className="mt-4 grid grid-cols-3 border-y border-line py-3 text-center">
-        {[[3, "Services"], [48, "Jobs"], [4, "Languages"]].map(([n, l]) => (
-          <div key={l as string}><div className="font-semibold"><Odometer value={n as number} size={22} run={on} /></div><p className="text-body text-charcoal-60">{l}</p></div>
-        ))}
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[14px]" style={{ background: "linear-gradient(160deg,#2b2b2b,#6b6b6b)" }}>
+        <div className="absolute inset-x-0 bottom-3 flex justify-center"><div className="flex items-center gap-1 rounded-full bg-black/35 px-2 py-1.5">
+          <span className="h-1.5 w-4 rounded-full bg-white" /><span className="h-1.5 w-1.5 rounded-full bg-white opacity-60" /><span className="h-1.5 w-1.5 rounded-full bg-white opacity-60" />
+        </div></div>
       </div>
-      <motion.div layout className={clsx("mt-4 flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", following ? "border-line text-charcoal" : "border-forest bg-forest text-cream")}>
-        {following ? "Requested" : "Book"}
-      </motion.div>
+      <div className="mt-2 flex items-center gap-4 px-1">
+        <motion.svg viewBox="0 0 24 24" className="h-6 w-6" animate={liked ? { scale: [1, 1.3, 1] } : {}} transition={{ duration: 0.4 }}
+          fill={liked ? "#E5484D" : "none"} stroke={liked ? "#E5484D" : "currentColor"} strokeWidth="1.6"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2 0 3.5 1.2 4.4 2.6.9-1.4 2.4-2.6 4.4-2.6 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z" /></motion.svg>
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5h16v11H9l-5 4z" /></svg>
+      </div>
+      <p className="mt-2 px-1 text-[15px] font-semibold"><Odometer value={liked ? 25 : 24} size={15} run={on} /> likes</p>
+      <p className="px-1 text-[15px]">Saturday squats with a new partner.</p>
     </motion.div>
   );
 }
@@ -161,7 +161,7 @@ function Tick({ on, delay }: { on: boolean; delay: number }) {
 export function StudentJourneyVisual() {
   const { ref, on, reduce } = useShow();
   const step = useSteps(on, reduce, [2200]);
-  const rows = [["Account", "School email verified"], ["Service", "Listed and approved"], ["Payouts", "Sent to your bank"]];
+  const rows = [["ID check", "Verified"], ["Partner fee", "$49 paid"], ["Profile", "3 categories, $22/hr"]];
   return (
     <div ref={ref} className="relative mt-14 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-12 z-10 flex h-[46px] items-center gap-2 rounded-full border border-line bg-cream px-4 text-[16px] md:-right-10">
@@ -191,18 +191,18 @@ export function ClientJourneyVisual() {
   return (
     <motion.div ref={ref} {...rise(on)} className="w-[min(380px,78vw)] rounded-[20px] border border-line bg-cream p-5">
       <p className="text-[18px] font-semibold">Weightlifting</p>
-      <p className="text-body text-charcoal-60">Nancy Jose · $22/hr</p>
+      <p className="text-body text-charcoal-60">Nancy Jose · $22/hr · In person</p>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {hours.map((h) => (
           <span key={h} className={clsx("flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", step >= 1 && h === 2 ? "border-forest bg-forest text-cream" : "border-line")}>{h} hr</span>
         ))}
       </div>
       <div className="mt-3 flex h-[46px] items-center justify-between rounded-full border border-line px-4 text-[16px]">
-        <span>Saturday, 10:00 AM</span>
+        <span>Saturday, 9:00 AM</span>
         <span className={clsx("text-charcoal-60 transition-opacity duration-300", step >= 2 ? "opacity-100" : "opacity-0")}>Accepted</span>
       </div>
       <div className={clsx("mt-3 flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", step >= 3 ? "border-line text-charcoal" : "border-forest bg-forest text-cream")}>
-        {step >= 3 ? "Paid, held until the job is done" : `Request${step >= 1 ? " · $50" : ""}`}
+        {step >= 3 ? "Paid in the app, held until the session" : `Request${step >= 1 ? " · $44" : ""}`}
       </div>
     </motion.div>
   );
