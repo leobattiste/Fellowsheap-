@@ -3,9 +3,10 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, Info, ChevronRight, CalendarDays, UserMultiple, Images, Layers } from "@/components/hi";
+import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, Info, ChevronRight, ChevronLeft, CalendarDays, UserMultiple, Images, Layers } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
+import { SignInModalBody } from "./sign-in-form";
 
 const TABS = [
   { href: "/partners", label: "Partners", Icon: UserMultiple },
@@ -70,6 +71,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).map((t) => t.href === "/dashboard" && !seller ? { ...t, label: "Become a partner" } : t);
   const sepAfter = signedIn ? ["/posts", "/messages", "/profile"] : ["/posts"];
   const [about, setAbout] = useState(false);
+  // Sign in / create account opens as a modal sheet anywhere in the app (also via requireAccount).
+  const [auth, setAuth] = useState<null | "in" | "up">(null);
+  const openAuth = (m: "in" | "up") => setAuth(m);
+  useEffect(() => {
+    const on = (e: Event) => setAuth(((e as CustomEvent).detail as "in" | "up") ?? "in");
+    window.addEventListener("open-auth", on);
+    return () => window.removeEventListener("open-auth", on);
+  }, []);
+  useEffect(() => { setAuth(null); }, [path]);
+  useEffect(() => { if (signedIn) setAuth(null); }, [signedIn]);
   useEffect(() => {
     if (hydrated && !loading && !signedIn && PRIVATE.some((p) => path === p || path.startsWith(p + "/"))) router.replace("/sign-in");
   }, [hydrated, loading, signedIn, path, router]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,8 +94,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="relative z-40 shrink-0 bg-cream pb-3 pt-[calc(var(--safe-top)+12px)]">
           <div className="header-inner flex items-center justify-between px-4">
           <div className="flex items-center gap-8">
-            <Link href="/partners" className="flex items-center" aria-label="fittted home">
-              <span className="text-[20px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>fittted</span>
+            <Link href="/partners" className="flex items-center" aria-label="Fittt home">
+              <span className="text-[20px] leading-none" style={{ fontFamily: "'Vampiro One', system-ui" }}>Fittt</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
               {[{ href: "/partners", label: "Partners" }, { href: "/categories", label: "Categories" }, { href: "/posts", label: "Posts" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
@@ -111,7 +122,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Link>
               </>
             ) : (
-              <Link href="/sign-in" className="mr-1 grid h-[46px] place-items-center rounded-full px-3 text-body text-forest">Sign in</Link>
+              <button type="button" onClick={() => openAuth("in")} className="mr-1 grid h-[46px] place-items-center rounded-full px-3 text-body text-forest">Sign in</button>
             )}
             <button onClick={() => setMenu(true)} aria-label="Menu" aria-expanded={menu} aria-haspopup="dialog" className={iconBtn}>
               <Menu className="h-6 w-6" />
@@ -159,10 +170,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </button>
           <div className="mx-4 h-px bg-line" />
           {!signedIn && (
-            <Link href="/sign-in" onClick={() => setMenu(false)} className="flex min-h-[52px] items-center gap-3 px-4 py-4 text-forest">
+            <button type="button" onClick={() => { setMenu(false); openAuth("in"); }} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-4 text-left text-forest">
               <UserCircle className="h-6 w-6" />
               <span className="flex-1 text-body font-normal">Sign in or create account</span>
-            </Link>
+            </button>
           )}
           {session && (
             <button onClick={() => { setMenu(false); signOut().then(() => showToast("Signed out")); }}
@@ -173,14 +184,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
         </nav>
       </Sheet>
-      <Sheet open={about} onClose={() => setAbout(false)} title="About" detent="auto" desktopMenu>
+      <Sheet open={auth !== null && path !== "/sign-in"} onClose={() => setAuth(null)} title="Sign in" hideTitle detent="large" desktopMenu>
+        {auth && <div className="pb-[calc(20px+var(--safe-bottom))]"><SignInModalBody key={auth} next={path} startMode={auth} /></div>}
+      </Sheet>
+      <Sheet open={about} onClose={() => setAbout(false)} title="About" hideTitle detent="auto" desktopMenu>
+        <div className="relative flex h-[46px] items-center justify-center px-2">
+          <button type="button" aria-label="Back to menu" onClick={() => { setAbout(false); setMenu(true); }}
+            className="absolute left-2 top-0 grid h-[46px] w-[46px] place-items-center rounded-full"><ChevronLeft className="h-6 w-6" /></button>
+          <h2 className="text-headline">About</h2>
+        </div>
         <nav className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-1" aria-label="About">
           {ABOUT_LINKS.map((l) => (
             <Link key={l.href} href={l.href} onClick={() => setAbout(false)}
-              className={clsx("flex min-h-[52px] items-center gap-3 px-4 py-4", path === l.href ? "text-forest" : "text-charcoal/60")}>
-              <span className="flex-1 text-body">{l.label}</span>
-              <ChevronRight className="h-5 w-5 text-charcoal-30" />
-            </Link>
+              className={clsx("flex min-h-[52px] items-center px-4 py-4 text-body", path === l.href ? "text-forest" : "text-charcoal/60")}>{l.label}</Link>
           ))}
         </nav>
       </Sheet>

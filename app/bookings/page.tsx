@@ -23,7 +23,7 @@ function Bookings() {
   useEffect(() => { if (signedIn) load(); }, [signedIn, load]);
   useEffect(() => { if (params.get("paid")) showToast("Payment received. You're booked."); }, [params, showToast]);
 
-  if (!signedIn) return <div className="px-4"><h1 className="text-largetitle font-bold">Bookings</h1><p className="mt-2 text-body text-charcoal-60"><Link href="/sign-in" className="underline underline-offset-4">Sign in</Link> to see your bookings.</p></div>;
+  if (!signedIn) return <div className="px-4"><h1 className="text-largetitle font-bold">Bookings</h1><p className="mt-2 text-body text-charcoal-60"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-auth", { detail: "in" }))} className="underline underline-offset-4">Sign in</button> to see your bookings.</p></div>;
   return (
     <div className="min-w-0 pb-10">
       <div className="px-4 pb-1 pt-0.5"><h1 className="text-largetitle font-bold">Bookings</h1></div>

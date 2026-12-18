@@ -33,7 +33,7 @@ export default function Messages() {
       <div role="tabpanel" id={`${tabId}-panel-${tab}`} aria-labelledby={signedIn ? `${tabId}-tab-${tab}` : undefined}>
       {!signedIn ? (
         <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Students and clients can message each other privately."
-          action={<Link href="/sign-in"><Button variant="tinted">Sign in</Button></Link>} />
+          action={<Button variant="tinted" onClick={() => window.dispatchEvent(new CustomEvent("open-auth", { detail: "in" }))}>Sign in</Button>} />
       ) : list.length ? (
         <ul className="flex flex-col gap-2.5 px-4 pt-3">
           {tab === "requests" && <p className="pb-1 text-subhead text-charcoal-60">Messages from people you haven&apos;t talked with yet. You never have to respond, and you can decline or block anyone.</p>}

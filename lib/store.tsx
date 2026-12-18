@@ -261,8 +261,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signedIn = LIVE ? Boolean(session) : true;
   const requireAccount = useCallback(() => {
     if (signedIn) return true;
-    showToast("Sign in to continue");
-    router.push("/sign-in");
+    window.dispatchEvent(new CustomEvent("open-auth", { detail: "in" }));
     return false;
   }, [signedIn, router, showToast]);
   const sb = getSupabase();

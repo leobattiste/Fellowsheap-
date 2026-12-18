@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NavBar } from "@/components/ui";
 import { ChevronRight } from "@/components/hi";
 
-export const metadata = { title: "Legal | fittted" };
+export const metadata = { title: "Legal | Fittt" };
 
 const DOCS = [
   { href: "/legal/terms", label: "Terms of service" },

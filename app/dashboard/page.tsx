@@ -55,7 +55,7 @@ function Dashboard() {
     return { earned, thisMonth, upcoming: l.filter((b) => UPCOMING.has(b.status)).length, requests: l.filter((b) => b.status === "requested").length };
   }, [list]);
 
-  if (!signedIn) return <div className="px-4"><h1 className="text-largetitle font-bold">Dashboard</h1><p className="mt-2 text-body text-charcoal-60"><Link href="/sign-in" className="underline underline-offset-4">Sign in</Link> to see your dashboard.</p></div>;
+  if (!signedIn) return <div className="px-4"><h1 className="text-largetitle font-bold">Dashboard</h1><p className="mt-2 text-body text-charcoal-60"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-auth", { detail: "in" }))} className="underline underline-offset-4">Sign in</button> to see your dashboard.</p></div>;
   if (!me.student) return <BecomePartner />;
 
   return (

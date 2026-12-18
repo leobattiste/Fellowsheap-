@@ -33,7 +33,7 @@ const journeys = [
   ] },
 ];
 const faqs = [
-  ["What is fittted?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, always in person."],
+  ["What is Fittt?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, take a class or play a sport with you, always in person."],
   ["Who can be a partner?", "Anyone 18 or older who passes an ID check and pays a one-time $49 fee."],
   ["What can I book a partner for?", "31 workouts and sports across 5 categories: gym training, cardio and endurance, classes and mobility, sports and outdoors, and motivation and accountability."],
   ["Are partners personal trainers?", "No. Partners are training buddies who work out alongside you, spot you and keep you accountable. They don't give medical, injury or diet advice."],
@@ -80,7 +80,7 @@ export function Landing() {
   }
 
   const footerLinks: { title: string; links: [string, string][] }[] = [
-    { title: "fittted", links: [["How it works", "/#how-it-works"], ["Find a partner", "/partners"], ["Become a partner", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/partners" : "/sign-in"]] },
+    { title: "Fittt", links: [["How it works", "/#how-it-works"], ["Find a partner", "/partners"], ["Become a partner", start], [signedIn ? "Open app" : "Sign in", signedIn ? "/partners" : "/sign-in"]] },
     { title: "Support", links: [["Help", "/help"], ["Guidelines", "/legal/guidelines"]] },
     { title: "Legal", links: [["Terms", "/legal/terms"], ["Privacy", "/legal/privacy"]] },
   ];
@@ -90,7 +90,7 @@ export function Landing() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-cream focus:p-3">Skip to content</a>
       <header className="pt-[var(--safe-top)]">
         <div className={wrap + " flex min-h-[76px] items-center justify-between gap-3"}>
-          <Link href="/" aria-label="fittted home" className="shrink-0 text-[20px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>fittted</Link>
+          <Link href="/" aria-label="Fittt home" className="shrink-0 text-[20px] leading-none" style={{ fontFamily: "'Vampiro One', system-ui" }}>Fittt</Link>
           <nav aria-label="Main navigation" className="flex items-center gap-5 sm:gap-8">
             <a href="#how-it-works" className="hidden text-body hover:underline sm:inline">How it works</a>
             <Link href={signedIn ? "/partners" : "/sign-in"} onClick={enter} className="inline-flex min-h-[46px] items-center whitespace-nowrap text-body text-forest hover:underline">{signedIn ? "Open app" : "Sign in"}</Link>
@@ -112,7 +112,7 @@ export function Landing() {
         <section id="why" className={wrap + " scroll-mt-6 py-12 sm:py-16 lg:py-20"}>
           <div className="grid w-full gap-7">
             <div>
-              <p className="mb-2 text-headline text-charcoal-60">Why fittted?</p>
+              <p className="mb-2 text-headline text-charcoal-60">Why Fittt?</p>
               <h2 className={heading}>A fitness partner who shows up.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
@@ -163,8 +163,8 @@ export function Landing() {
       <footer className="mt-12 border-t border-line sm:mt-16">
         <div className={wrap + " grid gap-12 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-16"}>
           <div className="max-w-[480px]">
-            <Link href="/" aria-label="fittted home" className="inline-block text-[20px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>fittted</Link>
-            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">fittted: work out with ID-verified partners.</p>
+            <Link href="/" aria-label="Fittt home" className="inline-block text-[20px] leading-none" style={{ fontFamily: "'Vampiro One', system-ui" }}>Fittt</Link>
+            <p className="mt-3 text-[16px] leading-[1.6] text-charcoal-60">Fittt: work out with ID-verified partners.</p>
             <h2 className="mt-8 text-[20px] font-semibold tracking-[-0.02em]">Get launch updates</h2>
             <p className="mt-1 text-[16px] leading-[1.6] text-charcoal-60">Hear when booking opens. No spam.</p>
             <div className="mt-4">
@@ -193,7 +193,7 @@ export function Landing() {
         </div>
         <div className="border-t border-line">
           <div className={wrap + " flex flex-col gap-2 pb-[calc(24px+var(--safe-bottom))] pt-6 text-body text-charcoal-60 sm:flex-row sm:justify-between"}>
-            <p>© 2026 fittted</p>
+            <p>© 2026 Fittt</p>
             <p>Train together</p>
           </div>
         </div>

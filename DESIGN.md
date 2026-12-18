@@ -354,8 +354,8 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - Profile "Gallery" tab is now "Feed": 3-column 4:5 grid, 2px gaps; multi-photo posts show a count badge.
 - Composer sheet: horizontal row of 140px 4:5 photo tiles plus a dashed "Add photos" tile (up to 10), caption textarea (2,200 chars), Share button.
 
-## fittted (Dec 17, evening)
-- Platform name is "fittted" (lowercase, Sunshiney). The logo wordmark is 20px everywhere (header, welcome, landing, footer).
+## Fittt (Dec 17, evening)
+- Platform name is "Fittt" (lowercase, Sunshiney). The logo wordmark is 20px everywhere (header, welcome, landing, footer).
 - Menu order: Partners (UserMultiple02Icon), Posts (ImagesIcon), Bookings, Messages… "Feed" is now "Posts" at /posts (/feed redirects); profile tab "Posts".
 - Post card is a bordered 20px-radius card with 12px padding; photos inside have 14px corners.
 - Partners: no category button. The filter sheet opens with "Category": a horizontal row of 132×92 tiles (selected = dark fill), then the chosen category's activities as a bordered checklist ("All <category>" first, check marks on the right, multi-select).
@@ -367,3 +367,9 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - Profiles: Posts tab uses the same post cards as /posts. Follow/Unfollow moved into the ··· sheet; profile buttons are Book, Message, ···.
 - Edit profile: no School section. About you = City, State, Fitness goals, Favorite activities, Languages. Links = Instagram, Strava, Website.
 - Catalog (Dec 17, night): 12 categories, 76 activities. /categories is one card per row on mobile, 2 columns from 640px, 3 on desktop of bordered cards: 48px round outlined icon on top, then bold name, then a one-line description. No counts or "Find partners" text.
+
+## Fittt (Dec 18)
+- Name is "Fittt". Logo wordmark uses Vampiro One (Google Fonts), 20px.
+- Sign in / create account opens as a modal sheet (header button, menu row, requireAccount, page links). /sign-in still works as a full page. No "I already have a code" link.
+- About sheet has a back chevron top-left (returns to the menu) and a centered "About" title; links are plain rows with no chevrons.
+- Text tabs are centered: each tab label is centered within its slot.

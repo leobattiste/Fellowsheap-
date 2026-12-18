@@ -4,9 +4,9 @@ import { AppProvider } from "@/lib/store";
 import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
-  title: "fittted",
+  title: "Fittt",
   description: "Book an ID-verified fitness partner.",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "fittted" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Fittt" },
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
 };
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sunshiney&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vampiro+One&display=swap" />
       </head>
       <body>
         <AppProvider>
