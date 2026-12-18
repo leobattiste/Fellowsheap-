@@ -87,9 +87,9 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
         {p.photos.length > 1 && (
           <>
             {index > 0 && <button type="button" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); go(index - 1); }}
-              className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black shadow-sm"><ChevronLeft className="h-4 w-4" /></button>}
+              className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white"><ChevronLeft className="h-4 w-4" /></button>}
             {index < p.photos.length - 1 && <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); go(index + 1); }}
-              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black shadow-sm"><ChevronRight className="h-4 w-4" /></button>}
+              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white"><ChevronRight className="h-4 w-4" /></button>}
             {/* Pill indicator: the current photo stretches into a bar. */}
             <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center" aria-hidden>
               <div className="flex items-center gap-1 rounded-full bg-black/35 px-2 py-1.5">
