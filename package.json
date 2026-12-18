@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "node --import tsx --conditions=react-server --test tests/*.test.ts tests/*.test.mjs",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -9,7 +9,7 @@ export const DAY_LABEL: Record<Day, string> = { mon: "Mon", tue: "Tue", wed: "We
 export const DAY_NAME: Record<Day, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 /** Hours on one day, 24-hour "HH:MM". */
 export interface DayHours { from: string; to: string }
-export interface Availability { days: Day[]; hours: Partial<Record<Day, DayHours>>; note?: string }
+export interface Availability { zone?: string; days: Day[]; hours: Partial<Record<Day, DayHours>>; note?: string }
 
 export function clock(v: string) {
   const [h, m] = v.split(":").map(Number);
@@ -70,7 +70,7 @@ const toCompanion = (r: Row): CompanionDetail => {
     person: { id: String(r.user_id), name: String(r.name ?? ""), username: String(r.username ?? ""), avatarUrl: (r.avatar_url as string) ?? null, bio: String(r.bio ?? ""),
       college: (r.college as string) ?? null, major: (r.major as string) ?? null, languages: (r.languages as string[]) ?? [] },
     rates: { in_person: rates.in_person == null ? null : Number(rates.in_person), video: rates.video == null ? null : Number(rates.video), audio: rates.audio == null ? null : Number(rates.audio) },
-    recurring: r.recurring !== false, availability: { days: av.days ?? [], hours: av.hours ?? {}, note: av.note ?? "" },
+    recurring: r.recurring !== false, availability: { zone: av.zone ?? "America/New_York", days: av.days ?? [], hours: av.hours ?? {}, note: av.note ?? "" },
     city: (r.city as string) ?? null, state: (r.state as string) ?? null, lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
     radiusMiles: Number(r.radius_miles ?? 10), activities: (r.activities as string[]) ?? [],
     experience: (r.experience as Experience) ?? null, goals: (r.goals as Goal[]) ?? [], intensity: (r.intensity as Intensity) ?? null,

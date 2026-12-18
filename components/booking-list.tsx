@@ -6,7 +6,7 @@ import { useApp } from "@/lib/store";
 import { Avatar, Button, Sheet } from "@/components/ui";
 import { Tabs } from "@/components/tabs";
 import { METHOD_LABEL } from "@/lib/companions-catalog";
-import { BOOKING_STATUS, completeBooking, leaveReview, myBookings, payBooking, refundBooking, respondBooking, stopSeries, type Booking } from "@/lib/bookings-api";
+import { reportSession, BOOKING_STATUS, completeBooking, leaveReview, myBookings, payBooking, refundBooking, respondBooking, stopSeries, type Booking } from "@/lib/bookings-api";
 
 const usd = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -16,6 +16,8 @@ const UPCOMING = new Set(["requested", "accepted", "paid", "disputed"]);
 export function BookingList({ side, list, load, highlight }: { side: "client" | "student"; list: Booking[] | null; load: () => Promise<unknown>; highlight?: string | null }) {
   const { showToast } = useApp();
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const [reporting, setReporting] = useState<Booking | null>(null);
+  const [details, setDetails] = useState("");
   const [review, setReview] = useState<Booking | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // Preview mode accepts requests after a moment; refresh so it shows.
@@ -76,12 +78,13 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
                     <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => respondBooking(b.id, "decline"), "Declined")}>Decline</button>
                   </>}
                   {client && b.status === "accepted" && <button disabled={busy === b.id} className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => pay(b)}>Pay {usd(b.amountCents)}</button>}
-                  {client && b.status === "paid" && <button disabled={busy === b.id} className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => act(b, () => completeBooking(b.id), "Marked complete. The student is paid.")}>Mark complete</button>}
+                  {client && b.status === "paid" && Date.now() >= Date.parse(b.startsAt) + b.hours * 3600000 && <button disabled={busy === b.id} className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => act(b, () => completeBooking(b.id), "Marked complete. The partner is paid.")}>Mark complete</button>}
                   {client && b.status === "completed" && !b.reviewed && <button className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => setReview(b)}>Leave a review</button>}
-                  {(b.status === "requested" || b.status === "accepted") && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => respondBooking(b.id, "cancel"), "Cancelled")}>Cancel</button>}
-                  {b.status === "paid" && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => refundBooking(b.id), "Cancelled and refunded")}>Cancel and refund</button>}
+                  {Date.now() < Date.parse(b.startsAt) && (b.status === "requested" || b.status === "accepted") && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => respondBooking(b.id, "cancel"), "Cancelled")}>Cancel</button>}
+                  {b.status === "paid" && Date.now() < Date.parse(b.startsAt) && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => refundBooking(b.id), "Cancelled and refunded")}>Cancel and refund</button>}
                   {b.seriesId && b.seriesStatus !== "ended" && <button disabled={busy === b.id} className={clsx(btn, "border-line")}
                     onClick={() => { if (confirm("Stop the weekly series? Unpaid upcoming sessions are cancelled.")) act(b, () => stopSeries(b.seriesId!), "Weekly series stopped"); }}>Stop weekly</button>}
+                  {b.reportStatus ? <span>Support request: {b.reportStatus}</span> : <button className={clsx(btn,"border-line")} onClick={() => {setDetails(""); setReporting(b);}}>Report a booking issue</button>}
                   {b.peer && <Link href={`/messages/new?to=${b.peer.id}&name=${encodeURIComponent(b.peer.name)}`} className={clsx(btn, "border-line")}>Message</Link>}
                 </div>
               </li>
@@ -90,6 +93,18 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
         </ul>
       )}
 
+      <Sheet open={!!reporting} onClose={() => setReporting(null)} title="Report a booking issue">
+        <form className="space-y-3 p-4" onSubmit={async e => {
+          e.preventDefault();
+          if (!reporting || busy) return;
+          setBusy(reporting.id);
+          try { await reportSession(reporting.id, details.trim()); setReporting(null); await load(); }
+          catch(e) { showToast((e as Error).message); } finally { setBusy(null); }
+        }}>
+          <label className="block">What happened?<textarea className="block w-full border p-2" required maxLength={2000} value={details} onChange={e=>setDetails(e.target.value)} /></label>
+          <button className="rounded-full border px-4 py-2" disabled={!!busy || !details.trim()}>Send to support</button>
+        </form>
+      </Sheet>
       <ReviewSheet b={review} onClose={() => setReview(null)} onDone={load} />
     </div>
   );

@@ -53,6 +53,11 @@ export default function Admin() {
               <p className="text-subhead">About <Link className="underline underline-offset-4" href={`/@${r.subject.username ?? r.subject.id}`}>{r.subject.name}</Link></p>
               {r.details && <p className="mt-1 text-subhead text-charcoal-60">{r.details}</p>}
               <div className="mt-3 flex gap-2">
+                {["Completion overdue","Booking support"].includes(r.reason) && (["completed","refunded"] as const).map(target => <Button key={target} variant="tinted" onClick={async () => {
+                  if (!confirm(target === "completed" ? "Release this booking payment to the partner?" : "Refund this booking to the client?")) return;
+                  const { error } = await sb!.rpc("resolve_booking_case", {p_report:r.id,p_target:target});
+                  if (error) showToast(errText(error)); else await load();
+                }}>{target === "completed" ? "Release payment" : "Refund"}</Button>)}
                 <Button variant="tinted" className="flex-1" onClick={() => resolve(r.id, "dismissed")}>Dismiss</Button>
                 <Button className="flex-1" onClick={() => resolve(r.id, "actioned")}>Mark handled</Button>
               </div>

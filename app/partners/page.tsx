@@ -23,11 +23,21 @@ const NONE: Filters = { place: null, miles: 25, category: "", subs: [], weekly: 
 const RATE_STEPS = [10, 15, 20, 25, 30, 40, 50, 75, 100];
 const pairs = <T extends string>(l: { value: T; label: string }[]) => l.map((x) => [x.value, x.label] as [string, string]);
 /** Whether any available day overlaps the time-of-day window. */
-const freeAt = (c: Companion, t: TimeOfDay) => {
+const freeAt = (c: Companion, t: TimeOfDay, day: Day | null) => {
   const w = TIMES.find((x) => x.value === t)!;
-  return c.availability.days.some((d) => { const h = c.availability.hours[d]; if (!h) return true; const from = Number(h.from.slice(0, 2)), to = Number(h.to.slice(0, 2)) + (h.to.slice(3) === "00" ? 0 : 1); return from < w.to && to > w.from; });
+  const days = day ? [day] : c.availability.days;
+  return days.some(d => {
+    if (!c.availability.days.includes(d)) return false;
+    const hours = c.availability.hours[d];
+    if (!hours) return true;
+    const minutes = (value: string) => Number(value.slice(0,2)) * 60 + Number(value.slice(3));
+    return minutes(hours.from) < w.to * 60 && minutes(hours.to) > w.from * 60;
+  });
 };
-const dayOf = (offset: number) => DAYS[(new Date(Date.now() + offset * 864e5).getDay() + 6) % 7];
+const dayOf = (offset: number, zone: string) => {
+  const local = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: zone }).format(new Date()).toLowerCase() as Day;
+  return DAYS[(DAYS.indexOf(local) + offset) % 7];
+};
 const norm = (x: string) => x.toLowerCase().trim();
 
 /** How well a partner matches the search words: name first, then activities, then bio, then school. */
@@ -73,13 +83,15 @@ function Students() {
   const results = useMemo(() => {
     if (!all) return null;
     const words = norm(q).split(/\s+/).filter(Boolean);
-    const want = f.when === "today" ? dayOf(0) : f.when === "tomorrow" ? dayOf(1) : f.when || null;
+
     const cat = categoryOf(f.category);
     const list = all.filter((c) => {
+      const zone = c.availability.zone ?? "America/New_York";
+      const want = f.when === "today" ? dayOf(0,zone) : f.when === "tomorrow" ? dayOf(1,zone) : f.when || null;
       if (f.subs.length ? !f.subs.some((x) => c.activities.includes(x)) : cat && !c.activities.some((a) => cat.activities.includes(a))) return false;
       if (c.rates.in_person == null) return false;
       if (f.weekly && !c.recurring) return false;
-      if (f.time && !freeAt(c, f.time)) return false;
+      if (f.time && !freeAt(c, f.time, want)) return false;
       if (f.experience && c.experience !== f.experience) return false;
       if (f.goal && !c.goals.includes(f.goal)) return false;
       if (f.intensity && c.intensity !== f.intensity) return false;
@@ -88,7 +100,7 @@ function Students() {
       if (f.minRate && fromRate(c.rates) < f.minRate * 100) return false;
       if (f.maxRate && fromRate(c.rates) > f.maxRate * 100) return false;
       // Sessions are in person, so a partner must travel far enough to meet you.
-      if (f.place && !(c.distanceMiles != null && c.distanceMiles <= f.miles + c.radiusMiles)) return false;
+      if (f.place && !(c.distanceMiles != null && c.distanceMiles <= f.miles)) return false;
       if (want && c.availability.days.length && !c.availability.days.includes(want)) return false;
       if (f.language && !c.person.languages.some((l) => norm(l) === norm(f.language))) return false;
       if (f.rating && (c.rating ?? 0) < f.rating) return false;
@@ -152,7 +164,7 @@ function Students() {
         </div>
       ) : (
         <>
-          {searching ? <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "partner" : "partners"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p> : <div className="mt-5" />}
+          {searching ? <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "partner" : "partners"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p> : <div className="mt-5" />}
           <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((c) => <StudentCard key={c.userId} c={c} />)}</div>
         </>
       )}

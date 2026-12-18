@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (!SECRET || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return failed();
   if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return reply({ error: "Enter a valid email address." }, 400);
   const origin = req.headers.get("origin");
-  if (origin && origin !== new URL(req.url).origin && origin !== process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "")) return reply({ error: "Please submit the form from Fellowsheap." }, 403);
+  if (origin && origin !== new URL(req.url).origin && origin !== process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "")) return reply({ error: "Please submit the form from fittte." }, 403);
   if (Number(req.headers.get("content-length") || 0) > 2048) return reply({ error: "Enter a valid email address." }, 400);
   let email = "";
   try {

@@ -35,7 +35,7 @@ export default function GeneralSettings() {
           <Trash2 className="h-6 w-6" />Delete account
         </button>
       </Group>
-      {mode === "preview" && <p className="px-4 pt-4 text-footnote text-charcoal-60">Preview mode: sample students, nothing is charged, data stays on this device.</p>}
+      {mode === "preview" && <p className="px-4 pt-4 text-footnote text-charcoal-60">Preview mode: sample partners, nothing is charged, data stays on this device.</p>}
 
       <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete account" detent="medium">
         <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">

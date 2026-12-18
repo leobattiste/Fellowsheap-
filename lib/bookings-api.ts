@@ -9,7 +9,7 @@ export const BOOKING_STATUS: Record<BookingStatus, string> = {
   completed: "Completed", cancelled: "Cancelled", disputed: "In dispute", refunded: "Refunded",
 };
 export interface Booking {
-  id: string; activity: string; method: Method; seriesId: string | null; seriesStatus: "requested" | "active" | "ended" | null; cardSaved: boolean;
+  reportStatus?: string; id: string; activity: string; method: Method; seriesId: string | null; seriesStatus: "requested" | "active" | "ended" | null; cardSaved: boolean;
   clientId: string; studentId: string; startsAt: string; hours: number; rateCents: number; location: string | null; note: string;
   amountCents: number; feeCents: number; status: BookingStatus; createdAt: string; reviewed: boolean; chargeError: string | null;
   peer: { id: string; name: string; username: string; avatarUrl: string | null } | null;
@@ -20,7 +20,7 @@ type Row = Record<string, unknown>;
 const toBooking = (r: Row): Booking => {
   const p = r.peer as Row | null;
   return {
-    id: String(r.id), activity: String(r.activity ?? ""), method: (r.method as Method) ?? "in_person",
+    reportStatus: r.report_status as string | undefined, id: String(r.id), activity: String(r.activity ?? ""), method: (r.method as Method) ?? "in_person",
     seriesId: (r.series_id as string) ?? null, seriesStatus: (r.series_status as Booking["seriesStatus"]) ?? null, cardSaved: Boolean(r.card_saved),
     clientId: String(r.client_id), studentId: String(r.student_id), startsAt: String(r.starts_at), hours: Number(r.hours ?? 1), rateCents: Number(r.rate_cents ?? 0),
     location: (r.location as string) ?? null, note: String(r.note ?? ""),
@@ -52,7 +52,7 @@ export async function requestBooking(c: Companion, me: { id: string }, input: Bo
       amountCents: totalFor(rate, input.hours), feeCents: 0, status: "requested", createdAt: new Date().toISOString(), reviewed: false, chargeError: null,
       peer: { id: c.person.id, name: c.person.name, username: c.person.username, avatarUrl: c.person.avatarUrl }, me: "client" }, ...load()]);
     // Preview: the student accepts a moment later so the whole flow can be tried.
-    setTimeout(() => patch(id, { status: "accepted", seriesStatus: seriesId ? "active" : null }), 2500);
+    setTimeout(() => { if (load().find(b => b.id === id)?.status === "requested") patch(id, { status: "accepted", seriesStatus: seriesId ? "active" : null }); }, 2500);
     return id;
   }
   const { data, error } = await sb.rpc("request_companion_booking", { p_student: c.userId, p_activity: input.activity, p_method: input.method, p_starts: input.startsAt,
@@ -117,4 +117,20 @@ export async function stopSeries(seriesId: string): Promise<void> {
   if (!sb) { store(load().map((b) => (b.seriesId === seriesId ? { ...b, seriesStatus: "ended", status: ["requested", "accepted"].includes(b.status) && new Date(b.startsAt) > new Date() ? "cancelled" : b.status } : b))); return; }
   const { error } = await sb.rpc("stop_series", { p_series: seriesId });
   if (error) throw new Error(errText(error));
+}
+
+export async function reportSession(id:string, details:string) {
+  const sb = getSupabase();
+  if (!sb) { patch(id, {reportStatus:"open"}); return; }
+  const { error } = await sb.rpc("report_session", {p_booking:id,p_details:details});
+  if (error) throw new Error(errText(error));
+}
+
+export async function unavailableSlots(partner: string, date: string) {
+  const sb = getSupabase();
+  if (!sb) return load().filter(b => b.studentId === partner && ["accepted","paid","completed"].includes(b.status))
+    .map(b => [Date.parse(b.startsAt), Date.parse(b.startsAt) + b.hours * 3600000]);
+  const {data,error} = await sb.rpc("unavailable_slots",{p_partner:partner,p_date:date});
+  if (error) throw new Error(errText(error));
+  return ((data ?? []) as {starts_at:string; ends_at:string}[]).map(b => [Date.parse(b.starts_at),Date.parse(b.ends_at)]);
 }
