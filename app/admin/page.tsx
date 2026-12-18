@@ -27,7 +27,7 @@ export default function Admin() {
   }, [mode, sb, showToast]);
   useEffect(() => { load(); }, [load]);
 
-  if (mode === "live" && !me.isAdmin) return <><NavBar title="Admin" /><Empty icon={<Flag className="h-6 w-6" />} title="Admins only" text="This area is for the fitttt review team." /></>;
+  if (mode === "live" && !me.isAdmin) return <><NavBar title="Admin" /><Empty icon={<Flag className="h-6 w-6" />} title="Admins only" text="This area is for the fittt review team." /></>;
 
   const resolve = async (id: string, status: "actioned" | "dismissed") => {
     const { error } = await sb!.from("reports").update({ status }).eq("id", id);

@@ -82,7 +82,7 @@ const toCompanion = (r: Row): CompanionDetail => {
 };
 
 /* ---------- preview (demo) data ---------- */
-const KEY = "fitttt:partners:v3";
+const KEY = "fittt:partners:v3";
 const wk = (from: string, to: string, days: Day[]): Availability => ({ days, hours: Object.fromEntries(days.map((d) => [d, { from, to }])), note: "" });
 const seed = (): CompanionDetail[] => {
   const base = { status: "active" as CompanionStatus, recurring: true, radiusMiles: 15, distanceMiles: null, joined: "2026-12-01T12:00:00Z", reviewList: [] as Review[] };
