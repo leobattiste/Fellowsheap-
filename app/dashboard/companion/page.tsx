@@ -82,7 +82,7 @@ export default function CompanionEditor() {
     setBusy(true);
     try {
       await saveCompanion({ id: me.id, name: me.name, username: me.username ?? "", avatarUrl: me.avatarUrl, bio: me.bio, college: me.college, major: me.major, languages: me.languages ?? [] },
-        { ...f, status, availability: { ...f.availability, days, hours: Object.fromEntries(days.map((d) => [d, hours[d] ?? DEFAULT_HOURS])) } });
+        { ...f, status, availability: { ...f.availability, zone: f.availability.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, days, hours: Object.fromEntries(days.map((d) => [d, hours[d] ?? DEFAULT_HOURS])) } });
       showToast(status === "active" ? "You're live" : status === "paused" ? "Paused" : "Saved");
       router.push(back);
     } catch (e) { showToast((e as Error).message); } finally { setBusy(false); }
@@ -163,6 +163,12 @@ export default function CompanionEditor() {
       </Group>
 
       <Group header="Availability" footer="Turn on the days you're free and set your hours.">
+        <label className="block px-4">Meeting time zone
+          <select className="block w-full rounded-full border p-3" value={f.availability.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
+            onChange={e => up({ availability: { ...f.availability, zone: e.target.value } })}>
+            {Array.from(new Set([f.availability.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, ...Intl.supportedValuesOf("timeZone")])).sort().map(zone => <option key={zone}>{zone}</option>)}
+          </select>
+        </label>
         <div className={card}>
           {DAYS.map((d) => {
             const on = f.availability.days.includes(d);

@@ -1,13 +1,12 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { Button, Segmented, Sheet } from "@/components/ui";
 import { ENVIRONMENTS, EXPERIENCE, FLAGGED_ACTIVITIES, GOALS, INTENSITY, labelOf, METHOD_LABEL, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
-import { DAYS, HOUR_OPTIONS, availabilityLabel, dollarsPerHour, groupActivities, methodsOf, type CompanionDetail } from "@/lib/companions";
-import { requestBooking, totalFor } from "@/lib/bookings-api";
+import { DAYS, availabilityLabel, dollarsPerHour, groupActivities, methodsOf, type CompanionDetail } from "@/lib/companions";
+import { requestBooking, totalFor, unavailableSlots } from "@/lib/bookings-api";
 import { dollars } from "@/lib/format";
 
 /** The Activities tab on a student's profile: what they do, how they meet, rates, availability, area and reviews. */
@@ -74,18 +73,16 @@ export function CompanionTab({ c, mine, onBook }: { c: CompanionDetail; mine: bo
   );
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
 /** Book an activity: pick it, how to meet, when, how long, and one time or weekly. */
 export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: boolean; onClose: () => void }) {
   const { me, signedIn, requireAccount, showToast } = useApp();
   const router = useRouter();
   const methods = methodsOf(c.rates);
-  const tomorrow = isoDate(new Date(Date.now() + 864e5));
+  const zone = c.availability.zone ?? "America/New_York";
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
   const [activity, setActivity] = useState(c.activities[0] ?? "");
   const [method, setMethod] = useState<Method>(methods[0] ?? "in_person");
-  const [date, setDate] = useState(tomorrow);
+  const [date, setDate] = useState(today);
   const [time, setTime] = useState("10:00");
   const [hours, setHours] = useState(1);
   const [weekly, setWeekly] = useState(false);
@@ -97,12 +94,40 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
   const rate = c.rates[method] ?? 0;
   const total = totalFor(rate, hours);
   const flagged = FLAGGED_ACTIVITIES.has(activity);
-  const startsAt = useMemo(() => new Date(`${date}T${time}:00`), [date, time]);
-  const weekday = DAYS[(startsAt.getDay() + 6) % 7];
-  const offDay = c.availability.days.length > 0 && !c.availability.days.includes(weekday);
+  const [reserved, setReserved] = useState<number[][] | null>(null);
+  useEffect(() => {
+    let current = true;
+    setReserved(null);
+    if (open && date) unavailableSlots(c.userId, date).then(r => { if (current) setReserved(r); })
+      .catch(e => { if (current) showToast(e.message); });
+    return () => { current = false; };
+  }, [open, date, c.userId, showToast]);
+  const slots = useMemo(() => {
+    const midnight = Date.parse(date + "T00:00:00Z");
+    const day = DAYS[(new Date(midnight).getUTCDay() + 6) % 7];
+    if (!reserved || !date || (c.availability.days.length && !c.availability.days.includes(day))) return [];
+    const window = c.availability.hours[day];
+    const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
+    const parts = (ms: number) => Object.fromEntries(fmt.formatToParts(ms).map(p => [p.type, p.value]));
+    const available: { label: string; instant: number }[] = [];
+    for (let ms = midnight - 14*3600000; ms < midnight + 38*3600000; ms += 900000) {
+      if (ms < Date.now() + 3600000) continue;
+      const p = parts(ms);
+      const label = p.hour + ":" + p.minute;
+      if (p.year + "-" + p.month + "-" + p.day !== date || !["00","30"].includes(p.minute)) continue;
+      const end = parts(ms + hours * 3600000 - 1);
+      if (end.day !== p.day || label < (window?.from ?? "06:00") || end.hour + ":" + end.minute >= (window?.to ?? "24:00")) continue;
+      if (reserved.some(([start,end]) => start < ms + hours * 3600000 && end > ms)) continue;
+      available.push({ label, instant: ms });
+    }
+    return available;
+  }, [date, hours, zone, c.availability, reserved]);
+  const selected = slots.find(s => String(s.instant) === time) ?? slots[0];
+  const startsAt = new Date(selected?.instant ?? NaN);
 
   const submit = async () => {
     if (!signedIn) { requireAccount(); return; }
+    if (!selected) { showToast("Select an available time"); return; }
     if (!activity) { showToast("Pick a workout"); return; }
     if (startsAt.getTime() < Date.now() + 3600e3) { showToast("Pick a time at least an hour from now"); return; }
     if (method === "in_person" && !location.trim()) { showToast("Add a public place to meet"); return; }
@@ -130,11 +155,11 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
 
         <div className="grid grid-cols-2 gap-2">
           <label className="block"><span className="mb-2 block text-headline">Date</span>
-            <input type="date" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} className={field} /></label>
+            <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className={field} /></label>
           <label className="block"><span className="mb-2 block text-headline">Time</span>
-            <select value={time} onChange={(e) => setTime(e.target.value)} className={field}>{HOUR_OPTIONS.slice(0, -1).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+            <select value={selected?.instant ?? ""} onChange={(e) => setTime(e.target.value)} className={field}>{!slots.length && <option value="">No available times</option>}{slots.map(s => <option key={s.instant} value={s.instant}>{s.label}</option>)}</select></label>
         </div>
-        <p className={clsx("-mt-3 text-subhead", offDay ? "text-[#B54708]" : "text-charcoal-60")}>{offDay ? "Outside their usual days. Ask in Messages first. " : ""}Usually: {availabilityLabel(c.availability)}</p>
+        <p className="text-subhead text-charcoal-60">Times in {zone}. Usually {availabilityLabel(c.availability)}</p>
 
         <label className="block"><span className="mb-2 block text-headline">How long</span>
           <select value={hours} onChange={(e) => setHours(Number(e.target.value))} className={field}>
@@ -144,7 +169,7 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
         {c.recurring && (
           <div><span className="mb-2 block text-headline">How often</span>
             <div className="row-card"><Segmented<"once" | "weekly"> options={[{ value: "once", label: "One time" }, { value: "weekly", label: "Every week" }]} value={weekly ? "weekly" : "once"} onChange={(v) => setWeekly(v === "weekly")} /></div>
-            {weekly && <p className="mt-2 text-subhead text-charcoal-60">Same day and time each week. You pay the first session now; after that your card is charged about a day before each session. Either of you can stop anytime.</p>}
+            {weekly && <p className="mt-2 text-subhead text-charcoal-60">Same day and time each week. You pay the first session after acceptance; after that your card is charged about a day before each session. Either of you can stop anytime.</p>}
           </div>
         )}
 

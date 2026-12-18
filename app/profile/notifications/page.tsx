@@ -11,7 +11,7 @@ export default function NotificationSettings() {
   return (
     <>
       <NavBar small title="Notification settings" />
-      <Group footer="These control what appears on your Notifications page. Email and push alerts are coming soon.">
+      <Group footer="These control what appears on your Notifications page. Booking updates and reminders are also sent to your account email.">
         {t("requests", "Message requests", "When someone new messages you")}
         {t("follows", "New followers", "When someone follows you")}
       </Group>

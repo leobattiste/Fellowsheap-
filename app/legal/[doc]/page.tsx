@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/lib/contact";
 import { notFound } from "next/navigation";
 import { NavBar } from "@/components/ui";
 
@@ -8,8 +9,8 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     body: [
       ["What we do", "fittte is a marketplace for fitness partners. People book ID-verified partners to train or play sports with them, always in person, and partners earn money on their own schedule."],
       ["Who are partners", "Anyone 18 or older who passes an ID check run by Stripe (government ID and a matching selfie) and pays a one-time, non-refundable $49 application fee once approved. Partners choose their workouts and sports from our list, how they meet, their hourly rates and their availability. Partners are training buddies, not personal trainers, coaches or medical professionals."],
-      ["How booking works", "A client requests an activity, one time or weekly. When the student accepts, the client pays through Stripe. The money is held until the client marks the booking complete, then it's paid to the student in full. Weekly bookings charge the saved card about a day before each session."],
-      ["What we check", "Every partner passes an ID check before going live, and we review reports from students and clients. Activities that can happen in a private home or carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
+      ["How booking works", "A client requests an activity, one time or weekly. When the partner accepts, the client pays through Stripe. The money is held until the client marks the booking complete, then it's paid to the partner in full. Weekly bookings charge the saved card about a day before each session."],
+      ["What we check", "Every partner passes an ID check before going live, and we review reports from partners and clients. Activities that carry extra risk show a safety note before booking. We don't run background checks unless we say so."],
       ["Contact", "Questions or concerns: use Report in the app or the FAQs page."],
     ],
   },
@@ -19,7 +20,6 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
       ["Strictly platonic", "Every booking is platonic and legal where it happens. No romantic, sexual or intimate activity. Offering, requesting or hinting at it gets the account removed."],
       ["Training safely", "Exercise within your limits, warm up, use protective gear and life jackets where needed, and stop if anything hurts. Partners don't give medical, injury or diet advice or present themselves as certified trainers. You're responsible for your own health and for checking with a doctor before starting a new program."],
             ["No coaching claims", "Partners don't present themselves as certified trainers, coaches, dietitians or medical professionals, and don't give medical, injury or diet advice."],
-      ["No academic dishonesty", "Tutoring and study help are welcome. Doing someone's graded assignments, exams or applications is not."],
       ["Pay in the app", "Book and pay through fittte. Payments arranged outside the app aren't protected, and asking for them breaks these rules."],
       ["Respect and safety", "No harassment, discrimination, threats or pressure. Share only what's needed for the job. If anything feels wrong, leave, then report it."],
       ["Reviews", "Reviews must be honest and about the booking. Don't offer anything in exchange for a review."],
@@ -30,14 +30,14 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
     title: "Terms of service",
     body: [
       ["Agreement", "By using fittte you agree to these terms and our community guidelines. You must be 18 or older."],
-      ["Our role", "We provide the marketplace. Students are independent and are not our employees or agents. Each booking is an agreement between the client and the student."],
-      ["Students", "Partners must pass the ID check, describe themselves and their activities accurately, set their own prices and availability, show up as agreed and follow the guidelines. Students are responsible for their own taxes."],
-      ["Clients", "Clients must describe the booking accurately, keep the student safe, and pay through the app."],
-      ["Payments and fees", "Clients pay when the student accepts a request. Weekly bookings charge the saved card about a day before each session. We hold each payment until the client marks the booking complete, then pay the full amount to the student. There are no booking fees. Students pay a one-time application fee when they apply to be companions. Stripe processes all payments."],
+      ["Our role", "We provide the marketplace. Partners are independent and are not our employees or agents. Each booking is an agreement between the client and the partner."],
+      ["Partners", "Partners must pass the ID check, describe themselves and their activities accurately, set their own prices and availability, show up as agreed and follow the guidelines. Partners are responsible for their own taxes."],
+      ["Clients", "Clients must describe the booking accurately, keep the partner safe, and pay through the app."],
+      ["Payments and fees", "Clients pay when the partner accepts a request. Weekly bookings charge the saved card about a day before each session. We hold each payment until the client marks the booking complete, then pay the full amount to the partner. After the session we remind the client to confirm or report a problem. If it remains unconfirmed after 72 hours, support reviews the outstanding payout. There are no booking fees. Partners pay a one-time application fee when they apply to be partners. Stripe processes all payments."],
       ["Cancellations and refunds", "Either side can cancel before the job starts. If the booking was paid, the client is refunded. If a job wasn't done as agreed, report it before marking it complete and we'll review it."],
       ["Disputes", "We review disputes using booking details, messages and reports, and may refund, pay out or split the payment. Our decision on payments held by us is final, without limiting any rights you have by law."],
       ["Content", "You own what you post and give us permission to display it to run the service. Don't post anything you don't have the right to share."],
-      ["Liability", "We don't guarantee any student, client or job. To the extent the law allows, we're not liable for injury, loss or damage arising from a booking, and our total liability is limited to the application fee you paid us, if any."],
+      ["Liability", "We don't guarantee any partner, client or job. To the extent the law allows, we're not liable for injury, loss or damage arising from a booking, and our total liability is limited to the application fee you paid us, if any."],
       ["Ending your account", "You can delete your account at any time in Settings. We may suspend or remove accounts that break these terms."],
       ["Changes", "If we make significant changes, we'll tell you in the app or by email before they take effect."],
     ],
@@ -48,7 +48,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
       ["What we collect", "Your account details, the result of your ID check (Stripe keeps the ID images, not us), profile, partner profile, bookings, messages, reviews and reports, plus basic device and usage information."],
       ["What others see", "Your name, username, photo, bio, activities, rates and reviews are public. Your school details, links and gallery are public too, unless you make your profile private in Privacy; then only people you've messaged or booked with see them. Booking details are shared only with the other person on the booking. Your school email is never shown."],
       ["Payments", "Stripe processes payments and payouts. We never see full card or bank numbers."],
-      ["How we use it", "To run the marketplace, verify students, process bookings and payments, keep people safe, send notifications you've chosen and improve the service. We don't sell your information."],
+      ["How we use it", "To run the marketplace, verify partners, process bookings and payments, keep people safe, send notifications you've chosen and improve the service. We don't sell your information."],
       ["Who we share it with", "Service providers that help us run the app (hosting, email, payments, error tracking), and authorities when the law requires it or someone's safety is at risk."],
       ["Your choices", "You can edit your profile, change notification settings, block people and delete your account in Settings."],
       ["Age", "fittte is for people 18 and older. We don't knowingly collect information from anyone younger."],
@@ -71,7 +71,7 @@ const DOCS: Record<string, { title: string; body: [string, string][] }> = {
   contact: {
     title: "Contact us",
     body: [
-      ["Email", "Write to support@fellowsheap.com. We usually reply within 1–2 business days."],
+      ["Email", `Write to ${SUPPORT_EMAIL}. We usually reply within 1–2 business days.`],
       ["Something unsafe", "If you're in danger, call 911 first. Then report the person or booking in the app from its ··· menu, so we can review it quickly."],
       ["Bookings and payments", "Include the booking date and the other person's username. Never share your card number or password, by email or anywhere else."],
       ["Partners", "Questions about the ID check, the $49 fee or payouts? Email us from the address on your account."],

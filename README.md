@@ -1,6 +1,6 @@
-# Fellowsheap
+# fittte
 
-Rent a Fitness Partner (racs) is a marketplace where ID-verified partners list services and clients book and pay them in the app. Payments run through Stripe Connect; students keep the full booking amount.
+fittte is a marketplace where ID-verified partners list services and clients book and pay them in the app. Payments run through Stripe Connect; partners keep the full booking amount.
 
 ## Local development
 
@@ -16,7 +16,7 @@ For real integration testing, use separate Stripe sandbox credentials and a deve
 
 ## Stripe integration
 
-See [the integration plan and setup guide](docs/stripe-integration.md) for account onboarding, webhook configuration and payout tools. Booking payments are charged when a student accepts a request and paid out when the client marks the job complete.
+See [the integration plan and setup guide](docs/stripe-integration.md) for account onboarding, webhook configuration and payout tools. Booking payments are charged when a partner accepts a request and paid out when the client marks the job complete.
 
 The earlier fundraising feature (campaigns and donations) was removed in December 2026; its database tables are kept read-only in the `archive` schema.
 
@@ -40,3 +40,7 @@ git config core.hooksPath .githooks
 ## Stack
 
 Next.js 15, React 19, TypeScript, Stripe Checkout and Connect, Supabase Auth/Postgres, Vercel.
+
+Booking emails use RESEND_API_KEY, RESEND_FROM (a verified sender) and NEXT_PUBLIC_SITE_URL. NEXT_PUBLIC_SUPPORT_EMAIL overrides the existing support mailbox. Set CRON_SECRET and enable the ten-minute booking-updates schedule on your hosting plan. Subscribe the Stripe platform webhook to payment_intent.succeeded for weekly charge recovery. Apply all migrations before enabling these jobs. The job retries pending settlements and delivers queued mail. After 72 hours without confirmation it opens a support case for review. Existing availability without a time zone uses America/New_York; partners should confirm their schedule zone when editing.
+
+For the browser booking suite, build in preview mode with Supabase credentials unset, install Chromium via `npx playwright install chromium`, then run `npm run test:browser`. These tests simulate acceptance and payment on the device.
