@@ -38,7 +38,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
   const share = async () => {
     const url = `${location.origin}${href}`;
     try {
-      if (navigator.share) await navigator.share({ title: `${p.author.name} on Rent a Fitness Partner`, url });
+      if (navigator.share) await navigator.share({ title: `${p.author.name} on fittted`, url });
       else { await navigator.clipboard.writeText(url); showToast("Link copied"); }
     } catch { /* share sheet closed */ }
   };
@@ -56,8 +56,8 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
   const onScroll = () => { const el = strip.current; if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth)); };
 
   return (
-    <article className="min-w-0 border-b border-line pb-4">
-      <header className="flex items-center gap-3 px-4 py-3">
+    <article className="mx-4 mb-4 min-w-0 rounded-[20px] border border-line p-3">
+      <header className="flex items-center gap-3 pb-3">
         <Link href={profileHref(p.author)} className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar person={p.author} size={36} />
           <span className="min-w-0">
@@ -66,7 +66,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
           </span>
         </Link>
         {mine && (
-          <div className="relative">
+          <div className="relative -my-2 -mr-2">
             <button type="button" aria-label="Post options" onClick={() => setMore((v) => !v)} className="grid h-[46px] w-[46px] place-items-center rounded-full"><MoreHorizontal className="h-5 w-5" /></button>
             {more && <div className="absolute right-0 top-12 z-10 w-44 overflow-hidden rounded-[20px] border border-line bg-cream">
               <button type="button" onClick={remove} className="h-[46px] w-full px-4 text-left text-body text-[#D92D20]">Delete post</button>
@@ -75,7 +75,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
         )}
       </header>
 
-      <div className="relative">
+      <div className="relative overflow-hidden rounded-[14px]">
         <div ref={strip} onScroll={onScroll} onClick={tap} className="no-scrollbar flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto bg-cream-200">
           {p.photos.map((src, i) => (
             // eslint-disable-next-line @next/next/no-img-element
@@ -92,7 +92,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
         </div>
       )}
 
-      <div className="mt-1 flex items-center px-2">
+      <div className="-mx-2 mt-1 flex items-center">
         <button type="button" aria-label={p.liked ? "Unlike" : "Like"} aria-pressed={p.liked} onClick={() => like()} className="grid h-[46px] w-[46px] place-items-center">
           <HeartLike className={clsx("h-[26px] w-[26px]", p.liked && "[&_path]:fill-current")} style={p.liked ? { color: LIKED } : undefined} />
         </button>
@@ -105,7 +105,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
         </button>
       </div>
 
-      <div className="space-y-1 px-4">
+      <div className="space-y-1 px-1">
         {p.likes > 0 && <p className="text-subhead font-semibold">{p.likes.toLocaleString()} {p.likes === 1 ? "like" : "likes"}</p>}
         {p.caption && (
           <p className="whitespace-pre-line break-words text-subhead">

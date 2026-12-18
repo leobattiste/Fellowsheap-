@@ -6,7 +6,7 @@ import { useApp } from "@/lib/store";
 import { Button, Group, NavBar, Switch } from "@/components/ui";
 import { ChevronRight } from "@/components/hi";
 import { LocationInput } from "@/components/location";
-import { ACTIVITY_CATEGORIES, ENVIRONMENTS, EXPERIENCE, FLAGGED_ACTIVITIES, GENDERS, GOALS, INTENSITY, METHODS, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
+import { ACTIVITY_CATEGORIES, MAX_CATEGORIES, ENVIRONMENTS, EXPERIENCE, FLAGGED_ACTIVITIES, GENDERS, GOALS, INTENSITY, METHODS, RULES, SAFETY_WARNING, type Method } from "@/lib/companions-catalog";
 import { DAYS, DAY_NAME, HOUR_OPTIONS, getCompanion, saveCompanion, type CompanionInput, type Day, type DayHours } from "@/lib/companions";
 
 const DEFAULT_HOURS: DayHours = { from: "10:00", to: "18:00" };
@@ -50,7 +50,13 @@ export default function CompanionEditor() {
   const offered = (m: Method) => m === "in_person" || f.rates[m] != null;
   const cents = (v: string) => Math.round(Number(v.replace(/[^0-9.]/g, "")) * 100);
   const setRateText = (m: Method, v: string) => { const t = v.replace(/[^0-9.]/g, "").slice(0, 7); setRate((r) => ({ ...r, [m]: t })); up({ rates: { in_person: m === "in_person" ? cents(t) || null : f.rates.in_person, video: null, audio: null } }); };
-  const toggle = (a: string) => up({ activities: f.activities.includes(a) ? f.activities.filter((x) => x !== a) : [...f.activities, a] });
+  // Up to 3 categories per partner, any number of activities inside them.
+  const catsOf = (list: string[]) => new Set(list.map((a) => ACTIVITY_CATEGORIES.find((c) => c.activities.includes(a))?.slug));
+  const toggle = (a: string) => {
+    if (f.activities.includes(a)) { up({ activities: f.activities.filter((x) => x !== a) }); return; }
+    if (catsOf([...f.activities, a]).size > MAX_CATEGORIES) { showToast(`Pick activities from up to ${MAX_CATEGORIES} categories`); return; }
+    up({ activities: [...f.activities, a] });
+  };
   const hours = f.availability.hours;
   const days = DAYS.filter((d) => f.availability.days.includes(d));
   const setDay = (d: Day, on: boolean) => {
@@ -93,15 +99,16 @@ export default function CompanionEditor() {
         {f.status === "active" ? "You're live. Changes show up as soon as you save." : f.status === "paused" ? "Paused. Clients can't book you right now." : "Draft. Finish the steps below to go live."}
       </p>
 
-      <Group header={`Activities${f.activities.length ? ` · ${f.activities.length}` : ""}`} footer="Pick every activity you're comfortable doing with someone. You exercise together; you don't coach.">
+      <Group header={`Activities${f.activities.length ? ` · ${f.activities.length}` : ""}`} footer={`Pick up to ${MAX_CATEGORIES} categories, and any activities inside them you're comfortable doing with someone. You exercise together; you don't coach.`}>
         <ul className={card}>
           {ACTIVITY_CATEGORIES.map((c) => {
             const n = c.activities.filter((a) => f.activities.includes(a)).length;
             const isOpen = open === c.slug;
+            const locked = n === 0 && catsOf(f.activities).size >= MAX_CATEGORIES;
             return (
               <li key={c.slug}>
                 <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? "" : c.slug)} className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left">
-                  <span className="min-w-0 flex-1 text-body">{c.name}</span>
+                  <span className={clsx("min-w-0 flex-1 text-body", locked && "text-charcoal-60")}>{c.name}</span>
                   {n > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-forest px-2 text-footnote font-semibold tabular-nums text-cream">{n}</span>}
                   <ChevronRight className={clsx("h-5 w-5 shrink-0 text-charcoal-30 transition-transform", isOpen && "rotate-90")} strokeWidth={2.4} />
                 </button>

@@ -20,7 +20,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
   useEffect(() => { getPost(id).then(setPost).catch(() => setPost(null)); }, [id]);
 
   if (post === undefined) return <div className="mx-auto max-w-[560px] px-4"><div className="aspect-[4/5] animate-pulse rounded-[20px] bg-cream-200" /></div>;
-  if (post === null) return <div className="mx-auto max-w-[560px]"><NavBar back="/feed" title="Post" /><p className="px-4 text-body text-charcoal-60">This post isn&apos;t available. It may have been deleted.</p></div>;
+  if (post === null) return <div className="mx-auto max-w-[560px]"><NavBar back="/posts" title="Post" /><p className="px-4 text-body text-charcoal-60">This post isn&apos;t available. It may have been deleted.</p></div>;
 
   const send = async () => {
     if (!requireAccount() || !text.trim()) return;
@@ -39,7 +39,8 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[560px] pb-28">
-      <NavBar back="/feed" title="Post" large={false} />
+      <NavBar back="/posts" title="Post" large={false} />
+      <div className="h-2" />
       <PostCard key={post.id} post={post} linkComments={false} onDeleted={() => history.back()} />
       <section aria-label="Comments" className="px-4 pt-4">
         <h2 className="text-headline">{post.comments ? `Comments · ${post.comments}` : "Comments"}</h2>

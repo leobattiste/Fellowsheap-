@@ -5,21 +5,21 @@ import clsx from "clsx";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { Avatar, Button, Sheet } from "@/components/ui";
-import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, Grid, X } from "@/components/hi";
+import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, Check, X } from "@/components/hi";
 import { LocationInput } from "@/components/location";
 import type { Place } from "@/lib/geo";
 import { ACTIVITY_CATEGORIES, ENVIRONMENTS, EXPERIENCE, GENDERS, GOALS, INTENSITY, TIMES, categoryOf, type Environment, type Experience, type Gender, type Goal, type Intensity, type TimeOfDay } from "@/lib/companions-catalog";
-import { DAYS, DAY_LABEL, browseCompanions, dollarsPerHour, fromRate, methodsOf, type Companion, type Day } from "@/lib/companions";
+import { DAYS, DAY_LABEL, browseCompanions, categoriesOf, dollarsPerHour, fromRate, methodsOf, type Companion, type Day } from "@/lib/companions";
 import { profileHref } from "@/lib/links";
 
 const SORTS = [["relevance", "Relevance"], ["rating", "Highest rated"], ["nearest", "Nearest"], ["price", "Lowest price"], ["new", "Recently joined"]] as const;
 type Sort = (typeof SORTS)[number][0];
 interface Filters {
-  place: Place | null; miles: number; category: string; sub: string; weekly: boolean; when: "" | "today" | "tomorrow" | Day;
+  place: Place | null; miles: number; category: string; subs: string[]; weekly: boolean; when: "" | "today" | "tomorrow" | Day;
   time: TimeOfDay | ""; experience: Experience | ""; goal: Goal | ""; intensity: Intensity | ""; environment: Environment | ""; gender: Gender | "";
   minRate: number; maxRate: number; language: string; rating: number;
 }
-const NONE: Filters = { place: null, miles: 25, category: "", sub: "", weekly: false, when: "", time: "", experience: "", goal: "", intensity: "", environment: "", gender: "", minRate: 0, maxRate: 0, language: "", rating: 0 };
+const NONE: Filters = { place: null, miles: 25, category: "", subs: [], weekly: false, when: "", time: "", experience: "", goal: "", intensity: "", environment: "", gender: "", minRate: 0, maxRate: 0, language: "", rating: 0 };
 const RATE_STEPS = [10, 15, 20, 25, 30, 40, 50, 75, 100];
 const pairs = <T extends string>(l: { value: T; label: string }[]) => l.map((x) => [x.value, x.label] as [string, string]);
 /** Whether any available day overlaps the time-of-day window. */
@@ -76,7 +76,7 @@ function Students() {
     const want = f.when === "today" ? dayOf(0) : f.when === "tomorrow" ? dayOf(1) : f.when || null;
     const cat = categoryOf(f.category);
     const list = all.filter((c) => {
-      if (f.sub ? !c.activities.includes(f.sub) : cat && !c.activities.some((a) => cat.activities.includes(a))) return false;
+      if (f.subs.length ? !f.subs.some((x) => c.activities.includes(x)) : cat && !c.activities.some((a) => cat.activities.includes(a))) return false;
       if (c.rates.in_person == null) return false;
       if (f.weekly && !c.recurring) return false;
       if (f.time && !freeAt(c, f.time)) return false;
@@ -106,11 +106,8 @@ function Students() {
     return list.sort(by[sort]).map((x) => x.c);
   }, [all, q, f, sort, me.city]);
 
-  // Category lives on its own button, so the filter badge counts everything else.
-  const active = (Object.keys(NONE) as (keyof Filters)[]).filter((k) => !["miles", "category", "sub"].includes(k) && f[k] !== NONE[k]).length;
-  const [catOpen, setCatOpen] = useState(false);
-  const pickCategory = (category: string, sub = "") => { setF((x) => ({ ...x, category, sub })); setCatOpen(false); };
-  const catLabel = f.sub || (f.category ? categoryOf(f.category)?.name ?? "" : "");
+  const active = (Object.keys(NONE) as (keyof Filters)[]).filter((k) => k !== "miles" && k !== "subs" && f[k] !== NONE[k]).length;
+  const catLabel = f.subs.length === 1 ? f.subs[0] : f.subs.length > 1 ? `${categoryOf(f.category)?.name ?? ""} · ${f.subs.length}` : f.category ? categoryOf(f.category)?.name ?? "" : "";
   const iconBtn = "pressable relative grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full border border-line";
 
   return (
@@ -124,10 +121,6 @@ function Students() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search partners or workouts" aria-label="Search partners"
             className="min-w-0 flex-1 bg-transparent text-body placeholder:text-charcoal/40 focus:outline-none" />
         </label>
-        <button type="button" onClick={() => setCatOpen(true)} aria-label={`Categories${catLabel ? `: ${catLabel}` : ""}`} className={iconBtn}>
-          <Grid className="h-5 w-5" />
-          {f.category && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-forest" />}
-        </button>
         <button type="button" onClick={() => { setDraft(f); setOpen(true); }} aria-label={`Filters${active ? `, ${active} on` : ""}`} className={iconBtn}>
           <SlidersHorizontal className="h-5 w-5" />
           {active > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-forest px-1 text-[12px] text-cream">{active}</span>}
@@ -143,7 +136,7 @@ function Students() {
 
       {catLabel && (
         <div className="mt-3 px-4">
-          <button type="button" onClick={() => pickCategory("")} className="pressable inline-flex h-[40px] max-w-full items-center gap-1.5 rounded-full border border-line pl-4 pr-3 text-body" aria-label={`Clear ${catLabel}`}>
+          <button type="button" onClick={() => setF((x) => ({ ...x, category: "", subs: [] }))} className="pressable inline-flex h-[40px] max-w-full items-center gap-1.5 rounded-full border border-line pl-4 pr-3 text-body" aria-label={`Clear ${catLabel}`}>
             <span className="truncate">{catLabel}</span><X className="h-4 w-4 shrink-0 text-charcoal-60" />
           </button>
         </div>
@@ -164,10 +157,10 @@ function Students() {
         </>
       )}
 
-      <CategorySheet open={catOpen} onClose={() => setCatOpen(false)} value={f} pick={pickCategory} />
 
       <Sheet open={open} onClose={() => setOpen(false)} title="Filters" detent="large">
         <div className="space-y-5 px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
+          <CategoryPicker category={draft.category} subs={draft.subs} onChange={(category, subs) => setDraft({ ...draft, category, subs })} />
           <fieldset className="min-w-0">
             <legend className="mb-2 text-headline">Location</legend>
             <LocationInput value={draft.place?.label ?? ""} placeholder="City, address or campus" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} />
@@ -193,8 +186,8 @@ function Students() {
           <Dropdown label="Rating" value={draft.rating ? String(draft.rating) : ""} onChange={(v) => setDraft({ ...draft, rating: Number(v) || 0 })} any="Any"
             options={[["3.5", "3.5+ stars"], ["4", "4.0+ stars"], ["4.5", "4.5+ stars"]]} />
           <div className="flex gap-2 pt-1">
-            <Button variant="tinted" className="flex-1" onClick={() => setDraft({ ...NONE, category: f.category, sub: f.sub })}>Clear</Button>
-            <Button className="flex-1" onClick={() => { setF({ ...draft, category: f.category, sub: f.sub }); setOpen(false); }}>Show results</Button>
+            <Button variant="tinted" className="flex-1" onClick={() => setDraft(NONE)}>Clear</Button>
+            <Button className="flex-1" onClick={() => { setF(draft); setOpen(false); }}>Show results</Button>
           </div>
         </div>
       </Sheet>
@@ -203,39 +196,39 @@ function Students() {
 }
 
 /** Main categories, alphabetical; tap one to see its subcategories. Picking applies right away. */
-function CategorySheet({ open, onClose, value, pick }: { open: boolean; onClose: () => void; value: Filters; pick: (category: string, sub?: string) => void }) {
-  const [expanded, setExpanded] = useState<string>("");
-  useEffect(() => { if (open) setExpanded(value.category); }, [open, value.category]);
-  const chip = (on: boolean) => clsx("pressable inline-flex h-[40px] items-center rounded-full border px-4 text-body", on ? "border-forest bg-forest text-cream" : "border-line");
+/** Top of the filter sheet: big category tiles, then that category's activities as a checklist (pick any number). */
+function CategoryPicker({ category, subs, onChange }: { category: string; subs: string[]; onChange: (category: string, subs: string[]) => void }) {
+  const cat = categoryOf(category);
+  const toggle = (a: string) => onChange(category, subs.includes(a) ? subs.filter((x) => x !== a) : [...subs, a]);
   return (
-    <Sheet open={open} onClose={onClose} title="Categories" detent="large">
-      <div className="px-4 pb-[calc(20px+var(--safe-bottom))] pt-1">
-        <button type="button" onClick={() => pick("")} className={clsx(chip(!value.category), "mb-3")}>All categories</button>
-        <ul className="divide-y divide-line border-y border-line">
-          {ACTIVITY_CATEGORIES.map((c) => {
-            const isOpen = expanded === c.slug;
-            return (
-              <li key={c.slug}>
-                <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? "" : c.slug)} className="flex min-h-[52px] w-full items-center justify-between gap-3 text-left">
-                  <span className={clsx("text-body", value.category === c.slug && "font-semibold")}>{c.name}</span>
-                  <ChevronDown className={clsx("h-5 w-5 shrink-0 text-charcoal-60 transition-transform", isOpen && "rotate-180")} />
-                </button>
-                {isOpen && (
-                  <div className="flex flex-wrap gap-2 pb-4">
-                    <button type="button" onClick={() => pick(c.slug)} className={chip(value.category === c.slug && !value.sub)}>All {c.name}</button>
-                    {c.activities.map((sub) => (
-                      <button key={sub} type="button" onClick={() => pick(c.slug, sub)} className={chip(value.category === c.slug && value.sub === sub)}>
-                        {sub}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-headline">Category</legend>
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        {ACTIVITY_CATEGORIES.map((c) => {
+          const on = c.slug === category;
+          return (
+            <button key={c.slug} type="button" aria-pressed={on} onClick={() => onChange(on ? "" : c.slug, [])}
+              className={clsx("pressable flex h-[92px] w-[132px] shrink-0 flex-col justify-between rounded-[20px] border p-3 text-left", on ? "border-forest bg-forest text-cream" : "border-line")}>
+              <span className="text-body font-semibold leading-tight">{c.name}</span>
+              <span className={clsx("text-footnote", on ? "text-cream/70" : "text-charcoal-60")}>{c.activities.length} activities</span>
+            </button>
+          );
+        })}
       </div>
-    </Sheet>
+      {cat && (
+        <div className="mt-3 overflow-hidden rounded-[20px] border border-line">
+          <button type="button" onClick={() => onChange(category, [])} className="flex min-h-[46px] w-full items-center justify-between gap-3 border-b border-line px-4 text-left text-body">
+            All {cat.name}{subs.length === 0 && <Check className="h-5 w-5 shrink-0" />}
+          </button>
+          {cat.activities.map((a, i) => (
+            <button key={a} type="button" role="checkbox" aria-checked={subs.includes(a)} onClick={() => toggle(a)}
+              className={clsx("flex min-h-[46px] w-full items-center justify-between gap-3 px-4 text-left text-body", i < cat.activities.length - 1 && "border-b border-line")}>
+              {a}{subs.includes(a) && <Check className="h-5 w-5 shrink-0" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -264,7 +257,7 @@ function StudentCard({ c }: { c: Companion }) {
       <Avatar person={{ id: p.id, name: p.name, avatarUrl: p.avatarUrl }} size={88} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-headline font-semibold">{p.name}</h3>
-        <p className="line-clamp-2 text-body text-charcoal">{c.activities.slice(0, 4).join(", ")}{c.activities.length > 4 ? ` +${c.activities.length - 4}` : ""}</p>
+        <p className="line-clamp-2 text-body text-charcoal">{categoriesOf(c.activities).join(", ")}</p>
         <p className="truncate text-subhead text-charcoal-60">From {dollarsPerHour(fromRate(c.rates))}{where ? ` · ${where}` : ""}{online ? " · Online" : ""}</p>
       </div>
     </Link>

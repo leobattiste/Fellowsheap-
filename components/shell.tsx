@@ -3,13 +3,13 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays, Grid } from "@/components/hi";
+import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, LifeBuoy, Info, CalendarDays, UserMultiple, Images } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 
 const TABS = [
-  { href: "/feed", label: "Feed", Icon: Grid },
-  { href: "/partners", label: "Partners", Icon: Users },
+  { href: "/partners", label: "Partners", Icon: UserMultiple },
+  { href: "/posts", label: "Posts", Icon: Images },
   { href: "/bookings", label: "Bookings", Icon: CalendarDays },
   { href: "/messages", label: "Messages", Icon: MessageCircle },
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
@@ -19,7 +19,7 @@ const TABS = [
 ];
 
 
-const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "feed", "p", "u", "welcome"]);
+const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "posts", "feed", "p", "u", "welcome"]);
 /** /username/category/service-name */
 const isServicePath = (path: string) => { const seg = path.split("/").filter(Boolean); return seg.length === 3 && !APP_ROOTS.has(seg[0]); };
 
@@ -74,11 +74,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="relative z-40 shrink-0 bg-cream pb-3 pt-[calc(var(--safe-top)+12px)]">
           <div className="header-inner flex items-center justify-between px-4">
           <div className="flex items-center gap-8">
-            <Link href="/partners" className="flex items-center" aria-label="Rent a Fitness Partner home">
-              <span className="text-[24px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>rafp</span>
+            <Link href="/partners" className="flex items-center" aria-label="fittted home">
+              <span className="text-[20px] leading-none" style={{ fontFamily: "Sunshiney, cursive" }}>fittted</span>
             </Link>
             <nav className="hidden items-center border-b border-line lg:flex" aria-label="Primary">
-              {[{ href: "/feed", label: "Feed" }, { href: "/partners", label: "Partners" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
+              {[{ href: "/partners", label: "Partners" }, { href: "/posts", label: "Posts" }, ...(signedIn ? [{ href: "/bookings", label: "Bookings" }, { href: "/messages", label: "Messages" }] : []), ...(signedIn ? [{ href: "/dashboard", label: seller ? "Dashboard" : "Become a partner" }] : [])].map((l) => {
                 const on = path === l.href || path.startsWith(l.href + "/");
                 return (
                   <Link key={l.href} href={l.href} aria-current={on ? "page" : undefined}

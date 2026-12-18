@@ -98,7 +98,7 @@ function SignIn() {
           const b = await r.json().catch(() => ({}));
           showToast(b.error ?? "We couldn't send your school code. You can verify later in Settings.");
         }
-        showToast("Welcome to Rent a Fitness Partner");
+        showToast("Welcome to fittted");
         return routeAfter(res.data.user?.id, true);
       }
       const res = await sb.auth.signInWithPassword({ email: e, password });

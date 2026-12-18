@@ -76,7 +76,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       </div>
 
       <div className="mx-4 mt-6"><Tabs id="profile" label="Profile" value={tab} onChange={setTab}
-        options={[...(companion ? [{ value: "activities" as const, label: "Training" }] : []), { value: "feed" as const, label: "Feed" }, { value: "about" as const, label: "About" }]} /></div>
+        options={[...(companion ? [{ value: "activities" as const, label: "Training" }] : []), { value: "feed" as const, label: "Posts" }, { value: "about" as const, label: "About" }]} /></div>
       <TabPanel id="profile" value="about" selected={tab}><About p={p} mine={mine} /></TabPanel>
       {mine && <EditProfileSheet open={editing} onClose={() => setEditing(false)} />}
       {companion && <TabPanel id="profile" value="activities" selected={tab}><CompanionTab c={companion} mine={mine} onBook={() => { if (requireAccount()) setBooking(true); }} /></TabPanel>}

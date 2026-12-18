@@ -1,5 +1,5 @@
 /**
- * Rent a Fitness Partner catalog: 11 categories and their activities, all predefined (no custom ones).
+ * fittted catalog: 11 categories and their activities, all predefined (no custom ones).
  * Partners pick as many activities as they're comfortable doing with others; everyone picks interests from the same list.
  * Partners exercise alongside you. They aren't trainers or coaches and give no instruction, rehab or medical advice.
  */
@@ -18,6 +18,9 @@ export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
   { slug: "dance", name: "Dance Fitness", activities: ["Zumba", "Dance workouts", "Aerobic dance", "Step aerobics"] },
   { slug: "general", name: "General Fitness", activities: ["Gym workouts", "Beginner workouts", "Full-body workouts", "Low-impact workouts", "Home workouts"] },
 ];
+
+/** Partners can offer activities from at most this many categories. */
+export const MAX_CATEGORIES = 3;
 
 /** Higher-injury-risk activities. Clients and partners see a safety note before booking or offering them. */
 export const FLAGGED_ACTIVITIES = new Set<string>(["Weightlifting", "Powerlifting", "CrossFit-style workouts", "Mountain biking", "Trail running", "Swimming", "Aqua jogging", "Paddleboarding", "Kayaking", "Boxing", "Kickboxing", "Martial arts", "Muay Thai", "Rock climbing"]);

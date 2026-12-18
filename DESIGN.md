@@ -353,3 +353,10 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - /p/[id]: the post plus comments, with a fixed comment bar at the bottom (pill input + round dark send button).
 - Profile "Gallery" tab is now "Feed": 3-column 4:5 grid, 2px gaps; multi-photo posts show a count badge.
 - Composer sheet: horizontal row of 140px 4:5 photo tiles plus a dashed "Add photos" tile (up to 10), caption textarea (2,200 chars), Share button.
+
+## fittted (Dec 17, evening)
+- Platform name is "fittted" (lowercase, Sunshiney). The logo wordmark is 20px everywhere (header, welcome, landing, footer).
+- Menu order: Partners (UserMultiple02Icon), Posts (ImagesIcon), Bookings, Messages… "Feed" is now "Posts" at /posts (/feed redirects); profile tab "Posts".
+- Post card is a bordered 20px-radius card with 12px padding; photos inside have 14px corners.
+- Partners: no category button. The filter sheet opens with "Category": a horizontal row of 132×92 tiles (selected = dark fill), then the chosen category's activities as a bordered checklist ("All <category>" first, check marks on the right, multi-select).
+- Partner cards list main categories only. Partners can pick activities from up to 3 categories (other categories dim once 3 are used).

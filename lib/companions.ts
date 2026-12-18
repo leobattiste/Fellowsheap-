@@ -55,6 +55,9 @@ export const dollarsPerHour = (cents: number) => `$${(cents / 100).toLocaleStrin
 /** Sessions are in person only; old video/audio rates are ignored. */
 export const methodsOf = (r: Rates) => (["in_person"] as Method[]).filter((m) => r[m] != null);
 /** Activities grouped under their categories, in catalog order. */
+/** Main categories a partner offers, in catalog order. */
+export const categoriesOf = (list: string[]) => ACTIVITY_CATEGORIES.filter((c) => c.activities.some((a) => list.includes(a))).map((c) => c.name);
+
 export const groupActivities = (list: string[]) =>
   ACTIVITY_CATEGORIES.map((c) => ({ category: c, activities: c.activities.filter((a) => list.includes(a)) })).filter((g) => g.activities.length);
 
@@ -79,7 +82,7 @@ const toCompanion = (r: Row): CompanionDetail => {
 };
 
 /* ---------- preview (demo) data ---------- */
-const KEY = "rafp:partners:v1";
+const KEY = "fittted:partners:v2";
 const wk = (from: string, to: string, days: Day[]): Availability => ({ days, hours: Object.fromEntries(days.map((d) => [d, { from, to }])), note: "" });
 const seed = (): CompanionDetail[] => {
   const base = { status: "active" as CompanionStatus, recurring: true, radiusMiles: 15, distanceMiles: null, joined: "2026-12-01T12:00:00Z", reviewList: [] as Review[] };
@@ -88,13 +91,13 @@ const seed = (): CompanionDetail[] => {
   return [
     { ...base, userId: "u-nancy", person: person("u-nancy", "Nancy Jose", "nancy10", "University of Central Florida", "Nursing", ["English", "Spanish"], "Nursing student. Squats, 5Ks and Sunday yoga."),
       rates: { in_person: 2200, video: null, audio: null }, availability: wk("09:00", "13:00", ["sat", "sun"]), city: "Orlando", state: "FL", lat: 28.6, lng: -81.2,
-      activities: ["Weightlifting", "Running", "Yoga", "Walking", "Beginner workouts"], experience: "intermediate", goals: ["health", "endurance"], intensity: "moderate", environments: ["gym", "outdoors"], gender: "female", rating: 4.9, reviews: 12, jobs: 31 },
+      activities: ["Weightlifting", "Running", "Yoga", "Walking"], experience: "intermediate", goals: ["health", "endurance"], intensity: "moderate", environments: ["gym", "outdoors"], gender: "female", rating: 4.9, reviews: 12, jobs: 31 },
     { ...base, userId: "u-jaylen", person: person("u-jaylen", "Jaylen Brooks", "jaylen", "Valencia College", "Computer Science", ["English"], "CS student and gym regular. Heavy lifts, hoops and boxing."),
       rates: { in_person: 2500, video: null, audio: null }, availability: wk("17:00", "21:00", ["mon", "wed", "thu"]), city: "Orlando", state: "FL", lat: 28.54, lng: -81.38,
-      activities: ["Powerlifting", "Bodybuilding", "Resistance training", "Basketball", "Boxing", "Gym workouts"], experience: "advanced", goals: ["muscle", "strength"], intensity: "high", environments: ["gym"], gender: "male", rating: 5, reviews: 8, jobs: 14 },
-    { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major and former swimmer. Pilates, hikes, paddleboarding and pickleball."),
+      activities: ["Powerlifting", "Bodybuilding", "Resistance training", "Basketball", "Boxing"], experience: "advanced", goals: ["muscle", "strength"], intensity: "high", environments: ["gym"], gender: "male", rating: 5, reviews: 8, jobs: 14 },
+    { ...base, userId: "u-amara", person: person("u-amara", "Amara Okafor", "amara", "Rollins College", "Studio Art", ["English", "French"], "Art major and former swimmer. Pilates, barre, stretching and hikes."),
       rates: { in_person: 2000, video: null, audio: null }, recurring: false, availability: wk("10:00", "16:00", ["tue", "fri", "sat"]), city: "Winter Park", state: "FL", lat: 28.6, lng: -81.35,
-      activities: ["Pilates", "Barre", "Stretching", "Hiking", "Pickleball", "Swimming", "Paddleboarding"], experience: "intermediate", goals: ["health"], intensity: "low", environments: ["studio", "outdoors"], gender: "female", rating: 4.8, reviews: 5, jobs: 9 },
+      activities: ["Pilates", "Barre", "Stretching", "Hiking"], experience: "intermediate", goals: ["health"], intensity: "low", environments: ["studio", "outdoors"], gender: "female", rating: 4.8, reviews: 5, jobs: 9 },
   ];
 };
 const loadDemo = (): CompanionDetail[] => {

@@ -1,6 +1,7 @@
 import type { ComponentType, CSSProperties } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  ImagesIcon,
   FavouriteIcon,
   Bookmark02Icon,
   Comment01Icon,
@@ -245,3 +246,5 @@ export const HeartLike = mk(FavouriteIcon);
 export const Bookmark = mk(Bookmark02Icon);
 export const Comment = mk(Comment01Icon);
 export const Send = mk(SentIcon);
+export const UserMultiple = mk(UserMultiple02Icon);
+export const Images = mk(ImagesIcon);

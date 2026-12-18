@@ -10,7 +10,7 @@ import { PostComposer } from "@/components/post-composer";
 import { listFeed, type FeedMode, type Post } from "@/lib/posts";
 
 /** Main feed: everyone's posts, newest first, plus your saved posts. Approved partners can post. */
-export default function FeedPage() {
+export default function PostsPage() {
   const { me, signedIn, showToast } = useApp();
   const [mode, setMode] = useState<Exclude<FeedMode, "author">>("all");
   const [list, setList] = useState<Post[] | null>(null);
@@ -34,14 +34,14 @@ export default function FeedPage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-[560px] pb-10">
       <div className="flex items-center justify-between px-4 pb-1 pt-0.5">
-        <h1 className="text-largetitle font-bold">Feed</h1>
+        <h1 className="text-largetitle font-bold">Posts</h1>
         {signedIn && me.student && (
           <button type="button" onClick={() => setCompose(true)} aria-label="New post" className="pressable grid h-[46px] w-[46px] place-items-center rounded-full border border-line"><Plus className="h-5 w-5" /></button>
         )}
       </div>
-      {signedIn && <div className="mx-4 mt-2"><Tabs id="feed" label="Feed" value={mode} onChange={setMode} options={[{ value: "all", label: "For you" }, { value: "saved", label: "Saved" }]} /></div>}
+      {signedIn && <div className="mx-4 mt-2"><Tabs id="feed" label="Posts" value={mode} onChange={setMode} options={[{ value: "all", label: "For you" }, { value: "saved", label: "Saved" }]} /></div>}
 
-      <div className="mt-2">
+      <div className="mt-4">
         {!list ? (
           <div className="space-y-4 px-4 pt-3">{[0, 1].map((i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-[20px] bg-cream-200" />)}</div>
         ) : list.length === 0 ? (

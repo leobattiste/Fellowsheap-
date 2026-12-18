@@ -25,6 +25,7 @@ const nextConfig = {
       { source: "/discover", destination: "/partners", permanent: false },
       { source: "/explore", destination: "/partners", permanent: true },
       { source: "/students", destination: "/partners", permanent: true },
+      { source: "/feed", destination: "/posts", permanent: true },
       { source: "/campaign/:id*", destination: "/partners", permanent: false },
       // Profiles live at /@username
       { source: "/u/:username", destination: "/@:username", permanent: true },
