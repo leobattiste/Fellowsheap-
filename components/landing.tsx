@@ -100,7 +100,7 @@ export function Landing() {
       <main id="main-content">
         <Hero04
           title="Rent a fitness partner."
-          description="Work out with an ID-verified partner: strength, cardio, yoga, outdoor, water, combat, dance and sports, always in person. Partners earn on their own schedule."
+          description="Work out with an ID-verified partner: strength, cardio, yoga, sports, dance, combat, outdoor, recovery and adaptive training, always in person. Partners earn on their own schedule."
           primaryImage={photo}
           secondaryImage="https://images.pexels.com/photos/6551076/pexels-photo-6551076.jpeg?auto=compress&cs=tinysrgb&w=1000"
           primaryAlt="Two people training together in a gym"
@@ -116,7 +116,7 @@ export function Landing() {
               <h2 className={heading}>A fitness partner who shows up.</h2>
             </div>
             <div className="space-y-4 text-[16px] leading-[1.65] text-forest">
-              <p>Exercise is easier with someone next to you: a pace partner for runs, a buddy for a hike or a swim, someone who expects you at 6 AM. Pick from 64 activities across 11 categories, and filter by experience, intensity, goals and where you like to work out. Every partner passes an ID check.</p>
+              <p>Exercise is easier with someone next to you: a pace partner for runs, a buddy for a hike or a swim, someone who expects you at 6 AM. Pick from 76 activities across 12 categories, and filter by experience, intensity, goals and where you like to work out. Every partner passes an ID check.</p>
             </div>
           </div>
         </section>

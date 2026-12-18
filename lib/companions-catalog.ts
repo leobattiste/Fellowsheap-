@@ -1,29 +1,30 @@
 /**
- * fittted catalog: 11 categories and their activities, all predefined (no custom ones).
- * Partners pick as many activities as they're comfortable doing with others; everyone picks interests from the same list.
- * Partners exercise alongside you. They aren't trainers or coaches and give no instruction, rehab or medical advice.
+ * fittted catalog: 12 categories and their activities, all predefined (no custom ones).
+ * Partners pick activities from up to 3 categories; everyone picks favorite activities from the same list.
+ * Partners exercise alongside you. They aren't trainers, coaches or caregivers and give no instruction, rehab or medical advice.
  */
 export interface ActivityCategory { slug: string; name: string; activities: string[] }
 
 export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
-  { slug: "strength", name: "Strength Training", activities: ["Weightlifting", "Bodybuilding", "Powerlifting", "Calisthenics", "Resistance training", "Kettlebell training"] },
-  { slug: "cardio", name: "Cardio & Endurance", activities: ["Running", "Jogging", "Walking", "Cycling", "Indoor cycling", "Jump rope", "Rowing", "Stair climbing"] },
-  { slug: "functional", name: "Functional Fitness", activities: ["CrossFit-style workouts", "Circuit training", "High-intensity interval training (HIIT)", "Boot camp workouts", "Bodyweight training", "Athletic conditioning"] },
-  { slug: "yoga-pilates", name: "Yoga & Pilates", activities: ["Yoga", "Pilates", "Barre", "Mat exercises", "Balance exercises"] },
-  { slug: "mobility", name: "Flexibility & Mobility", activities: ["Stretching", "Mobility exercises", "Foam rolling", "Active recovery"] },
-  { slug: "outdoor", name: "Outdoor Fitness", activities: ["Hiking", "Trail running", "Outdoor workouts", "Rucking", "Mountain biking", "Outdoor calisthenics"] },
-  { slug: "aquatic", name: "Aquatic Fitness", activities: ["Swimming", "Water aerobics", "Aqua jogging", "Paddleboarding", "Kayaking"] },
-  { slug: "combat", name: "Combat Fitness", activities: ["Boxing", "Kickboxing", "Martial arts", "Muay Thai", "Shadowboxing", "Non-contact drills"] },
-  { slug: "sports", name: "Sports & Recreation", activities: ["Basketball", "Soccer", "Tennis", "Pickleball", "Volleyball", "Racquetball", "Badminton", "Golf", "Rock climbing"] },
-  { slug: "dance", name: "Dance Fitness", activities: ["Zumba", "Dance workouts", "Aerobic dance", "Step aerobics"] },
-  { slug: "general", name: "General Fitness", activities: ["Gym workouts", "Beginner workouts", "Full-body workouts", "Low-impact workouts", "Home workouts"] },
+  { slug: "adaptive", name: "Adaptive training", activities: ["Adaptive sports", "Assisted exercise", "Low-impact training", "Seated exercise", "Wheelchair exercise"] },
+  { slug: "aquatic", name: "Aquatics", activities: ["Aquatic resistance training", "Paddleboarding", "Surfing", "Swimming", "Water aerobics"] },
+  { slug: "athletic", name: "Athletic performance", activities: ["Agility training", "Endurance training", "Explosive training", "Plyometrics", "Speed training", "Sports conditioning"] },
+  { slug: "cardio", name: "Cardio", activities: ["Cycling", "Jogging", "Jump rope", "Rowing", "Running", "Stair climbing", "Walking"] },
+  { slug: "combat", name: "Combat sports", activities: ["Boxing", "Brazilian jiu-jitsu", "Karate", "Kickboxing", "Mixed martial arts", "Muay Thai", "Taekwondo", "Wrestling"] },
+  { slug: "dance", name: "Dance", activities: ["Aerobic dance", "Hip-hop dance", "Pole dancing", "Step aerobics", "Zumba"] },
+  { slug: "mobility", name: "Flexibility & mobility", activities: ["Balance training", "Barre", "Mobility training", "Pilates", "Stretching", "Yoga"] },
+  { slug: "functional", name: "Functional training", activities: ["Boot camp", "Circuit training", "CrossFit", "HIIT", "HYROX", "Kettlebell training", "Suspension training"] },
+  { slug: "outdoor", name: "Outdoor activities", activities: ["Hiking", "Mountain biking", "Obstacle course training", "Rock climbing", "Rucking", "Trail running"] },
+  { slug: "recovery", name: "Recovery & wellness", activities: ["Active recovery", "Breathwork", "Foam rolling", "Meditation", "Restorative yoga"] },
+  { slug: "sports", name: "Recreational sports", activities: ["Badminton", "Basketball", "Flag football", "Golf", "Pickleball", "Racquetball", "Soccer", "Tennis", "Volleyball"] },
+  { slug: "strength", name: "Strength training", activities: ["Bodybuilding", "Calisthenics", "Olympic weightlifting", "Powerlifting", "Resistance training", "Strongman training", "Weightlifting"] },
 ];
 
 /** Partners can offer activities from at most this many categories. */
 export const MAX_CATEGORIES = 3;
 
 /** Higher-injury-risk activities. Clients and partners see a safety note before booking or offering them. */
-export const FLAGGED_ACTIVITIES = new Set<string>(["Weightlifting", "Powerlifting", "CrossFit-style workouts", "Mountain biking", "Trail running", "Swimming", "Aqua jogging", "Paddleboarding", "Kayaking", "Boxing", "Kickboxing", "Martial arts", "Muay Thai", "Rock climbing"]);
+export const FLAGGED_ACTIVITIES = new Set<string>(["Surfing", "Swimming", "Paddleboarding", "Plyometrics", "Explosive training", "Boxing", "Brazilian jiu-jitsu", "Karate", "Kickboxing", "Mixed martial arts", "Muay Thai", "Taekwondo", "Wrestling", "Pole dancing", "CrossFit", "HYROX", "Mountain biking", "Obstacle course training", "Rock climbing", "Trail running", "Olympic weightlifting", "Powerlifting", "Strongman training", "Assisted exercise", "Wheelchair exercise"]);
 
 export const LANGUAGES: string[] = ["American Sign Language", "Amharic", "Arabic", "Bengali", "Cantonese", "Dutch", "English", "French", "German", "Greek", "Gujarati", "Haitian Creole", "Hebrew", "Hindi", "Igbo", "Indonesian", "Italian", "Jamaican Patois", "Japanese", "Korean", "Mandarin", "Nepali", "Persian", "Polish", "Portuguese", "Punjabi", "Russian", "Somali", "Spanish", "Swahili", "Tagalog", "Tamil", "Telugu", "Thai", "Turkish", "Ukrainian", "Urdu", "Vietnamese", "Yoruba"];
 
