@@ -208,9 +208,8 @@ function CategoryPicker({ category, subs, onChange }: { category: string; subs: 
           const on = c.slug === category;
           return (
             <button key={c.slug} type="button" aria-pressed={on} onClick={() => onChange(on ? "" : c.slug, [])}
-              className={clsx("pressable flex h-[92px] w-[132px] shrink-0 flex-col justify-between rounded-[20px] border p-3 text-left", on ? "border-forest bg-forest text-cream" : "border-line")}>
+              className={clsx("pressable flex h-[76px] w-[132px] shrink-0 flex-col justify-end rounded-[20px] border p-3 text-left", on ? "border-forest bg-forest text-cream" : "border-line")}>
               <span className="text-body font-semibold leading-tight">{c.name}</span>
-              <span className={clsx("text-footnote", on ? "text-cream/70" : "text-charcoal-60")}>{c.activities.length} activities</span>
             </button>
           );
         })}

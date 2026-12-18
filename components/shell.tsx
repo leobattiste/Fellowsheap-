@@ -168,13 +168,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="flex-1 text-body font-normal">About</span>
             <ChevronRight className="h-5 w-5 text-charcoal-30" />
           </button>
-          <div className="mx-4 h-px bg-line" />
-          {!signedIn && (
-            <button type="button" onClick={() => { setMenu(false); openAuth("in"); }} className="flex min-h-[52px] w-full items-center gap-3 px-4 py-4 text-left text-forest">
-              <UserCircle className="h-6 w-6" />
-              <span className="flex-1 text-body font-normal">Sign in or create account</span>
-            </button>
-          )}
+          {session && <div className="mx-4 h-px bg-line" />}
           {session && (
             <button onClick={() => { setMenu(false); signOut().then(() => showToast("Signed out")); }}
               className="flex min-h-[52px] items-center gap-3 px-4 py-4 text-left text-[#D92D20]">

@@ -39,6 +39,7 @@ export default function PostsPage() {
           <button type="button" onClick={() => setCompose(true)} aria-label="New post" className="pressable grid h-[46px] w-[46px] place-items-center rounded-full border border-line"><Plus className="h-5 w-5" /></button>
         )}
       </div>
+      <p className="px-4 text-body text-charcoal-60">Workout photos from Fittt partners. Like, comment and save the ones that inspire you.</p>
       {signedIn && <div className="mx-4 mt-2"><Tabs id="feed" label="Posts" value={mode} onChange={setMode} options={[{ value: "all", label: "For you" }, { value: "saved", label: "Saved" }]} /></div>}
 
       <div className="mt-4">

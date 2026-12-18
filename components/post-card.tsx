@@ -4,7 +4,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { useApp } from "@/lib/store";
 import { Avatar } from "./ui";
-import { Bookmark, Comment, HeartLike, MoreHorizontal, Send } from "./hi";
+import { Bookmark, ChevronLeft, ChevronRight, Comment, HeartLike, MoreHorizontal, Send } from "./hi";
 import { profileHref } from "@/lib/links";
 import { ago, deletePost, setLiked, setSaved, type Post } from "@/lib/posts";
 
@@ -53,6 +53,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
     if (now - lastTap.current < 300) { like(true); setBurst(true); setTimeout(() => setBurst(false), 700); }
     lastTap.current = now;
   };
+  const go = (i: number) => { const el = strip.current; if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); };
   const onScroll = () => { const el = strip.current; if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth)); };
 
   return (
@@ -62,7 +63,7 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
           <Avatar person={p.author} size={36} />
           <span className="min-w-0">
             <span className="block truncate text-subhead font-semibold">{p.author.name}</span>
-            <span className="block text-footnote text-charcoal-60">{ago(p.createdAt)}</span>
+            <span className="block truncate text-footnote text-charcoal-60">{p.author.username ? `@${p.author.username} · ` : ""}{ago(p.createdAt)}</span>
           </span>
         </Link>
         {mine && (
@@ -83,14 +84,22 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
               className="h-full w-full shrink-0 snap-center object-cover" loading={i === 0 ? "eager" : "lazy"} draggable={false} />
           ))}
         </div>
-        {p.photos.length > 1 && <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-footnote text-white">{index + 1}/{p.photos.length}</span>}
+        {p.photos.length > 1 && (
+          <>
+            {index > 0 && <button type="button" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); go(index - 1); }}
+              className="absolute left-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black shadow-sm"><ChevronLeft className="h-4 w-4" /></button>}
+            {index < p.photos.length - 1 && <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); go(index + 1); }}
+              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-black shadow-sm"><ChevronRight className="h-4 w-4" /></button>}
+            {/* Pill indicator: the current photo stretches into a bar. */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center" aria-hidden>
+              <div className="flex items-center gap-1 rounded-full bg-black/35 px-2 py-1.5">
+                {p.photos.map((_, i) => <span key={i} className={clsx("h-1.5 rounded-full bg-white transition-all duration-300", i === index ? "w-4" : "w-1.5 opacity-60")} />)}
+              </div>
+            </div>
+          </>
+        )}
         {burst && <HeartLike className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 animate-ping text-white [&_path]:fill-white" />}
       </div>
-      {p.photos.length > 1 && (
-        <div className="mt-2.5 flex justify-center gap-1" aria-hidden>
-          {p.photos.map((_, i) => <span key={i} className={clsx("h-1.5 w-1.5 rounded-full", i === index ? "bg-forest" : "bg-line")} />)}
-        </div>
-      )}
 
       <div className="-mx-2 mt-1 flex items-center">
         <button type="button" aria-label={p.liked ? "Unlike" : "Like"} aria-pressed={p.liked} onClick={() => like()} className="grid h-[46px] w-[46px] place-items-center">
@@ -109,7 +118,6 @@ export function PostCard({ post, onDeleted, linkComments = true }: { post: Post;
         {p.likes > 0 && <p className="text-subhead font-semibold">{p.likes.toLocaleString()} {p.likes === 1 ? "like" : "likes"}</p>}
         {p.caption && (
           <p className="whitespace-pre-line break-words text-subhead">
-            <Link href={profileHref(p.author)} className="font-semibold">{p.author.name}</Link>{" "}
             {full ? p.caption : <>{p.caption.slice(0, 140).trimEnd()}… <button type="button" onClick={() => setFull(true)} className="text-charcoal-60">more</button></>}
           </p>
         )}

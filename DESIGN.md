@@ -373,3 +373,6 @@ Non-partners see "Become a partner" in the menu (/dashboard). Two bordered 20px 
 - Sign in / create account opens as a modal sheet (header button, menu row, requireAccount, page links). /sign-in still works as a full page. No "I already have a code" link.
 - About sheet has a back chevron top-left (returns to the menu) and a centered "About" title; links are plain rows with no chevrons.
 - Text tabs are centered: each tab label is centered within its slot.
+- Posts (Dec 18): no photo count badge; round white prev/next arrows (32px) on multi-photo posts; pill indicator at the bottom of the photo (active dot stretches to a bar) on a dark translucent capsule. Header shows name, then "@username · time". Caption has no name in front. /posts has a one-line description under the title.
+- Menu: no sign-in row (it is in the header); the last separator shows only when signed in.
+- Partners filter category tiles show the name only (76px tall).
