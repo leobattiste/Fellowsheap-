@@ -26,15 +26,24 @@ export async function userFrom(req: Request) {
   return data.user;
 }
 
-/** Stripe keys: STRIPE_* where set (production, live); otherwise the Stripe Vercel integration's FITTTE_STRIPE_* (sandbox, used by Preview). */
-const stripeSecretKey = () => process.env.STRIPE_SECRET_KEY || process.env.FITTTE_STRIPE_SECRET_KEY || "";
+/**
+ * Stripe keys are picked by mode, so a stray test key can never be used live (or the reverse):
+ * live mode takes the first sk_live_/rk_live_ key, sandbox the first test key.
+ */
+const pickKey = (values: (string | undefined)[], live: boolean, prefixes: string[]) =>
+  values.find((v) => v && prefixes.some((p) => v.startsWith(`${p}_${live ? "live" : "test"}_`))) ?? "";
+const wantLive = () => process.env.STRIPE_MODE === "live";
+const stripeSecretKey = () => pickKey([process.env.STRIPE_SECRET_KEY, process.env.FULL_ACCESS_KEY, process.env.FITTTE_STRIPE_SECRET_KEY, process.env.STRIPE_SANDBOX_SECRET], wantLive(), ["sk", "rk"])
+  || process.env.STRIPE_SECRET_KEY || process.env.FITTTE_STRIPE_SECRET_KEY || "";
+const publishableCandidates = () => [process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY, process.env.STRIPE_PUBLISHABLE_KEY, process.env.NEXT_PUBLIC_FITTTE_STRIPE_PUBLISHABLE_KEY,
+  process.env.FITTTE_STRIPE_PUBLISHABLE_KEY, process.env.STRIPE_SANDBOX_PUBLISHABLE_KEY];
+/** The matching publishable key; if only mismatched ones exist, return one so the mode check fails closed. */
+const stripePublishableKey = () => pickKey(publishableCandidates(), wantLive(), ["pk"]) || publishableCandidates().find(Boolean) || null;
 
 export function billingConfiguration() {
   const key = stripeSecretKey();
   const mode = process.env.STRIPE_MODE;
-  const publishableKey = (process.env.STRIPE_SECRET_KEY
-    ? process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || process.env.STRIPE_PUBLISHABLE_KEY
-    : process.env.NEXT_PUBLIC_FITTTE_STRIPE_PUBLISHABLE_KEY || process.env.FITTTE_STRIPE_PUBLISHABLE_KEY) || null;
+  const publishableKey = stripePublishableKey();
   const livemode = mode === "live" ? true : mode === "sandbox" ? false : null;
   const keyMode = /^(sk|rk)_live_/.test(key) ? true : /^(sk|rk|rkcs)_test_/.test(key) ? false : null;
   let error: string | null = null;
