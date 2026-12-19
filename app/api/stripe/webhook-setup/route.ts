@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { billingConfiguration, db, json, paymentMode, SECRET, stripe } from "@/lib/server";
+import { billingConfiguration, db, json, SECRET, serverKeyMode, stripe } from "@/lib/server";
 
 /*
  * Registers this deployment's Stripe event destinations (platform, connected accounts, v2 thin) and stores their
@@ -23,8 +23,9 @@ const DESTINATIONS: { name: string; payload: "snapshot" | "thin"; from: string[]
 ];
 
 export async function GET(req: Request) {
-  if (!billingConfiguration().configured) return json({ error: billingConfiguration().error ?? "Stripe is not configured." }, 503);
-  const livemode = paymentMode().livemode;
+  const keys = serverKeyMode();
+  if (!keys.ok || keys.livemode === null) return json({ error: keys.error ?? "Stripe is not configured." }, 503);
+  const livemode = keys.livemode;
   const production = process.env.VERCEL_ENV === "production";
   const reqHost = new URL(req.url).host;
   if (production && !reqHost.endsWith(".vercel.app")) return json({ error: "Not found." }, 404);
@@ -68,5 +69,5 @@ export async function GET(req: Request) {
   }
   const events = await db().rpc("server_recent_events", { p_secret: SECRET });
   const platform = await client.accounts.retrieveCurrent().catch(() => null);
-  return json({ livemode, platformAccount: platform?.id ?? null, webhook: `https://${host}/api/stripe/webhook`, destinations: results, recentEvents: events.data ?? [] });
+  return json({ livemode, publishableKeyReady: billingConfiguration().configured, platformAccount: platform?.id ?? null, webhook: `https://${host}/api/stripe/webhook`, destinations: results, recentEvents: events.data ?? [] });
 }

@@ -31,8 +31,9 @@ test("live/test key or public-key mismatch prevents all payment operations", () 
   assert.equal(billingConfiguration().configured, false);
   assert.throws(paymentMode);
   configure("sandbox", "rk_test_fixture", "pk_live_fixture");
-  assert.equal(billingConfiguration().configured, false);
-  assert.throws(paymentMode);
+  assert.equal(billingConfiguration().configured, false, "browser payment flows stay closed");
+  // Server-only work (webhooks) still knows its mode from the matching secret key.
+  assert.deepEqual(paymentMode(), { mode: "sandbox", livemode: false });
 });
 
 test("Stripe retry parameters remain stable across repeated requests", () => {

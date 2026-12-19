@@ -1,4 +1,4 @@
-import { billingConfiguration, db, paymentMode, SECRET, stripe } from "@/lib/server";
+import { db, paymentMode, SECRET, serverKeyMode, stripe } from "@/lib/server";
 import { syncKnownPayoutAccount } from "@/lib/stripe-connect";
 import { createPaymentWebhook, dispatchPaymentEvent, dispatchThinEvent, isThinPayload, type Incoming } from "@/lib/payment-webhook";
 import { handleBookingEvent } from "@/lib/booking-payments";
@@ -35,7 +35,7 @@ async function verify(body: string, signature: string): Promise<Incoming> {
 }
 
 export const POST = createPaymentWebhook({
-  configured: () => billingConfiguration().configured,
+  configured: () => serverKeyMode().ok,
   verify,
   seen: async (id) => {
     const { data, error } = await db().rpc("server_event_processed", { p_secret: SECRET, p_event: id });

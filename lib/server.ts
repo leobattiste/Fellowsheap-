@@ -55,10 +55,23 @@ export function billingConfiguration() {
   return { configured: error === null, livemode, error, publishableKey };
 }
 
+/** Server-side Stripe use (e.g. registering webhooks) needs only a secret key that matches the mode. */
+export function serverKeyMode(): { ok: boolean; livemode: boolean | null; error: string | null } {
+  const mode = process.env.STRIPE_MODE;
+  const livemode = mode === "live" ? true : mode === "sandbox" ? false : null;
+  const key = stripeSecretKey();
+  const keyLive = /^(sk|rk)_live_/.test(key) ? true : /^(sk|rk|rkcs)_test_/.test(key) ? false : null;
+  if (livemode === null) return { ok: false, livemode, error: "Stripe mode must be explicitly configured." };
+  if (keyLive !== livemode) return { ok: false, livemode, error: "Stripe key and mode do not match." };
+  if (!SECRET) return { ok: false, livemode, error: "Payment recording is not configured." };
+  return { ok: true, livemode, error: null };
+}
+
 export function paymentMode(): { livemode: boolean; mode: "sandbox" | "live" } {
-  const config = billingConfiguration();
-  if (!config.configured || config.livemode === null) throw new Error(config.error ?? "Stripe is not configured.");
-  return { livemode: config.livemode, mode: config.livemode ? "live" : "sandbox" };
+  // Server-side mode needs only a matching secret key; browser flows also check billingConfiguration().
+  const keys = serverKeyMode();
+  if (!keys.ok || keys.livemode === null) throw new Error(keys.error ?? "Stripe is not configured.");
+  return { livemode: keys.livemode, mode: keys.livemode ? "live" : "sandbox" };
 }
 
 export const stripeConfigured = billingConfiguration().configured;
