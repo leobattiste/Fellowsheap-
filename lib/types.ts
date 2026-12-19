@@ -14,7 +14,7 @@ export interface PayoutSummary {
   bank?: { bankName: string; last4: string };
 }
 
-/** Anyone shown on the platform: a student, a client, a message partner. */
+/** Anyone shown on the platform: a partner, a client, someone you message. */
 export interface Person {
   id: string;
   name: string;
@@ -24,18 +24,13 @@ export interface Person {
   verified: boolean;
 }
 
-export type Degree = "associate" | "bachelor" | "master" | "doctorate";
-export type AcademicYear = "freshman" | "sophomore" | "junior" | "senior" | "graduate";
 /** Profile links. linkedin and portfolio are legacy keys and are no longer shown. */
 export interface SocialLinks { instagram?: string; strava?: string; website?: string; linkedin?: string; portfolio?: string }
 /** Profile details a person fills in on Edit profile (all optional). */
 export interface ProfileDetails {
-  major: string | null;
-  degree: Degree | null;
-  academicYear: AcademicYear | null;
-  gradYear: number | null;
   city: string | null;
   state: string | null;
+  /** Fitness goals (stored in the career column). */
   career: string | null;
   interests: string[];
   languages: string[];
@@ -49,15 +44,13 @@ export interface Me extends ProfileDetails {
   username: string | null;
   bio: string;
   avatarUrl: string | null;
-  college: string | null;
-  schoolEmail: string | null;
-  student: boolean;
+  /** Approved partner (ID check + fee). */
+  partner: boolean;
   allowRequests: boolean;
-  /** Only people you've messaged or booked with see your school, details, links and gallery. */
+  /** Only people you've messaged or booked with see your details, links and gallery. */
   isPrivate: boolean;
   isAdmin: boolean;
   payouts: { connected: boolean; enabled: boolean } | null;
-  pendingCodeEmail: string | null;
   /** Partner application: ID check status and whether the $49 fee is paid. */
   application: { identity: "none" | "pending" | "verified" | "failed"; identityError: string | null; feePaid: boolean } | null;
   testBilling: boolean;
@@ -106,7 +99,6 @@ export interface Thread {
 
 export interface PublicProfile extends Person, ProfileDetails {
   bio: string;
-  college: string | null;
   joined: string;
   allowRequests: boolean;
   /** Private profile, and you can't see the private parts. */

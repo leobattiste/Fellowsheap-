@@ -43,7 +43,7 @@ export default function CompanionEditor() {
     }).catch(() => setLoaded(true));
   }, [me.id]);
 
-  if (hydrated && !loading && !me.student) { if (typeof window !== "undefined") router.replace("/dashboard"); return null; }
+  if (hydrated && !loading && !me.partner) { if (typeof window !== "undefined") router.replace("/dashboard"); return null; }
   if (!loaded || !hydrated) return <div className="space-y-2.5 px-4">{[0, 1, 2].map((i) => <div key={i} className="h-[46px] animate-pulse rounded-full bg-cream-200" />)}</div>;
 
   // Sessions are in person only, so that rate is always on.
@@ -81,7 +81,7 @@ export default function CompanionEditor() {
     if (status === "active" && problems.length) { showToast(problems[0]); return; }
     setBusy(true);
     try {
-      await saveCompanion({ id: me.id, name: me.name, username: me.username ?? "", avatarUrl: me.avatarUrl, bio: me.bio, college: me.college, major: me.major, languages: me.languages ?? [] },
+      await saveCompanion({ id: me.id, name: me.name, username: me.username ?? "", avatarUrl: me.avatarUrl, bio: me.bio, languages: me.languages ?? [] },
         { ...f, status, availability: { ...f.availability, days, hours: Object.fromEntries(days.map((d) => [d, hours[d] ?? DEFAULT_HOURS])) } });
       showToast(status === "active" ? "You're live" : status === "paused" ? "Paused" : "Saved");
       router.push(back);
@@ -194,7 +194,7 @@ export default function CompanionEditor() {
       {(
         <Group header="Where you meet" footer="Clients see your city and how far you'll go, never your exact location.">
           <div className="row-card">
-            <LocationInput label="City and state" placeholder="City, neighborhood or campus" value={[f.city, f.state].filter(Boolean).join(", ")}
+            <LocationInput label="City and state" placeholder="City or neighborhood" value={[f.city, f.state].filter(Boolean).join(", ")}
               onPick={(p) => up({ city: p.city ?? p.label.split(",")[0], state: p.state, lat: p.lat, lng: p.lng })} onClear={() => up({ city: null, state: null, lat: null, lng: null })} onError={showToast} />
           </div>
           <label className="row-card flex h-[46px] items-center gap-3 rounded-full border border-line px-4">

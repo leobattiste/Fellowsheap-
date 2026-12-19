@@ -51,9 +51,10 @@ export function createConnectService(deps: Dependencies) {
     if (!user) throw new ConnectError("Sign in first", 401);
     const config = configured();
     const database = deps.database();
-    const { data: student, error } = await database.rpc("is_student", { uid: user.id });
-    if (error) throw new ConnectError("We couldn't check your student verification. Try again.");
-    if (!student) throw new ConnectError("Verify your student email first", 403);
+    // is_student is the legacy name: it is true for approved partners (ID check + fee).
+    const { data: partner, error } = await database.rpc("is_student", { uid: user.id });
+    if (error) throw new ConnectError("We couldn't check your partner status. Try again.");
+    if (!partner) throw new ConnectError("Finish your partner application first", 403);
     return { user, config, database, client: deps.client() };
   };
   const snapshot = async (accountId: string, client: Stripe, expectedMode: boolean): Promise<Snapshot> => {

@@ -29,7 +29,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const [sheet, setSheet] = useState<null | "more" | "report">(null);
 
   useEffect(() => { if (p) getCompanion(p.id).then((c) => { setCompanion(c); if (!c) setTab((t) => (t === "activities" ? "feed" : t)); }).catch(() => setCompanion(null)); }, [p]);
-  useEffect(() => { if (hydrated) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.college, me.major, me.career, me.interests, me.links]);
+  useEffect(() => { if (hydrated) loadProfile(decodeURIComponent(username)).then(setP); }, [hydrated, loading, username, loadProfile, me.username, me.bio, me.avatarUrl, me.career, me.interests, me.links]);
 
   if (p === undefined || (p && companion === undefined)) return (
     <div aria-busy="true" aria-label="Loading profile" className="animate-pulse px-4 pt-2">
@@ -90,7 +90,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       {mine && <EditProfileSheet open={editing} onClose={() => setEditing(false)} />}
       {companion && <TabPanel id="profile" value="activities" selected={tab}><CompanionTab c={companion} mine={mine} onBook={() => { if (requireAccount()) setBooking(true); }} /></TabPanel>}
       {companion && !mine && <BookingSheet c={companion} open={booking} onClose={() => setBooking(false)} />}
-      <TabPanel id="profile" value="feed" selected={tab}><ProfileFeed userId={p.id} mine={mine} first={first} canPost={mine && me.student} /></TabPanel>
+      <TabPanel id="profile" value="feed" selected={tab}><ProfileFeed userId={p.id} mine={mine} first={first} canPost={mine && me.partner} /></TabPanel>
 
       <Sheet open={sheet === "more"} onClose={() => setSheet(null)} title={p.name} hideTitle detent="medium">
         <div className="flex flex-col px-2 pb-[calc(16px+var(--safe-bottom))] pt-2">

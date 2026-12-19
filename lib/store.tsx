@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { DEMO_THREADS } from "./demo-data";
 import { browseCompanions } from "./companions";
 import { downscale, errText, getSupabase, supabaseConfigured } from "./supabase";
-import type { AppNotification, Me, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread, ProfileDetails, Degree, AcademicYear, SocialLinks } from "./types";
+import type { AppNotification, Me, Message, NotificationPrefs, Reaction, Person, PublicProfile, Thread, ProfileDetails, SocialLinks } from "./types";
 
 /*
  * One store, two backends.
@@ -16,10 +16,9 @@ export const LIVE = supabaseConfigured;
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-const NO_DETAILS: ProfileDetails = { major: null, degree: null, academicYear: null, gradYear: null, city: null, state: null, career: null, interests: [], languages: [], links: {} };
+const NO_DETAILS: ProfileDetails = { city: null, state: null, career: null, interests: [], languages: [], links: {} };
 const toDetails = (r: Row): ProfileDetails => ({
-  major: (r.major as string) ?? null, degree: (r.degree as Degree) ?? null, academicYear: (r.academic_year as AcademicYear) ?? null,
-  gradYear: (r.grad_year as number) ?? null, city: (r.city as string) ?? null, state: (r.state as string) ?? null,
+  city: (r.city as string) ?? null, state: (r.state as string) ?? null,
   career: (r.career as string) ?? null, interests: (r.interests as string[]) ?? [], languages: (r.languages as string[]) ?? [], links: (r.links as SocialLinks) ?? {},
 });
 /** Keeps only http(s) links, adding https:// when missing. */
@@ -35,8 +34,8 @@ export function cleanLinks(l: SocialLinks): SocialLinks {
 }
 const GUEST: Me = {
   ...NO_DETAILS,
-  id: "", email: "", name: "", username: null, bio: "", avatarUrl: null, college: null, schoolEmail: null,
-  student: false, allowRequests: true, isPrivate: false, isAdmin: false, payouts: null, pendingCodeEmail: null, application: null, testBilling: true,
+  id: "", email: "", name: "", username: null, bio: "", avatarUrl: null,
+  partner: false, allowRequests: true, isPrivate: false, isAdmin: false, payouts: null, application: null, testBilling: true,
   prefs: { requests: true, follows: true }, unreadNotifications: 0,
 };
 
@@ -49,7 +48,7 @@ interface Data {
 }
 
 const demoData = (): Data => ({
-  me: { ...GUEST, id: "me", email: "you@example.com", name: "Leo Battiste", username: "leo", bio: "Orlando. Happy to help students where I can.", unreadNotifications: 2 },
+  me: { ...GUEST, id: "me", email: "you@example.com", name: "Leo Battiste", username: "leo", bio: "Orlando. Lifting most mornings, always up for a training partner.", unreadNotifications: 2 },
   blocked: [],
   threads: DEMO_THREADS,
   following: [],
@@ -66,7 +65,7 @@ const toPerson = (r: Row): Person => ({
   id: String(r.id), name: (r.name as string) || "Member", username: (r.username as string) ?? null,
   avatarUrl: (r.avatar_url as string) ?? null, verified: Boolean(r.verified),
 });
-interface ThreadRow { id: string; peer_id: string; peer_name: string; peer_username: string | null; peer_avatar: string | null; peer_student: boolean; status: Thread["status"]; requested_by_me: boolean; unread: number; last_at: string; last_body: string | null; last_from_me: boolean | null }
+interface ThreadRow { id: string; peer_id: string; peer_name: string; peer_username: string | null; peer_avatar: string | null; peer_student: boolean /* approved partner; legacy column name */; status: Thread["status"]; requested_by_me: boolean; unread: number; last_at: string; last_body: string | null; last_from_me: boolean | null }
 interface MsgRow { id: string; thread_id: string; sender_id: string | null; body: string; flagged: boolean; created_at: string; read_at?: string | null }
 interface ReactionRow { message_id: string; user_id: string; thread_id: string; emoji: string }
 export const REACTIONS = ["❤️", "👍", "😂", "🙏", "😮", "😢", "🎉", "🔥"] as const;
@@ -105,12 +104,10 @@ interface Store extends Data {
   requireAccount: () => boolean;
   refresh: () => Promise<void>;
   loadProfile: (username: string) => Promise<PublicProfile | null>;
-  requestSchoolCode: (email: string) => Promise<string | null>;
-  verifySchoolCode: (code: string) => Promise<boolean>;
   uploadPhoto: (file: File) => Promise<string | null>;
   connectPayouts: () => Promise<void>;
   refreshPayouts: () => Promise<void>;
-  updateProfile: (patch: Partial<Pick<Me, "name" | "username" | "bio" | "avatarUrl" | "college" | "allowRequests" | "isPrivate"> & ProfileDetails>) => Promise<boolean>;
+  updateProfile: (patch: Partial<Pick<Me, "name" | "username" | "bio" | "avatarUrl" | "allowRequests" | "isPrivate"> & ProfileDetails>) => Promise<boolean>;
   sendMessage: (peerId: string, text: string) => Promise<string | null>;
   openThread: (id: string) => Promise<void>;
   reactMessage: (threadId: string, msgId: string, emoji: string | null) => Promise<void>;
@@ -175,9 +172,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ...toDetails(a),
         id: String(a.id), email: s.user.email ?? "", name: (a.name as string) || (s.user.email ?? "").split("@")[0],
         username: (a.username as string) ?? null, bio: String(a.bio ?? ""), avatarUrl: (a.avatar_url as string) ?? null,
-        college: (a.college as string) ?? null, schoolEmail: (a.school_email as string) ?? null, student: Boolean(a.student),
+        partner: Boolean(a.partner ?? a.student),
         allowRequests: a.allow_requests !== false, isPrivate: Boolean(a.is_private), isAdmin: Boolean(a.is_admin),
-        payouts: (a.payouts as Me["payouts"]) ?? null, pendingCodeEmail: (a.pending_code_email as string) ?? null,
+        payouts: (a.payouts as Me["payouts"]) ?? null,
         testBilling: Boolean(a.test_billing),
         application: a.application ? { identity: ((a.application as Row).identity as NonNullable<Me["application"]>["identity"]) ?? "none", identityError: ((a.application as Row).identity_error as string) ?? null, feePaid: Boolean((a.application as Row).fee_paid) } : null,
         prefs: { ...GUEST.prefs, ...((a.notification_prefs as Partial<NotificationPrefs>) ?? {}) },
@@ -280,49 +277,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!LIVE) {
         const me = data.me;
         if (username === me.username || username === me.id) {
-          return { ...NO_DETAILS, major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.student, bio: me.bio, college: me.college, joined: new Date().toISOString(), allowRequests: me.allowRequests, limited: false, followers: 3, following: data.following.length, iFollow: false };
+          return { ...NO_DETAILS, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links, id: me.id, name: me.name, username: me.username, avatarUrl: me.avatarUrl, verified: me.partner, bio: me.bio, joined: new Date().toISOString(), allowRequests: me.allowRequests, limited: false, followers: 3, following: data.following.length, iFollow: false };
         }
         const p = data.threads.find((t) => t.peer.username === username || t.peer.id === username)?.peer
           ?? (await browseCompanions().then((l) => l.map((x) => x.person).find((x) => x && (x.username === username || x.id === username)))
             .then((x) => (x ? { id: x.id, name: x.name, username: x.username, avatarUrl: x.avatarUrl, verified: true } : undefined)));
         if (!p) return null;
-        return { ...p, ...NO_DETAILS, bio: "", college: null, joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, limited: false, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id) };
+        return { ...p, ...NO_DETAILS, bio: "", joined: new Date(Date.now() - 90 * 864e5).toISOString(), allowRequests: true, limited: false, followers: 12 + (data.following.includes(p.id) ? 1 : 0), following: 4, iFollow: data.following.includes(p.id) };
       }
       const { data: row } = await sb!.rpc("public_profile", { p_username: username });
       if (!row) return null;
       const r = row as Row;
-      return { ...toPerson(r), ...toDetails(r), bio: String(r.bio ?? ""), college: (r.college as string) ?? null, joined: String(r.joined), allowRequests: r.allow_requests !== false, limited: Boolean(r.limited),
+      return { ...toPerson(r), ...toDetails(r), bio: String(r.bio ?? ""), joined: String(r.joined), allowRequests: r.allow_requests !== false, limited: Boolean(r.limited),
         followers: Number(r.followers ?? 0), following: Number(r.following ?? 0), iFollow: Boolean(r.i_follow) };
-    },
-
-    requestSchoolCode: async (email) => {
-      if (!requireAccount()) return "Sign in first";
-      if (!LIVE) {
-        if (!/^[^@\s]+@([a-z0-9-]+\.)+edu$/i.test(email.trim())) return "Use your school email address ending in .edu";
-        set((d) => ({ ...d, me: { ...d.me, pendingCodeEmail: email.trim().toLowerCase() } }));
-        showToast("Preview: any 6-digit code works");
-        return null;
-      }
-      const res = await fetch("/api/verify-school", { method: "POST", headers: authHeaders(), body: JSON.stringify({ email }) });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) return body.error ?? "Couldn't send the code. Try again.";
-      set((d) => ({ ...d, me: { ...d.me, pendingCodeEmail: email.trim().toLowerCase() } }));
-      return null;
-    },
-
-    verifySchoolCode: async (code) => {
-      if (!LIVE) {
-        if (!/^\d{6}$/.test(code.trim())) { showToast("Enter the 6-digit code"); return false; }
-        set((d) => ({ ...d, me: { ...d.me, student: true, schoolEmail: d.me.pendingCodeEmail, pendingCodeEmail: null } }));
-        showToast("You're verified");
-        return true;
-      }
-      const { data: ok, error } = await sb!.rpc("verify_school_code", { p_code: code });
-      if (error) { fail(error); return false; }
-      if (!ok) { showToast("That code doesn't match. Check the email and try again."); return false; }
-      await loadAccount(session);
-      showToast("You're verified");
-      return true;
     },
 
     uploadPhoto: async (file) => {
@@ -374,14 +341,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (patch.username !== undefined) upd.username = patch.username ? patch.username.toLowerCase() : null;
         if (patch.bio !== undefined) upd.bio = patch.bio.slice(0, 500);
         if (patch.avatarUrl !== undefined) upd.avatar_url = patch.avatarUrl;
-        if (patch.college !== undefined) upd.college = patch.college?.trim() || null;
         if (patch.allowRequests !== undefined) upd.allow_requests = patch.allowRequests;
         if (patch.isPrivate !== undefined) upd.is_private = patch.isPrivate;
         const txt = (v: string | null | undefined, n: number) => (v ?? "").trim().slice(0, n) || null;
-        if (patch.major !== undefined) upd.major = txt(patch.major, 80);
-        if (patch.degree !== undefined) upd.degree = patch.degree;
-        if (patch.academicYear !== undefined) upd.academic_year = patch.academicYear;
-        if (patch.gradYear !== undefined) upd.grad_year = patch.gradYear;
         if (patch.city !== undefined) upd.city = txt(patch.city, 60);
         if (patch.state !== undefined) upd.state = txt(patch.state, 40);
         if (patch.career !== undefined) upd.career = txt(patch.career, 200);

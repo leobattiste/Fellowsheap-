@@ -5,7 +5,7 @@ import { PaymentError } from "../lib/payment-validation";
 import { createPaymentWebhook, dispatchPaymentEvent } from "../lib/payment-webhook";
 
 const event = (type: string, object: unknown, extra: Record<string, unknown> = {}) => ({
-  id: "evt_test", type, account: "acct_student", livemode: false, data: { object }, ...extra,
+  id: "evt_test", type, account: "acct_partner", livemode: false, data: { object }, ...extra,
 } as Stripe.Event);
 
 test("webhook requires configuration and verified signature before dispatch", async () => {
@@ -20,7 +20,7 @@ test("webhook requires configuration and verified signature before dispatch", as
 
 test("webhook does not acknowledge storage failures, and succeeds on retry", async () => {
   let fail = true; let saved = 0;
-  const handler = createPaymentWebhook({ configured: () => true, verify: async () => event("account.updated", { id: "acct_student" }),
+  const handler = createPaymentWebhook({ configured: () => true, verify: async () => event("account.updated", { id: "acct_partner" }),
     handle: async () => { if (fail) throw new Error("unavailable"); saved++; } });
   const req = () => new Request("https://example.test/webhook", { method: "POST", headers: { "stripe-signature": "sig" }, body: "signed-body" });
   assert.equal((await handler(req())).status, 500);
@@ -31,9 +31,9 @@ test("webhook does not acknowledge storage failures, and succeeds on retry", asy
 test("account updates are scoped to their account and environment", async () => {
   const seen: string[] = [];
   const handlers = { account: async (id: string) => { seen.push(id); } };
-  await dispatchPaymentEvent(event("account.updated", { id: "acct_student" }), false, handlers);
+  await dispatchPaymentEvent(event("account.updated", { id: "acct_partner" }), false, handlers);
   await dispatchPaymentEvent(event("checkout.session.completed", {}), false, handlers);
-  assert.deepEqual(seen, ["acct_student"]);
-  await assert.rejects(dispatchPaymentEvent(event("account.updated", { id: "acct_student" }, { livemode: true }), false, handlers), PaymentError);
+  assert.deepEqual(seen, ["acct_partner"]);
+  await assert.rejects(dispatchPaymentEvent(event("account.updated", { id: "acct_partner" }, { livemode: true }), false, handlers), PaymentError);
   await assert.rejects(dispatchPaymentEvent(event("account.updated", { id: "acct_other" }), false, handlers), PaymentError);
 });

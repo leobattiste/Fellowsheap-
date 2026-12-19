@@ -97,7 +97,7 @@ export function MessagesVisual() {
         )}
         {step >= 3 && (
           <div className="flex flex-col items-start">
-            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "border border-line")}>Yes! 9am at the campus gym?</motion.p>
+            <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={clsx(bubble, "border border-line")}>Yes! 9am at the gym on Mills?</motion.p>
             {step >= 4 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.5, duration: 0.5 }} className="-mt-1.5 ml-2 flex h-7 items-center rounded-full border border-line bg-cream px-2 text-[14px]">❤️</motion.span>}
           </div>
         )}
@@ -158,7 +158,7 @@ function Tick({ on, delay }: { on: boolean; delay: number }) {
   );
 }
 
-export function StudentJourneyVisual() {
+export function PartnerJourneyVisual() {
   const { ref, on, reduce } = useShow();
   const step = useSteps(on, reduce, [2200]);
   const rows = [["ID check", "Verified"], ["Partner fee", "$49 paid"], ["Profile", "3 categories, $22/hr"]];

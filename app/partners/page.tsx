@@ -9,7 +9,7 @@ import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, Check, X } from "@
 import { LocationInput } from "@/components/location";
 import type { Place } from "@/lib/geo";
 import { ACTIVITY_CATEGORIES, ENVIRONMENTS, EXPERIENCE, GENDERS, GOALS, INTENSITY, TIMES, categoryOf, type Environment, type Experience, type Gender, type Goal, type Intensity, type TimeOfDay } from "@/lib/companions-catalog";
-import { DAYS, DAY_LABEL, browseCompanions, categoriesOf, dollarsPerHour, fromRate, methodsOf, type Companion, type Day } from "@/lib/companions";
+import { DAYS, DAY_LABEL, browseCompanions, categoriesOf, dollarsPerHour, fromRate, type Companion, type Day } from "@/lib/companions";
 import { profileHref } from "@/lib/links";
 
 const SORTS = [["relevance", "Relevance"], ["rating", "Highest rated"], ["nearest", "Nearest"], ["price", "Lowest price"], ["new", "Recently joined"]] as const;
@@ -30,13 +30,13 @@ const freeAt = (c: Companion, t: TimeOfDay) => {
 const dayOf = (offset: number) => DAYS[(new Date(Date.now() + offset * 864e5).getDay() + 6) % 7];
 const norm = (x: string) => x.toLowerCase().trim();
 
-/** How well a partner matches the search words: name first, then activities, then bio, then school. */
+/** How well a partner matches the search words: name first, then activities, then bio. */
 function scoreOf(c: Companion, words: string[]): number {
   if (!words.length) return 0;
   const fields: [string, number][] = [
     [`${c.person.name} ${c.person.username}`, 6], [c.activities.join(" "), 5],
     [c.activities.map((a) => ACTIVITY_CATEGORIES.find((x) => x.activities.includes(a))?.name ?? "").join(" "), 4],
-    [c.person.bio, 2], [`${c.person.college ?? ""} ${c.person.major ?? ""}`, 1],
+    [c.person.bio, 2],
   ];
   let score = 0;
   for (const w of words) for (const [text, weight] of fields) {
@@ -46,9 +46,9 @@ function scoreOf(c: Companion, words: string[]): number {
   return score;
 }
 
-export default function Page() { return <Suspense><Students /></Suspense>; }
+export default function Page() { return <Suspense><Partners /></Suspense>; }
 
-function Students() {
+function Partners() {
   const { me, showToast } = useApp();
   const params = useSearchParams();
   const [all, setAll] = useState<Companion[] | null>(null);
@@ -153,7 +153,7 @@ function Students() {
       ) : (
         <>
           {searching ? <p className="mt-5 px-4 text-subhead text-charcoal-60">{results.length} {results.length === 1 ? "partner" : "partners"}{f.place ? ` within ${f.miles} mi of ${f.place.label.split(",").slice(0, 2).join(",")}, plus remote` : ""} · {SORTS.find(([v]) => v === sort)![1]}</p> : <div className="mt-5" />}
-          <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((c) => <StudentCard key={c.userId} c={c} />)}</div>
+          <div className="mt-2 grid gap-2.5 px-4 md:grid-cols-2 xl:grid-cols-3">{results.map((c) => <PartnerCard key={c.userId} c={c} />)}</div>
         </>
       )}
 
@@ -163,7 +163,7 @@ function Students() {
           <CategoryPicker category={draft.category} subs={draft.subs} onChange={(category, subs) => setDraft({ ...draft, category, subs })} />
           <fieldset className="min-w-0">
             <legend className="mb-2 text-headline">Location</legend>
-            <LocationInput value={draft.place?.label ?? ""} placeholder="City, address or campus" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} />
+            <LocationInput value={draft.place?.label ?? ""} placeholder="City, address or gym" onPick={(p) => setDraft({ ...draft, place: p })} onClear={() => setDraft({ ...draft, place: null })} onError={showToast} />
             {draft.place && <div className="mt-2"><Dropdown label="Distance" value={String(draft.miles)} onChange={(v) => setDraft({ ...draft, miles: Number(v) })} options={[1, 3, 5, 10, 25, 50, 100].map((m) => [String(m), `Within ${m} mi`])} /></div>}
           </fieldset>
           <Dropdown label="Experience" value={draft.experience} onChange={(v) => setDraft({ ...draft, experience: v as Filters["experience"] })} any="Any" options={pairs(EXPERIENCE)} />
@@ -247,7 +247,7 @@ function Dropdown({ label, value, onChange, options, any, hideLabel }: { label: 
   );
 }
 
-function StudentCard({ c }: { c: Companion }) {
+function PartnerCard({ c }: { c: Companion }) {
   const p = c.person;
   const where = c.rates.in_person != null && c.city ? [c.city, c.state].filter(Boolean).join(", ") : "";
   return (

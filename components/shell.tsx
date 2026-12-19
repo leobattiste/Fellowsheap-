@@ -3,7 +3,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { UserCircle, Users, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, Info, ChevronRight, ChevronLeft, CalendarDays, UserMultiple, Images, Layers } from "@/components/hi";
+import { UserCircle, LayoutDashboard, MessageCircle, Bell, Menu, Settings2, LogOut, Info, ChevronRight, ChevronLeft, CalendarDays, UserMultiple, Images, Layers } from "@/components/hi";
 import { useApp } from "@/lib/store";
 import { Toast, Sheet } from "./ui";
 import { SignInModalBody } from "./sign-in-form";
@@ -28,13 +28,10 @@ const ABOUT_LINKS = [
 ];
 
 
-const APP_ROOTS = new Set(["admin", "api", "bookings", "dashboard", "help", "legal", "messages", "notifications", "profile", "reset-password", "service", "sign-in", "students", "partners", "categories", "posts", "feed", "p", "u", "welcome"]);
-/** /username/category/service-name */
-const isServicePath = (path: string) => { const seg = path.split("/").filter(Boolean); return seg.length === 3 && !APP_ROOTS.has(seg[0]); };
 
 /** Desktop width for each page. See DESIGN.md › Layout. */
 function pageWidth(path: string) {
-  if (path === "/partners" || path.startsWith("/@") || path.startsWith("/u/") || path.startsWith("/service/") || isServicePath(path)) return "page-wide";
+  if (path === "/partners" || path.startsWith("/@") || path.startsWith("/u/")) return "page-wide";
   if (path === "/bookings") return "page-form";
   if (path === "/dashboard") return "page-wide";
   if (path.startsWith("/dashboard/")) return "page-form";
@@ -66,8 +63,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const inNotifs = path === "/notifications";
   const publicProfile = signedIn && me.id ? `/@${me.username ?? me.id}` : "/sign-in";
   const PRIVATE = ["/messages", "/profile", "/notifications", "/bookings", "/dashboard"];
-  // Dashboard is for verified students: services, bookings of them, customers, reviews, profile.
-  const seller = signedIn && me.student;
+  // Dashboard is for approved partners: bookings with them, customers, reviews, profile.
+  const seller = signedIn && me.partner;
   const tabs = (signedIn ? TABS : TABS.filter((t) => !PRIVATE.includes(t.href))).map((t) => t.href === "/dashboard" && !seller ? { ...t, label: "Become a partner" } : t);
   const sepAfter = signedIn ? ["/posts", "/messages", "/profile"] : ["/posts"];
   const [about, setAbout] = useState(false);

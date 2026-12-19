@@ -1,6 +1,6 @@
-# Fellowsheap
+# fittte
 
-Rent a Fitness Partner (racs) is a marketplace where ID-verified partners list services and clients book and pay them in the app. Payments run through Stripe Connect; students keep the full booking amount.
+fittte (repo: Fellowsheap) is a marketplace for booking fitness partners. Anyone can become a partner by passing an ID check and paying a one-time $49 fee; clients find partners by activity and area, book in-person sessions and pay in the app. Payments run through Stripe Connect, and partners keep the full booking amount.
 
 ## Local development
 
@@ -16,9 +16,9 @@ For real integration testing, use separate Stripe sandbox credentials and a deve
 
 ## Stripe integration
 
-See [the integration plan and setup guide](docs/stripe-integration.md) for account onboarding, webhook configuration and payout tools. Booking payments are charged when a student accepts a request and paid out when the client marks the job complete.
+See [docs/payments.md](docs/payments.md) for the booking money flow, the partner application, webhooks and configuration. Booking payments are charged when a partner accepts a request and paid out when the client marks the session complete.
 
-The earlier fundraising feature (campaigns and donations) was removed in December 2026; its database tables are kept read-only in the `archive` schema.
+Earlier versions (fundraising, college-student services) were removed in December 2026; their database tables are kept read-only in the `archive` schema. Some database names still say `student` (for example `bookings.student_id`, `is_student`); in the app these mean the partner.
 
 ## Validation
 

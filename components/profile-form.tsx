@@ -4,37 +4,34 @@ import { useRouter } from "next/navigation";
 import { Camera, ChevronDown } from "@/components/hi";
 import { ACTIVITY_CATEGORIES, LANGUAGES } from "@/lib/companions-catalog";
 import clsx from "clsx";
-import type { ProfileDetails, Degree, AcademicYear } from "@/lib/types";
+import type { ProfileDetails } from "@/lib/types";
 import { RESERVED_USERNAMES } from "@/lib/profile-fields";
-import { Field, Select } from "@/components/fields";
+import { Field } from "@/components/fields";
 import { useApp, cleanLinks } from "@/lib/store";
 import { Group, Avatar, Button } from "@/components/ui";
-import { VerifySheet } from "@/components/verify-sheet";
 
 /**
  * Profile form, used in the Edit profile sheet and, with `setup`, on the first-run page after sign-up.
  * Everything except name, photo and bio follows the Private profile setting in Privacy.
  */
-export function ProfileForm({ setup = false, isStudent = false, onSaved }: { setup?: boolean; isStudent?: boolean; onSaved?: () => void }) {
+export function ProfileForm({ setup = false, onSaved }: { setup?: boolean; onSaved?: () => void }) {
   const { me, updateProfile, uploadPhoto, showToast } = useApp();
   const router = useRouter();
   const [name, setName] = useState(me.name);
   const [username, setUsername] = useState(me.username ?? "");
   const [bio, setBio] = useState(me.bio);
-  const [college, setCollege] = useState(me.college ?? "");
   const [avatar, setAvatar] = useState(me.avatarUrl);
-  const pick = (): ProfileDetails => ({ major: me.major, degree: me.degree, academicYear: me.academicYear, gradYear: me.gradYear, city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links });
+  const pick = (): ProfileDetails => ({ city: me.city, state: me.state, career: me.career, interests: me.interests, languages: me.languages, links: me.links });
   const [det, setDet] = useState<ProfileDetails>(pick);
   const upd = (p: Partial<ProfileDetails>) => setDet((d) => ({ ...d, ...p }));
   const detKey = JSON.stringify(pick());
   const [busy, setBusy] = useState(false);
-  const [verify, setVerify] = useState(false);
   const file = useRef<HTMLInputElement>(null);
-  useEffect(() => { setName(me.name); setUsername(me.username ?? ""); setBio(me.bio); setCollege(me.college ?? ""); setAvatar(me.avatarUrl); setDet(pick()); }, [me.name, me.username, me.bio, me.college, me.avatarUrl, detKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setName(me.name); setUsername(me.username ?? ""); setBio(me.bio); setAvatar(me.avatarUrl); setDet(pick()); }, [me.name, me.username, me.bio, me.avatarUrl, detKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reserved = RESERVED_USERNAMES.has(username);
   const userOk = !username || (/^[a-z0-9_]{3,20}$/.test(username) && !reserved);
-  const dirty = name !== me.name || username !== (me.username ?? "") || bio !== me.bio || college !== (me.college ?? "") || avatar !== me.avatarUrl || JSON.stringify(det) !== detKey;
+  const dirty = name !== me.name || username !== (me.username ?? "") || bio !== me.bio || avatar !== me.avatarUrl || JSON.stringify(det) !== detKey;
 
   const save = async () => {
     if (!userOk) { showToast(reserved ? "That username isn't available" : "Usernames are 3 to 20 lowercase letters, numbers or _"); return; }
@@ -44,15 +41,14 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
     const bad = (["linkedin", "website", "portfolio"] as const).find((k) => det.links[k]?.trim() && !kept[k]);
     if (bad) { showToast(`Check your ${bad === "linkedin" ? "LinkedIn" : bad === "website" ? "website" : "portfolio"} link`); return; }
     setBusy(true);
-    const ok = await updateProfile({ name: name.trim(), username: username || null, bio, college: college.trim() || null, avatarUrl: avatar, ...det });
+    const ok = await updateProfile({ name: name.trim(), username: username || null, bio, avatarUrl: avatar, ...det });
     setBusy(false);
     if (!ok) return;
-    if (setup) { showToast("You're all set"); router.replace(isStudent ? "/dashboard?tab=companion" : "/partners"); } else { showToast("Profile saved"); onSaved?.(); }
+    if (setup) { showToast("You're all set"); router.replace("/partners"); } else { showToast("Profile saved"); onSaved?.(); }
   };
 
   return (
     <>
-      <VerifySheet open={verify} onClose={() => setVerify(false)} email={/\.edu$/i.test(me.email) ? me.email : undefined} />
       {setup && <p className="px-4 pb-3 text-subhead text-charcoal-60">Add your name and a username so people know who they&apos;re booking or talking with. You can change these anytime.</p>}
       <div className="flex flex-col items-center pt-2">
         <button onClick={() => file.current?.click()} className="relative" aria-label="Change profile photo">
@@ -78,7 +74,7 @@ export function ProfileForm({ setup = false, isStudent = false, onSaved }: { set
       {setup ? (
         <div className="px-4 pt-6">
           <Button className="w-full" onClick={save} disabled={busy}>{busy ? "Saving…" : "Continue"}</Button>
-          <button onClick={() => router.replace(isStudent ? "/dashboard?tab=companion" : "/partners")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
+          <button onClick={() => router.replace("/partners")} className="mt-2 h-[46px] w-full text-body text-charcoal-60">Skip for now</button>
         </div>
       ) : (<>
       <Group header="About you">

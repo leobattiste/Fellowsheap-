@@ -1,10 +1,5 @@
-import type { AcademicYear, Degree, ProfileDetails } from "./types";
+import type { ProfileDetails } from "./types";
 
-export const DEGREES: [Degree, string][] = [["associate", "Associate"], ["bachelor", "Bachelor's"], ["master", "Master's"], ["doctorate", "Doctorate"]];
-export const YEARS: [AcademicYear, string][] = [["freshman", "Freshman"], ["sophomore", "Sophomore"], ["junior", "Junior"], ["senior", "Senior"], ["graduate", "Graduate"]];
-
-export const degreeLabel = (d: Degree | null) => DEGREES.find(([v]) => v === d)?.[1] ?? null;
-export const yearLabel = (y: AcademicYear | null) => YEARS.find(([v]) => v === y)?.[1] ?? null;
 export const locationLabel = (p: Pick<ProfileDetails, "city" | "state">) => [p.city, p.state].filter(Boolean).join(", ") || null;
 
 /** Display text for a link: host + path without protocol or trailing slash. */

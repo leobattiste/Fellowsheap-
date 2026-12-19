@@ -6,12 +6,11 @@
 - Sign-in: existing users request a code with account creation disabled; verification establishes the session without a PKCE verifier or email redirect.
 - Forgotten passwords: sign in with an email code, then change the password in Settings. There is no password-reset action link.
 - Settings → Change password: send a code to the server-verified current account email. Recheck the current account, verify the one-time email code and matching account ID, require a real returned session, then update the password. Incorrect/expired/reused codes cannot reach the update step. The browser client retains the new verified session.
-- School verification: uses the existing database code verifier; the email and UI no longer include a link. The API sends the published Resend `fellowsheap-school-code` template with `CODE` supplied only by the server.
 - All email templates omit the logo/wordmark header and external font dependencies. The subject/body identify Fellowsheap using system fonts.
 
 ## Completed external setup
 
-Resend template `fellowsheap-school-code` was created and published, ID `51fcb977-b835-4a6b-aa5b-321b3f41c2db`. Its subject contains no OTP. It has a plain-text counterpart and one required `CODE` variable. Publishing it does not change old application deployments, which still send their inline template.
+School email verification was removed in December 2026. The Resend template `fellowsheap-school-code` is no longer used.
 
 Supabase SMTP already delivers through Resend. Supabase Auth uses its own email bodies even when Resend is the SMTP provider; publishing a Resend template alone cannot change Auth messages.
 
@@ -33,9 +32,9 @@ Dashboard alternative: save the six bodies/subjects under Auth → Email Templat
 
 ## Deployment sequence
 
-1. Configure Supabase and verify the read-back. Confirm the published Resend school template is available to the existing sending key/domain.
+1. Configure Supabase and verify the read-back.
 2. Merge this branch and wait for Vercel production readiness. Do not deploy the code-only UI against link-only emails.
-3. Use explicitly selected test recipients for a real signup and sign-in code test. Confirm Gmail/Outlook/college delivery, actual code-only content and logo-free layout. These tests have not been sent automatically.
+3. Use explicitly selected test recipients for a real signup and sign-in code test. Confirm Gmail/Outlook delivery, actual code-only content and logo-free layout. These tests have not been sent automatically.
 4. Test a code requested on one device and entered on another; invalid, expired and replayed codes; signup resend; stale/signed-out sessions; Settings password changes; and school verification. Make sure no password update is made after a failed code or account switch.
 5. Reconcile/close the older link-based auth PR #2 rather than deploying its competing link templates later.
 

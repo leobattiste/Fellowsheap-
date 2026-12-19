@@ -18,7 +18,7 @@ export const DEMO_THREADS: Thread[] = [
   {
     id: "t-jaylen", peer: people.jaylen, status: "accepted", requestedByMe: true, unread: 1, loaded: true,
     messages: [
-      { id: "m1", fromMe: true, text: "Hi Jaylen, I was a nursing student too. Happy to share study tips for clinicals if that helps.", at: ago(2, 5), flagged: false, readAt: ago(2, 4), reactions: [{ userId: "u-jaylen", emoji: "🙏" }] },
+      { id: "m1", fromMe: true, text: "Hi Jaylen, saw you do heavy lifts. Up for a push day Thursday evening?", at: ago(2, 5), flagged: false, readAt: ago(2, 4), reactions: [{ userId: "u-jaylen", emoji: "🙏" }] },
       { id: "m2", fromMe: false, text: "That would help a lot, thank you! What helped you most with care plans?", at: ago(1, 20), flagged: false },
     ],
   },

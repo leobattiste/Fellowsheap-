@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { mapStyle } from "@/lib/geo";
 
-/** Draws a circle around an approximate point. Never a pin: student locations are approximate on purpose. */
+/** Draws a circle around an approximate point. Never a pin: partner locations are approximate on purpose. */
 function circle(lat: number, lng: number, miles: number, steps = 64) {
   const pts: [number, number][] = [];
   const dLat = miles / 69;
@@ -34,5 +34,5 @@ export function AreaMap({ lat, lng, miles, className }: { lat: number; lng: numb
     });
     return () => { cancelled = true; map?.remove(); };
   }, [lat, lng, miles]);
-  return <div ref={el} role="img" aria-label={`Map of the area this student covers, about ${miles} miles`} className={className} />;
+  return <div ref={el} role="img" aria-label={`Map of the area this partner covers, about ${miles} miles`} className={className} />;
 }

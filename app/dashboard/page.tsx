@@ -24,7 +24,7 @@ const EARNED = new Set(["completed"]);
 
 export default function Page() { return <Suspense><Dashboard /></Suspense>; }
 
-/** Verified students run their gym-partner business here: bookings, partner profile, customers, reviews and profile. */
+/** Approved partners run their business here: bookings, partner profile, customers, reviews and profile. */
 function Dashboard() {
   const { me, signedIn, showToast } = useApp();
   const params = useSearchParams();
@@ -33,7 +33,7 @@ function Dashboard() {
   const [list, setList] = useState<Booking[] | null>(null);
   const [reviews, setReviews] = useState<{ rating: number | null; count: number; jobs: number; items: ServiceReview[] } | null>(null);
 
-  const load = useCallback(() => myBookings().then((l) => setList(l.filter((b) => b.studentId === me.id))).catch((e) => { showToast((e as Error).message); setList([]); }), [me.id, showToast]);
+  const load = useCallback(() => myBookings().then((l) => setList(l.filter((b) => b.partnerId === me.id))).catch((e) => { showToast((e as Error).message); setList([]); }), [me.id, showToast]);
   useEffect(() => { if (signedIn && me.id) load(); }, [signedIn, me.id, load]);
   const [companion, setCompanion] = useState<CompanionDetail | null | undefined>(undefined);
   const loadCompanion = useCallback(() => {
@@ -56,7 +56,7 @@ function Dashboard() {
   }, [list]);
 
   if (!signedIn) return <div className="px-4"><h1 className="text-largetitle font-bold">Dashboard</h1><p className="mt-2 text-body text-charcoal-60"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-auth", { detail: "in" }))} className="underline underline-offset-4">Sign in</button> to see your dashboard.</p></div>;
-  if (!me.student) return <BecomePartner />;
+  if (!me.partner) return <BecomePartner />;
 
   return (
     <div className="min-w-0 pb-10">
@@ -68,7 +68,7 @@ function Dashboard() {
       </div>
 
       <div className="mx-4 mt-5"><Tabs id="dashboard" label="Dashboard" value={tab} onChange={setTab} options={TABS} /></div>
-      <TabPanel id="dashboard" value="bookings" selected={tab}><BookingList side="student" list={list} load={load} highlight={params.get("b")} /></TabPanel>
+      <TabPanel id="dashboard" value="bookings" selected={tab}><BookingList side="partner" list={list} load={load} highlight={params.get("b")} /></TabPanel>
       <TabPanel id="dashboard" value="companion" selected={tab}><CompanionSummary c={companion} reload={loadCompanion} /></TabPanel>
       <TabPanel id="dashboard" value="customers" selected={tab}><Customers list={list} /></TabPanel>
       <TabPanel id="dashboard" value="reviews" selected={tab}><Reviews data={reviews} /></TabPanel>
@@ -176,13 +176,13 @@ function CompanionSummary({ c, reload }: { c: CompanionDetail | null | undefined
   );
   const flip = async () => {
     setBusy(true);
-    try { await setCompanionStatus(me.id, c.status === "active" ? "paused" : "active"); showToast(c.status === "active" ? "Paused. You're hidden from Students." : "You're live"); reload(); }
+    try { await setCompanionStatus(me.id, c.status === "active" ? "paused" : "active"); showToast(c.status === "active" ? "Paused. You're hidden from Partners." : "You're live"); reload(); }
     catch (e) { showToast((e as Error).message); } finally { setBusy(false); }
   };
   return (
     <div className="mt-4 space-y-4 px-4 lg:max-w-[720px]">
       <div className="rounded-[20px] border border-line p-4">
-        <p className="text-subhead text-charcoal-60">{c.status === "active" ? "Live. Clients can find and book you." : c.status === "paused" ? "Paused. You're hidden from Students." : "Draft. Finish and go live to be bookable."}</p>
+        <p className="text-subhead text-charcoal-60">{c.status === "active" ? "Live. Clients can find and book you." : c.status === "paused" ? "Paused. You're hidden from Partners." : "Draft. Finish and go live to be bookable."}</p>
         <p className="mt-2 text-headline font-semibold">{c.activities.length} {c.activities.length === 1 ? "activity" : "activities"}</p>
         <p className="line-clamp-2 text-body">{c.activities.join(", ") || "None picked yet"}</p>
         <p className="mt-2 text-body">{methodsOf(c.rates).map((m) => `${METHOD_LABEL[m]} ${dollarsPerHour(c.rates[m]!)}`).join(" · ") || "No rate set yet"}</p>

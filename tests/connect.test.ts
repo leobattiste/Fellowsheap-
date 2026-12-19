@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 import { ConnectError, createConnectService } from "../lib/stripe-connect";
 
 const request = () => new Request("https://fellowsheap.example/api/stripe/payouts", { method: "POST", body: JSON.stringify({ account: "acct_someone_else" }) });
-function fixture(options: { user?: boolean; student?: boolean; configured?: boolean; liveAccount?: boolean; cardStatus?: string; payoutsEnabled?: boolean; bank?: boolean; lookupError?: boolean; persistError?: boolean; legacy?: boolean; v2Missing?: boolean; owner?: boolean; syncError?: boolean } = {}) {
+function fixture(options: { user?: boolean; partner?: boolean; configured?: boolean; liveAccount?: boolean; cardStatus?: string; payoutsEnabled?: boolean; bank?: boolean; lookupError?: boolean; persistError?: boolean; legacy?: boolean; v2Missing?: boolean; owner?: boolean; syncError?: boolean } = {}) {
   const calls: { name: string; args: unknown[] }[] = [];
   const call = (name: string, ...args: unknown[]) => calls.push({ name, args });
   const account = {
@@ -32,9 +32,9 @@ function fixture(options: { user?: boolean; student?: boolean; configured?: bool
   } as unknown as Stripe;
   const database = { rpc: async (name: string, args: Record<string, unknown>) => {
     call(name, args);
-    if (name === "is_student") return { data: options.student ?? true, error: null };
+    if (name === "is_student") return { data: options.partner ?? true, error: null };
     if (name === "server_payout_account") return { data: options.persistError ? null : { account: "acct_owned", legacy: options.legacy ?? false }, error: options.lookupError ? { message: "private error" } : null };
-    if (name === "server_payout_owner") return { data: options.owner ? { user_id: "student_id" } : null, error: options.lookupError ? { message: "private error" } : null };
+    if (name === "server_payout_owner") return { data: options.owner ? { user_id: "partner_id" } : null, error: options.lookupError ? { message: "private error" } : null };
     if (name === "server_update_account_status") return { data: null, error: options.syncError ? { message: "retry this event" } : null };
     if (name === "server_set_payout_account") return { data: null, error: options.persistError ? { message: "private db error" } : null };
     throw new Error(`Unexpected RPC ${name}`);
@@ -42,7 +42,7 @@ function fixture(options: { user?: boolean; student?: boolean; configured?: bool
   const service = createConnectService({
     configuration: () => ({ configured: options.configured ?? true, livemode: false, publishableKey: "pk_test_example", error: "internal configuration detail" }),
     database: () => database, client: () => client,
-    user: async () => options.user === false ? null : { id: "student_id", email: "student@example.edu" }, secret: () => "test_secret", origin: () => "https://fellowsheap.example",
+    user: async () => options.user === false ? null : { id: "partner_id", email: "partner@example.com" }, secret: () => "test_secret", origin: () => "https://fellowsheap.example",
   });
   return { service, calls };
 }
@@ -53,8 +53,8 @@ test("authentication rejects before touching account data", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("student verification is required for every payout tool", async () => {
-  const { service, calls } = fixture({ student: false });
+test("partner approval is required for every payout tool", async () => {
+  const { service, calls } = fixture({ partner: false });
   await assert.rejects(service.accountSession(request()), (error) => error instanceof ConnectError && error.status === 403);
   assert.deepEqual(calls.map((c) => c.name), ["is_student"]);
 });
@@ -74,7 +74,7 @@ test("client account IDs are ignored; summary, balance and payouts use server-ow
   assert.equal(result.payouts[0].id, "po_usd");
   assert("bank" in result);
   assert.deepEqual(result.bank, { bankName: "Example Bank", last4: "6789" });
-  assert.deepEqual(calls.find((c) => c.name === "server_payout_account")?.args[0], { p_secret: "test_secret", p_user: "student_id", p_livemode: false });
+  assert.deepEqual(calls.find((c) => c.name === "server_payout_account")?.args[0], { p_secret: "test_secret", p_user: "partner_id", p_livemode: false });
   for (const name of ["balance", "payouts", "settings"]) {
     assert.deepEqual(calls.find((c) => c.name === name)?.args[1], { stripeAccount: "acct_owned" });
   }
@@ -106,7 +106,7 @@ test("new account persists ownership before onboarding and is idempotent per use
   const { service, calls } = fixture({ persistError: true });
   await assert.rejects(service.onboarding(request()), ConnectError);
   const create = calls.find((c) => c.name === "v2.create");
-  assert.deepEqual(create?.args[1], { idempotencyKey: "fellowsheap-connect-v2-direct-sandbox-student_id" });
+  assert.deepEqual(create?.args[1], { idempotencyKey: "fellowsheap-connect-v2-direct-sandbox-partner_id" });
   assert.equal(calls.some((c) => c.name === "v2.link"), false, "never leak link before account ownership is durable");
 });
 
@@ -157,7 +157,7 @@ test("legacy account is adopted only after environment validation, preserving it
   await service.summary(request());
   const persisted = calls.find((call) => call.name === "server_set_payout_account");
   assert.deepEqual(persisted?.args[0], {
-    p_secret: "test_secret", p_user: "student_id", p_account: "acct_owned", p_enabled: true, p_livemode: false,
+    p_secret: "test_secret", p_user: "partner_id", p_account: "acct_owned", p_enabled: true, p_livemode: false,
   });
   assert.equal(calls.some((call) => call.name === "v2.create"), false);
 });
@@ -168,6 +168,6 @@ test("onboarding return summary refreshes cached card readiness even if webhook 
   await service.summary(request());
   const persisted = calls.find((call) => call.name === "server_set_payout_account");
   assert.deepEqual(persisted?.args[0], {
-    p_secret: "test_secret", p_user: "student_id", p_account: "acct_owned", p_enabled: true, p_livemode: false,
+    p_secret: "test_secret", p_user: "partner_id", p_account: "acct_owned", p_enabled: true, p_livemode: false,
   });
 });

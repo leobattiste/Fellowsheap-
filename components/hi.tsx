@@ -38,7 +38,6 @@ import {
   ImageAdd01Icon,
   DocumentAttachmentIcon,
   Megaphone01Icon,
-  School01Icon,
   Coins01Icon,
   Link01Icon,
   PlusSignIcon,
@@ -60,13 +59,11 @@ import {
   CheckmarkBadge01Icon,
   Clock01Icon,
   Coffee01Icon,
-  Navigation03Icon,
   User02Icon,
   Menu09Icon,
   Logout03Icon,
   XIcon,
   DiscoverCircleIcon,
-  UserCircle02Icon,
   UserMultiple02Icon,
   UserAdd01Icon,
   GeometricShapes01Icon,
@@ -89,10 +86,8 @@ import {
   Loading03Icon,
   Location01Icon,
   LockIcon,
-  Logout01Icon,
   Mail01Icon,
   Message01Icon,
-  Menu01Icon,
   Message02Icon,
   MoreHorizontalIcon,
   MoreVerticalIcon,
@@ -221,7 +216,6 @@ export const Edit = mk(Edit02Icon);
 export const ImageAdd = mk(ImageAdd01Icon);
 export const Attachment = mk(DocumentAttachmentIcon);
 export const Megaphone = mk(Megaphone01Icon);
-export const School = mk(School01Icon);
 export const Coins = mk(Coins01Icon);
 export const LinkIcon = mk(Link01Icon);
 export const PlusSign = mk(PlusSignIcon);

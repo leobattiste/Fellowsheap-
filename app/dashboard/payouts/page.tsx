@@ -45,7 +45,7 @@ export default function PayoutsPage() {
 
   const refresh = useCallback(async () => {
     if (preview) { setSummary(PREVIEW); return; }
-    if (!accessToken || !me.student) return;
+    if (!accessToken || !me.partner) return;
     setRefreshing(true);
     setError(null);
     try {
@@ -55,7 +55,7 @@ export default function PayoutsPage() {
       setSummary(body as PayoutSummary);
     } catch (e) { setError(e instanceof Error ? e.message : "We couldn't load your payout details."); }
     finally { setRefreshing(false); }
-  }, [preview, accessToken, me.student]);
+  }, [preview, accessToken, me.partner]);
 
   useEffect(() => { if (hydrated && !loading && signedIn) void refresh(); }, [hydrated, loading, signedIn, refresh]);
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function PayoutsPage() {
   };
 
   if (!hydrated || loading || !signedIn) return <><NavBar title="Payouts" /><div className="px-4 pt-3"><PayoutSkeleton /></div></>;
-  if (!preview && !me.student) return <><NavBar title="Payouts" /><div className="px-4"><p className="text-body text-charcoal-60">Become a partner before setting up payouts.</p><Link href="/dashboard" className="mt-4 inline-block text-body underline underline-offset-4">Become a partner</Link></div></>;
+  if (!preview && !me.partner) return <><NavBar title="Payouts" /><div className="px-4"><p className="text-body text-charcoal-60">Become a partner before setting up payouts.</p><Link href="/dashboard" className="mt-4 inline-block text-body underline underline-offset-4">Become a partner</Link></div></>;
 
   return (
     <>

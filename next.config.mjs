@@ -5,7 +5,7 @@ const { withSentryConfig } = sentryConfig;
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: { remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }] },
-  // Fundraising pages were removed in the Rent a College Student pivot.
+  // Fundraising pages were removed when the platform became a fitness-partner marketplace.
   // /@username is served by the profile page in app/u/[username]
   async rewrites() {
     return [{ source: "/@:username", destination: "/u/:username" }];

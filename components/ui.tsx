@@ -214,7 +214,7 @@ export function Stars({ value, size = 13 }: { value: number; size?: number }) {
 }
 
 export function Verified({ className }: { className?: string }) {
-  return <BadgeCheck className={clsx(className ?? "h-6 w-6 text-forest")} aria-label="Verified student" />;
+  return <BadgeCheck className={clsx(className ?? "h-6 w-6 text-forest")} aria-label="Verified partner" />;
 }
 
 /* ───────── Bottom sheet ───────── */

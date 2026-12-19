@@ -1,6 +1,6 @@
 import { connectErrorResponse, connectResponse, connectService } from "@/lib/stripe-connect";
 
-/** Start or resume Stripe-hosted onboarding for the authenticated, verified student. */
+/** Start or resume Stripe-hosted onboarding for the authenticated, approved partner. */
 export async function POST(req: Request) {
   try { return connectResponse(await connectService.onboarding(req)); }
   catch (error) { return connectErrorResponse(error); }

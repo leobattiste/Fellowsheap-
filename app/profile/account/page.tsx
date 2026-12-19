@@ -19,7 +19,7 @@ function SetupProfile() {
   return (
     <>
       <NavBar small title="Set up your profile" />
-      <ProfileForm setup isStudent={params.get("student") === "1"} />
+      <ProfileForm setup />
     </>
   );
 }

@@ -4,8 +4,8 @@ import { billingConfiguration, db, json, origin, paymentMode, SECRET, stripe, us
 
 /*
  * Booking payments use separate charges and transfers:
- * the client pays the platform when the student has accepted, the money is held on the platform,
- * and it is transferred to the student's connected account in full when the client marks the job complete.
+ * the client pays the platform when the partner has accepted, the money is held on the platform,
+ * and it is transferred to the partner's connected account in full when the client marks the job complete.
  */
 interface ServerBooking {
   id: string; client_id: string; student_id: string; status: string; amount_cents: number; fee_cents: number; title: string; series_id: string | null;
@@ -33,8 +33,8 @@ export async function pay(req: Request) {
   const r = await load(req); if (r instanceof Response) return r;
   const { user, b } = r;
   if (b.client_id !== user.id) return fail("Only the client can pay for this booking.", 403);
-  if (b.status !== "accepted") return fail(b.status === "paid" ? "This booking is already paid." : "The student has to accept before you pay.", 409);
-  if (!b.student_account) return fail("This student hasn't set up payouts yet. Message them, then try again.", 409);
+  if (b.status !== "accepted") return fail(b.status === "paid" ? "This booking is already paid." : "The partner has to accept before you pay.", 409);
+  if (!b.student_account) return fail("This partner hasn't set up payouts yet. Message them, then try again.", 409);
   const site = origin(req);
   const session = await stripe().checkout.sessions.create({
     mode: "payment",
@@ -56,7 +56,7 @@ export async function complete(req: Request) {
   const { user, b } = r;
   if (b.client_id !== user.id) return fail("Only the client can mark this booking complete.", 403);
   if (b.status !== "paid" || !b.payment_intent) return fail("Only paid bookings can be completed.", 409);
-  if (!b.student_account) return fail("The student hasn't set up payouts yet.", 409);
+  if (!b.student_account) return fail("The partner hasn't set up payouts yet.", 409);
   const pi = await stripe().paymentIntents.retrieve(b.payment_intent);
   const charge = typeof pi.latest_charge === "string" ? pi.latest_charge : pi.latest_charge?.id;
   if (!charge) return fail("Payment not found.", 409);

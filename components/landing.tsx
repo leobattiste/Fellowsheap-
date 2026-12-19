@@ -5,15 +5,14 @@ import { useState, type FormEvent } from "react";
 import { useApp } from "@/lib/store";
 import { Hero04 } from "@/components/ui/hero-04";
 import { ScrollCarousel } from "@/components/ui/scroll-carousel";
-import { FeatureUIRow, ServicesVisual, MessagesVisual, PostsVisual, VisualPanel, StudentJourneyVisual, ClientJourneyVisual } from "@/components/ui/feature-ui-row";
-import { Plus, ChevronRight } from "@/components/hi";
+import { FeatureUIRow, ServicesVisual, MessagesVisual, PostsVisual, VisualPanel, PartnerJourneyVisual, ClientJourneyVisual } from "@/components/ui/feature-ui-row";
+import { Plus } from "@/components/hi";
 import { ACTIVITY_CATEGORIES } from "@/lib/companions-catalog";
 
 const photo = "https://images.pexels.com/photos/6456303/pexels-photo-6456303.jpeg?auto=compress&cs=tinysrgb&w=1600";
 const wrap = "mx-auto w-full max-w-[1200px] lg:max-w-none px-5 sm:px-8 lg:px-12";
 const button = "pressable inline-flex min-h-[46px] items-center justify-center rounded-full border border-forest bg-forest px-6 py-2.5 text-body font-normal text-cream disabled:opacity-60";
 const heading = "text-[35px] md:text-[45px] font-semibold leading-[1.1] tracking-[-0.04em]";
-const linkStyle = "underline decoration-forest underline-offset-4 hover:decoration-forest";
 const features = [
   { name: "Partners", visual: <ServicesVisual />, description: "Browse ID-verified partners across 12 categories, from strength and cardio to dance, combat sports and recovery. Compare rates, availability and reviews, then book by the hour." },
   { name: "Posts", visual: <PostsVisual />, description: "See partners in action. Partners share workout photos you can like, comment on and save, so you get a feel for someone before you book." },
@@ -140,7 +139,7 @@ export function Landing() {
             {journeys.map(({ name, steps }, i) => (
               <div key={name}>
                 <h3 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em]">{name}</h3>
-                <VisualPanel className="mt-5">{i === 0 ? <StudentJourneyVisual /> : <ClientJourneyVisual />}</VisualPanel>
+                <VisualPanel className="mt-5">{i === 0 ? <PartnerJourneyVisual /> : <ClientJourneyVisual />}</VisualPanel>
                 <ol className="mt-6 flex max-w-[460px] flex-col gap-4">{steps.map(([step, description], n) => (
                   <li key={step} className="flex gap-3">
                     <span className="w-7 shrink-0 text-[16px] leading-[1.6] tabular-nums text-charcoal-60">{String(n + 1).padStart(2, "0")}</span>

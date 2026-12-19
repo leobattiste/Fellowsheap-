@@ -1,7 +1,7 @@
 /** Shared location helpers (client and server safe). */
 export interface Place { label: string; city: string | null; state: string | null; lat: number; lng: number }
 
-/** Rounds to 2 decimals (~0.7 mi) so a student's exact address is never stored or shown. */
+/** Rounds to 2 decimals (~0.7 mi) so a partner's exact address is never stored or shown. */
 export const fuzz = (n: number) => Math.round(n * 100) / 100;
 
 export const STATE_CODES: Record<string, string> = {

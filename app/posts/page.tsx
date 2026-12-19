@@ -35,7 +35,7 @@ export default function PostsPage() {
     <div className="mx-auto w-full min-w-0 max-w-[560px] pb-10">
       <div className="flex items-center justify-between px-4 pb-1 pt-0.5">
         <h1 className="text-largetitle font-bold">Posts</h1>
-        {signedIn && me.student && (
+        {signedIn && me.partner && (
           <button type="button" onClick={() => setCompose(true)} aria-label="New post" className="pressable grid h-[46px] w-[46px] place-items-center rounded-full border border-line"><Plus className="h-5 w-5" /></button>
         )}
       </div>
@@ -48,9 +48,9 @@ export default function PostsPage() {
         ) : list.length === 0 ? (
           <div className="px-4 pt-6">
             <p className="text-headline">{mode === "saved" ? "No saved posts yet" : "No posts yet"}</p>
-            <p className="mt-1 text-body text-charcoal-60">{mode === "saved" ? "Tap the bookmark on any post to save it here." : me.student ? "Share your first workout photo." : "Partners' workout photos show up here."}</p>
-            {mode === "all" && me.student && <Button className="mt-4" onClick={() => setCompose(true)}>New post</Button>}
-            {mode === "all" && !me.student && <Link href="/partners" className="mt-4 inline-block text-body underline underline-offset-4">Browse partners</Link>}
+            <p className="mt-1 text-body text-charcoal-60">{mode === "saved" ? "Tap the bookmark on any post to save it here." : me.partner ? "Share your first workout photo." : "Partners' workout photos show up here."}</p>
+            {mode === "all" && me.partner && <Button className="mt-4" onClick={() => setCompose(true)}>New post</Button>}
+            {mode === "all" && !me.partner && <Link href="/partners" className="mt-4 inline-block text-body underline underline-offset-4">Browse partners</Link>}
           </div>
         ) : (
           <>

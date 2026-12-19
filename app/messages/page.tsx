@@ -32,7 +32,7 @@ export default function Messages() {
       )}
       <div role="tabpanel" id={`${tabId}-panel-${tab}`} aria-labelledby={signedIn ? `${tabId}-tab-${tab}` : undefined}>
       {!signedIn ? (
-        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Students and clients can message each other privately."
+        <Empty icon={<MessageCircle className="h-6 w-6" />} title="Sign in to see messages" text="Partners and clients can message each other privately."
           action={<Button variant="tinted" onClick={() => window.dispatchEvent(new CustomEvent("open-auth", { detail: "in" }))}>Sign in</Button>} />
       ) : list.length ? (
         <ul className="flex flex-col gap-2.5 px-4 pt-3">
@@ -59,7 +59,7 @@ export default function Messages() {
       ) : loading ? null : (
         <Empty icon={<MessageCircle className="h-6 w-6" />}
           title={tab === "inbox" ? "No messages yet" : "No requests"}
-          text={tab === "inbox" ? "Message a student from their profile to ask questions before you book." : "New message requests from people you don't know show up here."}
+          text={tab === "inbox" ? "Message a partner from their profile to ask questions before you book." : "New message requests from people you don't know show up here."}
           action={tab === "inbox" ? <Link href="/partners"><Button variant="tinted">Find a partner</Button></Link> : undefined} />
       )}
       </div>

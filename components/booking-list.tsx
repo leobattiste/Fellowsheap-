@@ -6,14 +6,14 @@ import { useApp } from "@/lib/store";
 import { Avatar, Button, Sheet } from "@/components/ui";
 import { Tabs } from "@/components/tabs";
 import { METHOD_LABEL } from "@/lib/companions-catalog";
-import { BOOKING_STATUS, completeBooking, leaveReview, myBookings, payBooking, refundBooking, respondBooking, stopSeries, type Booking } from "@/lib/bookings-api";
+import { BOOKING_STATUS, completeBooking, leaveReview, payBooking, refundBooking, respondBooking, stopSeries, type Booking } from "@/lib/bookings-api";
 
 const usd = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const UPCOMING = new Set(["requested", "accepted", "paid", "disputed"]);
 
-/** Bookings from one side: what you booked as a customer, or what clients booked with you as a student. */
-export function BookingList({ side, list, load, highlight }: { side: "client" | "student"; list: Booking[] | null; load: () => Promise<unknown>; highlight?: string | null }) {
+/** Bookings from one side: what you booked as a customer, or what clients booked with you as a partner. */
+export function BookingList({ side, list, load, highlight }: { side: "client" | "partner"; list: Booking[] | null; load: () => Promise<unknown>; highlight?: string | null }) {
   const { showToast } = useApp();
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
   const [review, setReview] = useState<Booking | null>(null);

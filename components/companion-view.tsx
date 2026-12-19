@@ -10,7 +10,7 @@ import { DAYS, HOUR_OPTIONS, availabilityLabel, dollarsPerHour, groupActivities,
 import { requestBooking, totalFor } from "@/lib/bookings-api";
 import { dollars } from "@/lib/format";
 
-/** The Activities tab on a student's profile: what they do, how they meet, rates, availability, area and reviews. */
+/** The Activities tab on a partner's profile: what they do, how they meet, rates, availability, area and reviews. */
 export function CompanionTab({ c, mine, onBook }: { c: CompanionDetail; mine: boolean; onBook: () => void }) {
   const groups = groupActivities(c.activities);
   const where = c.rates.in_person != null && c.city ? `${[c.city, c.state].filter(Boolean).join(", ")}, within ${c.radiusMiles} miles` : null;
@@ -84,7 +84,7 @@ export function BookingSheet({ c, open, onClose }: { c: CompanionDetail; open: b
   const methods = methodsOf(c.rates);
   const tomorrow = isoDate(new Date(Date.now() + 864e5));
   const [activity, setActivity] = useState(c.activities[0] ?? "");
-  const [method, setMethod] = useState<Method>(methods[0] ?? "in_person");
+  const [method] = useState<Method>(methods[0] ?? "in_person");
   const [date, setDate] = useState(tomorrow);
   const [time, setTime] = useState("10:00");
   const [hours, setHours] = useState(1);

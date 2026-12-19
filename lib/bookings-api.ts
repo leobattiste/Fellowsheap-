@@ -10,7 +10,7 @@ export const BOOKING_STATUS: Record<BookingStatus, string> = {
 };
 export interface Booking {
   id: string; activity: string; method: Method; seriesId: string | null; seriesStatus: "requested" | "active" | "ended" | null; cardSaved: boolean;
-  clientId: string; studentId: string; startsAt: string; hours: number; rateCents: number; location: string | null; note: string;
+  clientId: string; partnerId: string; startsAt: string; hours: number; rateCents: number; location: string | null; note: string;
   amountCents: number; feeCents: number; status: BookingStatus; createdAt: string; reviewed: boolean; chargeError: string | null;
   peer: { id: string; name: string; username: string; avatarUrl: string | null } | null;
 }
@@ -22,7 +22,7 @@ const toBooking = (r: Row): Booking => {
   return {
     id: String(r.id), activity: String(r.activity ?? ""), method: (r.method as Method) ?? "in_person",
     seriesId: (r.series_id as string) ?? null, seriesStatus: (r.series_status as Booking["seriesStatus"]) ?? null, cardSaved: Boolean(r.card_saved),
-    clientId: String(r.client_id), studentId: String(r.student_id), startsAt: String(r.starts_at), hours: Number(r.hours ?? 1), rateCents: Number(r.rate_cents ?? 0),
+    clientId: String(r.client_id), partnerId: String(r.student_id), startsAt: String(r.starts_at), hours: Number(r.hours ?? 1), rateCents: Number(r.rate_cents ?? 0),
     location: (r.location as string) ?? null, note: String(r.note ?? ""),
     amountCents: Number(r.amount_cents ?? 0), feeCents: Number(r.fee_cents ?? 0), status: (r.status as BookingStatus) ?? "requested",
     createdAt: String(r.created_at ?? ""), reviewed: Boolean(r.reviewed), chargeError: (r.charge_error as string) ?? null,
@@ -34,7 +34,7 @@ export const totalFor = (rateCents: number, hours: number) => Math.max(Math.roun
 
 /* ---------- preview (demo) storage ---------- */
 const KEY = "racs:bookings:v2";
-type DemoBooking = Booking & { me: "client" | "student" };
+type DemoBooking = Booking & { me: "client" | "partner" };
 const load = (): DemoBooking[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]") as DemoBooking[]; } catch { return []; } };
 const store = (b: DemoBooking[]) => { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch { /* ignore */ } };
 const patch = (id: string, p: Partial<DemoBooking>) => store(load().map((b) => (b.id === id ? { ...b, ...p } : b)));
@@ -48,10 +48,10 @@ export async function requestBooking(c: Companion, me: { id: string }, input: Bo
     const id = `b-${Date.now()}`;
     const seriesId = input.weekly ? `s-${Date.now()}` : null;
     store([{ id, activity: input.activity, method: input.method, seriesId, seriesStatus: seriesId ? "requested" : null, cardSaved: false,
-      clientId: me.id, studentId: c.userId, startsAt: input.startsAt, hours: input.hours, rateCents: rate, location: input.location || null, note: input.note,
+      clientId: me.id, partnerId: c.userId, startsAt: input.startsAt, hours: input.hours, rateCents: rate, location: input.location || null, note: input.note,
       amountCents: totalFor(rate, input.hours), feeCents: 0, status: "requested", createdAt: new Date().toISOString(), reviewed: false, chargeError: null,
       peer: { id: c.person.id, name: c.person.name, username: c.person.username, avatarUrl: c.person.avatarUrl }, me: "client" }, ...load()]);
-    // Preview: the student accepts a moment later so the whole flow can be tried.
+    // Preview: the partner accepts a moment later so the whole flow can be tried.
     setTimeout(() => patch(id, { status: "accepted", seriesStatus: seriesId ? "active" : null }), 2500);
     return id;
   }
@@ -92,7 +92,7 @@ export async function payBooking(id: string): Promise<string | null> {
   return String(body.url);
 }
 
-/** Client confirms the job is done: the student is paid out. */
+/** Client confirms the job is done: the partner is paid out. */
 export async function completeBooking(id: string): Promise<void> {
   if (!getSupabase()) { patch(id, { status: "completed" }); return; }
   await call("/api/bookings/complete", id);

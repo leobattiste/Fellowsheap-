@@ -75,4 +75,3 @@ export function origin(req: Request) {
 
 export const json = (body: unknown, status = 200) => Response.json(body, { status });
 
-export interface PayoutInfo { account: string | null; enabled: boolean | null; status?: string; title?: string; student?: string }

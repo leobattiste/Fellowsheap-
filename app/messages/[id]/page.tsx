@@ -3,10 +3,9 @@ import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { ArrowUp, MoreHorizontal, AlertTriangle, Ban, Flag, UserRound, ChevronRight, Smile, Copy, MoreVertical, Trash2 as Trash } from "@/components/hi";
+import { ArrowUp, MoreHorizontal, AlertTriangle, Ban, Flag, UserRound, Smile, Copy, MoreVertical, Trash2 as Trash } from "@/components/hi";
 import { getSupabase } from "@/lib/supabase";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { dollars } from "@/lib/format";
 import { useApp, REACTIONS } from "@/lib/store";
 import { screenMessage } from "@/lib/format";
 import type { Message, Person } from "@/lib/types";

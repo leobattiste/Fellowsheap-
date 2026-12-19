@@ -1,6 +1,5 @@
 "use client";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { BookingList } from "@/components/booking-list";
@@ -8,7 +7,7 @@ import { myBookings, type Booking } from "@/lib/bookings-api";
 
 export default function Page() { return <Suspense><Bookings /></Suspense>; }
 
-/** What you've booked as a customer. Students manage bookings of their services in Dashboard. */
+/** What you've booked as a customer. Partners manage bookings with them in Dashboard. */
 function Bookings() {
   const { me, signedIn, showToast } = useApp();
   const params = useSearchParams();
@@ -17,7 +16,7 @@ function Bookings() {
   const load = useCallback(() => myBookings().then((l) => {
     // A link to a booking of your own service (from a notification) belongs in Dashboard.
     const target = l.find((b) => b.id === params.get("b"));
-    if (target && target.studentId === me.id) { router.replace(`/dashboard?b=${target.id}`); return; }
+    if (target && target.partnerId === me.id) { router.replace(`/dashboard?b=${target.id}`); return; }
     setList(l.filter((b) => b.clientId === me.id));
   }).catch((e) => { showToast((e as Error).message); setList([]); }), [showToast, me.id, params, router]);
   useEffect(() => { if (signedIn) load(); }, [signedIn, load]);
