@@ -2,15 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { loadConnectAndInitialize, type StripeConnectInstance } from "@stripe/connect-js/pure";
-import { ConnectAccountManagement, ConnectComponentsProvider, ConnectNotificationBanner, ConnectPayouts } from "@stripe/react-connect-js";
+import { ConnectAccountManagement, ConnectAccountOnboarding, ConnectComponentsProvider, ConnectNotificationBanner, ConnectPayments, ConnectPayouts } from "@stripe/react-connect-js";
 import { Button, Skeleton } from "./ui";
 
-/** Account IDs stay on the server; Stripe receives a short-lived account-session secret. */
-export function StripePayouts({ accessToken }: { accessToken: string }) {
+/**
+ * Stripe Connect embedded components. Account IDs stay on the server; the browser only gets a short-lived
+ * account-session secret. Partners have no Stripe Dashboard, so onboarding, payments, payouts and account
+ * details all live here. `onboarding` shows the onboarding flow until the account can take card payments.
+ */
+export function StripePayouts({ accessToken, onboarding, onExit }: { accessToken: string; onboarding: boolean; onExit: () => void }) {
   const [instance, setInstance] = useState<StripeConnectInstance | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [view, setView] = useState<"payouts" | "account">("payouts");
+  const [view, setView] = useState<"payments" | "payouts" | "account">("payments");
 
   useEffect(() => {
     let canceled = false;
@@ -41,7 +45,10 @@ export function StripePayouts({ accessToken }: { accessToken: string }) {
             throw e;
           }
         },
-        appearance: { variables: { colorPrimary: "#161616", colorBackground: "#FFFFFF", borderRadius: "20px", fontFamily: "system-ui, sans-serif" } },
+        appearance: { variables: {
+          colorPrimary: "#161616", colorBackground: "#FFFFFF", colorText: "#161616", colorSecondaryText: "rgba(26,26,26,.7)", colorBorder: "#DCDCDC",
+          colorDanger: "#D92D20", borderRadius: "20px", buttonBorderRadius: "999px", formBorderRadius: "999px", fontFamily: "Switzer, system-ui, sans-serif", fontSizeBase: "16px",
+        } },
       });
       setInstance(current);
     }).catch((e) => {
@@ -50,12 +57,14 @@ export function StripePayouts({ accessToken }: { accessToken: string }) {
     return () => { canceled = true; if (current) void current.logout().catch(() => {}); };
   }, [accessToken, attempt]);
 
-  const loadError = () => setError("The secure payout tools couldn't load. Try again or use the Stripe dashboard below.");
+  const loadError = () => setError("The secure payout tools couldn't load. Try again.");
 
   return (
     <section className="mt-7">
-      <h2 className="text-title3 font-semibold">Manage your money</h2>
-      <p className="mt-1 text-subhead text-charcoal-60">Withdraw available funds, choose your payout schedule and update your bank details securely with Stripe.</p>
+      <h2 className="text-title3 font-semibold">{onboarding ? "Set up payments" : "Manage your money"}</h2>
+      <p className="mt-1 text-subhead text-charcoal-60">{onboarding
+        ? "Stripe needs a few details about you and your bank before clients can pay you. It only takes a few minutes."
+        : "See what clients paid, send money to your bank and update your details. Refunds and disputes come out of your balance."}</p>
       {error ? (
         <div className="mt-3 rounded-[20px] border border-line p-4" role="alert">
           <p className="text-subhead">{error}</p>
@@ -69,12 +78,17 @@ export function StripePayouts({ accessToken }: { accessToken: string }) {
         </div>
       ) : (
         <ConnectComponentsProvider connectInstance={instance}>
-          <div className="mt-3"><ConnectNotificationBanner onLoadError={loadError} /></div>
-          <div className="mb-4 mt-3 grid grid-cols-2 gap-2">
-            <Button variant={view === "payouts" ? "filled" : "tinted"} aria-pressed={view === "payouts"} onClick={() => setView("payouts")}>Payouts</Button>
-            <Button variant={view === "account" ? "filled" : "tinted"} aria-pressed={view === "account"} onClick={() => setView("account")}>Account details</Button>
-          </div>
-          {view === "payouts" ? <ConnectPayouts onLoadError={loadError} /> : <ConnectAccountManagement onLoadError={loadError} />}
+          {onboarding ? (
+            <div className="mt-4"><ConnectAccountOnboarding onExit={onExit} onLoadError={loadError} /></div>
+          ) : (<>
+            <div className="mt-3"><ConnectNotificationBanner onLoadError={loadError} /></div>
+            <div className="mb-4 mt-3 grid grid-cols-3 gap-2">
+              <Button variant={view === "payments" ? "filled" : "tinted"} aria-pressed={view === "payments"} onClick={() => setView("payments")}>Payments</Button>
+              <Button variant={view === "payouts" ? "filled" : "tinted"} aria-pressed={view === "payouts"} onClick={() => setView("payouts")}>Payouts</Button>
+              <Button variant={view === "account" ? "filled" : "tinted"} aria-pressed={view === "account"} onClick={() => setView("account")}>Account</Button>
+            </div>
+            {view === "payments" ? <ConnectPayments onLoadError={loadError} /> : view === "payouts" ? <ConnectPayouts onLoadError={loadError} /> : <ConnectAccountManagement onLoadError={loadError} />}
+          </>)}
         </ConnectComponentsProvider>
       )}
     </section>

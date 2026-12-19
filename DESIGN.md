@@ -2,7 +2,7 @@
 
 The reference for anyone (person or AI) changing the UI. Follow it unless the product owner asks for something different, and update this file when a rule changes.
 
-fittte is a marketplace for booking fitness partners: people who train with you, in person. Partners are training buddies, not personal trainers; they give no medical, injury or diet advice. Anyone 18+ can become a partner by passing an ID check and paying a one-time $49 fee. The look is calm, flat and monochrome. It is a website that feels like a native phone app.
+fittte is a marketplace for booking fitness partners: people who train with you, in person. Partners are training buddies, not personal trainers; they give no medical, injury or diet advice. Anyone 18+ can become a partner by passing an ID check and paying a one-time $39 fee. The look is calm, flat and monochrome. It is a website that feels like a native phone app.
 
 ---
 
@@ -201,8 +201,8 @@ Rules:
 | Profile (`/@username`) | Buttons Book, Message, ··· (Follow lives in ···). Tabs Training (activities, rate, when and where, reviews), Posts (3-column 4:5 grid), About (About you, Links). |
 | Booking sheet | Workout, "In person · $X/hr", date and time, how long (1–6 hours), one time or every week (if the partner takes weekly), where to meet, note. Flagged activities show a safety note. |
 | Bookings (`/bookings`) | What you booked as a client. Upcoming / Past tabs, booking cards with actions Pay, Mark complete, Leave a review, Cancel. |
-| Dashboard (`/dashboard`) | Non-partners see Become a partner: two bordered cards, 1) Verify your ID (Stripe Identity), 2) Pay $49 (locked until the ID check passes), with a check mark when done. Partners see stats, then tabs Bookings (Accept / Decline), Partner (summary, Edit, Pause / Go live), Customers, Reviews, Profile. Partner profile editor at `/dashboard/companion`; payouts at `/dashboard/payouts`. |
-| Payouts | Preview and sandbox notes are one quiet footnote line, not a card. Balance card: Available and Pending side by side, then Bank and Payout schedule rows. |
+| Dashboard (`/dashboard`) | Non-partners see Become a partner: two bordered cards, 1) Verify your ID (Stripe Identity), 2) Pay $39 (locked until the ID check passes), with a check mark when done. Partners see stats, then tabs Bookings (Accept / Decline), Partner (summary, Edit, Pause / Go live), Customers, Reviews, Profile. Partner profile editor at `/dashboard/companion`; payouts at `/dashboard/payouts`. |
+| Payouts (`/dashboard/payouts`) | Partners have no Stripe Dashboard. Until their account can take card payments, the page shows Stripe's embedded onboarding. After that: balance card (Available and Pending, then Bank and Payout schedule rows), the notification banner, and three equal buttons Payments / Payouts / Account switching between Connect embedded components styled with fittte's tokens. Preview and sandbox notes are one quiet footnote line. |
 | Notifications | Grouped Today / This week / Earlier. New items get a black border and an `alert` dot for the whole visit. |
 | Messages | Inbox / Requests text tabs. Conversation: header card (avatar, name, status line, ···), messages in a bordered card, fully rounded bubbles, a three-dot button per message. |
 | Settings (`/profile`) | Account (Edit profile, email, Change password), Partner (Become a partner or Dashboard), plus Notifications, Privacy and Settings tabs. |

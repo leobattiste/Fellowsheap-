@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { randomUUID } from "node:crypto";
 import { billingConfiguration, db, json, origin, SECRET, stripe, userFrom } from "@/lib/server";
 
 export class ConnectError extends Error {
@@ -12,6 +13,12 @@ interface Configuration {
   publishableKey: string | null;
 }
 interface Mapping { account: string | null; enabled?: boolean; legacy?: boolean }
+
+/** Locked Connect setup: Accounts v2, no Stripe Dashboard, Stripe collects fees and covers losses, direct charges. */
+export const ACCOUNT_CONFIG = {
+  dashboard: "none" as const,
+  responsibilities: { fees_collector: "stripe" as const, losses_collector: "stripe" as const },
+};
 interface Database {
   rpc: (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>;
 }
@@ -32,7 +39,7 @@ export interface ChargeReadiness {
   requirementsDue: boolean;
   status: "restricted" | "pending" | "ready";
 }
-interface Snapshot extends ChargeReadiness { account: Stripe.Account; v2: boolean }
+interface Snapshot extends ChargeReadiness { account: Stripe.Account }
 
 const missingResource = (error: unknown) => Boolean(error && typeof error === "object" && "code" in error && error.code === "resource_missing");
 const sumUsd = (items: { amount: number; currency: string }[]) => items.filter((item) => item.currency === "usd").reduce((sum, item) => sum + item.amount, 0);
@@ -58,28 +65,21 @@ export function createConnectService(deps: Dependencies) {
     return { user, config, database, client: deps.client() };
   };
   const snapshot = async (accountId: string, client: Stripe, expectedMode: boolean): Promise<Snapshot> => {
+    // Readiness comes only from Accounts v2: the merchant card_payments capability must be active.
+    const accountV2 = await client.v2.core.accounts.retrieve(accountId, { include: ["configuration.merchant", "requirements"] });
+    if (accountV2.livemode !== expectedMode) throw new ConnectError("This payout account belongs to a different payment environment.", 409);
+    // The v1 read is only for bank and payout display details.
     const account = await client.accounts.retrieve(accountId);
     if (account.deleted) throw new ConnectError("This payout account is no longer available.", 409);
-    let accountV2: Awaited<ReturnType<Stripe["v2"]["core"]["accounts"]["retrieve"]>> | null = null;
-    try {
-      accountV2 = await client.v2.core.accounts.retrieve(accountId, { include: ["configuration.merchant", "requirements"] });
-    } catch (error) {
-      // Newly created v1 accounts can take a few minutes to appear in Accounts v2.
-      // Preserve the account and onboarding access, but never infer charge readiness from v1.
-      if (!missingResource(error)) throw error;
-    }
-    const livemode = accountV2?.livemode ?? (await client.balance.retrieve({}, { stripeAccount: accountId })).livemode;
-    if (livemode !== expectedMode) throw new ConnectError("This payout account belongs to a different payment environment.", 409);
-    const cardStatus = accountV2?.configuration?.merchant?.capabilities?.card_payments?.status;
-    const chargesEnabled = !accountV2?.closed && cardStatus === "active";
-    const deadline = accountV2?.requirements?.summary?.minimum_deadline?.status;
-    const requirementsDue = deadline === "currently_due" || deadline === "past_due"
-      || Boolean(account.requirements?.currently_due?.length || account.requirements?.past_due?.length);
-    const payoutsEnabled = !accountV2?.closed && account.payouts_enabled && Boolean(availableBank(account));
-    const restricted = cardStatus === "rejected" || cardStatus === "restricted" || Boolean(accountV2?.closed)
-      || Boolean(account.requirements?.disabled_reason && account.requirements.disabled_reason !== "requirements.pending_verification");
+    const livemode = accountV2.livemode;
+    const cardStatus = accountV2.configuration?.merchant?.capabilities?.card_payments?.status;
+    const chargesEnabled = !accountV2.closed && cardStatus === "active";
+    const deadline = accountV2.requirements?.summary?.minimum_deadline?.status;
+    const requirementsDue = deadline === "currently_due" || deadline === "past_due";
+    const payoutsEnabled = !accountV2.closed && account.payouts_enabled && Boolean(availableBank(account));
+    const restricted = cardStatus === "restricted" || Boolean(accountV2.closed);
     return {
-      accountId, account, v2: Boolean(accountV2), livemode, chargesEnabled, payoutsEnabled, requirementsDue,
+      accountId, account, livemode, chargesEnabled, payoutsEnabled, requirementsDue,
       status: restricted ? "restricted" : chargesEnabled && payoutsEnabled && !requirementsDue ? "ready" : "pending",
     };
   };
@@ -96,7 +96,6 @@ export function createConnectService(deps: Dependencies) {
     try {
       const result = await snapshot(row.account, ctx.client, ctx.config.livemode);
       // Refresh cached readiness after returning from onboarding, even before its webhook.
-      // A verified legacy account is adopted without replacing its immutable account ID.
       await persist(ctx, result.accountId, result.chargesEnabled);
       return result;
     } catch (error) {
@@ -138,38 +137,34 @@ export function createConnectService(deps: Dependencies) {
       });
       if (error) throw new ConnectError("We couldn't update payout account readiness. Try again.");
     },
+    /** Create the partner's connected account if needed. Onboarding itself happens in the embedded component. */
     async onboarding(req: Request) {
       const ctx = await context(req);
       const existing = await ownedAccount(ctx);
-      let accountId = existing?.accountId;
-      let useV2 = existing?.v2 ?? true;
-      if (!accountId) {
-        const account = await ctx.client.v2.core.accounts.create({
-          contact_email: ctx.user.email,
-          dashboard: "express",
-          identity: { country: "US", entity_type: "individual" },
-          configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
-          defaults: {
-            currency: "usd",
-            responsibilities: { fees_collector: "stripe", losses_collector: "stripe" },
-            profile: { product_description: "People working as fitness partners on fittte", business_url: deps.origin(req) },
-          },
-          metadata: { fellowsheap_user: ctx.user.id },
-        }, { idempotencyKey: `fellowsheap-connect-v2-direct-${ctx.config.livemode ? "live" : "sandbox"}-${ctx.user.id}` });
-        if (account.livemode !== ctx.config.livemode) throw new ConnectError("Stripe returned an account from a different payment environment.", 409);
-        accountId = account.id;
-        // Do not return an onboarding link until ownership has been saved successfully.
-        await persist(ctx, accountId, false);
-        useV2 = true;
-      } else {
-        await persist(ctx, accountId, Boolean(existing?.chargesEnabled));
+      if (existing) {
+        await persist(ctx, existing.accountId, existing.chargesEnabled);
+        return { connected: true, enabled: existing.chargesEnabled };
       }
-      const refresh = `${deps.origin(req)}/dashboard/payouts?payouts=refresh`;
-      const back = `${deps.origin(req)}/dashboard/payouts?payouts=done`;
-      const link = useV2
-        ? await ctx.client.v2.core.accountLinks.create({ account: accountId, use_case: { type: "account_onboarding", account_onboarding: { refresh_url: refresh, return_url: back } } })
-        : await ctx.client.accountLinks.create({ account: accountId, type: "account_onboarding", refresh_url: refresh, return_url: back });
-      return { url: link.url };
+      const account = await ctx.client.v2.core.accounts.create({
+        contact_email: ctx.user.email,
+        dashboard: ACCOUNT_CONFIG.dashboard,
+        identity: { country: "US", entity_type: "individual" },
+        configuration: {
+          merchant: { capabilities: { card_payments: { requested: true } } },
+          customer: { capabilities: { automatic_indirect_tax: { requested: true } } },
+        },
+        defaults: {
+          currency: "usd",
+          locales: ["en-US"],
+          responsibilities: ACCOUNT_CONFIG.responsibilities,
+          profile: { product_description: "In-person fitness partner sessions booked on fittte", business_url: deps.origin(req) },
+        },
+        metadata: { fittte_user: ctx.user.id },
+      }, { idempotencyKey: `fittte-connect-v2-none-${ctx.config.livemode ? "live" : "sandbox"}-${ctx.user.id}` });
+      if (account.livemode !== ctx.config.livemode) throw new ConnectError("Stripe returned an account from a different payment environment.", 409);
+      // Ownership is saved before the client can open onboarding for it.
+      await persist(ctx, account.id, false);
+      return { connected: true, enabled: false };
     },
     async refresh(req: Request) {
       const ctx = await context(req);
@@ -211,21 +206,14 @@ export function createConnectService(deps: Dependencies) {
       const session = await ctx.client.accountSessions.create({
         account: account.accountId,
         components: {
-          notification_banner: { enabled: true },
-          account_onboarding: { enabled: true },
-          account_management: { enabled: true },
+          account_onboarding: { enabled: true, features: { external_account_collection: true } },
+          notification_banner: { enabled: true, features: { external_account_collection: true } },
+          account_management: { enabled: true, features: { external_account_collection: true } },
+          payments: { enabled: true, features: { refund_management: true, dispute_management: true, capture_payments: false } },
           payouts: { enabled: true, features: { standard_payouts: true, edit_payout_schedule: true, external_account_collection: true } },
         },
-      });
+      }, { idempotencyKey: `fittte-account-session-${randomUUID()}` });
       return { clientSecret: session.client_secret, publishableKey: ctx.config.publishableKey };
-    },
-    async dashboard(req: Request) {
-      const ctx = await context(req);
-      const account = await requireAccount(ctx);
-      const link = account.v2
-        ? await ctx.client.v2.core.accountLinks.create({ account: account.accountId, use_case: { type: "account_dashboard", account_dashboard: { refresh_url: `${deps.origin(req)}/dashboard/payouts?dashboard=refresh` } } })
-        : await ctx.client.accounts.createLoginLink(account.accountId);
-      return { url: link.url };
     },
   };
 }

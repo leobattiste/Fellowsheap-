@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { billingConfiguration, db, json, origin, paymentMode, SECRET, stripe, userFrom } from "@/lib/server";
 
 /** One-time fee to become a partner, in cents. */
-export const PARTNER_FEE_CENTS = 4900;
+export const PARTNER_FEE_CENTS = 3900;
 const fail = (error: string, status = 400) => json({ error }, status);
 
 async function application(userId: string) {
@@ -37,7 +37,7 @@ export async function startIdentity(req: Request) {
   return json({ url: s.url });
 }
 
-/** Step 2: pay the $49 partner fee (only after the ID check passes). */
+/** Step 2: pay the $39 partner fee (only after the ID check passes). */
 export async function payFee(req: Request) {
   const user = await userFrom(req); if (!user) return fail("Sign in first", 401);
   if (!billingConfiguration().configured) return fail("Payments aren't set up yet.", 503);

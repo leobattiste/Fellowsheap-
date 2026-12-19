@@ -76,7 +76,7 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
                     <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => respondBooking(b.id, "decline"), "Declined")}>Decline</button>
                   </>}
                   {client && b.status === "accepted" && <button disabled={busy === b.id} className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => pay(b)}>Pay {usd(b.amountCents)}</button>}
-                  {client && b.status === "paid" && <button disabled={busy === b.id} className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => act(b, () => completeBooking(b.id), "Marked complete. The student is paid.")}>Mark complete</button>}
+                  {client && b.status === "paid" && <button disabled={busy === b.id} className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => act(b, () => completeBooking(b.id), "Marked complete. You can leave a review.")}>Mark complete</button>}
                   {client && b.status === "completed" && !b.reviewed && <button className={clsx(btn, "border-forest bg-forest text-cream")} onClick={() => setReview(b)}>Leave a review</button>}
                   {(b.status === "requested" || b.status === "accepted") && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => respondBooking(b.id, "cancel"), "Cancelled")}>Cancel</button>}
                   {b.status === "paid" && <button disabled={busy === b.id} className={clsx(btn, "border-line")} onClick={() => act(b, () => refundBooking(b.id), "Cancelled and refunded")}>Cancel and refund</button>}

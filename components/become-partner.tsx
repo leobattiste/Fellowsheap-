@@ -13,7 +13,7 @@ async function post(path: string): Promise<{ url?: string; verified?: boolean; p
   return body;
 }
 
-/** Anyone can become a partner: 1) Stripe ID check (ID + selfie), 2) $49 one-time fee. Both done → Dashboard unlocks. */
+/** Anyone can become a partner: 1) Stripe ID check (ID + selfie), 2) $39 one-time fee. Both done → Dashboard unlocks. */
 export function BecomePartner() {
   const { me, refresh, showToast } = useApp();
   const params = useSearchParams();
@@ -47,7 +47,7 @@ export function BecomePartner() {
   return (
     <div className="px-4 pb-10">
       <h1 className="text-largetitle font-bold">Become a partner</h1>
-      <p className="mt-2 max-w-[560px] text-body text-charcoal-60">Get paid to work out with people. Anyone 18 or older can apply. Verify your ID, pay a one-time $49 fee, then set up your partner profile.</p>
+      <p className="mt-2 max-w-[560px] text-body text-charcoal-60">Get paid to work out with people. Anyone 18 or older can apply. Verify your ID, pay a one-time $39 fee, then set up your partner profile.</p>
       <ol className="mt-6 flex max-w-[560px] flex-col gap-3">
         <li className="rounded-[20px] border border-line p-4">
           <div className="flex items-center justify-between gap-3">
@@ -58,9 +58,9 @@ export function BecomePartner() {
         </li>
         <li className={`rounded-[20px] border border-line p-4 ${idDone ? "" : "opacity-50"}`}>
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0"><p className="text-body font-semibold">2. Pay the $49 fee</p><p className="mt-0.5 text-subhead text-charcoal-60">{a?.feePaid ? "Paid" : waiting && params.get("step") === "paid" ? "Confirming payment…" : "One time. No booking fees after that."}</p></div>
+            <div className="min-w-0"><p className="text-body font-semibold">2. Pay the $39 fee</p><p className="mt-0.5 text-subhead text-charcoal-60">{a?.feePaid ? "Paid" : waiting && params.get("step") === "paid" ? "Confirming payment…" : "One time. No booking fees after that."}</p></div>
             {a?.feePaid ? <span className="shrink-0 text-subhead font-semibold">✓</span>
-              : <Button className="shrink-0" onClick={() => go("fee")} disabled={!idDone || busy !== null}>{busy === "fee" ? "Opening…" : "Pay $49"}</Button>}
+              : <Button className="shrink-0" onClick={() => go("fee")} disabled={!idDone || busy !== null}>{busy === "fee" ? "Opening…" : "Pay $39"}</Button>}
           </div>
         </li>
       </ol>

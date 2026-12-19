@@ -318,8 +318,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await fetch("/api/stripe/connect", { method: "POST", headers: authHeaders() });
         const body = await res.json().catch(() => ({}));
-        if (res.ok && typeof body.url === "string") { window.location.href = body.url; return; }
-        showToast(body.error ?? "Couldn't open payout setup. Try again.");
+        if (!res.ok) { showToast(body.error ?? "Couldn't start payout setup. Try again."); return; }
+        await loadAccount(session);
       } catch { showToast("Couldn't connect to payout setup. Try again."); }
     },
 

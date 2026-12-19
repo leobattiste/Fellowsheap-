@@ -161,7 +161,7 @@ function Tick({ on, delay }: { on: boolean; delay: number }) {
 export function PartnerJourneyVisual() {
   const { ref, on, reduce } = useShow();
   const step = useSteps(on, reduce, [2200]);
-  const rows = [["ID check", "Verified"], ["Partner fee", "$49 paid"], ["Profile", "3 categories, $22/hr"]];
+  const rows = [["ID check", "Verified"], ["Partner fee", "$39 paid"], ["Profile", "3 categories, $22/hr"]];
   return (
     <div ref={ref} className="relative mt-14 w-[min(380px,74vw)]">
       <motion.div {...rise(on, 0.2, 20)} className="absolute -right-2 -top-12 z-10 flex h-[46px] items-center gap-2 rounded-full border border-line bg-cream px-4 text-[16px] md:-right-10">
@@ -202,7 +202,7 @@ export function ClientJourneyVisual() {
         <span className={clsx("text-charcoal-60 transition-opacity duration-300", step >= 2 ? "opacity-100" : "opacity-0")}>Accepted</span>
       </div>
       <div className={clsx("mt-3 flex h-[46px] items-center justify-center rounded-full border text-[16px] transition-colors duration-300", step >= 3 ? "border-line text-charcoal" : "border-forest bg-forest text-cream")}>
-        {step >= 3 ? "Paid in the app, held until the session" : `Request${step >= 1 ? " · $44" : ""}`}
+        {step >= 3 ? "Paid in the app, straight to your partner" : `Request${step >= 1 ? " · $44" : ""}`}
       </div>
     </motion.div>
   );

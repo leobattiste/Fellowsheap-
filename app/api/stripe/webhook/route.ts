@@ -1,14 +1,51 @@
-import { billingConfiguration, paymentMode, stripe } from "@/lib/server";
+import { billingConfiguration, db, paymentMode, SECRET, stripe } from "@/lib/server";
 import { syncKnownPayoutAccount } from "@/lib/stripe-connect";
-import { createPaymentWebhook, dispatchPaymentEvent } from "@/lib/payment-webhook";
+import { createPaymentWebhook, dispatchPaymentEvent, dispatchThinEvent, isThinPayload, type Incoming } from "@/lib/payment-webhook";
 import { handleBookingEvent } from "@/lib/booking-payments";
 import { handlePartnerEvent } from "@/lib/partner-application";
 
-/** Connect snapshot endpoint. Required events and CLI forwarding are documented in README. */
+/*
+ * One endpoint for three Stripe event destinations, each with its own signing secret:
+ * - STRIPE_WEBHOOK_SECRET: platform snapshot events (ID checks, the partner fee)
+ * - STRIPE_CONNECT_WEBHOOK_SECRET: connected-account snapshot events (bookings, refunds, disputes, payouts)
+ * - STRIPE_THIN_WEBHOOK_SECRET: v2 thin events for connected accounts
+ * With `stripe listen`, one CLI secret covers all three; set it as STRIPE_WEBHOOK_SECRET.
+ */
+const secrets = () => [process.env.STRIPE_WEBHOOK_SECRET, process.env.STRIPE_CONNECT_WEBHOOK_SECRET, process.env.STRIPE_THIN_WEBHOOK_SECRET]
+  .filter((s): s is string => Boolean(s));
+
+async function verify(body: string, signature: string): Promise<Incoming> {
+  const thin = isThinPayload(body);
+  for (const secret of secrets()) {
+    try {
+      if (thin) {
+        const n = await stripe().parseEventNotificationAsync(body, signature, secret);
+        const related = (n as { related_object?: { id?: string } | null }).related_object;
+        return { kind: "thin", id: n.id, type: n.type, livemode: n.livemode, relatedId: related?.id ?? null };
+      }
+      return { kind: "snapshot", event: await stripe().webhooks.constructEventAsync(body, signature, secret) };
+    } catch { /* try the next destination's secret */ }
+  }
+  throw new Error("Invalid webhook signature");
+}
+
 export const POST = createPaymentWebhook({
-  configured: () => billingConfiguration().configured && Boolean(process.env.STRIPE_WEBHOOK_SECRET),
-  verify: (body, signature) => stripe().webhooks.constructEventAsync(body, signature, process.env.STRIPE_WEBHOOK_SECRET!),
-  handle: async (event) => (await handlePartnerEvent(event)) || (await handleBookingEvent(event)) ? undefined : dispatchPaymentEvent(event, paymentMode().livemode, {
-    account: syncKnownPayoutAccount,
-  }),
+  configured: () => billingConfiguration().configured && secrets().length > 0,
+  verify,
+  seen: async (id) => {
+    const { data, error } = await db().rpc("server_event_processed", { p_secret: SECRET, p_event: id });
+    if (error) throw new Error("Couldn't check the event");
+    return Boolean(data);
+  },
+  done: async (id, type) => {
+    const { error } = await db().rpc("server_event_done", { p_secret: SECRET, p_event: id, p_type: type });
+    if (error) throw new Error("Couldn't record the event");
+  },
+  handle: async (incoming) => {
+    const livemode = paymentMode().livemode;
+    if (incoming.kind === "thin") return dispatchThinEvent(incoming, livemode, { account: syncKnownPayoutAccount });
+    const event = incoming.event;
+    if (await handlePartnerEvent(event) || await handleBookingEvent(event)) return;
+    return dispatchPaymentEvent(event, livemode, { account: syncKnownPayoutAccount });
+  },
 });

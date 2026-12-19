@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import type Stripe from "stripe";
+import { applicationFee, createBookingPayments, PLATFORM_FEE_CENTS } from "../lib/booking-payments";
+
+type Call = { name: string; args: unknown[] };
+const BOOKING = { id: "11111111-1111-4111-8111-111111111111", client_id: "client", student_id: "partner", status: "accepted", amount_cents: 2200, fee_cents: 0,
+  title: "Weightlifting", series_id: null as string | null, payment_intent: null as string | null, student_account: "acct_partner", student_enabled: true };
+
+function fixture(opts: { ready?: boolean; booking?: Partial<typeof BOOKING>; due?: unknown[]; piStatus?: string; piMeta?: Record<string, string> } = {}) {
+  const calls: Call[] = [];
+  const call = (name: string, ...args: unknown[]) => { calls.push({ name, args }); };
+  const b = { ...BOOKING, ...opts.booking };
+  const client = {
+    checkout: { sessions: { create: async (...a: unknown[]) => { call("checkout.create", ...a); return { url: "https://checkout.stripe.com/test" }; } } },
+    refunds: { create: async (...a: unknown[]) => { call("refunds.create", ...a); return { id: "re_1" }; } },
+    paymentIntents: {
+      create: async (...a: unknown[]) => { call("pi.create", ...a); return { id: "pi_series", status: opts.piStatus ?? "succeeded" }; },
+      retrieve: async (...a: unknown[]) => { call("pi.retrieve", ...a); return { id: "pi_1", customer: "cus_on_partner", payment_method: "pm_1", metadata: opts.piMeta ?? { kind: "booking", booking_id: b.id } }; },
+    },
+  } as unknown as Stripe;
+  const rpc = async (name: string, args: Record<string, unknown>) => {
+    call(name, args);
+    if (name === "server_booking") return { data: b, error: null };
+    if (name === "server_series_due") return { data: opts.due ?? [], error: null };
+    if (name === "server_mark_charge_attempt") return { data: true, error: null };
+    return { data: null, error: null };
+  };
+  const svc = createBookingPayments({ stripe: () => client, rpc, secret: () => "s", chargesReady: async () => opts.ready ?? true, livemode: () => false });
+  return { svc, calls, b };
+}
+const ev = (type: string, object: unknown, account = "acct_partner") => ({ id: "evt", type, account, livemode: false, data: { object } } as unknown as Stripe.Event);
+const rpcStatus = (calls: Call[]) => calls.filter((c) => c.name === "server_set_booking").map((c) => (c.args[0] as { p_status: string }).p_status);
+
+test("checkout is a direct charge on the partner's account with a server-computed amount and idempotency key", async () => {
+  const { svc, calls, b } = fixture();
+  const res = await svc.checkout(b, "client", "https://fittte.example");
+  assert.equal(res.status, 200);
+  const [params, options] = calls.find((c) => c.name === "checkout.create")!.args as [Stripe.Checkout.SessionCreateParams, Stripe.RequestOptions];
+  assert.equal(options.stripeAccount, "acct_partner");
+  assert.equal(options.idempotencyKey, `booking-checkout-${b.id}-2200`);
+  assert.equal(params.line_items?.[0].price_data?.unit_amount, 2200);
+  assert.equal(params.payment_intent_data?.application_fee_amount, undefined, "no booking fee today");
+  assert.equal("on_behalf_of" in (params.payment_intent_data ?? {}), false);
+  assert.equal("transfer_data" in (params.payment_intent_data ?? {}), false);
+  assert.equal(PLATFORM_FEE_CENTS, 0);
+});
+
+test("application fee is only fittte's cut and never more than the booking", () => {
+  assert.deepEqual(applicationFee(2200, 0), {});
+  assert.deepEqual(applicationFee(2200, 300), { application_fee_amount: 300 });
+  assert.deepEqual(applicationFee(2200, 9999), { application_fee_amount: 2200 });
+});
+
+test("no charge until the partner's card_payments capability is active", async () => {
+  const { svc, calls, b } = fixture({ ready: false });
+  assert.equal((await svc.checkout(b, "client", "https://x")).status, 409);
+  assert.equal(calls.some((c) => c.name === "checkout.create"), false);
+});
+
+test("only the client can pay, and only after the partner accepts", async () => {
+  assert.equal((await fixture().svc.checkout(BOOKING, "someone", "https://x")).status, 403);
+  assert.equal((await fixture().svc.checkout({ ...BOOKING, status: "requested" }, "client", "https://x")).status, 409);
+});
+
+test("weekly series saves the card on the partner's account", async () => {
+  const { svc, calls, b } = fixture({ booking: { series_id: "series-1" } });
+  await svc.checkout(b, "client", "https://x");
+  const [params] = calls.find((c) => c.name === "checkout.create")!.args as [Stripe.Checkout.SessionCreateParams];
+  assert.equal(params.payment_intent_data?.setup_future_usage, "off_session");
+  await svc.handleEvent(ev("checkout.session.completed", { id: "cs_1", payment_status: "paid", payment_intent: "pi_1", metadata: { kind: "booking", booking_id: b.id, series_id: "series-1" } }));
+  assert.deepEqual(calls.find((c) => c.name === "pi.retrieve")?.args[2], { stripeAccount: "acct_partner" });
+  assert.deepEqual(calls.find((c) => c.name === "server_save_series_card")?.args[0], { p_secret: "s", p_series: "series-1", p_customer: "cus_on_partner", p_payment_method: "pm_1", p_account: "acct_partner" });
+});
+
+test("completing a booking moves no money", async () => {
+  const { svc, calls, b } = fixture({ booking: { status: "paid", payment_intent: "pi_1" } });
+  assert.equal((await svc.complete(b, "client")).status, 200);
+  assert.deepEqual(rpcStatus(calls), ["completed"]);
+  assert.equal(calls.some((c) => c.name.includes("transfer")), false);
+});
+
+test("refunds run on the partner's account and refund the application fee", async () => {
+  const { svc, calls, b } = fixture({ booking: { status: "paid", payment_intent: "pi_1" } });
+  assert.equal((await svc.refund(b, "partner")).status, 200);
+  const [params, options] = calls.find((c) => c.name === "refunds.create")!.args as [Stripe.RefundCreateParams, Stripe.RequestOptions];
+  assert.equal(params.payment_intent, "pi_1");
+  assert.equal(params.refund_application_fee, true);
+  assert.deepEqual(options, { stripeAccount: "acct_partner", idempotencyKey: `booking-refund-${b.id}` });
+});
+
+test("connected-account events update the booking only for the partner who owns it", async () => {
+  const { svc, calls, b } = fixture();
+  await svc.handleEvent(ev("checkout.session.completed", { id: "cs_1", payment_status: "paid", payment_intent: "pi_1", metadata: { kind: "booking", booking_id: b.id } }, "acct_intruder"));
+  assert.deepEqual(rpcStatus(calls), []);
+  await svc.handleEvent(ev("payment_intent.succeeded", { id: "pi_1", metadata: { kind: "booking", booking_id: b.id } }));
+  await svc.handleEvent(ev("charge.refunded", { id: "ch_1", refunded: true, payment_intent: "pi_1" }));
+  await svc.handleEvent(ev("charge.dispute.created", { id: "dp_1", payment_intent: "pi_1" }));
+  assert.deepEqual(rpcStatus(calls), ["paid", "refunded", "disputed"]);
+});
+
+test("a failed payment records the error without changing the booking", async () => {
+  const { svc, calls, b } = fixture();
+  await svc.handleEvent(ev("payment_intent.payment_failed", { id: "pi_1", metadata: { kind: "booking", booking_id: b.id }, last_payment_error: { code: "card_declined" } }));
+  assert.equal(calls.some((c) => c.name === "server_booking_charge_error"), true);
+  assert.deepEqual(rpcStatus(calls), []);
+});
+
+test("series charges run on the partner's account and skip partners who aren't ready", async () => {
+  const due = [
+    { id: "b1", amount_cents: 2200, fee_cents: 0, title: "Run", customer: "cus_1", payment_method: "pm_1", account: "acct_partner", account_enabled: true },
+    { id: "b2", amount_cents: 2200, fee_cents: 0, title: "Run", customer: "cus_2", payment_method: "pm_2", account: "acct_other", account_enabled: false },
+  ];
+  const { svc, calls } = fixture({ due });
+  assert.deepEqual(await svc.chargeDueSeries(), { charged: 1, failed: 0, skipped: 1 });
+  const creates = calls.filter((c) => c.name === "pi.create");
+  assert.equal(creates.length, 1);
+  assert.deepEqual(creates[0].args[1], { stripeAccount: "acct_partner", idempotencyKey: "series-charge-b1" });
+  assert.equal((creates[0].args[0] as Stripe.PaymentIntentCreateParams).off_session, true);
+});

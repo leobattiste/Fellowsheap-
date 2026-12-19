@@ -137,7 +137,7 @@ export default function CompanionEditor() {
         </div>
       </Group>
 
-      <Group header="Rate" footer="Sessions are in person. You keep all of it, with no booking fees.">
+      <Group header="Rate" footer="Sessions are in person. No booking fees; Stripe's processing fee comes out of each payment.">
         <div className={card}>
           {METHODS.map((m) => (
             <div key={m.value} className={row}>

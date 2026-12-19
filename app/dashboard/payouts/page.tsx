@@ -27,21 +27,13 @@ export default function PayoutsPage() {
   const [summary, setSummary] = useState<PayoutSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [opening, setOpening] = useState(false);
   const [settingUp, setSettingUp] = useState(false);
-  const [dashboardError, setDashboardError] = useState<string | null>(null);
-  const [expiredLink, setExpiredLink] = useState<"setup" | "dashboard" | null>(null);
   const preview = mode === "preview";
   const accessToken = session?.access_token;
 
   useEffect(() => {
     if (hydrated && !loading && !signedIn) router.replace("/sign-in?next=%2Fprofile%2Fpayouts");
   }, [hydrated, loading, signedIn, router]);
-  useEffect(() => {
-    if (!hydrated || preview) return;
-    const params = new URLSearchParams(window.location.search);
-    setExpiredLink(params.get("payouts") === "refresh" ? "setup" : params.get("dashboard") === "refresh" ? "dashboard" : null);
-  }, [hydrated, preview]);
 
   const refresh = useCallback(async () => {
     if (preview) { setSummary(PREVIEW); return; }
@@ -65,21 +57,9 @@ export default function PayoutsPage() {
     return () => window.removeEventListener("focus", onFocus);
   }, [preview, hydrated, loading, signedIn, refresh]);
 
-  const dashboard = async () => {
-    if (!accessToken || preview) return;
-    setOpening(true);
-    setDashboardError(null);
-    try {
-      const res = await fetch("/api/stripe/dashboard", { method: "POST", headers: { Authorization: `Bearer ${accessToken}` } });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || typeof body.url !== "string") throw new Error(body.error ?? "We couldn't open your Stripe dashboard. Please try again.");
-      window.location.assign(body.url);
-    } catch (e) { setDashboardError(e instanceof Error ? e.message : "We couldn't open your Stripe dashboard."); }
-    finally { setOpening(false); }
-  };
   const setup = async () => {
     setSettingUp(true);
-    try { await connectPayouts(); }
+    try { await connectPayouts(); await refresh(); }
     finally { setSettingUp(false); }
   };
 
@@ -91,18 +71,15 @@ export default function PayoutsPage() {
       <NavBar title="Payouts" />
       <div className="px-4 pb-8 pt-3">
         {preview && <p className="mb-3 text-footnote text-charcoal-60">Preview: these balances and bank details are examples. No money can be withdrawn.</p>}
-        {expiredLink && <section className="mb-4 rounded-[20px] border border-line p-4"><h2 className="text-headline font-semibold">Your Stripe link expired</h2><p className="mt-1 text-subhead text-charcoal-60">Open a new secure link to continue where you left off.</p>{expiredLink === "dashboard"
-          ? <Button className="mt-3 w-full" disabled={opening} onClick={() => void dashboard()}>{opening ? "Opening…" : "Open Stripe dashboard"}</Button>
-          : <Button className="mt-3 w-full" disabled={settingUp} onClick={() => void setup()}>{settingUp ? "Opening Stripe…" : "Continue setup with Stripe"}</Button>}{dashboardError && expiredLink === "dashboard" && <p className="mt-2 text-subhead" role="alert">{dashboardError}</p>}</section>}
         {error && <div className="mb-4 rounded-[20px] border border-line p-4" role="alert"><p className="text-subhead">{error}</p><Button variant="tinted" className="mt-3 w-full" disabled={refreshing} onClick={() => void refresh()}>{refreshing ? "Refreshing…" : "Retry"}</Button></div>}
         {!summary && !error && <PayoutSkeleton />}
         {summary && (
           <>
             {!preview && summary.configured && summary.livemode === false && <p className="mb-3 text-footnote text-charcoal-60">Stripe sandbox: these are test funds. No real money is charged or paid out.</p>}
             {!preview && !summary.configured ? (
-              <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Payouts aren't available yet</h2><p className="mt-2 text-subhead text-charcoal-60">Please check back later. Your campaign can still be reviewed.</p></div>
+              <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Payouts aren't available yet</h2><p className="mt-2 text-subhead text-charcoal-60">Please check back later.</p></div>
             ) : !summary.connected && !preview ? (
-              <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Set up your bank payouts</h2><p className="mt-2 text-subhead text-charcoal-60">Stripe will ask for your identity and bank details so you can get paid for bookings.</p><Button className="mt-4 w-full" disabled={settingUp} onClick={() => void setup()}>{settingUp ? "Opening Stripe…" : "Set up payouts with Stripe"}</Button></div>
+              <div className="rounded-[20px] border border-line p-4"><h2 className="text-title3 font-semibold">Set up your bank payouts</h2><p className="mt-2 text-subhead text-charcoal-60">Stripe will ask for a few details about you and your bank so clients can pay you. You stay on fittte the whole time.</p><Button className="mt-4 w-full" disabled={settingUp} onClick={() => void setup()}>{settingUp ? "Starting…" : "Set up payments"}</Button></div>
             ) : (
               <>
                 <section className="rounded-[20px] border border-line p-4">
@@ -117,9 +94,9 @@ export default function PayoutsPage() {
                     <div className="flex justify-between gap-3"><dt className="text-charcoal-60">Payout schedule</dt><dd className="capitalize">{summary.payoutSchedule.interval}</dd></div>
                   </dl>
                 </section>
-                <p className="mt-2 px-1 text-footnote text-charcoal-60">Pending funds are still settling. Stripe balances include fees, so they can differ from booking totals. You don&apos;t need to reach your goal to receive funds.</p>
+                <p className="mt-2 px-1 text-footnote text-charcoal-60">Clients pay you directly through Stripe. Pending funds are still settling, and Stripe's processing fee comes out of each payment, so balances can differ from booking totals.</p>
 
-                {preview ? <p className="mt-4 text-subhead text-charcoal-60">In the live app, Stripe's secure tools let you withdraw available funds, choose a payout schedule and manage your bank account.</p> : accessToken && <StripePayouts accessToken={accessToken} />}
+                {preview ? <p className="mt-4 text-subhead text-charcoal-60">In the live app, Stripe's secure tools let you withdraw available funds, choose a payout schedule and manage your bank account.</p> : accessToken && <StripePayouts accessToken={accessToken} onboarding={!summary.chargesEnabled || summary.requirementsDue} onExit={() => void refresh()} />}
 
                 <section className="mt-7">
                   <h2 className="text-title3 font-semibold">Recent bank payouts</h2>
@@ -132,7 +109,6 @@ export default function PayoutsPage() {
                   <p className="mt-3 text-footnote text-charcoal-60">A payout marked “On its way” is still traveling to your bank. Arrival estimates can change.</p>
                 </section>
 
-                {!preview && <section className="mt-7 rounded-[20px] border border-line p-4"><h2 className="text-headline font-semibold">Prefer the Stripe dashboard?</h2><p className="mt-1 text-subhead text-charcoal-60">Manage payouts and bank details in Stripe if the tools above don't load.</p>{dashboardError && <p className="mt-2 text-subhead" role="alert">{dashboardError}</p>}<Button className="mt-3 w-full" variant="tinted" disabled={opening} onClick={() => void dashboard()}>{opening ? "Opening…" : "Open Stripe dashboard"}</Button></section>}
               </>
             )}
             {!preview && <Button className="mt-5 w-full" variant="tinted" disabled={refreshing} onClick={() => void refresh()}>{refreshing ? "Refreshing…" : "Refresh payout details"}</Button>}

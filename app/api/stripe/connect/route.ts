@@ -1,6 +1,6 @@
 import { connectErrorResponse, connectResponse, connectService } from "@/lib/stripe-connect";
 
-/** Start or resume Stripe-hosted onboarding for the authenticated, approved partner. */
+/** Create the approved partner's connected account (onboarding runs in the embedded component). */
 export async function POST(req: Request) {
   try { return connectResponse(await connectService.onboarding(req)); }
   catch (error) { return connectErrorResponse(error); }

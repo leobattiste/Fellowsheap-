@@ -21,7 +21,7 @@ const features = [
 const useCases = ACTIVITY_CATEGORIES.map((c) => [c.name, c.activities.slice(0, 4).join(", ") + (c.activities.length > 4 ? " and more." : ".")]);
 const journeys = [
   { name: "For partners", steps: [
-    ["Verify and join", "Sign up free, pass a quick ID check and pay a one-time $49 fee."],
+    ["Verify and join", "Sign up free, pass a quick ID check and pay a one-time $39 fee."],
     ["Set up your profile", "Pick up to 3 categories, your activities, your hourly rate and when you're free."],
     ["Get booked and paid", "Accept requests, meet in person and get paid to your bank. No booking fees."],
   ] },
@@ -33,11 +33,11 @@ const journeys = [
 ];
 const faqs = [
   ["What is fittte?", "A marketplace for fitness partners. Book an ID-verified partner to lift, run, play, dance or recover with you, always in person."],
-  ["Who can be a partner?", "Anyone 18 or older who passes an ID check and pays a one-time $49 fee."],
+  ["Who can be a partner?", "Anyone 18 or older who passes an ID check and pays a one-time $39 fee."],
   ["What can I book a partner for?", "76 activities across 12 categories, from adaptive training and aquatics to recreational sports and strength training."],
   ["Are partners personal trainers?", "No. Partners exercise alongside you and keep you going. They don't coach, give instruction or rehab, or give medical or diet advice."],
   ["What isn't allowed?", "Anything romantic, sexual or illegal, coaching or medical advice presented as professional, and meeting anywhere other than a gym, studio, park or other public place."],
-  ["How does payment work?", "Partners charge by the hour, paid in the app through Stripe when your partner accepts. The money is held until the session is complete, then paid to your partner in full. No booking fees."],
+  ["How does payment work?", "Partners charge by the hour, paid in the app through Stripe when your partner accepts. The payment goes straight to your partner. No booking fees."],
   ["Can I cancel?", "Yes, before it starts. If you've already paid, the payment is refunded."],
   ["When does it launch?", "We haven't announced a launch date. Join the launch list and we'll email you when booking opens."],
 ];

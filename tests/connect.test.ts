@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 import { ConnectError, createConnectService } from "../lib/stripe-connect";
 
 const request = () => new Request("https://fellowsheap.example/api/stripe/payouts", { method: "POST", body: JSON.stringify({ account: "acct_someone_else" }) });
-function fixture(options: { user?: boolean; partner?: boolean; configured?: boolean; liveAccount?: boolean; cardStatus?: string; payoutsEnabled?: boolean; bank?: boolean; lookupError?: boolean; persistError?: boolean; legacy?: boolean; v2Missing?: boolean; owner?: boolean; syncError?: boolean } = {}) {
+function fixture(options: { user?: boolean; partner?: boolean; configured?: boolean; liveAccount?: boolean; cardStatus?: string; payoutsEnabled?: boolean; bank?: boolean; lookupError?: boolean; persistError?: boolean; legacy?: boolean; v2Missing?: boolean; noAccount?: boolean; owner?: boolean; syncError?: boolean } = {}) {
   const calls: { name: string; args: unknown[] }[] = [];
   const call = (name: string, ...args: unknown[]) => calls.push({ name, args });
   const account = {
@@ -33,7 +33,7 @@ function fixture(options: { user?: boolean; partner?: boolean; configured?: bool
   const database = { rpc: async (name: string, args: Record<string, unknown>) => {
     call(name, args);
     if (name === "is_student") return { data: options.partner ?? true, error: null };
-    if (name === "server_payout_account") return { data: options.persistError ? null : { account: "acct_owned", legacy: options.legacy ?? false }, error: options.lookupError ? { message: "private error" } : null };
+    if (name === "server_payout_account") return { data: options.persistError || options.noAccount ? null : { account: "acct_owned", legacy: options.legacy ?? false }, error: options.lookupError ? { message: "private error" } : null };
     if (name === "server_payout_owner") return { data: options.owner ? { user_id: "partner_id" } : null, error: options.lookupError ? { message: "private error" } : null };
     if (name === "server_update_account_status") return { data: null, error: options.syncError ? { message: "retry this event" } : null };
     if (name === "server_set_payout_account") return { data: null, error: options.persistError ? { message: "private db error" } : null };
@@ -106,8 +106,24 @@ test("new account persists ownership before onboarding and is idempotent per use
   const { service, calls } = fixture({ persistError: true });
   await assert.rejects(service.onboarding(request()), ConnectError);
   const create = calls.find((c) => c.name === "v2.create");
-  assert.deepEqual(create?.args[1], { idempotencyKey: "fellowsheap-connect-v2-direct-sandbox-partner_id" });
-  assert.equal(calls.some((c) => c.name === "v2.link"), false, "never leak link before account ownership is durable");
+  assert.deepEqual(create?.args[1], { idempotencyKey: "fittte-connect-v2-none-sandbox-partner_id" });
+  assert.equal(calls.some((c) => c.name === "v2.link"), false, "no hosted onboarding links");
+});
+
+test("new accounts use the locked configuration: Accounts v2, no dashboard, merchant + customer, Stripe fees and losses", async () => {
+  const { service, calls } = fixture({ noAccount: true });
+  assert.deepEqual(await service.onboarding(request()), { connected: true, enabled: false });
+  const params = calls.find((c) => c.name === "v2.create")?.args[0] as Record<string, any>;
+  assert.equal(params.dashboard, "none");
+  assert.deepEqual(params.defaults.responsibilities, { fees_collector: "stripe", losses_collector: "stripe" });
+  assert.deepEqual(Object.keys(params.configuration).sort(), ["customer", "merchant"]);
+  assert.equal(params.configuration.merchant.capabilities.card_payments.requested, true);
+  assert.equal(params.contact_email, "partner@example.com");
+  assert.equal(params.identity.country, "US");
+  assert.equal("type" in params, false, "never the v1 type parameter");
+  const order = calls.map((c) => c.name);
+  assert.ok(order.indexOf("server_set_payout_account") > order.indexOf("v2.create"), "ownership saved after create");
+  assert.equal(calls.some((c) => c.name === "v2.link" || c.name === "login"), false);
 });
 
 test("embedded payouts keep Stripe user authentication and exclude instant payouts", async () => {
@@ -116,6 +132,8 @@ test("embedded payouts keep Stripe user authentication and exclude instant payou
   assert.equal(result.publishableKey, "pk_test_example");
   const params = calls.find((c) => c.name === "session")?.args[0] as Stripe.AccountSessionCreateParams;
   assert.equal(params.account, "acct_owned");
+  assert.equal(params.components.account_onboarding?.enabled, true);
+  assert.equal(params.components.payments?.enabled, true);
   assert.equal(params.components.notification_banner?.enabled, true);
   assert.equal(params.components.account_management?.enabled, true);
   assert.equal(params.components.payouts?.features?.standard_payouts, true);
@@ -123,11 +141,10 @@ test("embedded payouts keep Stripe user authentication and exclude instant payou
   assert.equal(params.components.payouts?.features?.instant_payouts, undefined);
 });
 
-test("v1 account waiting for v2 adoption is preserved but not ready to take charges", async () => {
+test("readiness never falls back to v1: a missing v2 account cannot take charges", async () => {
   const { service, calls } = fixture({ v2Missing: true });
-  const result = await service.getChargeReadiness("acct_owned");
-  assert.equal(result.chargesEnabled, false);
-  assert.equal(result.payoutsEnabled, true);
+  await assert.rejects(service.getChargeReadiness("acct_owned"));
+  assert.equal(calls.some((c) => c.name === "accounts.retrieve"), false);
   assert.equal(calls.some((c) => c.name === "v2.create"), false);
 });
 

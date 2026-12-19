@@ -26,7 +26,7 @@ function AccountSettings() {
       <Group header="Partner" footer={me.partner ? "Your partner profile, bookings, customers, reviews and payouts are in Dashboard." : undefined}>
         {me.partner
           ? <Row icon={<LayoutDashboard className="h-6 w-6" />} label="Dashboard" href="/dashboard" />
-          : <Row icon={<Dumbbell className="h-6 w-6" />} label="Become a partner" sub="ID check and a one-time $49 fee" href="/dashboard" />}
+          : <Row icon={<Dumbbell className="h-6 w-6" />} label="Become a partner" sub="ID check and a one-time $39 fee" href="/dashboard" />}
       </Group>
 
       <EditProfileSheet open={edit} onClose={() => setEdit(false)} />

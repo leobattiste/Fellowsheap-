@@ -92,7 +92,7 @@ export async function payBooking(id: string): Promise<string | null> {
   return String(body.url);
 }
 
-/** Client confirms the job is done: the partner is paid out. */
+/** Client confirms the session happened (the partner was already paid at checkout); this opens reviews. */
 export async function completeBooking(id: string): Promise<void> {
   if (!getSupabase()) { patch(id, { status: "completed" }); return; }
   await call("/api/bookings/complete", id);
