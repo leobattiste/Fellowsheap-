@@ -26,10 +26,15 @@ export async function userFrom(req: Request) {
   return data.user;
 }
 
+/** Stripe keys: STRIPE_* where set (production, live); otherwise the Stripe Vercel integration's FITTTE_STRIPE_* (sandbox, used by Preview). */
+const stripeSecretKey = () => process.env.STRIPE_SECRET_KEY || process.env.FITTTE_STRIPE_SECRET_KEY || "";
+
 export function billingConfiguration() {
-  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  const key = stripeSecretKey();
   const mode = process.env.STRIPE_MODE;
-  const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? process.env.STRIPE_PUBLISHABLE_KEY ?? null;
+  const publishableKey = (process.env.STRIPE_SECRET_KEY
+    ? process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || process.env.STRIPE_PUBLISHABLE_KEY
+    : process.env.NEXT_PUBLIC_FITTTE_STRIPE_PUBLISHABLE_KEY || process.env.FITTTE_STRIPE_PUBLISHABLE_KEY) || null;
   const livemode = mode === "live" ? true : mode === "sandbox" ? false : null;
   const keyMode = /^(sk|rk)_live_/.test(key) ? true : /^(sk|rk|rkcs)_test_/.test(key) ? false : null;
   let error: string | null = null;
@@ -61,12 +66,14 @@ export function stripeIntegrationIdentifier(requestId?: string) {
 let client: Stripe | null = null;
 export function stripe() {
   paymentMode();
-  if (!client) client = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2026-11-18.endive", maxNetworkRetries: 2 });
+  if (!client) client = new Stripe(stripeSecretKey(), { apiVersion: "2026-11-18.endive", maxNetworkRetries: 2 });
   return client;
 }
 
 export function origin(req: Request) {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  // Preview deployments use their stable branch URL so Stripe return URLs come back to the same preview.
+  const preview = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : undefined;
+  const configured = process.env.NEXT_PUBLIC_SITE_URL || preview;
   const site = new URL(configured ?? req.url);
   if (!configured && process.env.NODE_ENV === "production") throw new Error("Site URL is not configured.");
   if (site.protocol !== "https:" && !(site.protocol === "http:" && ["localhost", "127.0.0.1"].includes(site.hostname))) throw new Error("Site URL must use HTTPS.");
