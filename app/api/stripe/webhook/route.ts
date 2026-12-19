@@ -11,12 +11,19 @@ import { handlePartnerEvent } from "@/lib/partner-application";
  * - STRIPE_THIN_WEBHOOK_SECRET: v2 thin events for connected accounts
  * With `stripe listen`, one CLI secret covers all three; set it as STRIPE_WEBHOOK_SECRET.
  */
-const secrets = () => [process.env.STRIPE_WEBHOOK_SECRET, process.env.STRIPE_CONNECT_WEBHOOK_SECRET, process.env.STRIPE_THIN_WEBHOOK_SECRET]
+const envSecrets = () => [process.env.STRIPE_WEBHOOK_SECRET, process.env.STRIPE_CONNECT_WEBHOOK_SECRET, process.env.STRIPE_THIN_WEBHOOK_SECRET]
   .filter((s): s is string => Boolean(s));
+/** Sandbox previews also accept secrets of destinations they registered themselves (see /api/stripe/sandbox-setup). */
+async function sandboxSecrets(): Promise<string[]> {
+  if (process.env.VERCEL_ENV === "production" || paymentMode().livemode) return [];
+  const { data, error } = await db().rpc("server_webhook_secrets", { p_secret: SECRET, p_livemode: false });
+  return error ? [] : ((data ?? []) as string[]);
+}
+const secrets = () => envSecrets();
 
 async function verify(body: string, signature: string): Promise<Incoming> {
   const thin = isThinPayload(body);
-  for (const secret of secrets()) {
+  for (const secret of [...envSecrets(), ...(await sandboxSecrets())]) {
     try {
       if (thin) {
         const n = await stripe().parseEventNotificationAsync(body, signature, secret);
@@ -30,7 +37,7 @@ async function verify(body: string, signature: string): Promise<Incoming> {
 }
 
 export const POST = createPaymentWebhook({
-  configured: () => billingConfiguration().configured && secrets().length > 0,
+  configured: () => billingConfiguration().configured && (secrets().length > 0 || (process.env.VERCEL_ENV !== "production" && paymentMode().livemode === false)),
   verify,
   seen: async (id) => {
     const { data, error } = await db().rpc("server_event_processed", { p_secret: SECRET, p_event: id });

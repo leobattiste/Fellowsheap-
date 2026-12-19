@@ -230,7 +230,10 @@ const service = createBookingPayments({
 });
 
 async function load(req: Request): Promise<{ user: { id: string }; b: ServerBooking } | Response> {
-  if (!billingConfiguration().configured || !(process.env.STRIPE_WEBHOOK_SECRET || process.env.STRIPE_CONNECT_WEBHOOK_SECRET)) return fail("Payments aren't open yet.", 503);
+  const webhooksReady = Boolean(process.env.STRIPE_WEBHOOK_SECRET || process.env.STRIPE_CONNECT_WEBHOOK_SECRET)
+    // Sandbox previews register their own webhook destinations (/api/stripe/sandbox-setup).
+    || (process.env.VERCEL_ENV === "preview" && billingConfiguration().livemode === false);
+  if (!billingConfiguration().configured || !webhooksReady) return fail("Payments aren't open yet.", 503);
   const user = await userFrom(req);
   if (!user) return fail("Sign in again.", 401);
   const { bookingId } = (await req.json().catch(() => ({}))) as { bookingId?: string };
