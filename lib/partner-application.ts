@@ -24,17 +24,17 @@ export async function startIdentity(req: Request) {
   if (app?.identity_status === "verified") return json({ verified: true });
   if (app?.identity_session && app.identity_status === "pending") {
     const old = await stripe().identity.verificationSessions.retrieve(app.identity_session);
-    if (old.status === "requires_input" && old.url) return json({ url: old.url });
+    if (old.status === "requires_input" && old.client_secret) return json({ clientSecret: old.client_secret, publishableKey: billingConfiguration().publishableKey });
   }
   const s = await stripe().identity.verificationSessions.create({
     type: "document",
     options: { document: { require_matching_selfie: true, require_live_capture: true, allowed_types: ["driving_license", "id_card", "passport"] } },
     metadata: { user_id: user.id, kind: "partner_identity" },
     client_reference_id: user.id,
-    return_url: `${origin(req)}/dashboard?step=id`,
-  });
+  }, { idempotencyKey: `partner-identity-${user.id}-${Date.now()}` });
   await setIdentity(user.id, s.id, "pending");
-  return json({ url: s.url });
+  // Opened in Stripe's modal over fittte (stripe.verifyIdentity), not a redirect.
+  return json({ clientSecret: s.client_secret, publishableKey: billingConfiguration().publishableKey });
 }
 
 /** Step 2: pay the $39 partner fee (only after the ID check passes). */
@@ -52,10 +52,11 @@ export async function payFee(req: Request) {
     payment_intent_data: { metadata: { kind: "partner_fee", user_id: user.id } },
     client_reference_id: user.id,
     customer_email: user.email ?? undefined,
-    success_url: `${site}/dashboard?step=paid`,
-    cancel_url: `${site}/dashboard`,
-  }, { idempotencyKey: `partner-fee-${user.id}-${new Date().toISOString().slice(0, 13)}` });
-  return json({ url: s.url });
+    ui_mode: "embedded_page",
+    redirect_on_completion: "if_required",
+    return_url: `${site}/dashboard?step=paid`,
+  }, { idempotencyKey: `partner-fee-${user.id}-${PARTNER_FEE_CENTS}-${new Date().toISOString().slice(0, 13)}-embedded` });
+  return json({ clientSecret: s.client_secret, publishableKey: billingConfiguration().publishableKey });
 }
 
 const REASONS: Record<string, string> = {

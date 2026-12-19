@@ -27,6 +27,7 @@ export interface BookingDeps {
   /** True only when the account's merchant card_payments capability is active. */
   chargesReady: (accountId: string) => Promise<boolean>;
   livemode: () => boolean;
+  publishableKey: () => string | null;
 }
 
 const fail = (error: string, status = 400) => json({ error }, status);
@@ -70,6 +71,7 @@ export function createBookingPayments(deps: BookingDeps) {
 
     /** Client pays an accepted booking with Checkout, created on the partner's connected account. */
     async checkout(b: ServerBooking, userId: string, site: string) {
+      if (!deps.publishableKey()) return fail("Payments aren't set up yet.", 503);
       if (b.client_id !== userId) return fail("Only the client can pay for this booking.", 403);
       if (b.status !== "accepted") return fail(b.status === "paid" ? "This booking is already paid." : "The partner has to accept before you pay.", 409);
       if (!b.student_account) return fail("This partner hasn't set up payouts yet. Message them, then try again.", 409);
@@ -88,10 +90,12 @@ export function createBookingPayments(deps: BookingDeps) {
             ...(b.series_id ? { setup_future_usage: "off_session" as const } : {}) },
           metadata: meta,
           client_reference_id: userId,
-          success_url: `${site}/bookings?b=${b.id}&paid=1`,
-          cancel_url: `${site}/bookings?b=${b.id}`,
-        }, { stripeAccount: b.student_account, idempotencyKey: `booking-checkout-${b.id}-${amount}` });
-        return json({ url: session.url });
+          // Embedded in the app: no redirect to Stripe and no return URL unless a bank app requires one.
+          ui_mode: "embedded_page",
+          redirect_on_completion: "if_required",
+          return_url: `${site}/bookings?b=${b.id}&paid=1`,
+        }, { stripeAccount: b.student_account, idempotencyKey: `booking-checkout-${b.id}-${amount}-embedded` });
+        return json({ clientSecret: session.client_secret, publishableKey: deps.publishableKey(), stripeAccount: b.student_account });
       } catch (e) { const d = describeStripeError(e); return fail(d.message, d.status); }
     },
 
@@ -227,13 +231,12 @@ const service = createBookingPayments({
   stripe, rpc: (name, args) => db().rpc(name, args), secret: () => SECRET,
   chargesReady: async (accountId) => (await getChargeReadiness(accountId)).chargesEnabled,
   livemode: () => paymentMode().livemode,
+  publishableKey: () => billingConfiguration().publishableKey,
 });
 
 async function load(req: Request): Promise<{ user: { id: string }; b: ServerBooking } | Response> {
-  const webhooksReady = Boolean(process.env.STRIPE_WEBHOOK_SECRET || process.env.STRIPE_CONNECT_WEBHOOK_SECRET)
-    // Sandbox previews register their own webhook destinations (/api/stripe/sandbox-setup).
-    || (process.env.VERCEL_ENV === "preview" && billingConfiguration().livemode === false);
-  if (!billingConfiguration().configured || !webhooksReady) return fail("Payments aren't open yet.", 503);
+    // Webhook secrets come from env or from destinations registered by /api/stripe/webhook-setup.
+  if (!billingConfiguration().configured) return fail("Payments aren't open yet.", 503);
   const user = await userFrom(req);
   if (!user) return fail("Sign in again.", 401);
   const { bookingId } = (await req.json().catch(() => ({}))) as { bookingId?: string };

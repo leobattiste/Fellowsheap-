@@ -13,13 +13,11 @@ import { handlePartnerEvent } from "@/lib/partner-application";
  */
 const envSecrets = () => [process.env.STRIPE_WEBHOOK_SECRET, process.env.STRIPE_CONNECT_WEBHOOK_SECRET, process.env.STRIPE_THIN_WEBHOOK_SECRET]
   .filter((s): s is string => Boolean(s));
-/** Sandbox previews also accept secrets of destinations they registered themselves (see /api/stripe/sandbox-setup). */
+/** Secrets of destinations this deployment registered itself (see /api/stripe/webhook-setup), for the current mode. */
 async function sandboxSecrets(): Promise<string[]> {
-  if (process.env.VERCEL_ENV === "production" || paymentMode().livemode) return [];
-  const { data, error } = await db().rpc("server_webhook_secrets", { p_secret: SECRET, p_livemode: false });
+  const { data, error } = await db().rpc("server_webhook_secrets", { p_secret: SECRET, p_livemode: paymentMode().livemode });
   return error ? [] : ((data ?? []) as string[]);
 }
-const secrets = () => envSecrets();
 
 async function verify(body: string, signature: string): Promise<Incoming> {
   const thin = isThinPayload(body);
@@ -37,7 +35,7 @@ async function verify(body: string, signature: string): Promise<Incoming> {
 }
 
 export const POST = createPaymentWebhook({
-  configured: () => billingConfiguration().configured && (secrets().length > 0 || (process.env.VERCEL_ENV !== "production" && paymentMode().livemode === false)),
+  configured: () => billingConfiguration().configured,
   verify,
   seen: async (id) => {
     const { data, error } = await db().rpc("server_event_processed", { p_secret: SECRET, p_event: id });

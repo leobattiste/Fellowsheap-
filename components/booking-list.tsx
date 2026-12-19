@@ -6,6 +6,7 @@ import { useApp } from "@/lib/store";
 import { Avatar, Button, Sheet } from "@/components/ui";
 import { Tabs } from "@/components/tabs";
 import { METHOD_LABEL } from "@/lib/companions-catalog";
+import { InAppCheckout, type CheckoutSession } from "@/components/in-app-checkout";
 import { BOOKING_STATUS, completeBooking, leaveReview, payBooking, refundBooking, respondBooking, stopSeries, type Booking } from "@/lib/bookings-api";
 
 const usd = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
@@ -25,9 +26,12 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
     setBusy(b.id);
     try { await fn(); showToast(done); await load(); } catch (e) { showToast((e as Error).message); } finally { setBusy(null); }
   };
+  const [checkout, setCheckout] = useState<CheckoutSession | null>(null);
+  // Stripe confirms by webhook; refresh a few times so the booking flips to Paid without leaving the app.
+  const paid = () => { setCheckout(null); showToast("Paid. You're booked."); void load(); setTimeout(() => void load(), 2500); setTimeout(() => void load(), 6000); };
   const pay = async (b: Booking) => {
     setBusy(b.id);
-    try { const url = await payBooking(b.id); if (url) { window.location.href = url; return; } showToast("Paid. You're booked."); await load(); }
+    try { const session = await payBooking(b.id); if (session) { setCheckout(session); return; } showToast("Paid. You're booked."); await load(); }
     catch (e) { showToast((e as Error).message); } finally { setBusy(null); }
   };
 
@@ -91,6 +95,7 @@ export function BookingList({ side, list, load, highlight }: { side: "client" | 
       )}
 
       <ReviewSheet b={review} onClose={() => setReview(null)} onDone={load} />
+      <InAppCheckout session={checkout} title="Pay for your session" onClose={() => { setCheckout(null); void load(); }} onComplete={paid} />
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { useSearchParams } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { getSupabase } from "@/lib/supabase";
 import { Button } from "./ui";
+import { InAppCheckout, verifyIdentityInApp, type CheckoutSession } from "./in-app-checkout";
 
-async function post(path: string): Promise<{ url?: string; verified?: boolean; paid?: boolean }> {
+async function post(path: string): Promise<{ clientSecret?: string; publishableKey?: string; verified?: boolean; paid?: boolean }> {
   const { data } = await getSupabase()!.auth.getSession();
   const res = await fetch(path, { method: "POST", headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } });
   const body = await res.json().catch(() => ({}));
@@ -18,9 +19,12 @@ export function BecomePartner() {
   const { me, refresh, showToast } = useApp();
   const params = useSearchParams();
   const [busy, setBusy] = useState<"id" | "fee" | null>(null);
+  const [checkout, setCheckout] = useState<CheckoutSession | null>(null);
+  const [checking, setChecking] = useState<"id" | "paid" | null>(null);
   const a = me.application;
   const idDone = a?.identity === "verified";
-  const waiting = (params.get("step") === "id" && a?.identity === "pending") || (params.get("step") === "paid" && !a?.feePaid);
+  const step = checking ?? params.get("step");
+  const waiting = (step === "id" && a?.identity === "pending") || (step === "paid" && !a?.feePaid);
 
   // Stripe reports results by webhook, so poll briefly after coming back.
   useEffect(() => {
@@ -35,7 +39,12 @@ export function BecomePartner() {
     setBusy(kind);
     try {
       const r = await post(kind === "id" ? "/api/partner/identity" : "/api/partner/fee");
-      if (r.url) { window.location.href = r.url; return; }
+      if (r.clientSecret && r.publishableKey) {
+        if (kind === "fee") { setCheckout({ clientSecret: r.clientSecret, publishableKey: r.publishableKey }); setBusy(null); return; }
+        // Stripe Identity opens as a modal over fittte; results arrive by webhook.
+        const err = await verifyIdentityInApp(r.publishableKey, r.clientSecret);
+        if (err) showToast(err); else setChecking("id");
+      }
       await refresh();
     } catch (e) { showToast((e as Error).message); }
     setBusy(null);
@@ -58,12 +67,13 @@ export function BecomePartner() {
         </li>
         <li className={`rounded-[20px] border border-line p-4 ${idDone ? "" : "opacity-50"}`}>
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0"><p className="text-body font-semibold">2. Pay the $39 fee</p><p className="mt-0.5 text-subhead text-charcoal-60">{a?.feePaid ? "Paid" : waiting && params.get("step") === "paid" ? "Confirming payment…" : "One time. No booking fees after that."}</p></div>
+            <div className="min-w-0"><p className="text-body font-semibold">2. Pay the $39 fee</p><p className="mt-0.5 text-subhead text-charcoal-60">{a?.feePaid ? "Paid" : waiting && step === "paid" ? "Confirming payment…" : "One time. No booking fees after that."}</p></div>
             {a?.feePaid ? <span className="shrink-0 text-subhead font-semibold">✓</span>
               : <Button className="shrink-0" onClick={() => go("fee")} disabled={!idDone || busy !== null}>{busy === "fee" ? "Opening…" : "Pay $39"}</Button>}
           </div>
         </li>
       </ol>
+      <InAppCheckout session={checkout} title="Partner fee" onClose={() => setCheckout(null)} onComplete={() => { setCheckout(null); setChecking("paid"); void refresh(); }} />
       <p className="mt-4 max-w-[560px] text-footnote text-charcoal-60">Stripe runs the ID check. We only receive whether it passed, never your ID photos. The fee isn&apos;t refundable once your account is approved.</p>
     </div>
   );

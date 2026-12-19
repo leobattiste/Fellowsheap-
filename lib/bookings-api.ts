@@ -85,11 +85,12 @@ async function call(path: string, bookingId: string): Promise<Record<string, unk
   return body;
 }
 
-/** Starts Stripe Checkout for an accepted booking. Returns the URL to open, or null in preview (marked paid). */
-export async function payBooking(id: string): Promise<string | null> {
+/** Starts in-app Checkout for an accepted booking (on the partner's account). Null in preview (marked paid). */
+export async function payBooking(id: string): Promise<{ clientSecret: string; publishableKey: string; stripeAccount: string | null } | null> {
   if (!getSupabase()) { patch(id, { status: "paid" }); return null; }
   const body = await call("/api/bookings/pay", id);
-  return String(body.url);
+  if (typeof body.clientSecret !== "string" || typeof body.publishableKey !== "string") throw new Error("Payments aren't available right now. Try again.");
+  return { clientSecret: body.clientSecret, publishableKey: body.publishableKey, stripeAccount: typeof body.stripeAccount === "string" ? body.stripeAccount : null };
 }
 
 /** Client confirms the session happened (the partner was already paid at checkout); this opens reviews. */

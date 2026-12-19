@@ -19,7 +19,7 @@ fittte uses Stripe for booking payments (Connect, direct charges), the one-time 
 ## Partner setup
 
 1. Stripe Identity checks the partner's ID (`lib/partner-application.ts`, on fittte's platform account).
-2. The partner pays the one-time $39 fee through Checkout (platform account).
+2. The partner pays the one-time $39 fee with embedded Checkout inside the app (platform account).
 3. In Dashboard › Payouts, fittte creates their connected account (`POST /api/stripe/connect`) with the settings above and saves the account ID against their user on the server. The browser never sends an account ID.
 4. `POST /api/stripe/account-session` returns only an Account Session client secret. The page mounts embedded onboarding until the account is ready, then Payments, Payouts, Account management and the notification banner.
 
@@ -28,7 +28,7 @@ A partner can take payments only when `configuration.merchant.capabilities.card_
 ## Booking payments
 
 1. A client requests a session. Nothing is charged.
-2. When the partner accepts, the client pays through Stripe Checkout created on the partner's connected account. The amount comes from the booking record on the server, in cents, with an idempotency key.
+2. When the partner accepts, the client pays in the app with embedded Stripe Checkout (`ui_mode: embedded_page`), created on the partner's connected account. The amount comes from the booking record on the server, in cents, with an idempotency key.
 3. The money lands in the partner's Stripe balance. The partner is the merchant of record.
 4. "Mark complete" moves no money; it closes the booking and opens reviews.
 5. Refunds (`/api/bookings/refund`) run on the partner's account and come out of their balance. Disputes do too.
@@ -36,7 +36,9 @@ A partner can take payments only when `configuration.merchant.capabilities.card_
 
 ## Webhook
 
-`/api/stripe/webhook` verifies every signature and returns 503 if no signing secret is set. Each event ID is recorded after it's handled, so repeats are skipped.
+`/api/stripe/webhook` verifies every signature and rejects anything it can't verify. Each event ID is recorded after it's handled, so repeats are skipped.
+
+Each deployment registers its own destinations with `GET /api/stripe/webhook-setup`, which stores the signing secrets server-side (`private.stripe_webhook_secrets`) and never returns them. In production it only answers on the protected `*.vercel.app` deployment URL and points Stripe at `NEXT_PUBLIC_SITE_URL`; on previews (sandbox keys) it uses Vercel's automation bypass secret. Secrets in environment variables still work too.
 
 | Destination | Secret | Events |
 | --- | --- | --- |

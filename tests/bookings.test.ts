@@ -26,7 +26,7 @@ function fixture(opts: { ready?: boolean; booking?: Partial<typeof BOOKING>; due
     if (name === "server_mark_charge_attempt") return { data: true, error: null };
     return { data: null, error: null };
   };
-  const svc = createBookingPayments({ stripe: () => client, rpc, secret: () => "s", chargesReady: async () => opts.ready ?? true, livemode: () => false });
+  const svc = createBookingPayments({ stripe: () => client, rpc, secret: () => "s", chargesReady: async () => opts.ready ?? true, livemode: () => false, publishableKey: () => "pk_test_x" });
   return { svc, calls, b };
 }
 const ev = (type: string, object: unknown, account = "acct_partner") => ({ id: "evt", type, account, livemode: false, data: { object } } as unknown as Stripe.Event);
@@ -38,7 +38,10 @@ test("checkout is a direct charge on the partner's account with a server-compute
   assert.equal(res.status, 200);
   const [params, options] = calls.find((c) => c.name === "checkout.create")!.args as [Stripe.Checkout.SessionCreateParams, Stripe.RequestOptions];
   assert.equal(options.stripeAccount, "acct_partner");
-  assert.equal(options.idempotencyKey, `booking-checkout-${b.id}-2200`);
+  assert.equal(options.idempotencyKey, `booking-checkout-${b.id}-2200-embedded`);
+  assert.equal(params.ui_mode, "embedded_page", "checkout stays in the app");
+  assert.equal(params.redirect_on_completion, "if_required");
+  assert.equal("success_url" in params, false);
   assert.equal(params.line_items?.[0].price_data?.unit_amount, 2200);
   assert.equal(params.payment_intent_data?.application_fee_amount, undefined, "no booking fee today");
   assert.equal("on_behalf_of" in (params.payment_intent_data ?? {}), false);
